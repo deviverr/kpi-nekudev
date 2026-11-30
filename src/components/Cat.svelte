@@ -49,14 +49,23 @@
     addEventListener('kpi:cat', onVis);
     addEventListener('pointerdown', active, { passive: true });
     addEventListener('keydown', active, { passive: true });
-    const id = reduce ? 0 : window.setInterval(() => {
+    let id = 0;
+    // Animate only after the first interaction: no motion during page load, nothing for idle background tabs.
+    const startAnim = () => {
+      removeEventListener('pointerdown', startAnim); removeEventListener('scroll', startAnim); removeEventListener('keydown', startAnim);
+      if (reduce || id) return;
+      id = window.setInterval(() => {
       if (mood) return;
       tick++;
       const sleepy = night() || Date.now() - lastActive > 90_000;
       if (sleepy) { frame = tick % 4 < 2 ? 'sleep1' : 'sleep2'; return; }
       const r = tick % 24;
       frame = r === 5 || r === 17 ? 'blink' : r >= 9 && r <= 12 ? (r % 2 ? 'tail1' : 'tail2') : 'idle';
-    }, 500);
+      }, 500);
+    };
+    addEventListener('pointerdown', startAnim, { passive: true });
+    addEventListener('scroll', startAnim, { passive: true });
+    addEventListener('keydown', startAnim);
     return () => {
       clearInterval(id);
       removeEventListener('kpi:progress', onProgress);

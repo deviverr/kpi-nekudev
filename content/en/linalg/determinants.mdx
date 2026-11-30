@@ -1,0 +1,69 @@
+---
+title: Determinants
+idea: The determinant is a single number computed from a square matrix; it is zero exactly when the rows of the matrix are linearly dependent.
+order: 2
+lecture: '"Matrices, types of matrices, matrix operations", lecture 1'
+sources:
+  - title: Wikipedia — Determinant
+    url: https://en.wikipedia.org/wiki/Determinant
+  - title: Wikipedia — Rule of Sarrus
+    url: https://en.wikipedia.org/wiki/Rule_of_Sarrus
+  - title: Wikipedia — Laplace expansion
+    url: https://en.wikipedia.org/wiki/Laplace_expansion
+  - title: 3Blue1Brown — The determinant
+    url: https://www.3blue1brown.com/lessons/determinant
+---
+
+## Example
+
+**Order 2:** $\begin{vmatrix} 3 & -2 \\ 4 & 5 \end{vmatrix} = 3\cdot5 - (-2)\cdot4 = 15 + 8 = 23.$
+
+**Order 3**, rule of Sarrus (triangle rule):
+
+$$\Delta = \begin{vmatrix} 2 & 1 & -1 \\ 0 & 3 & 2 \\ 1 & -2 & 4 \end{vmatrix}$$
+
+- "Plus": the main diagonal and the two triangles next to it: $2\cdot3\cdot4 + 1\cdot2\cdot1 + (-1)\cdot0\cdot(-2) = 24 + 2 + 0 = 26$.
+- "Minus": the anti-diagonal and its two triangles: $(-1)\cdot3\cdot1 + 1\cdot0\cdot4 + 2\cdot2\cdot(-2) = -3 + 0 - 8 = -11$.
+- $\Delta = 26 - (-11) = 37$.
+
+**Check by expansion along the first row:**
+
+$$\Delta = 2\begin{vmatrix} 3 & 2 \\ -2 & 4 \end{vmatrix} - 1\begin{vmatrix} 0 & 2 \\ 1 & 4 \end{vmatrix} + (-1)\begin{vmatrix} 0 & 3 \\ 1 & -2 \end{vmatrix} = 2\cdot16 - 1\cdot(-2) - 1\cdot(-3) = 37.$$
+
+## Minors and cofactors
+
+- The **minor** $M_{ij}$ is the determinant left after deleting row $i$ and column $j$.
+- The **cofactor** $A_{ij} = (-1)^{i+j} M_{ij}$. The signs alternate like a chessboard: $+\,-\,+$.
+- **Cofactor expansion** along a row: $\det A = a_{i1}A_{i1} + a_{i2}A_{i2} + \dots + a_{in}A_{in}$. Pick a row or column with zeros.
+
+## Properties
+
+| What you do to the matrix | What happens to $\det A$ |
+|---|---|
+| transpose | nothing: $\det A^T = \det A$ |
+| swap two rows | sign flips (in the example: $-37$) |
+| a zero row or two proportional rows | $\det A = 0$ |
+| multiply a row by $\lambda$ | multiplied by $\lambda$ |
+| add a multiple of one row to another | nothing |
+| triangular matrix | product of the diagonal entries |
+| product of matrices | $\det(AB) = \det A \cdot \det B$ |
+
+Everything said about rows also holds for columns.
+
+## Try it
+
+Compute the same determinant another way: switch the method to cofactor expansion or Gaussian elimination; the answer must stay $37$.
+
+<Tool id="matrix" op="det" method="sarrus" a="2 1 -1; 0 3 2; 1 -2 4" />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Forgetting the sign $(-1)^{i+j}$ in a cofactor: $A_{12} = -M_{12}$.
+- Using the rule of Sarrus on a 4×4 determinant: it works only for $3\times3$.
+- Thinking that multiplying a matrix by $\lambda$ multiplies the determinant by $\lambda$: it is $\lambda^n$.
+- Looking for the determinant of a non-square matrix: it is not defined.
+- Reading $|A|$ as an absolute value: here it is the determinant and may be negative.
+
+</div>

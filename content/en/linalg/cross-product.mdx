@@ -1,0 +1,75 @@
+---
+title: Cross product and scalar triple product
+idea: The cross product gives a vector perpendicular to the two given ones whose length is the area of the parallelogram on them; the triple product is a number whose absolute value is the volume of the parallelepiped on three vectors.
+order: 9
+lecture: '"Products of vectors", lecture 4'
+sources:
+  - title: Wikipedia — Cross product
+    url: https://en.wikipedia.org/wiki/Cross_product
+  - title: Wikipedia — Triple product
+    url: https://en.wikipedia.org/wiki/Triple_product
+  - title: Paul's Online Math Notes — Cross product
+    url: https://tutorial.math.lamar.edu/Classes/CalcII/CrossProduct.aspx
+  - title: 3Blue1Brown — Cross products
+    url: https://www.3blue1brown.com/lessons/cross-products
+---
+
+## Example
+
+$\vec a = (1, 2, 2)$, $\vec b = (2, 1, -2)$, $\vec c = (1, 1, 1)$.
+
+**Cross product** as a determinant, expanded along the first row:
+
+$$\vec a \times \vec b = \begin{vmatrix} \vec i & \vec j & \vec k \\ 1 & 2 & 2 \\ 2 & 1 & -2 \end{vmatrix} = \vec i\,(2\cdot(-2) - 2\cdot1) - \vec j\,(1\cdot(-2) - 2\cdot2) + \vec k\,(1\cdot1 - 2\cdot2) = (-6, 6, -3).$$
+
+- Parallelogram area: $S = |\vec a \times \vec b| = \sqrt{36 + 36 + 9} = 9$; the triangle on the same vectors has $S_\triangle = \tfrac92$.
+- Perpendicularity check: $(\vec a \times \vec b, \vec a) = -6 + 12 - 6 = 0$.
+
+**Scalar triple product** is the determinant of the three vectors' coordinates:
+
+$$\vec a\,\vec b\,\vec c = \begin{vmatrix} 1 & 2 & 2 \\ 2 & 1 & -2 \\ 1 & 1 & 1 \end{vmatrix} = 1\cdot3 - 2\cdot4 + 2\cdot1 = -3.$$
+
+- Parallelepiped volume $V = |-3| = 3$, pyramid (tetrahedron) volume $V = \tfrac16\cdot3 = \tfrac12$.
+- The minus sign means $\vec a, \vec b, \vec c$ is a left-handed triple.
+- For $\vec d = \vec a + \vec b = (3, 3, 0)$ the triple product $\vec a\,\vec b\,\vec d = 0$: the vectors are coplanar.
+
+## Definitions and properties
+
+The **cross product** $\vec a \times \vec b$, also written $[\vec a, \vec b]$, is the vector that:
+1. is perpendicular to $\vec a$ and $\vec b$;
+2. has length $|\vec a|\,|\vec b|\sin\varphi$;
+3. makes a right-handed triple with $\vec a$, $\vec b$.
+
+| Property | Formula |
+|---|---|
+| anticommutative | $\vec b \times \vec a = -\,\vec a \times \vec b$ |
+| collinearity | $\vec a \parallel \vec b \iff \vec a \times \vec b = \vec 0$ |
+| basis vectors | $\vec i \times \vec j = \vec k$, $\;\vec j \times \vec k = \vec i$, $\;\vec k \times \vec i = \vec j$ |
+| triangle $ABC$ area | $S = \tfrac12\lvert\overrightarrow{AB} \times \overrightarrow{AC}\rvert$ |
+
+The **scalar triple product** $\vec a\,\vec b\,\vec c = (\vec a \times \vec b, \vec c)$ is a number.
+
+| Property | Formula |
+|---|---|
+| parallelepiped volume | $V = \lvert\vec a\,\vec b\,\vec c\rvert$ |
+| pyramid volume | $V = \tfrac16\lvert\vec a\,\vec b\,\vec c\rvert$ |
+| coplanarity | $\vec a\,\vec b\,\vec c = 0$ |
+| cyclic shift | $\vec a\,\vec b\,\vec c = \vec b\,\vec c\,\vec a = \vec c\,\vec a\,\vec b$ |
+
+## Try it
+
+The calculator computes the triple product as a determinant. Replace the third row with $3\;3\;0$ and check that you get $0$.
+
+<Tool id="matrix" op="det" method="sarrus" a="1 2 2; 2 1 -2; 1 1 1" />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Forgetting the minus in front of $\vec j$ when expanding along the first row.
+- Assuming $\vec a \times \vec b = \vec b \times \vec a$: swapping flips the sign.
+- Taking a volume with its sign: volume is the absolute value of the triple product.
+- Mixing up $\tfrac16$ for a pyramid and $\tfrac12$ for a triangle.
+- Taking the cross product of plane vectors: it is defined for vectors in three-dimensional space.
+
+</div>

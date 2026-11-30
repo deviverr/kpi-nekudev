@@ -1,0 +1,63 @@
+---
+title: Rank of a matrix
+idea: The rank is the largest order of a nonzero minor, that is, the number of linearly independent rows; you find it by reducing the matrix to echelon form.
+order: 3
+lecture: '"Matrices, types of matrices, matrix operations", lecture 1'
+sources:
+  - title: Wikipedia — Rank (linear algebra)
+    url: https://en.wikipedia.org/wiki/Rank_(linear_algebra)
+  - title: Wikipedia — Row echelon form
+    url: https://en.wikipedia.org/wiki/Row_echelon_form
+  - title: Wikipedia — Elementary matrix
+    url: https://en.wikipedia.org/wiki/Elementary_matrix
+  - title: MIT OCW 18.06 — Linear Algebra
+    url: https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/
+---
+
+## Example
+
+Find the rank with elementary row operations:
+
+$$A = \begin{pmatrix} 1 & 2 & -1 & 3 \\ 2 & 4 & 1 & 0 \\ 3 & 6 & 0 & 3 \end{pmatrix} \sim \begin{pmatrix} 1 & 2 & -1 & 3 \\ 0 & 0 & 3 & -6 \\ 0 & 0 & 3 & -6 \end{pmatrix} \sim \begin{pmatrix} 1 & 2 & -1 & 3 \\ 0 & 0 & 3 & -6 \\ 0 & 0 & 0 & 0 \end{pmatrix}$$
+
+- Step 1: $R_2 - 2R_1$ and $R_3 - 3R_1$ clear the entries below the first one.
+- Step 2: $R_3 - R_2$ turns the third row into zeros.
+- The **echelon** matrix has two nonzero rows, so $\operatorname{rank} A = 2$.
+- Check with a minor: $\begin{vmatrix} -1 & 3 \\ 1 & 0 \end{vmatrix}$ from rows 1, 2 and columns 3, 4 equals $-3 \ne 0$, while every 3×3 minor is zero because $R_3 = R_1 + R_2$.
+
+## Definitions and rules
+
+- A **minor of order $k$** is the determinant of the entries where some $k$ rows and $k$ columns cross.
+- The **rank** $\operatorname{rank} A$ (Ukrainian courses write $\operatorname{rang} A$) is the largest order of a nonzero minor. For an $m\times n$ matrix, $0 \le \operatorname{rank} A \le \min(m, n)$; the zero matrix has rank $0$.
+- A **basis minor** is a nonzero minor of order $\operatorname{rank} A$; its rows are linearly independent.
+
+**Elementary operations** do not change the rank:
+
+| Operation | Notation |
+|---|---|
+| swap two rows | $R_i \leftrightarrow R_j$ |
+| multiply a row by $\lambda \ne 0$ | $\lambda R_i$ |
+| add a multiple of another row | $R_i + \lambda R_j$ |
+| delete a zero row | — |
+
+The same operations are allowed on columns. Matrices obtained from each other this way are **equivalent**: $A \sim B$.
+
+**Bordering minors**: find a nonzero minor of order $k$ and check only the order-$(k+1)$ minors that contain (border) it. If all of them are zero, $\operatorname{rank} A = k$. In the example, $\begin{vmatrix} 2 & -1 \\ 4 & 1 \end{vmatrix} = 6 \ne 0$ and both bordering 3×3 minors are zero.
+
+## Try it
+
+The calculator shows every elementary operation. Change the last entry to $4$ and the rank becomes $3$.
+
+<Tool id="matrix" op="rank" a="1 2 -1 3; 2 4 1 0; 3 6 0 3" />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Counting all rows instead of the nonzero rows of the echelon form.
+- Multiplying a row by $0$: that is not an elementary operation and may lower the rank.
+- Writing $A = B$ after row operations: the matrices are only equivalent, $A \sim B$.
+- Expecting rank $4$ for a $3\times4$ matrix: it is at most $\min(3, 4) = 3$.
+- Stopping before echelon form: a hidden proportional row gives too high a rank.
+
+</div>

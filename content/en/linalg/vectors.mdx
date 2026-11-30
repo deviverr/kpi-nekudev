@@ -1,0 +1,60 @@
+---
+title: Vectors — linear operations, basis, coordinates
+idea: A vector is a directed segment; in a basis it is given by coordinates, and every vector operation becomes arithmetic on those numbers.
+order: 7
+lecture: '"Elements of vector algebra", lecture 3'
+sources:
+  - title: Wikipedia — Euclidean vector
+    url: https://en.wikipedia.org/wiki/Euclidean_vector
+  - title: Wikipedia — Direction cosine
+    url: https://en.wikipedia.org/wiki/Direction_cosine
+  - title: Wikipedia — Basis (linear algebra)
+    url: https://en.wikipedia.org/wiki/Basis_(linear_algebra)
+  - title: 3Blue1Brown — Vectors, what even are they?
+    url: https://www.3blue1brown.com/lessons/vectors
+---
+
+## Example
+
+Points $A(1; -2; 3)$, $B(4; 2; 3)$; vectors $\vec a = (2, -1, 2)$, $\vec b = (1, 0, -3)$.
+
+1. The coordinates of $\overrightarrow{AB}$ are end minus start: $\overrightarrow{AB} = (4 - 1,\; 2 - (-2),\; 3 - 3) = (3, 4, 0)$.
+2. Length: $|\overrightarrow{AB}| = \sqrt{3^2 + 4^2 + 0^2} = 5$.
+3. Linear combination: $2\vec a - \vec b = (4 - 1,\; -2 - 0,\; 4 + 3) = (3, -2, 7)$.
+4. $|\vec a| = \sqrt{4 + 1 + 4} = 3$; **direction cosines** $\cos\alpha = \tfrac23$, $\cos\beta = -\tfrac13$, $\cos\gamma = \tfrac23$.
+5. **Unit vector** along $\vec a$: $\vec a^{\,0} = \dfrac{\vec a}{|\vec a|} = \left(\tfrac23, -\tfrac13, \tfrac23\right)$.
+
+## Key terms
+
+- A **vector** is a directed segment; a **free** vector may be moved parallel to itself without change.
+- **Collinear** vectors lie on parallel lines; **coplanar** vectors are parallel to one plane.
+- **Equal** vectors have the same length and direction. The **zero** vector $\vec 0$ has length $0$ and no direction.
+- A **basis** of space is three non-coplanar vectors; every vector splits uniquely along them: $\vec a = x\vec e_1 + y\vec e_2 + z\vec e_3$, and $x, y, z$ are its **coordinates**.
+- The **orthonormal basis** $\vec i, \vec j, \vec k$ is unit vectors along the axes; $\vec a = 2\vec i - \vec j + 2\vec k$ is written $\vec a = (2, -1, 2)$.
+
+| Operation | In coordinates |
+|---|---|
+| $\vec a + \vec b$ | $(a_x + b_x,\; a_y + b_y,\; a_z + b_z)$ |
+| $\lambda\vec a$ | $(\lambda a_x,\; \lambda a_y,\; \lambda a_z)$ |
+| length | $\lvert\vec a\rvert = \sqrt{a_x^2 + a_y^2 + a_z^2}$ |
+| collinearity | $\dfrac{a_x}{b_x} = \dfrac{a_y}{b_y} = \dfrac{a_z}{b_z}$ |
+| direction cosines | $\cos\alpha = \dfrac{a_x}{\lvert\vec a\rvert}$, $\;\cos^2\alpha + \cos^2\beta + \cos^2\gamma = 1$ |
+| dividing a segment in ratio $\lambda$ | $x = \dfrac{x_1 + \lambda x_2}{1 + \lambda}$ (same for $y$, $z$) |
+
+## Try it
+
+A row vector is a $1\times3$ matrix, so the calculator adds vectors coordinate by coordinate. Here $\vec a + \vec b = (3, -1, -1)$; switch the operation to $k\cdot A$ to get $\lambda\vec a$.
+
+<Tool id="matrix" op="add" a="2 -1 2" b="1 0 -3" />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Subtracting the end from the start: $\overrightarrow{AB} = B - A$, not $A - B$.
+- Adding lengths instead of vectors: $|\vec a + \vec b| \le |\vec a| + |\vec b|$, with equality only for vectors pointing the same way.
+- Forgetting the square root in the length.
+- Taking any three vectors as a basis: they must be non-coplanar.
+- Confusing the point $A(1; -2; 3)$ with the vector $(1, -2, 3)$: only the position vector of the point has the same coordinates.
+
+</div>

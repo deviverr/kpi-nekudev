@@ -1,0 +1,62 @@
+---
+title: Conic sections
+idea: The circle, ellipse, hyperbola and parabola are given by second-degree equations; in canonical form the semi-axes, foci and eccentricity can be read off directly.
+order: 11
+lecture: '"Second-order curves", lecture 7'
+sources:
+  - title: Wikipedia — Conic section
+    url: https://en.wikipedia.org/wiki/Conic_section
+  - title: Wikipedia — Eccentricity (mathematics)
+    url: https://en.wikipedia.org/wiki/Eccentricity_(mathematics)
+  - title: Paul's Online Math Notes — Ellipses
+    url: https://tutorial.math.lamar.edu/Classes/Alg/Ellipses.aspx
+  - title: Paul's Online Math Notes — Hyperbolas
+    url: https://tutorial.math.lamar.edu/Classes/Alg/Hyperbolas.aspx
+---
+
+## Example
+
+**Ellipse** $\dfrac{x^2}{25} + \dfrac{y^2}{9} = 1$:
+
+- semi-axes $a = 5$, $b = 3$;
+- $c = \sqrt{a^2 - b^2} = \sqrt{16} = 4$, foci $F_{1,2}(\pm4; 0)$;
+- eccentricity $\varepsilon = \dfrac{c}{a} = 0.8$;
+- check at the vertex $M(0; 3)$: $|MF_1| + |MF_2| = 5 + 5 = 10 = 2a$.
+
+**Hyperbola** $\dfrac{x^2}{16} - \dfrac{y^2}{9} = 1$: $c = \sqrt{a^2 + b^2} = 5$, foci $(\pm5; 0)$, $\varepsilon = \tfrac54$, asymptotes $y = \pm\tfrac34x$.
+
+**Parabola** $y^2 = 8x$: $2p = 8$, $p = 4$, focus $F(2; 0)$, directrix $x = -2$. The point $(2; 4)$ is $4$ away from both the focus and the directrix.
+
+**Circle** $x^2 + y^2 - 2x + 4y - 4 = 0$: complete the squares, $(x - 1)^2 + (y + 2)^2 = 9$, centre $(1; -2)$, radius $3$.
+
+## Canonical equations
+
+| Curve | Definition | Canonical equation | Foci | $\varepsilon$ |
+|---|---|---|---|---|
+| circle | points at distance $R$ from the centre | $(x - x_0)^2 + (y - y_0)^2 = R^2$ | centre | $0$ |
+| ellipse | sum of distances to $F_1$, $F_2$ is constant, $= 2a$ | $\dfrac{x^2}{a^2} + \dfrac{y^2}{b^2} = 1$, $c^2 = a^2 - b^2$ | $(\pm c; 0)$ | $0 \le \varepsilon \lt 1$ |
+| hyperbola | absolute difference of distances to $F_1$, $F_2$ is constant, $= 2a$ | $\dfrac{x^2}{a^2} - \dfrac{y^2}{b^2} = 1$, $c^2 = a^2 + b^2$ | $(\pm c; 0)$ | $\varepsilon \gt 1$ |
+| parabola | distance to the focus = distance to the directrix | $y^2 = 2px$ | $(\tfrac p2; 0)$ | $1$ |
+
+- **Eccentricity** $\varepsilon = c/a$ shows how "stretched" the curve is.
+- **Asymptotes** of the hyperbola: $y = \pm\dfrac{b}{a}x$.
+- **Directrices** of the ellipse and hyperbola: $x = \pm\dfrac{a}{\varepsilon}$; for every point of the curve $r/d = \varepsilon$, where $r$ is the distance to a focus and $d$ to the matching directrix.
+- A general second-degree equation $Ax^2 + Bxy + Cy^2 + Dx + Ey + F = 0$ without the $xy$ term is brought to canonical form by completing the squares.
+
+## Try it
+
+The parametric equation of the ellipse is $x = a\cos t$, $y = b\sin t$, $t \in [0; 2\pi]$. Change $3$ to $5$ to get a circle; try $x = 4/\cos(t)$, $y = 3\tan t$ for a hyperbola.
+
+<Tool id="plot" mode="param" xt="5*cos(t)" yt="3*sin(t)" tmin="0" tmax="2pi" view={[-7, 7, -5, 5]} />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Computing $c$ for a hyperbola as $\sqrt{a^2 - b^2}$: there $c^2 = a^2 + b^2$.
+- Taking $a$ as the denominator $25$ rather than $\sqrt{25} = 5$.
+- Putting the focus of $y^2 = 8x$ at $(8; 0)$ or $(4; 0)$: it is at $(\tfrac p2; 0) = (2; 0)$.
+- Forgetting that the major axis of an ellipse may lie on $Oy$ when $b \gt a$; then the foci are $(0; \pm c)$.
+- Moving a constant while completing the square without changing its sign.
+
+</div>

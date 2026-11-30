@@ -1,0 +1,64 @@
+---
+title: СЛАР — метод Крамера і матричний метод
+idea: Якщо визначник квадратної системи не дорівнює нулю, система має єдиний розв’язок, і кожне невідоме дорівнює відношенню двох визначників.
+order: 5
+term: Cramer's rule and the matrix method
+lecture: «Системи лінійних алгебраїчних рівнянь (СЛАР)», лекція 5
+sources:
+  - title: Вікіпедія — Метод Крамера
+    url: https://uk.wikipedia.org/wiki/Метод_Крамера
+  - title: Wikipedia — Cramer's rule
+    url: https://en.wikipedia.org/wiki/Cramer%27s_rule
+  - title: Wikipedia — System of linear equations
+    url: https://en.wikipedia.org/wiki/System_of_linear_equations
+  - title: Paul's Online Math Notes — Systems of equations
+    url: https://tutorial.math.lamar.edu/Classes/Alg/SystemsIntro.aspx
+---
+
+## Приклад
+
+$$\begin{cases} x + 2y - z = 2 \\ 2x - y + z = 3 \\ 3x + y + 2z = 11 \end{cases}$$
+
+1. Головний визначник з коефіцієнтів:
+
+$$\Delta = \begin{vmatrix} 1 & 2 & -1 \\ 2 & -1 & 1 \\ 3 & 1 & 2 \end{vmatrix} = 1\cdot(-3) - 2\cdot1 + (-1)\cdot5 = -10 \ne 0.$$
+
+2. $\Delta_x$, $\Delta_y$, $\Delta_z$: замінюємо відповідний стовпець стовпцем вільних членів $(2, 3, 11)^T$:
+
+$$\Delta_x = \begin{vmatrix} 2 & 2 & -1 \\ 3 & -1 & 1 \\ 11 & 1 & 2 \end{vmatrix} = -10,\quad \Delta_y = \begin{vmatrix} 1 & 2 & -1 \\ 2 & 3 & 1 \\ 3 & 11 & 2 \end{vmatrix} = -20,\quad \Delta_z = \begin{vmatrix} 1 & 2 & 2 \\ 2 & -1 & 3 \\ 3 & 1 & 11 \end{vmatrix} = -30.$$
+
+3. $x = \dfrac{\Delta_x}{\Delta} = 1$, $y = \dfrac{\Delta_y}{\Delta} = 2$, $z = \dfrac{\Delta_z}{\Delta} = 3$.
+4. Перевірка в третьому рівнянні: $3 + 2 + 6 = 11$.
+
+## Правила
+
+**Система лінійних алгебраїчних рівнянь** (СЛАР, system of linear equations) у матричному вигляді: $AX = B$, де $A$ — матриця коефіцієнтів, $X$ — стовпець невідомих, $B$ — стовпець вільних членів.
+
+| Метод | Умова | Формула |
+|---|---|---|
+| Крамера (Cramer's rule) | $A$ квадратна, $\Delta = \det A \ne 0$ | $x_j = \Delta_j / \Delta$ |
+| матричний (matrix method) | та сама | $X = A^{-1}B$ |
+
+- $\Delta_j$ — визначник, у якому $j$-й стовпець $A$ замінено на $B$.
+- Якщо $\Delta \ne 0$, розв’язок **єдиний**.
+- Якщо $\Delta = 0$, метод Крамера не працює: система або **несумісна** (inconsistent, розв’язків немає), або має безліч розв’язків. Тоді застосовують метод Гаусса.
+- Матричний метод — те саме, записане через обернену матрицю: $X = A^{-1}B$, бо $A^{-1}AX = X$.
+- **Однорідна** (homogeneous) система $AX = O$ з $\Delta \ne 0$ має лише нульовий розв’язок.
+
+## Спробуйте
+
+Калькулятор обчислює всі чотири визначники з кроками. Змініть $11$ на інше число й подивіться, як змінюються $\Delta_x$, $\Delta_y$, $\Delta_z$, а $\Delta$ — ні.
+
+<Tool id="matrix" op="cramer" a="1 2 -1; 2 -1 1; 3 1 2" b="2; 3; 11" />
+
+## Типові помилки
+
+<div class="mistake">
+
+- Замінювати рядок, а не стовпець, стовпцем вільних членів.
+- Ділити $\Delta$ на $\Delta_x$ замість $\Delta_x$ на $\Delta$.
+- Робити висновок «розв’язків немає», коли $\Delta = 0$: їх може бути безліч.
+- Пропустити невідоме з нульовим коефіцієнтом: на його місці в матриці має стояти $0$.
+- Застосовувати метод до системи, де рівнянь менше або більше, ніж невідомих.
+
+</div>

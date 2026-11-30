@@ -1,0 +1,69 @@
+---
+title: Vector spaces
+idea: A vector space is a set whose elements can be added and multiplied by numbers under the usual rules; a basis is a smallest set of independent elements through which all others are expressed.
+order: 14
+sources:
+  - title: Wikipedia — Vector space
+    url: https://en.wikipedia.org/wiki/Vector_space
+  - title: Wikipedia — Linear independence
+    url: https://en.wikipedia.org/wiki/Linear_independence
+  - title: Wikipedia — Basis (linear algebra)
+    url: https://en.wikipedia.org/wiki/Basis_(linear_algebra)
+  - title: 3Blue1Brown — Linear combinations, span, and basis vectors
+    url: https://www.3blue1brown.com/lessons/span
+---
+
+## Example
+
+Vectors $a_1 = (1, 0, 2)$, $a_2 = (2, 1, 3)$, $a_3 = (0, 1, -1)$ in $\mathbb{R}^3$.
+
+1. Put the vectors in rows and find the rank:
+
+$$\begin{pmatrix} 1 & 0 & 2 \\ 2 & 1 & 3 \\ 0 & 1 & -1 \end{pmatrix} \sim \begin{pmatrix} 1 & 0 & 2 \\ 0 & 1 & -1 \\ 0 & 1 & -1 \end{pmatrix} \sim \begin{pmatrix} 1 & 0 & 2 \\ 0 & 1 & -1 \\ 0 & 0 & 0 \end{pmatrix}$$
+
+2. Rank $2 \lt 3$, so the vectors are **linearly dependent**. The dependence itself: $a_2 - 2a_1 = (0, 1, -1) = a_3$, i.e. $2a_1 - a_2 + a_3 = 0$.
+3. A **basis** of the span $L(a_1, a_2, a_3)$ is $a_1, a_2$; its **dimension** is $\dim L = 2$ (a plane in $\mathbb{R}^3$).
+4. Coordinates of $x = (3, 2, 4)$ in the basis $a_1, a_2$: from $\alpha a_1 + \beta a_2 = x$ we get $\alpha + 2\beta = 3$, $\beta = 2$, $2\alpha + 3\beta = 4$; so $\beta = 2$, $\alpha = -1$, and the third equation holds: $-2 + 6 = 4$. Thus $x = -a_1 + 2a_2$, coordinates $(-1, 2)$.
+
+## Definitions
+
+A **vector (linear) space** $V$ is a set with addition and multiplication by a number satisfying 8 axioms:
+
+| No. | Axiom |
+|---|---|
+| 1–2 | $x + y = y + x$, $\;(x + y) + z = x + (y + z)$ |
+| 3–4 | there is a zero $\theta$: $x + \theta = x$; each $x$ has an opposite $-x$: $x + (-x) = \theta$ |
+| 5–6 | $1\cdot x = x$, $\;\alpha(\beta x) = (\alpha\beta)x$ |
+| 7–8 | $(\alpha + \beta)x = \alpha x + \beta x$, $\;\alpha(x + y) = \alpha x + \alpha y$ |
+
+Examples: $\mathbb{R}^n$; polynomials of degree $\le n$; $m\times n$ matrices; solutions of a homogeneous system $AX = O$.
+
+- A **linear combination**: $\alpha_1 a_1 + \dots + \alpha_k a_k$.
+- **Linearly independent** vectors: a combination is zero only when all $\alpha_i = 0$. Otherwise they are **dependent**.
+- A **basis** is an ordered independent set that expresses every vector of the space; the number of basis vectors is the **dimension** $\dim V$.
+- A **subspace** is a non-empty subset closed under addition and multiplication by numbers (in particular, it contains zero).
+
+| Check | How |
+|---|---|
+| $n$ vectors in $\mathbb{R}^n$ are independent | their determinant is $\ne 0$ |
+| $k$ vectors in $\mathbb{R}^n$ are independent | the rank of their matrix is $k$ |
+| $\dim L(a_1, \dots, a_k)$ | $\operatorname{rank}$ of the matrix of the vectors |
+| solutions of $AX = O$ | $\dim = n - \operatorname{rank} A$ |
+
+## Try it
+
+The rows of the matrix are $a_1, a_2, a_3$. Rank $2$ means dependence. Replace $a_3$ with $0\;1\;0$: the rank becomes $3$ and the vectors form a basis of $\mathbb{R}^3$.
+
+<Tool id="matrix" op="rank" a="1 0 2; 2 1 3; 0 1 -1" />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Calling a set independent because no vector is proportional to another: here $a_3$ is a combination of the other two together.
+- Calling any spanning set a basis: redundant dependent vectors must be dropped.
+- Checking a subspace without zero: the set $x_1 + x_2 = 1$ does not contain $\theta$, so it is not a subspace.
+- Confusing the dimension of a space with the number of coordinates: a plane in $\mathbb{R}^3$ has $\dim = 2$.
+- Not checking the last equation when finding coordinates: if it fails, the vector is not in the span.
+
+</div>

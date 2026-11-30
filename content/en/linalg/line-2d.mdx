@@ -1,0 +1,63 @@
+---
+title: Straight line in the plane
+idea: Every line in the plane is given by a first-degree equation Ax + By + C = 0, and every other form of the equation is the same line rewritten for the task at hand.
+order: 10
+lecture: '"Analytic geometry in the plane", lecture 6'
+sources:
+  - title: Wikipedia — Linear equation
+    url: https://en.wikipedia.org/wiki/Linear_equation
+  - title: Wikipedia — Distance from a point to a line
+    url: https://en.wikipedia.org/wiki/Distance_from_a_point_to_a_line
+  - title: Wikipedia — Line (geometry)
+    url: https://en.wikipedia.org/wiki/Line_(geometry)
+  - title: Khan Academy — Forms of linear equations
+    url: https://www.khanacademy.org/math/algebra/x2f8bb11595b61c86:forms-of-linear-equations
+---
+
+## Example
+
+A line passes through $A(1; 3)$ and $B(4; -3)$.
+
+1. Two-point form: $\dfrac{x - 1}{4 - 1} = \dfrac{y - 3}{-3 - 3}$, i.e. $\dfrac{x - 1}{3} = \dfrac{y - 3}{-6}$.
+2. Hence $-6(x - 1) = 3(y - 3)$, the **general equation** $2x + y - 5 = 0$.
+3. Slope-intercept: $y = -2x + 5$, slope $k = -2$, the line meets $Oy$ at $(0; 5)$.
+4. **Canonical**: direction vector $\vec s = (1, -2)$, $\;\dfrac{x - 1}{1} = \dfrac{y - 3}{-2}$.
+5. **Intercept form**: $2x + y = 5 \Rightarrow \dfrac{x}{5/2} + \dfrac{y}{5} = 1$.
+6. Distance from $M(4; 2)$: $d = \dfrac{|2\cdot4 + 2 - 5|}{\sqrt{2^2 + 1^2}} = \dfrac{5}{\sqrt5} = \sqrt5$.
+7. Angle with $3x - y + 1 = 0$ ($k_2 = 3$): $\tan\varphi = \left|\dfrac{3 - (-2)}{1 + (-2)\cdot3}\right| = 1$, so $\varphi = 45^\circ$.
+
+## Forms of the equation
+
+| Form | Equation | Meaning of the parameters |
+|---|---|---|
+| general | $Ax + By + C = 0$ | $\vec n = (A, B)$ is a **normal** vector, perpendicular to the line |
+| slope-intercept | $y = kx + b$ | $k = \tan\alpha$ is the slope, $b$ the $y$-intercept |
+| point-slope | $y - y_0 = k(x - x_0)$ | $(x_0; y_0)$ lies on the line |
+| canonical | $\dfrac{x - x_0}{m} = \dfrac{y - y_0}{n}$ | $\vec s = (m, n)$ is a **direction** vector |
+| two-point | $\dfrac{x - x_1}{x_2 - x_1} = \dfrac{y - y_1}{y_2 - y_1}$ | two points of the line |
+| intercept | $\dfrac{x}{a} + \dfrac{y}{b} = 1$ | $a$, $b$ are the intercepts on the axes |
+
+## Angles and distances
+
+- **Angle between lines:** $\tan\varphi = \left|\dfrac{k_2 - k_1}{1 + k_1 k_2}\right|$ or $\cos\varphi = \dfrac{|A_1A_2 + B_1B_2|}{\sqrt{A_1^2 + B_1^2}\sqrt{A_2^2 + B_2^2}}$. For the example: $\cos\varphi = \dfrac{|6 - 1|}{\sqrt5\sqrt{10}} = \dfrac{1}{\sqrt2}$.
+- **Parallel:** $k_1 = k_2$, or $\dfrac{A_1}{A_2} = \dfrac{B_1}{B_2}$.
+- **Perpendicular:** $k_1 k_2 = -1$, or $A_1A_2 + B_1B_2 = 0$.
+- **Distance from a point** $M(x_0; y_0)$ to the line: $d = \dfrac{|Ax_0 + By_0 + C|}{\sqrt{A^2 + B^2}}$.
+
+## Try it
+
+The plot shows both lines from the example. Hover over the intersection: it is $(\tfrac45; \tfrac{17}{5})$. Change $3x + 1$ to $0.5x + 1$ and the lines become perpendicular.
+
+<Tool id="plot" fns={['-2x + 5', '3x + 1']} view={[-4, 6, -4, 8]} />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Mixing up the normal vector $(A, B)$ and the direction vector $(-B, A)$.
+- Dropping the absolute value in the distance formula: a distance is never negative.
+- Reading the slope of $2x + y - 5 = 0$ as $2$: solve for $y$ first, then $k = -2$.
+- Looking for the slope of the vertical line $x = 3$: it does not exist, though the general equation does.
+- Dividing by zero in the angle formula when $1 + k_1k_2 = 0$: that is exactly the right-angle case.
+
+</div>

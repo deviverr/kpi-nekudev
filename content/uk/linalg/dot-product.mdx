@@ -1,0 +1,67 @@
+---
+title: Скалярний добуток
+idea: Скалярний добуток двох векторів — число, яке дорівнює добутку їхніх довжин на косинус кута між ними, а в координатах — сумі добутків однойменних координат.
+order: 8
+term: dot product
+lecture: «Добутки векторів», лекція 4
+sources:
+  - title: Вікіпедія — Скалярний добуток
+    url: https://uk.wikipedia.org/wiki/Скалярний_добуток
+  - title: Wikipedia — Dot product
+    url: https://en.wikipedia.org/wiki/Dot_product
+  - title: Wikipedia — Vector projection
+    url: https://en.wikipedia.org/wiki/Vector_projection
+  - title: 3Blue1Brown — Dot products and duality
+    url: https://www.3blue1brown.com/lessons/dot-products
+---
+
+## Приклад
+
+$\vec a = (2, -1, 2)$, $\vec b = (1, 1, 4)$, $\vec c = (1, 2, 0)$.
+
+1. $(\vec a, \vec b) = 2\cdot1 + (-1)\cdot1 + 2\cdot4 = 9$.
+2. $|\vec a| = \sqrt{4 + 1 + 4} = 3$, $\;|\vec b| = \sqrt{1 + 1 + 16} = \sqrt{18} = 3\sqrt2$.
+3. Кут: $\cos\varphi = \dfrac{(\vec a, \vec b)}{|\vec a|\,|\vec b|} = \dfrac{9}{3\cdot3\sqrt2} = \dfrac{1}{\sqrt2}$, отже, $\varphi = 45^\circ$.
+4. Проєкція $\vec b$ на напрям $\vec a$: $\text{Пр}_{\vec a}\vec b = \dfrac{(\vec a, \vec b)}{|\vec a|} = \dfrac93 = 3$.
+5. $(\vec a, \vec c) = 2 - 2 + 0 = 0$, тому $\vec a \perp \vec c$.
+
+## Означення і властивості
+
+**Скалярний добуток** (dot product) $(\vec a, \vec b) = |\vec a|\,|\vec b|\cos\varphi$, де $\varphi$ — кут між векторами, $0 \le \varphi \le \pi$. Інше позначення: $\vec a\cdot\vec b$. Результат — число, а не вектор.
+
+| Властивість | Формула |
+|---|---|
+| комутативність | $(\vec a, \vec b) = (\vec b, \vec a)$ |
+| лінійність | $(\lambda\vec a + \mu\vec b, \vec c) = \lambda(\vec a, \vec c) + \mu(\vec b, \vec c)$ |
+| скалярний квадрат | $(\vec a, \vec a) = \lvert\vec a\rvert^2$ |
+| через проєкцію | $(\vec a, \vec b) = \lvert\vec a\rvert\text{Пр}_{\vec a}\vec b$ |
+| у прямокутному базисі | $(\vec a, \vec b) = a_x b_x + a_y b_y + a_z b_z$ |
+| орти | $(\vec i, \vec i) = 1$, $\;(\vec i, \vec j) = 0$ |
+
+Знак показує тип кута:
+
+| $(\vec a, \vec b)$ | Кут $\varphi$ |
+|---|---|
+| $\gt 0$ | гострий |
+| $= 0$ | прямий: вектори **ортогональні** (orthogonal) |
+| $\lt 0$ | тупий |
+
+**Застосування:** робота сили $A = (\vec F, \vec s)$; перевірка перпендикулярності; кут між прямими й площинами.
+
+## Спробуйте
+
+Наберіть у редакторі формулу косинуса кута й скопіюйте її в LaTeX або у Word (MathML).
+
+<Tool id="formula" latex="\cos\varphi=\frac{(\vec a,\vec b)}{|\vec a|\,|\vec b|}=\frac{a_xb_x+a_yb_y+a_zb_z}{\sqrt{a_x^2+a_y^2+a_z^2}\,\sqrt{b_x^2+b_y^2+b_z^2}}" />
+
+## Типові помилки
+
+<div class="mistake">
+
+- Записувати скалярний добуток як вектор $(2, -1, 8)$: результат — одне число $9$.
+- Забути поділити на добуток довжин, шукаючи кут.
+- Плутати проєкцію-число $\text{Пр}_{\vec a}\vec b$ з вектором проєкції $\text{Пр}_{\vec a}\vec b\cdot\vec a^{\,0}$.
+- Вважати $(\vec a, \vec b) = 0$ ознакою того, що один з векторів нульовий: найчастіше вони просто перпендикулярні.
+- Застосовувати координатну формулу в непрямокутному базисі: там вона неправильна.
+
+</div>

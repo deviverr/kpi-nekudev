@@ -1,0 +1,61 @@
+---
+title: Вектори — лінійні операції, базис, координати
+idea: Вектор — напрямлений відрізок; у базисі він задається координатами, і всі дії з векторами зводяться до дій з цими числами.
+order: 7
+term: vectors, basis and coordinates
+lecture: «Елементи векторної алгебри», лекція 3
+sources:
+  - title: Вікіпедія — Вектор
+    url: https://uk.wikipedia.org/wiki/Вектор
+  - title: Wikipedia — Euclidean vector
+    url: https://en.wikipedia.org/wiki/Euclidean_vector
+  - title: Wikipedia — Direction cosine
+    url: https://en.wikipedia.org/wiki/Direction_cosine
+  - title: 3Blue1Brown — Vectors, what even are they?
+    url: https://www.3blue1brown.com/lessons/vectors
+---
+
+## Приклад
+
+Точки $A(1; -2; 3)$, $B(4; 2; 3)$; вектори $\vec a = (2, -1, 2)$, $\vec b = (1, 0, -3)$.
+
+1. Координати вектора $\overrightarrow{AB}$ — різниця координат кінця й початку: $\overrightarrow{AB} = (4 - 1,\; 2 - (-2),\; 3 - 3) = (3, 4, 0)$.
+2. Довжина: $|\overrightarrow{AB}| = \sqrt{3^2 + 4^2 + 0^2} = 5$.
+3. Лінійна комбінація: $2\vec a - \vec b = (4 - 1,\; -2 - 0,\; 4 + 3) = (3, -2, 7)$.
+4. $|\vec a| = \sqrt{4 + 1 + 4} = 3$; **напрямні косинуси** (direction cosines) $\cos\alpha = \tfrac23$, $\cos\beta = -\tfrac13$, $\cos\gamma = \tfrac23$.
+5. **Орт** (unit vector) напрямку $\vec a$: $\vec a^{\,0} = \dfrac{\vec a}{|\vec a|} = \left(\tfrac23, -\tfrac13, \tfrac23\right)$.
+
+## Основні поняття
+
+- **Вектор** (vector) — напрямлений відрізок; **вільний** вектор можна переносити паралельно, не змінюючи його.
+- **Колінеарні** (collinear) вектори лежать на паралельних прямих; **компланарні** (coplanar) — паралельні одній площині.
+- **Рівні** вектори мають однакові довжину й напрям. **Нульовий** вектор $\vec 0$ має довжину $0$ і не має напрямку.
+- **Базис** (basis) простору — три некомпланарні вектори; кожен вектор єдиним способом розкладається за ними: $\vec a = x\vec e_1 + y\vec e_2 + z\vec e_3$, числа $x, y, z$ — **координати** (coordinates).
+- **Прямокутний базис** $\vec i, \vec j, \vec k$ — одиничні взаємно перпендикулярні вектори вздовж осей; $\vec a = 2\vec i - \vec j + 2\vec k$ записують $\vec a = (2, -1, 2)$.
+
+| Дія | У координатах |
+|---|---|
+| $\vec a + \vec b$ | $(a_x + b_x,\; a_y + b_y,\; a_z + b_z)$ |
+| $\lambda\vec a$ | $(\lambda a_x,\; \lambda a_y,\; \lambda a_z)$ |
+| довжина | $\lvert\vec a\rvert = \sqrt{a_x^2 + a_y^2 + a_z^2}$ |
+| колінеарність | $\dfrac{a_x}{b_x} = \dfrac{a_y}{b_y} = \dfrac{a_z}{b_z}$ |
+| напрямні косинуси | $\cos\alpha = \dfrac{a_x}{\lvert\vec a\rvert}$, $\;\cos^2\alpha + \cos^2\beta + \cos^2\gamma = 1$ |
+| поділ відрізка у відношенні $\lambda$ | $x = \dfrac{x_1 + \lambda x_2}{1 + \lambda}$ (так само $y$, $z$) |
+
+## Спробуйте
+
+Вектор-рядок — це матриця $1\times3$, тому калькулятор додає вектори покоординатно. Тут $\vec a + \vec b = (3, -1, -1)$; перемкніть операцію на $k\cdot A$ і отримайте $\lambda\vec a$.
+
+<Tool id="matrix" op="add" a="2 -1 2" b="1 0 -3" />
+
+## Типові помилки
+
+<div class="mistake">
+
+- Віднімати координати кінця від координат початку: $\overrightarrow{AB} = B - A$, а не $A - B$.
+- Додавати довжини замість векторів: $|\vec a + \vec b| \le |\vec a| + |\vec b|$, рівність лише для однаково напрямлених.
+- Забути корінь у формулі довжини.
+- Вважати будь-які три вектори базисом: вони мають бути некомпланарними.
+- Плутати точку $A(1; -2; 3)$ і вектор $(1, -2, 3)$: збігаються лише координати радіус-вектора точки.
+
+</div>

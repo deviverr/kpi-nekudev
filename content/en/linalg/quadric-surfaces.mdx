@@ -1,0 +1,62 @@
+---
+title: Quadric surfaces
+idea: A surface given by a second-degree equation is recognised by its canonical equation, and its shape is studied through sections by planes parallel to the coordinate planes.
+order: 13
+sources:
+  - title: Wikipedia — Quadric
+    url: https://en.wikipedia.org/wiki/Quadric
+  - title: Wikipedia — Hyperboloid
+    url: https://en.wikipedia.org/wiki/Hyperboloid
+  - title: Paul's Online Math Notes — Quadric surfaces
+    url: https://tutorial.math.lamar.edu/Classes/CalcIII/QuadricSurfaces.aspx
+  - title: MIT OCW 18.02SC — Multivariable Calculus
+    url: https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/
+---
+
+## Example
+
+Which surface is $x^2 + 4y^2 - z^2 - 2x + 8y + 1 = 0$?
+
+1. Group terms and complete the squares: $(x^2 - 2x + 1) - 1 + 4(y^2 + 2y + 1) - 4 - z^2 + 1 = 0$.
+2. $(x - 1)^2 + 4(y + 1)^2 - z^2 = 4$.
+3. Divide by $4$: $\dfrac{(x - 1)^2}{4} + \dfrac{(y + 1)^2}{1} - \dfrac{z^2}{4} = 1$.
+4. Two squares with "plus", one with "minus", and $1$ on the right: a **hyperboloid of one sheet** centred at $(1; -1; 0)$, axis parallel to $Oz$.
+
+**Sections:**
+
+- by the plane $z = h$: $\dfrac{(x - 1)^2}{4} + (y + 1)^2 = 1 + \dfrac{h^2}{4}$, ellipses that grow with $|h|$; the smallest one (the "waist") is at $h = 0$;
+- by the plane $y = -1$: $\dfrac{(x - 1)^2}{4} - \dfrac{z^2}{4} = 1$, a hyperbola.
+
+## Canonical equations
+
+| Surface | Equation | Sections $z = h$ |
+|---|---|---|
+| ellipsoid | $\dfrac{x^2}{a^2} + \dfrac{y^2}{b^2} + \dfrac{z^2}{c^2} = 1$ | ellipses for $\lvert h\rvert \lt c$ |
+| hyperboloid of one sheet | $\dfrac{x^2}{a^2} + \dfrac{y^2}{b^2} - \dfrac{z^2}{c^2} = 1$ | ellipses for every $h$ |
+| hyperboloid of two sheets | $\dfrac{x^2}{a^2} + \dfrac{y^2}{b^2} - \dfrac{z^2}{c^2} = -1$ | ellipses for $\lvert h\rvert \gt c$, empty for $\lvert h\rvert \lt c$ |
+| cone | $\dfrac{x^2}{a^2} + \dfrac{y^2}{b^2} - \dfrac{z^2}{c^2} = 0$ | ellipses, a point at $h = 0$ |
+| elliptic paraboloid | $\dfrac{x^2}{a^2} + \dfrac{y^2}{b^2} = 2z$ | ellipses for $h \gt 0$ |
+| hyperbolic paraboloid | $\dfrac{x^2}{a^2} - \dfrac{y^2}{b^2} = 2z$ | hyperbolas (a "saddle") |
+| cylinders | $\dfrac{x^2}{a^2} + \dfrac{y^2}{b^2} = 1$, $\;\dfrac{x^2}{a^2} - \dfrac{y^2}{b^2} = 1$, $\;y^2 = 2px$ | the same curve for every $h$ |
+
+- **Method of sections:** cut the surface with planes $x = h$, $y = h$, $z = h$ and see which curves appear.
+- A variable missing from the equation gives a **cylinder** with rulings parallel to its axis.
+- If $a = b$, the surface is a **surface of revolution** about $Oz$.
+
+## Try it
+
+The editor holds the equation of a hyperboloid of one sheet. Change the right-hand side to $-1$ or $0$ and copy the formula of a two-sheet hyperboloid or a cone.
+
+<Tool id="formula" latex="\frac{x^2}{a^2}+\frac{y^2}{b^2}-\frac{z^2}{c^2}=1" />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Confusing one- and two-sheet hyperboloids: with one "minus" on the left, look at the sign on the right.
+- Calling $x^2 + y^2 = 4$ a circle in space: it is a circular cylinder.
+- Completing the square with coefficient $4$ without factoring it out first.
+- Forgetting the shift of the centre: after substituting $(x - 1)$ the centre is no longer at the origin.
+- Calling $z = x^2 - y^2$ an elliptic paraboloid: different signs make it hyperbolic.
+
+</div>

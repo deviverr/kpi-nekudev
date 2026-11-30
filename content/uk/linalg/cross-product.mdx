@@ -1,0 +1,76 @@
+---
+title: Векторний і мішаний добутки
+idea: Векторний добуток дає вектор, перпендикулярний двом даним, довжина якого дорівнює площі паралелограма на них; мішаний добуток — число, модуль якого дорівнює об’єму паралелепіпеда на трьох векторах.
+order: 9
+term: cross product and scalar triple product
+lecture: «Добутки векторів», лекція 4
+sources:
+  - title: Вікіпедія — Векторний добуток
+    url: https://uk.wikipedia.org/wiki/Векторний_добуток
+  - title: Wikipedia — Cross product
+    url: https://en.wikipedia.org/wiki/Cross_product
+  - title: Wikipedia — Triple product
+    url: https://en.wikipedia.org/wiki/Triple_product
+  - title: 3Blue1Brown — Cross products
+    url: https://www.3blue1brown.com/lessons/cross-products
+---
+
+## Приклад
+
+$\vec a = (1, 2, 2)$, $\vec b = (2, 1, -2)$, $\vec c = (1, 1, 1)$.
+
+**Векторний добуток** через визначник, розклад за першим рядком:
+
+$$\vec a \times \vec b = \begin{vmatrix} \vec i & \vec j & \vec k \\ 1 & 2 & 2 \\ 2 & 1 & -2 \end{vmatrix} = \vec i\,(2\cdot(-2) - 2\cdot1) - \vec j\,(1\cdot(-2) - 2\cdot2) + \vec k\,(1\cdot1 - 2\cdot2) = (-6, 6, -3).$$
+
+- Площа паралелограма: $S = |\vec a \times \vec b| = \sqrt{36 + 36 + 9} = 9$; площа трикутника на тих самих векторах $S_\triangle = \tfrac92$.
+- Перевірка перпендикулярності: $(\vec a \times \vec b, \vec a) = -6 + 12 - 6 = 0$.
+
+**Мішаний добуток** — визначник з координат трьох векторів:
+
+$$\vec a\,\vec b\,\vec c = \begin{vmatrix} 1 & 2 & 2 \\ 2 & 1 & -2 \\ 1 & 1 & 1 \end{vmatrix} = 1\cdot3 - 2\cdot4 + 2\cdot1 = -3.$$
+
+- Об’єм паралелепіпеда $V = |-3| = 3$, об’єм піраміди (тетраедра) $V = \tfrac16\cdot3 = \tfrac12$.
+- Знак «мінус»: трійка $\vec a, \vec b, \vec c$ — ліва.
+- Для $\vec d = \vec a + \vec b = (3, 3, 0)$ мішаний добуток $\vec a\,\vec b\,\vec d = 0$: вектори компланарні.
+
+## Означення і властивості
+
+**Векторний добуток** (cross product) $\vec a \times \vec b$, або $[\vec a, \vec b]$, — вектор, що:
+1. перпендикулярний $\vec a$ і $\vec b$;
+2. має довжину $|\vec a|\,|\vec b|\sin\varphi$;
+3. утворює з $\vec a$, $\vec b$ праву трійку.
+
+| Властивість | Формула |
+|---|---|
+| антикомутативність | $\vec b \times \vec a = -\,\vec a \times \vec b$ |
+| колінеарність | $\vec a \parallel \vec b \iff \vec a \times \vec b = \vec 0$ |
+| орти | $\vec i \times \vec j = \vec k$, $\;\vec j \times \vec k = \vec i$, $\;\vec k \times \vec i = \vec j$ |
+| площа трикутника $ABC$ | $S = \tfrac12\lvert\overrightarrow{AB} \times \overrightarrow{AC}\rvert$ |
+
+**Мішаний добуток** (scalar triple product) $\vec a\,\vec b\,\vec c = (\vec a \times \vec b, \vec c)$ — число.
+
+| Властивість | Формула |
+|---|---|
+| об’єм паралелепіпеда | $V = \lvert\vec a\,\vec b\,\vec c\rvert$ |
+| об’єм піраміди | $V = \tfrac16\lvert\vec a\,\vec b\,\vec c\rvert$ |
+| компланарність | $\vec a\,\vec b\,\vec c = 0$ |
+| циклічна перестановка | $\vec a\,\vec b\,\vec c = \vec b\,\vec c\,\vec a = \vec c\,\vec a\,\vec b$ |
+
+## Спробуйте
+
+Калькулятор обчислює мішаний добуток як визначник. Замініть третій рядок на $3\;3\;0$ і переконайтеся, що вийде $0$.
+
+<Tool id="matrix" op="det" method="sarrus" a="1 2 2; 2 1 -2; 1 1 1" />
+
+## Типові помилки
+
+<div class="mistake">
+
+- Забути знак «мінус» перед $\vec j$ при розкладі за першим рядком.
+- Вважати, що $\vec a \times \vec b = \vec b \times \vec a$: при перестановці змінюється знак.
+- Брати об’єм зі знаком: об’єм — модуль мішаного добутку.
+- Плутати множник $\tfrac16$ для піраміди і $\tfrac12$ для трикутника.
+- Шукати векторний добуток векторів на площині: він визначений для векторів у тривимірному просторі.
+
+</div>

@@ -1,0 +1,62 @@
+---
+title: Euclidean spaces
+idea: A Euclidean space is a vector space with an inner product; it gives lengths and angles, and the Gram–Schmidt process turns any basis into an orthogonal one.
+order: 15
+sources:
+  - title: Wikipedia — Inner product space
+    url: https://en.wikipedia.org/wiki/Inner_product_space
+  - title: Wikipedia — Gram–Schmidt process
+    url: https://en.wikipedia.org/wiki/Gram%E2%80%93Schmidt_process
+  - title: Wikipedia — Cauchy–Schwarz inequality
+    url: https://en.wikipedia.org/wiki/Cauchy%E2%80%93Schwarz_inequality
+  - title: MIT OCW 18.06 — Linear Algebra
+    url: https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/
+---
+
+## Example
+
+Orthogonalise $a_1 = (1, 1, 0)$, $a_2 = (1, 0, 1)$, $a_3 = (0, 1, 1)$ in $\mathbb{R}^3$ with the standard inner product.
+
+1. $b_1 = a_1 = (1, 1, 0)$, $\;(b_1, b_1) = 2$.
+2. $b_2 = a_2 - \dfrac{(a_2, b_1)}{(b_1, b_1)}\,b_1 = (1, 0, 1) - \dfrac12(1, 1, 0) = \left(\tfrac12, -\tfrac12, 1\right)$, $\;(b_2, b_2) = \tfrac32$.
+3. $b_3 = a_3 - \dfrac{(a_3, b_1)}{(b_1, b_1)}\,b_1 - \dfrac{(a_3, b_2)}{(b_2, b_2)}\,b_2 = (0, 1, 1) - \dfrac12(1, 1, 0) - \dfrac13\left(\tfrac12, -\tfrac12, 1\right) = \left(-\tfrac23, \tfrac23, \tfrac23\right)$.
+4. Check: $(b_1, b_2) = \tfrac12 - \tfrac12 = 0$, $\;(b_1, b_3) = 0$, $\;(b_2, b_3) = -\tfrac13 - \tfrac13 + \tfrac23 = 0$.
+5. **Orthonormal** basis: divide by the norms $\|b_1\| = \sqrt2$, $\|b_2\| = \sqrt{3/2}$, $\|b_3\| = \tfrac{2}{\sqrt3}$:
+$e_1 = \tfrac{1}{\sqrt2}(1, 1, 0)$, $\;e_2 = \tfrac{1}{\sqrt6}(1, -1, 2)$, $\;e_3 = \tfrac{1}{\sqrt3}(-1, 1, 1)$.
+
+## Definitions
+
+An **inner product** on a real vector space is a number $(x, y)$ with these properties:
+
+| Axiom | Formula |
+|---|---|
+| symmetry | $(x, y) = (y, x)$ |
+| additivity | $(x + y, z) = (x, z) + (y, z)$ |
+| homogeneity | $(\lambda x, y) = \lambda(x, y)$ |
+| positivity | $(x, x) \gt 0$ for $x \ne \theta$, $\;(\theta, \theta) = 0$ |
+
+A space with an inner product is **Euclidean**. Examples: $\mathbb{R}^n$ with $(x, y) = \sum x_i y_i$; continuous functions on $[a; b]$ with $(f, g) = \int_a^b f(t)g(t)\,dt$.
+
+- The **norm** $\|x\| = \sqrt{(x, x)}$; a vector with $\|x\| = 1$ is **normalised**.
+- **Cauchy–Schwarz inequality** (Cauchy–Bunyakovsky in Ukrainian courses): $|(x, y)| \le \|x\|\,\|y\|$. So the angle $\cos\varphi = \dfrac{(x, y)}{\|x\|\,\|y\|}$ is well defined.
+- **Triangle inequality:** $\|x + y\| \le \|x\| + \|y\|$.
+- **Orthogonal** vectors: $(x, y) = 0$. An orthogonal set of nonzero vectors is always linearly independent.
+- **Gram–Schmidt process:** $b_k = a_k - \sum_{j \lt k} \dfrac{(a_k, b_j)}{(b_j, b_j)}\,b_j$.
+
+## Try it
+
+The rows of $A$ are the orthogonal vectors $b_1$, $2b_2$, $\tfrac32 b_3$ (scaled to clear fractions), and $B = A^T$. The product $AA^T$ is the **Gram matrix**: off the diagonal are the pairwise inner products (zeros), on the diagonal the squared norms $2, 6, 3$.
+
+<Tool id="matrix" op="mul" a="1 1 0; 1 -1 2; -1 1 1" b="1 1 -1; 1 -1 1; 0 2 1" />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Projecting $a_3$ onto the original $a_1, a_2$ instead of the already orthogonal $b_1, b_2$.
+- Forgetting to divide by $(b_j, b_j)$: the formula works without it only for normalised $b_j$.
+- Adding the projections instead of subtracting: $b_k$ is $a_k$ minus its projections onto the earlier $b_j$.
+- Assuming an orthogonal basis is already orthonormal.
+- Forgetting that the order of vectors matters: another order gives another orthogonal basis.
+
+</div>

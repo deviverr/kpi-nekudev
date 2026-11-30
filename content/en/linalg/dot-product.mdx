@@ -1,0 +1,66 @@
+---
+title: Dot product
+idea: The dot product of two vectors is a number equal to the product of their lengths and the cosine of the angle between them; in coordinates it is the sum of products of matching coordinates.
+order: 8
+lecture: '"Products of vectors", lecture 4'
+sources:
+  - title: Wikipedia — Dot product
+    url: https://en.wikipedia.org/wiki/Dot_product
+  - title: Wikipedia — Vector projection
+    url: https://en.wikipedia.org/wiki/Vector_projection
+  - title: Khan Academy — Vectors
+    url: https://www.khanacademy.org/math/precalculus/x9e81a4f98389efdf:vectors
+  - title: 3Blue1Brown — Dot products and duality
+    url: https://www.3blue1brown.com/lessons/dot-products
+---
+
+## Example
+
+$\vec a = (2, -1, 2)$, $\vec b = (1, 1, 4)$, $\vec c = (1, 2, 0)$.
+
+1. $(\vec a, \vec b) = 2\cdot1 + (-1)\cdot1 + 2\cdot4 = 9$.
+2. $|\vec a| = \sqrt{4 + 1 + 4} = 3$, $\;|\vec b| = \sqrt{1 + 1 + 16} = \sqrt{18} = 3\sqrt2$.
+3. Angle: $\cos\varphi = \dfrac{(\vec a, \vec b)}{|\vec a|\,|\vec b|} = \dfrac{9}{3\cdot3\sqrt2} = \dfrac{1}{\sqrt2}$, so $\varphi = 45^\circ$.
+4. Projection of $\vec b$ onto the direction of $\vec a$: $\operatorname{proj}_{\vec a}\vec b = \dfrac{(\vec a, \vec b)}{|\vec a|} = \dfrac93 = 3$.
+5. $(\vec a, \vec c) = 2 - 2 + 0 = 0$, so $\vec a \perp \vec c$.
+
+## Definition and properties
+
+The **dot product** $(\vec a, \vec b) = |\vec a|\,|\vec b|\cos\varphi$, where $\varphi$ is the angle between the vectors, $0 \le \varphi \le \pi$. Also written $\vec a\cdot\vec b$. The result is a number, not a vector.
+
+| Property | Formula |
+|---|---|
+| commutative | $(\vec a, \vec b) = (\vec b, \vec a)$ |
+| linear | $(\lambda\vec a + \mu\vec b, \vec c) = \lambda(\vec a, \vec c) + \mu(\vec b, \vec c)$ |
+| scalar square | $(\vec a, \vec a) = \lvert\vec a\rvert^2$ |
+| via projection | $(\vec a, \vec b) = \lvert\vec a\rvert\operatorname{proj}_{\vec a}\vec b$ |
+| orthonormal basis | $(\vec a, \vec b) = a_x b_x + a_y b_y + a_z b_z$ |
+| basis vectors | $(\vec i, \vec i) = 1$, $\;(\vec i, \vec j) = 0$ |
+
+The sign tells the kind of angle:
+
+| $(\vec a, \vec b)$ | Angle $\varphi$ |
+|---|---|
+| $\gt 0$ | acute |
+| $= 0$ | right: the vectors are **orthogonal** |
+| $\lt 0$ | obtuse |
+
+**Uses:** work of a force $W = (\vec F, \vec s)$; checking perpendicularity; angles between lines and planes.
+
+## Try it
+
+Edit the formula for the cosine of the angle and copy it as LaTeX or for Word (MathML).
+
+<Tool id="formula" latex="\cos\varphi=\frac{(\vec a,\vec b)}{|\vec a|\,|\vec b|}=\frac{a_xb_x+a_yb_y+a_zb_z}{\sqrt{a_x^2+a_y^2+a_z^2}\,\sqrt{b_x^2+b_y^2+b_z^2}}" />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Writing the dot product as a vector $(2, -1, 8)$: the result is one number, $9$.
+- Forgetting to divide by the product of lengths when finding the angle.
+- Confusing the scalar projection $\operatorname{proj}_{\vec a}\vec b$ with the vector projection $\operatorname{proj}_{\vec a}\vec b\cdot\vec a^{\,0}$.
+- Reading $(\vec a, \vec b) = 0$ as "one vector is zero": usually they are just perpendicular.
+- Using the coordinate formula in a non-orthonormal basis, where it is wrong.
+
+</div>

@@ -1,0 +1,63 @@
+---
+title: Linear systems — Cramer's rule and the matrix method
+idea: If the determinant of a square system is nonzero, the system has exactly one solution, and each unknown is a ratio of two determinants.
+order: 5
+lecture: '"Systems of linear algebraic equations", lecture 5'
+sources:
+  - title: Wikipedia — Cramer's rule
+    url: https://en.wikipedia.org/wiki/Cramer%27s_rule
+  - title: Wikipedia — System of linear equations
+    url: https://en.wikipedia.org/wiki/System_of_linear_equations
+  - title: Paul's Online Math Notes — Systems of equations
+    url: https://tutorial.math.lamar.edu/Classes/Alg/SystemsIntro.aspx
+  - title: MIT OCW 18.06 — Linear Algebra
+    url: https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/
+---
+
+## Example
+
+$$\begin{cases} x + 2y - z = 2 \\ 2x - y + z = 3 \\ 3x + y + 2z = 11 \end{cases}$$
+
+1. The main determinant of the coefficients:
+
+$$\Delta = \begin{vmatrix} 1 & 2 & -1 \\ 2 & -1 & 1 \\ 3 & 1 & 2 \end{vmatrix} = 1\cdot(-3) - 2\cdot1 + (-1)\cdot5 = -10 \ne 0.$$
+
+2. $\Delta_x$, $\Delta_y$, $\Delta_z$: replace the matching column with the column of constants $(2, 3, 11)^T$:
+
+$$\Delta_x = \begin{vmatrix} 2 & 2 & -1 \\ 3 & -1 & 1 \\ 11 & 1 & 2 \end{vmatrix} = -10,\quad \Delta_y = \begin{vmatrix} 1 & 2 & -1 \\ 2 & 3 & 1 \\ 3 & 11 & 2 \end{vmatrix} = -20,\quad \Delta_z = \begin{vmatrix} 1 & 2 & 2 \\ 2 & -1 & 3 \\ 3 & 1 & 11 \end{vmatrix} = -30.$$
+
+3. $x = \dfrac{\Delta_x}{\Delta} = 1$, $y = \dfrac{\Delta_y}{\Delta} = 2$, $z = \dfrac{\Delta_z}{\Delta} = 3$.
+4. Check in the third equation: $3 + 2 + 6 = 11$.
+
+## Rules
+
+A **system of linear equations** in matrix form is $AX = B$: $A$ is the coefficient matrix, $X$ the column of unknowns, $B$ the column of constants.
+
+| Method | Condition | Formula |
+|---|---|---|
+| Cramer's rule | $A$ square, $\Delta = \det A \ne 0$ | $x_j = \Delta_j / \Delta$ |
+| matrix method | the same | $X = A^{-1}B$ |
+
+- $\Delta_j$ is the determinant with column $j$ of $A$ replaced by $B$.
+- If $\Delta \ne 0$, the solution is **unique**.
+- If $\Delta = 0$, Cramer's rule does not apply: the system is either **inconsistent** (no solutions) or has infinitely many. Use Gaussian elimination then.
+- The matrix method is the same idea written with the inverse: $X = A^{-1}B$, because $A^{-1}AX = X$.
+- A **homogeneous** system $AX = O$ with $\Delta \ne 0$ has only the zero solution.
+
+## Try it
+
+The calculator computes all four determinants step by step. Change $11$ to another number and see how $\Delta_x$, $\Delta_y$, $\Delta_z$ change while $\Delta$ does not.
+
+<Tool id="matrix" op="cramer" a="1 2 -1; 2 -1 1; 3 1 2" b="2; 3; 11" />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Replacing a row instead of a column with the constants.
+- Dividing $\Delta$ by $\Delta_x$ instead of $\Delta_x$ by $\Delta$.
+- Concluding "no solutions" from $\Delta = 0$: there may be infinitely many.
+- Dropping an unknown with a zero coefficient: its place in the matrix must hold $0$.
+- Using the rule when the number of equations differs from the number of unknowns.
+
+</div>

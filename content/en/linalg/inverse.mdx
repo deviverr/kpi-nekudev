@@ -1,0 +1,71 @@
+---
+title: Inverse matrix and matrix equations
+idea: An inverse exists only for a square matrix with a nonzero determinant, and it lets you "divide" by a matrix when solving AX = B and XA = B.
+order: 4
+lecture: '"Inverse matrix, solving matrix equations", lecture 2'
+sources:
+  - title: Wikipedia — Invertible matrix
+    url: https://en.wikipedia.org/wiki/Invertible_matrix
+  - title: Wikipedia — Adjugate matrix
+    url: https://en.wikipedia.org/wiki/Adjugate_matrix
+  - title: Wikipedia — Gaussian elimination
+    url: https://en.wikipedia.org/wiki/Gaussian_elimination
+  - title: Khan Academy — Inverse matrices
+    url: https://www.khanacademy.org/math/precalculus/x9e81a4f98389efdf:matrices
+---
+
+## Example
+
+Solve $AX = B$ and $XA = B$ for $A = \begin{pmatrix} 2 & 1 \\ 5 & 3 \end{pmatrix}$, $B = \begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix}$.
+
+1. $\det A = 2\cdot3 - 1\cdot5 = 1 \ne 0$, so $A^{-1}$ exists.
+2. Cofactors: $A_{11} = 3$, $A_{12} = -5$, $A_{21} = -1$, $A_{22} = 2$.
+3. Transpose the matrix of cofactors and divide by $\det A$:
+
+$$A^{-1} = \frac{1}{1}\begin{pmatrix} 3 & -1 \\ -5 & 2 \end{pmatrix}.$$
+
+4. Check: $AA^{-1} = \begin{pmatrix} 6-5 & -2+2 \\ 15-15 & -5+6 \end{pmatrix} = E$.
+5. $AX = B \Rightarrow X = A^{-1}B = \begin{pmatrix} 3 & -1 \\ -5 & 2 \end{pmatrix}\begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix} = \begin{pmatrix} 0 & 2 \\ 1 & -2 \end{pmatrix}$.
+6. $XA = B \Rightarrow X = BA^{-1} = \begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix}\begin{pmatrix} 3 & -1 \\ -5 & 2 \end{pmatrix} = \begin{pmatrix} -7 & 3 \\ -11 & 5 \end{pmatrix}$.
+
+## Rules
+
+- The **inverse** $A^{-1}$ satisfies $AA^{-1} = A^{-1}A = E$. It is unique.
+- It exists only for a **non-singular** matrix: square, with $\det A \ne 0$.
+- **Cofactor formula:**
+
+$$A^{-1} = \frac{1}{\det A}\begin{pmatrix} A_{11} & A_{21} & \dots & A_{n1} \\ A_{12} & A_{22} & \dots & A_{n2} \\ \dots & \dots & \dots & \dots \\ A_{1n} & A_{2n} & \dots & A_{nn} \end{pmatrix}$$
+
+The cofactors of row $i$ go into column $i$: this is the **adjugate** matrix.
+
+- **Gauss–Jordan**: $(A \mid E) \sim (E \mid A^{-1})$ by row operations.
+
+| Property | Formula |
+|---|---|
+| inverse of a product | $(AB)^{-1} = B^{-1}A^{-1}$ |
+| inverse of the transpose | $(A^T)^{-1} = (A^{-1})^T$ |
+| determinant | $\det A^{-1} = 1/\det A$ |
+
+| Equation | Solution |
+|---|---|
+| $AX = B$ | $X = A^{-1}B$ (multiply on the left) |
+| $XA = B$ | $X = BA^{-1}$ (multiply on the right) |
+| $AXC = B$ | $X = A^{-1}BC^{-1}$ |
+
+## Try it
+
+The calculator builds $A^{-1}$ of a $3\times3$ matrix from cofactors ($\det A = 4$). Switch the method to Gauss–Jordan and compare.
+
+<Tool id="matrix" op="inv" method="adj" a="1 2 0; 0 1 1; 1 0 2" />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Not transposing the cofactor matrix: $A_{12}$ belongs in row 2, column 1.
+- Writing $X = BA^{-1}$ for $AX = B$: multiplication is not commutative, the side matters.
+- Looking for $A^{-1}$ when $\det A = 0$: there is none.
+- Forgetting to divide by $\det A$ when it is not $1$.
+- Skipping the check $AA^{-1} = E$, which catches most sign errors.
+
+</div>

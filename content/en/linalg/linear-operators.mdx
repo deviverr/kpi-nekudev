@@ -1,0 +1,65 @@
+---
+title: Linear operators, eigenvalues and eigenvectors
+idea: In a basis a linear operator is a matrix, and an eigenvector is a nonzero vector the operator only stretches by a factor λ; the numbers λ are the roots of the characteristic equation det(A − λE) = 0.
+order: 16
+sources:
+  - title: Wikipedia — Eigenvalues and eigenvectors
+    url: https://en.wikipedia.org/wiki/Eigenvalues_and_eigenvectors
+  - title: Wikipedia — Linear map
+    url: https://en.wikipedia.org/wiki/Linear_map
+  - title: Wikipedia — Characteristic polynomial
+    url: https://en.wikipedia.org/wiki/Characteristic_polynomial
+  - title: 3Blue1Brown — Eigenvectors and eigenvalues
+    url: https://www.3blue1brown.com/lessons/eigenvalues
+---
+
+## Example
+
+The operator $\mathcal{A}x = (4x_1 + x_2,\; 2x_1 + 3x_2)$ on $\mathbb{R}^2$.
+
+1. **Matrix of the operator**: its columns are the images of the basis vectors. $\mathcal{A}e_1 = (4, 2)$, $\mathcal{A}e_2 = (1, 3)$, so $A = \begin{pmatrix} 4 & 1 \\ 2 & 3 \end{pmatrix}$.
+2. **Characteristic equation**:
+
+$$\det(A - \lambda E) = \begin{vmatrix} 4 - \lambda & 1 \\ 2 & 3 - \lambda \end{vmatrix} = (4 - \lambda)(3 - \lambda) - 2 = \lambda^2 - 7\lambda + 10 = 0.$$
+
+3. **Eigenvalues** $\lambda_1 = 2$, $\lambda_2 = 5$. Check: $\lambda_1 + \lambda_2 = 7 = 4 + 3$ (the trace), $\lambda_1\lambda_2 = 10 = \det A$.
+4. $\lambda_1 = 2$: $(A - 2E)X = O$, i.e. $\begin{pmatrix} 2 & 1 \\ 2 & 1 \end{pmatrix}\begin{pmatrix} x_1 \\ x_2 \end{pmatrix} = 0 \Rightarrow 2x_1 + x_2 = 0$. **Eigenvector** $v_1 = c\,(1, -2)$, $c \ne 0$.
+5. $\lambda_2 = 5$: $\begin{pmatrix} -1 & 1 \\ 2 & -2 \end{pmatrix}X = O \Rightarrow x_1 = x_2$, $\;v_2 = c\,(1, 1)$.
+6. Check: $A(1, -2)^T = (2, -4)^T = 2\,(1, -2)^T$, $\;A(1, 1)^T = (5, 5)^T = 5\,(1, 1)^T$.
+
+## Definitions
+
+- A **linear operator** $\mathcal{A}: V \to V$ satisfies $\mathcal{A}(x + y) = \mathcal{A}x + \mathcal{A}y$ and $\mathcal{A}(\lambda x) = \lambda\mathcal{A}x$. One counterexample is enough to prove non-linearity.
+- The **matrix of the operator** in a basis $e_1, \dots, e_n$: column $j$ holds the coordinates of $\mathcal{A}e_j$. Then the image has coordinates $Y = AX$.
+- The operator is **non-singular** (invertible) if $\det A \ne 0$; its inverse has the matrix $A^{-1}$.
+- An **eigenvector**: $x \ne \theta$ with $\mathcal{A}x = \lambda x$. The number $\lambda$ is an **eigenvalue**.
+- The **characteristic equation** $\det(A - \lambda E) = 0$: its roots are the eigenvalues.
+
+| Step | Action |
+|---|---|
+| 1 | write $A - \lambda E$ (subtract $\lambda$ on the diagonal only) |
+| 2 | solve $\det(A - \lambda E) = 0$ |
+| 3 | for each $\lambda_i$ solve the homogeneous system $(A - \lambda_i E)X = O$ |
+| 4 | write the general solution without the zero vector |
+
+- The sum of the eigenvalues equals the **trace** (the sum of the diagonal entries); the product equals $\det A$.
+- Eigenvectors of different eigenvalues are linearly independent; if there are $n$ of them, they form a basis in which the operator's matrix is diagonal: $\operatorname{diag}(2, 5)$.
+- A symmetric matrix has only real eigenvalues, and its eigenvectors for different eigenvalues are orthogonal.
+
+## Try it
+
+The calculator computes $\det(A - \lambda E)$ at $\lambda = 2$: the matrix $A - 2E$ gives $0$, so $2$ is an eigenvalue. Try $\lambda = 3$ (the matrix $1\;1;\;2\;0$) and you get $-2 \ne 0$.
+
+<Tool id="matrix" op="det" a="2 1; 2 1" />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Subtracting $\lambda$ from every entry instead of the diagonal ones only.
+- Writing the images of basis vectors into rows instead of columns.
+- Counting the zero vector as an eigenvector: by definition $x \ne \theta$.
+- Getting only the zero solution of $(A - \lambda E)X = O$: that signals a wrong $\lambda$, because $\det(A - \lambda E) = 0$ guarantees nonzero solutions.
+- Forgetting that an eigenvector is defined up to a factor: $(1, -2)$ and $(-3, 6)$ are the same direction.
+
+</div>

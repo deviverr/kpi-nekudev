@@ -1,0 +1,67 @@
+---
+title: Matrices and matrix operations
+idea: A matrix is a rectangular table of numbers; matrices are added and scaled entry by entry, and two matrices are multiplied "row by column".
+order: 1
+lecture: '"Matrices, types of matrices, matrix operations", lecture 1'
+sources:
+  - title: Wikipedia — Matrix (mathematics)
+    url: https://en.wikipedia.org/wiki/Matrix_(mathematics)
+  - title: Wikipedia — Matrix multiplication
+    url: https://en.wikipedia.org/wiki/Matrix_multiplication
+  - title: Khan Academy — Matrices
+    url: https://www.khanacademy.org/math/precalculus/x9e81a4f98389efdf:matrices
+  - title: 3Blue1Brown — Essence of linear algebra
+    url: https://www.3blue1brown.com/topics/linear-algebra
+---
+
+## Example
+
+$$A = \begin{pmatrix} 2 & -1 & 0 \\ 1 & 3 & 2 \end{pmatrix}_{2\times 3},\qquad B = \begin{pmatrix} 1 & 2 \\ 0 & -1 \\ 3 & 1 \end{pmatrix}_{3\times 2}$$
+
+$$AB = \begin{pmatrix} 2\cdot1 + (-1)\cdot0 + 0\cdot3 & 2\cdot2 + (-1)(-1) + 0\cdot1 \\ 1\cdot1 + 3\cdot0 + 2\cdot3 & 1\cdot2 + 3\cdot(-1) + 2\cdot1 \end{pmatrix} = \begin{pmatrix} 2 & 5 \\ 7 & 1 \end{pmatrix}$$
+
+- The product exists because $A$ has as many columns (three) as $B$ has rows (three).
+- Entry $c_{ij}$ of the product is the sum of products of row $i$ of $A$ with column $j$ of $B$.
+- Size of the result: $(2\times3)\cdot(3\times2) = 2\times2$.
+- In the other order $BA$ is $3\times3$: $BA = \begin{pmatrix} 4 & 5 & 4 \\ -1 & -3 & -2 \\ 7 & 0 & 2 \end{pmatrix} \ne AB$.
+- The transpose swaps rows and columns: $A^T = \begin{pmatrix} 2 & 1 \\ -1 & 3 \\ 0 & 2 \end{pmatrix}$.
+
+## Kinds of matrices and operations
+
+An $m\times n$ **matrix** has $m$ rows and $n$ columns; $a_{ij}$ is the entry in row $i$, column $j$.
+
+| Kind | Property |
+|---|---|
+| square of order $n$ | $m = n$ |
+| diagonal | zeros off the main diagonal |
+| identity $E$ | diagonal with ones on the diagonal |
+| zero $O$ | all entries are zero |
+| triangular | zeros below (or above) the main diagonal |
+| symmetric | $A^T = A$ |
+
+| Operation | Condition | Rule |
+|---|---|---|
+| $A + B$ | same size | $(a_{ij} + b_{ij})$ |
+| $\lambda A$ | any matrix | $(\lambda a_{ij})$, e.g. $3A = \begin{pmatrix} 6 & -3 & 0 \\ 3 & 9 & 6 \end{pmatrix}$ |
+| $AB$ | columns of $A$ = rows of $B$ | $c_{ij} = \sum_k a_{ik} b_{kj}$ |
+| $A^T$ | any matrix | $(A^T)_{ij} = a_{ji}$ |
+
+Properties: $(AB)C = A(BC)$, $A(B + C) = AB + AC$, $AE = EA = A$, $(AB)^T = B^T A^T$. In general $AB \ne BA$.
+
+## Try it
+
+The calculator multiplies $A$ by $B$ and explains every entry. Swap the matrices and compare the sizes.
+
+<Tool id="matrix" op="mul" a="2 -1 0; 1 3 2" b="1 2; 0 -1; 3 1" />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Multiplying entry by entry as in addition: the product is "row by column".
+- Not checking sizes: $(2\times3)\cdot(2\times3)$ is undefined.
+- Assuming $AB = BA$: matrix multiplication is not commutative.
+- Writing $(AB)^T = A^T B^T$: the order reverses, $(AB)^T = B^T A^T$.
+- Mixing up $a_{ij}$ and $a_{ji}$: the first index is the row, the second the column.
+
+</div>

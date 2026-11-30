@@ -1,0 +1,68 @@
+---
+title: Gaussian elimination and the Rouché–Capelli theorem
+idea: Gaussian elimination reduces the augmented matrix to echelon form, and comparing the ranks of the coefficient and augmented matrices tells whether the system has solutions and how many.
+order: 6
+lecture: '"Systems of linear algebraic equations", lecture 5'
+sources:
+  - title: Wikipedia — Gaussian elimination
+    url: https://en.wikipedia.org/wiki/Gaussian_elimination
+  - title: Wikipedia — Rouché–Capelli theorem
+    url: https://en.wikipedia.org/wiki/Rouch%C3%A9%E2%80%93Capelli_theorem
+  - title: Wikipedia — System of linear equations
+    url: https://en.wikipedia.org/wiki/System_of_linear_equations
+  - title: MIT OCW 18.06 — Linear Algebra
+    url: https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/
+---
+
+## Example
+
+$$\begin{cases} x_1 + x_2 - x_3 = 1 \\ 2x_1 + 3x_2 + x_3 = 5 \\ 3x_1 + 4x_2 = 6 \end{cases}$$
+
+**Forward elimination** on the augmented matrix $(A \mid B)$:
+
+$$\left(\begin{array}{ccc|c} 1 & 1 & -1 & 1 \\ 2 & 3 & 1 & 5 \\ 3 & 4 & 0 & 6 \end{array}\right) \sim \left(\begin{array}{ccc|c} 1 & 1 & -1 & 1 \\ 0 & 1 & 3 & 3 \\ 0 & 1 & 3 & 3 \end{array}\right) \sim \left(\begin{array}{ccc|c} 1 & 1 & -1 & 1 \\ 0 & 1 & 3 & 3 \\ 0 & 0 & 0 & 0 \end{array}\right)$$
+
+- $R_2 - 2R_1$, $R_3 - 3R_1$, then $R_3 - R_2$.
+- $\operatorname{rank} A = \operatorname{rank}(A \mid B) = 2 \lt 3$: the system is consistent with infinitely many solutions.
+- The basic unknowns are $x_1, x_2$ (they sit on the "steps"); the free one is $x_3 = c$.
+
+**Back substitution:**
+
+- from row 2, $x_2 = 3 - 3c$;
+- from row 1, $x_1 = 1 - x_2 + x_3 = 1 - 3 + 3c + c = -2 + 4c$.
+
+**General solution:** $(x_1, x_2, x_3) = (-2 + 4c,\; 3 - 3c,\; c)$, $c \in \mathbb{R}$. With $c = 1$ we get the particular solution $(2, 0, 1)$.
+
+If the third equation had $7$ instead of $6$, the last row would become $(0\;0\;0 \mid 1)$, i.e. $0 = 1$: $\operatorname{rank}(A \mid B) = 3 \ne 2$, the system is inconsistent.
+
+## The Rouché–Capelli theorem
+
+(In Ukrainian courses: the Kronecker–Capelli theorem.) A system $AX = B$ with $n$ unknowns:
+
+| Ranks | Conclusion |
+|---|---|
+| $\operatorname{rank} A \ne \operatorname{rank}(A \mid B)$ | **inconsistent**, no solutions |
+| $\operatorname{rank} A = \operatorname{rank}(A \mid B) = n$ | **determined**: one solution |
+| $\operatorname{rank} A = \operatorname{rank}(A \mid B) = r \lt n$ | **underdetermined**: infinitely many, $n - r$ free unknowns |
+
+- A **consistent** system has at least one solution.
+- The **general solution** expresses the basic unknowns through the free ones; a **particular** solution is one choice of the free unknowns.
+- A homogeneous system $AX = O$ is always consistent: it has the zero solution.
+
+## Try it
+
+The calculator does forward elimination and back substitution and names the free unknowns. Change the last number $6$ to $7$ to see an inconsistent system.
+
+<Tool id="matrix" op="gauss" a="1 1 -1; 2 3 1; 3 4 0" b="1; 5; 6" />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Reducing only $A$ and forgetting the column of constants.
+- Treating a row $(0\;0\;0 \mid 0)$ as a sign of inconsistency: it just disappears; inconsistency is $(0\;0\;0 \mid c)$ with $c \ne 0$.
+- Writing one particular solution instead of the general one.
+- Choosing a "step" unknown as free: the free unknowns are the non-basic ones.
+- Swapping columns and losing track of which unknown each one is.
+
+</div>

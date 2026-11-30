@@ -146,12 +146,12 @@
     {#if dres && M}
       {#each dres.results as r, k}
         {#if dres.results.length > 1}<h4>{T.order_n(k + 1)}</h4>{/if}
-        <div class="eq">{@html tex(`${M.diff.primeTex(k + 1)} = \\left(${k === 0 ? dres.fTex : M.ast.toTex(dres.results[k - 1]!.result)}\\right)'`)}</div>
+        <div class="eq" tabindex="0" role="region" aria-label="formula">{@html tex(`${M.diff.primeTex(k + 1)} = \\left(${k === 0 ? dres.fTex : M.ast.toTex(dres.results[k - 1]!.result)}\\right)'`)}</div>
         <ol class="steps">
           {#each r.steps as s}
             <li>
               <p class="rule">{s.rules.map((x) => M!.diff.RULES[x][lang]).join(' + ')}{#if s.formula}<span class="fm">{@html tex(s.formula, false)}</span>{/if}</p>
-              <div class="eq">{@html tex(s.tex)}</div>
+              <div class="eq" tabindex="0" role="region" aria-label="formula">{@html tex(s.tex)}</div>
             </li>
           {/each}
         </ol>
@@ -164,7 +164,7 @@
         {#each lres.steps as s}
           <li>
             {#if s.text}<p class="rule">{s.text}</p>{/if}
-            {#if s.tex}<div class="eq">{@html tex(s.tex)}</div>{/if}
+            {#if s.tex}<div class="eq" tabindex="0" role="region" aria-label="formula">{@html tex(s.tex)}</div>{/if}
           </li>
         {/each}
       </ol>

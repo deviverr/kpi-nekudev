@@ -18,7 +18,7 @@ export default defineConfig({
   markdown: {
     remarkPlugins: [remarkMath, stripMarkers],
     rehypePlugins: [rehypeKatex],
-    shikiConfig: { themes: { light: 'github-light', dark: 'github-dark' }, defaultColor: false },
+    shikiConfig: { themes: { light: 'github-light-high-contrast', dark: 'github-dark-high-contrast' }, defaultColor: false },
   },
   integrations: [
     mdx(),

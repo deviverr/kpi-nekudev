@@ -28,7 +28,7 @@
   --accent-fg: #ffffff;
   --ok: #1d7a3a;
   --bad: #b3261e;
-  --code-bg: #f3f1ec;
+  --code-bg: #f9f8f5;
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }

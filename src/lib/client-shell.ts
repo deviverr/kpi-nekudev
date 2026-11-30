@@ -107,6 +107,11 @@ if (article && end && 'IntersectionObserver' in window) {
   }
 }
 
+// Wide formulas scroll horizontally: make them keyboard-focusable.
+document.querySelectorAll<HTMLElement>('.katex-display, .tool table, main table').forEach((el) => {
+  if (el.scrollWidth > el.clientWidth + 1) { el.tabIndex = 0; el.setAttribute('role', 'region'); el.setAttribute('aria-label', document.documentElement.lang === 'uk' ? 'Прокручувана область' : 'Scrollable area'); }
+});
+
 // Ticks on topic lists
 const p = load();
 document.querySelectorAll<HTMLElement>('[data-topic-link]').forEach((el) => {

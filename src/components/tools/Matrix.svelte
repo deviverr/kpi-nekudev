@@ -253,7 +253,7 @@
   <div class="res" aria-live="polite">
     {#if err}<p class="bad">{err}</p>{/if}
     {#each rendered as s}
-      {#if s.html}<div class="eq">{@html s.html}</div>{:else}<p class="txt">{s.text}</p>{/if}
+      {#if s.html}<div class="eq" tabindex="0" role="region" aria-label="formula">{@html s.html}</div>{:else}<p class="txt">{s.text}</p>{/if}
     {/each}
   </div>
 </div>
@@ -280,7 +280,7 @@
   .status { font-size: 0.85rem; }
   .res { margin-top: 0.6rem; }
   .eq { overflow-x: auto; overflow-y: hidden; }
-  .eq :global(.katex-display) { margin: 0.35rem 0; text-align: left; }
+  .eq :global(.katex-display) { margin: 0.35rem 0; text-align: left; overflow: visible; }
   .eq :global(.katex-display > .katex) { text-align: left; }
   .txt { margin: 0.7rem 0 0.2rem; }
 </style>

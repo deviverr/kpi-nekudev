@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.astro/
+.turbo/
+.env*
+!.env.example
+.agent/
+*.aseprite~
+*.ase~
+coverage/
+playwright-report/
+test-results/
+*.db
+*.db-wal
+*.db-shm
+.DS_Store

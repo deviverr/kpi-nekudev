@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import { subjectById, type Lang } from '../data/subjects';
+import { toolById } from '../data/tools';
+import { t, href } from '../i18n/ui';
+import { topicsOf, parts, topicKey } from '../lib/topics';
+interface Props { lang: Lang; subject: string }
+const { lang, subject } = Astro.props;
+const s = subjectById(subject)!;
+const list = await topicsOf(lang, subject);
+---
+<Base lang={lang} title={s.name[lang]}>
+  <h1>{s.name[lang]}</h1>
+  <ul class="chips" aria-label={t(lang, 'nav.tools')}>
+    {s.tools.map((id) => { const tool = toolById(id)!; return <li><a href={href(lang, `/tools/${id}/`)}>{tool.name[lang]}</a></li>; })}
+  </ul>
+  <ol class="list">
+    {list.map((tp, i) => { const { slug } = parts(tp); return (
+      <li><a href={href(lang, `/${subject}/${slug}/`)} data-topic-link={topicKey(subject, slug)}><span class="n">{i + 1}</span><span>{tp.data.title}</span></a></li>
+    ); })}
+  </ol>
+</Base>

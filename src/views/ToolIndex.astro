@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import { SUBJECTS, type Lang } from '../data/subjects';
+import { toolById } from '../data/tools';
+import { t, href } from '../i18n/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const seen = new Set<string>();
+const groups = SUBJECTS.map((s) => ({ s, tools: s.tools.filter((id) => !seen.has(id) && (seen.add(id), true)).map((id) => toolById(id)!) })).filter((g) => g.tools.length);
+---
+<Base lang={lang} title={t(lang, 'nav.tools')}>
+  <h1>{t(lang, 'nav.tools')}</h1>
+  {groups.map(({ s, tools }) => (
+    <section>
+      <h2>{s.short[lang]}</h2>
+      <ul class="list">
+        {tools.map((tl) => <li><a href={href(lang, `/tools/${tl.id}/`)}><span><strong>{tl.name[lang]}</strong><span class="d">{tl.desc[lang]}</span></span></a></li>)}
+      </ul>
+    </section>
+  ))}
+</Base>
+<style>.d { display: block; color: var(--muted); font-size: 0.9rem; }</style>

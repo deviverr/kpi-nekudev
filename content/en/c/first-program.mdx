@@ -1,0 +1,56 @@
+---
+title: First program
+idea: A C program is text that a compiler translates into machine code; execution always starts in the main function.
+order: 1
+lecture: '"First steps with C", lecture 1'
+sources:
+  - title: cppreference — Main function
+    url: https://en.cppreference.com/w/c/language/main_function
+  - title: cppreference — printf
+    url: https://en.cppreference.com/w/c/io/fprintf
+  - title: C17 standard draft (N2176), §5.1.2.2
+    url: https://web.archive.org/web/20181230041359if_/http://www.open-std.org/jtc1/sc22/wg14/www/abs/n2176.pdf
+---
+
+## Example
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    printf("Hello, world!\n");
+    return 0;
+}
+```
+
+- `#include <stdio.h>` brings in the declarations of input/output functions such as `printf`.
+- `int main(void)` is the function **signature**: result type `int`, name `main`, no parameters (`void`).
+- `{ … }` is the function **body**: statements that run one after another.
+- `printf("…\n")` prints text; `\n` starts a new line.
+- `return 0;` ends `main` and tells the system "all good".
+
+## How the language is built
+
+| Level | What it defines | Example |
+|---|---|---|
+| Vocabulary (lexicon) | Which "words" exist | `int`, `main`, `0`, `;` |
+| Syntax | How to write it correctly | `return 0;` yes, `return 0` no |
+| Semantics | What it means | `return 0;` = successful exit |
+
+A **keyword** is a reserved word (`int`, `return`, `if`…); you cannot name a variable with it.
+An **identifier** is a name you choose: letters, digits, `_`, but it cannot start with a digit.
+
+| Allowed | Not allowed |
+|---|---|
+| `age`, `student_count`, `_value`, `sum2` | `2age`, `student-count`, `int`, `return` |
+
+## Common mistakes
+
+<div class="mistake">
+
+- Missing `;` → `error: expected ';'`. The compiler points at the line **after** the mistake, so look one line up.
+- `Printf` instead of `printf`: C is case-sensitive.
+- No `#include <stdio.h>` → warning `implicit declaration of function 'printf'`.
+- Text in single quotes `'Hello'`: single quotes are for one character only, like `'A'`.
+
+</div>

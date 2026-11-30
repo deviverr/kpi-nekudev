@@ -1,0 +1,7 @@
+---
+import Tool from '../../../views/Tool.astro';
+import { TOOLS } from '../../../data/tools';
+export function getStaticPaths() { return TOOLS.map((t) => ({ params: { tool: t.id } })); }
+const { tool } = Astro.params;
+---
+<Tool lang="en" id={tool!} />

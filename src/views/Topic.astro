@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import { subjectById, type Lang } from '../data/subjects';
+import { t, href } from '../i18n/ui';
+import { topicsOf, parts, topicKey, type Topic } from '../lib/topics';
+import { render } from 'astro:content';
+interface Props { lang: Lang; entry: Topic }
+const { lang, entry } = Astro.props;
+const { subject, slug } = parts(entry);
+const s = subjectById(subject)!;
+const list = await topicsOf(lang, subject);
+const i = list.findIndex((x) => x.id === entry.id);
+const prev = list[i - 1], next = list[i + 1];
+const { Content } = await render(entry);
+const d = entry.data;
+---
+<Base lang={lang} title={d.title} description={d.idea}>
+  <article data-topic={topicKey(subject, slug)}>
+    <p class="crumb"><a href={href(lang, `/${subject}/`)}>{s.short[lang]}</a> · {i + 1}/{list.length}</p>
+    <h1>{d.title}{d.term && lang === 'uk' && <span class="term"> ({d.term})</span>}</h1>
+    <p class="idea">{d.idea}</p>
+    <Content />
+    <section id="sources" class="sources">
+      <h2>{t(lang, 'topic.sources')}</h2>
+      <ul>
+        {d.lecture && <li>{t(lang, 'topic.basedOn')} {s.course[lang]}: {d.lecture}</li>}
+        {d.sources.map((src) => <li><a href={src.url} rel="noopener">{src.title}</a></li>)}
+      </ul>
+    </section>
+  </article>
+  <nav class="pager" aria-label={t(lang, 'topic.topics')}>
+    {prev ? <a href={href(lang, `/${subject}/${parts(prev).slug}/`)} rel="prev">← {prev.data.title}</a> : <span />}
+    {next ? <a href={href(lang, `/${subject}/${parts(next).slug}/`)} rel="next">{next.data.title} →</a> : <span />}
+  </nav>
+</Base>
+<style>
+  .crumb { margin: 0.8rem 0 0; font-size: 0.85rem; color: var(--muted); }
+  .crumb a { color: var(--muted); }
+  .term { color: var(--muted); font-weight: 400; font-size: 0.8em; }
+</style>

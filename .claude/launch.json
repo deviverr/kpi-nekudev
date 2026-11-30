@@ -1,0 +1,7 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "kpi-dev", "runtimeExecutable": "pnpm", "runtimeArgs": ["astro", "dev", "--port", "4321"], "port": 4321 },
+    { "name": "kpi-preview", "runtimeExecutable": "pnpm", "runtimeArgs": ["astro", "preview", "--port", "4322"], "port": 4322 }
+  ]
+}

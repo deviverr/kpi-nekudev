@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import type { Lang } from '../data/subjects';
+import { t } from '../i18n/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+---
+<Base lang={lang} title={t(lang, 'acct.privacy')}>
+  <h1>{t(lang, 'acct.privacy')}</h1>
+  {lang === 'uk' ? (
+    <Fragment>
+      <p>Сайт працює без входу: прогрес (прочитані теми, розв’язані вправи, збережений код і формули) зберігається лише у вашому браузері (localStorage).</p>
+      <p>Якщо ви входите через Google, GitHub або Telegram, сервер зберігає тільки: ідентифікатор у сервісі, відображуване ім’я, адресу аватарки та ваш прогрес. Email ми не запитуємо й не зберігаємо. Даних інших користувачів ніхто не бачить.</p>
+      <p>Cookie: одна сесійна cookie (HttpOnly, Secure) лише після входу. Без реклами, аналітики й трекерів.</p>
+      <p>У профілі можна завантажити всі свої дані (JSON) і видалити акаунт разом з усіма даними на сервері.</p>
+      <p>Код виконується у вашому браузері; на сервер він не надсилається, якщо ви не ввійшли (тоді — лише для синхронізації).</p>
+    </Fragment>
+  ) : (
+    <Fragment>
+      <p>The site works without signing in: progress (read topics, solved exercises, saved code and formulas) is kept only in your browser (localStorage).</p>
+      <p>If you sign in with Google, GitHub or Telegram, the server stores only: your id at that service, display name, avatar URL and your progress. We do not request or store email. Nobody can see other users' data.</p>
+      <p>Cookies: one session cookie (HttpOnly, Secure), only after sign-in. No ads, analytics or trackers.</p>
+      <p>In your profile you can download all your data (JSON) and delete the account with all server data.</p>
+      <p>Code runs in your browser; it is not sent to the server unless you are signed in (then only for sync).</p>
+    </Fragment>
+  )}
+</Base>

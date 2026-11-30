@@ -1,0 +1,77 @@
+---
+import '../styles/global.css';
+import 'katex/dist/katex.min.css';
+import Header from '../components/Header.astro';
+import Cat from '../components/Cat.svelte';
+import { t, switchHref } from '../i18n/ui';
+import type { Lang } from '../data/subjects';
+
+interface Props {
+  lang: Lang;
+  title?: string;
+  description?: string;
+  wide?: boolean;
+  noindex?: boolean;
+}
+const { lang, title, description, wide = false, noindex = false } = Astro.props;
+const fullTitle = title ? `${title} · ${t(lang, 'site.name')}` : t(lang, 'site.name');
+const desc = description ?? t(lang, 'site.desc');
+const path = Astro.url.pathname;
+const other = switchHref(lang, path);
+const site = Astro.site!.origin;
+const ukPath = lang === 'uk' ? path : other;
+const enPath = lang === 'en' ? path : other;
+---
+<!doctype html>
+<html lang={lang === 'uk' ? 'uk' : 'en'} data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={desc} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={site + path} />
+    <link rel="alternate" hreflang="uk" href={site + ukPath} />
+    <link rel="alternate" hreflang="en" href={site + enPath} />
+    <link rel="alternate" hreflang="x-default" href={site + ukPath} />
+    <meta name="theme-color" content="#121316" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:image" content={site + '/og.png'} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content={lang === 'uk' ? 'uk_UA' : 'en_US'} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      (function () {
+        try {
+          var s = localStorage.getItem('theme');
+          if (s === 'light') document.documentElement.dataset.theme = 'light';
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">{t(lang, 'nav.skip')}</a>
+    <Header lang={lang} other={other} />
+    <main id="main" class:list={{ wide }} data-pagefind-body>
+      <slot />
+    </main>
+    <footer class="foot">
+      <span>{t(lang, 'footer.license')}</span>
+      <a href={lang === 'uk' ? '/privacy/' : '/en/privacy/'}>{t(lang, 'acct.privacy')}</a>
+      <a href="https://github.com/deviverr/kpi-nekudev" rel="noopener">{t(lang, 'footer.source')}</a>
+    </footer>
+    <Cat client:idle lang={lang} />
+    <script>
+      import '../lib/client-shell';
+    </script>
+  </body>
+</html>
+<style>
+  .foot { max-width: var(--w); margin: 0 auto; padding: 1.5rem 1.1rem 6rem; font-size: 0.85rem; color: var(--muted); display: flex; gap: 1rem; flex-wrap: wrap; border-top: 1px solid var(--line); }
+  .foot a { color: var(--muted); }
+</style>

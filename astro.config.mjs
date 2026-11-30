@@ -1,0 +1,31 @@
+import { defineConfig } from 'astro/config';
+import mdx from '@astrojs/mdx';
+import svelte from '@astrojs/svelte';
+import sitemap from '@astrojs/sitemap';
+import remarkMath from 'remark-math';
+import rehypeKatex from 'rehype-katex';
+
+export default defineConfig({
+  site: 'https://kpi.nekudev.com',
+  trailingSlash: 'always',
+  build: { format: 'directory', inlineStylesheets: 'auto' },
+  i18n: {
+    locales: ['uk', 'en'],
+    defaultLocale: 'uk',
+    routing: { prefixDefaultLocale: false },
+  },
+  markdown: {
+    remarkPlugins: [remarkMath],
+    rehypePlugins: [rehypeKatex],
+    shikiConfig: { themes: { light: 'github-light', dark: 'github-dark' }, defaultColor: false },
+  },
+  integrations: [
+    mdx(),
+    svelte(),
+    sitemap({ i18n: { defaultLocale: 'uk', locales: { uk: 'uk-UA', en: 'en' } } }),
+  ],
+  vite: {
+    optimizeDeps: { exclude: ['@yowasp/clang'] },
+    worker: { format: 'es' },
+  },
+});

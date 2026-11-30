@@ -1,0 +1,47 @@
+---
+import { t, href } from '../i18n/ui';
+import type { Lang } from '../data/subjects';
+interface Props { lang: Lang; other: string }
+const { lang, other } = Astro.props;
+---
+<header class="top">
+  <a class="brand" href={href(lang, '/')} aria-label={t(lang, 'nav.home')}>
+    <img src="/icon.svg" alt="" width="24" height="24" />
+    <span>{t(lang, 'site.name')}</span>
+  </a>
+  <nav class="right" aria-label="site">
+    <button type="button" class="ghost" id="search-open" aria-haspopup="dialog" aria-keyshortcuts="/ Control+K Meta+K">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg>
+      <span class="hint">{t(lang, 'nav.search')}</span><kbd>/</kbd>
+    </button>
+    <a class="ghost btn" href={href(lang, '/account/')} aria-label={t(lang, 'nav.account')} title={t(lang, 'nav.account')}>
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+    </a>
+    <a class="ghost btn" href={other} hreflang={lang === 'uk' ? 'en' : 'uk'} lang={lang === 'uk' ? 'en' : 'uk'} aria-label={t(lang, 'nav.lang')} data-lang-switch>{t(lang, 'nav.langCode')}</a>
+    <button type="button" class="ghost" id="theme-toggle" aria-label={t(lang, 'nav.theme')} title={t(lang, 'nav.theme')}>
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+    </button>
+  </nav>
+</header>
+<dialog id="search" aria-label={t(lang, 'nav.search')} data-lang={lang} data-empty={t(lang, 'nav.noResults')}>
+  <form method="dialog" class="sbox" role="search">
+    <input id="search-input" type="search" autocomplete="off" placeholder={t(lang, 'nav.searchHint')} aria-label={t(lang, 'nav.searchHint')} />
+  </form>
+  <ul id="search-results" class="list" aria-live="polite"></ul>
+</dialog>
+<style>
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; max-width: 72rem; margin: 0 auto; padding: 0.5rem 0.8rem; }
+  .brand { display: flex; align-items: center; gap: 0.5rem; color: var(--fg); text-decoration: none; font-weight: 600; font-size: 0.95rem; }
+  .brand img { image-rendering: pixelated; }
+  .right { display: flex; gap: 0.25rem; align-items: center; }
+  .ghost { background: transparent; border-color: transparent; color: var(--muted); padding: 0.35rem 0.5rem; font-size: 0.85rem; font-weight: 600; }
+  .ghost:hover { color: var(--fg); border-color: var(--line); }
+  kbd { font: 0.75rem var(--mono); border: 1px solid var(--line); border-radius: 4px; padding: 0 0.3rem; }
+  @media (max-width: 520px) { .hint, kbd { display: none; } .brand span { font-size: 0.85rem; } }
+  dialog { width: min(40rem, 94vw); max-height: 80vh; margin: 8vh auto auto; padding: 0.6rem; background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 10px; }
+  dialog::backdrop { background: rgb(0 0 0 / 0.55); }
+  .sbox input { width: 100%; font-size: 1.05rem; padding: 0.6rem 0.7rem; }
+  #search-results { overflow-y: auto; max-height: 62vh; }
+  #search-results :global(mark) { background: none; color: var(--accent); font-weight: 600; }
+  #search-results :global(.ex) { display: block; color: var(--muted); font-size: 0.88rem; }
+</style>

@@ -1,0 +1,75 @@
+export type Lang = 'uk' | 'en';
+export const LANGS: Lang[] = ['uk', 'en'];
+
+export interface Subject {
+  id: string;
+  name: Record<Lang, string>;
+  short: Record<Lang, string>;
+  /** Course whose lectures the explanations are based on (attribution). */
+  course: Record<Lang, string>;
+  tools: string[];
+}
+
+export const SUBJECTS: Subject[] = [
+  {
+    id: 'c',
+    name: { uk: 'Основи програмування (C)', en: 'Programming Fundamentals (C)' },
+    short: { uk: 'Програмування', en: 'Programming' },
+    course: {
+      uk: 'курс «Основи програмування. Частина 1. Базові конструкції», КПІ ім. Ігоря Сікорського',
+      en: 'course "Programming Fundamentals. Part 1. Basic Constructs", Igor Sikorsky KPI',
+    },
+    tools: ['c-runner', 'flowchart', 'memory'],
+  },
+  {
+    id: 'asd',
+    name: { uk: 'Алгоритми і структури даних', en: 'Algorithms and Data Structures' },
+    short: { uk: 'АСД', en: 'Algorithms' },
+    course: { uk: 'курс «Алгоритми і структури даних», КПІ ім. Ігоря Сікорського', en: 'course "Algorithms and Data Structures", Igor Sikorsky KPI' },
+    tools: ['sort-vis', 'structures-vis', 'c-runner'],
+  },
+  {
+    id: 'linalg',
+    name: { uk: 'Лінійна алгебра та аналітична геометрія', en: 'Linear Algebra and Analytic Geometry' },
+    short: { uk: 'Лінійна алгебра', en: 'Linear algebra' },
+    course: { uk: 'курс «Лінійна алгебра та аналітична геометрія», КПІ ім. Ігоря Сікорського', en: 'course "Linear Algebra and Analytic Geometry", Igor Sikorsky KPI' },
+    tools: ['matrix', 'formula'],
+  },
+  {
+    id: 'calculus',
+    name: { uk: 'Математичний аналіз', en: 'Calculus' },
+    short: { uk: 'Матаналіз', en: 'Calculus' },
+    course: { uk: 'курс «Математичний аналіз», КПІ ім. Ігоря Сікорського', en: 'course "Calculus", Igor Sikorsky KPI' },
+    tools: ['plot', 'derivative', 'formula'],
+  },
+  {
+    id: 'kdm',
+    name: { uk: 'Комп’ютерна дискретна математика', en: 'Discrete Mathematics' },
+    short: { uk: 'КДМ', en: 'Discrete math' },
+    course: { uk: 'курс «Комп’ютерна дискретна математика», КПІ ім. Ігоря Сікорського', en: 'course "Computer Discrete Mathematics", Igor Sikorsky KPI' },
+    tools: ['truth-table', 'karnaugh', 'venn', 'graph'],
+  },
+  {
+    id: 'ukr',
+    name: { uk: 'Українська мова за професійним спрямуванням', en: 'Professional Ukrainian' },
+    short: { uk: 'Українська мова', en: 'Ukrainian' },
+    course: { uk: 'курс «Українська мова за професійним спрямуванням», КПІ ім. Ігоря Сікорського', en: 'course "Professional Ukrainian", Igor Sikorsky KPI' },
+    tools: ['drill', 'templates', 'spell'],
+  },
+  {
+    id: 'ons',
+    name: { uk: 'Основи наукових студій', en: 'Foundations of Academic Study' },
+    short: { uk: 'ОНС', en: 'Academic study' },
+    course: { uk: 'курс ОНС, КПІ ім. Ігоря Сікорського', en: 'ONS course, Igor Sikorsky KPI' },
+    tools: ['cards'],
+  },
+  {
+    id: 'zszh',
+    name: { uk: 'Основи здорового способу життя', en: 'Healthy Lifestyle Basics' },
+    short: { uk: 'ЗСЖ', en: 'Healthy lifestyle' },
+    course: { uk: 'курс «Основи здорового способу життя», КПІ ім. Ігоря Сікорського', en: 'course "Healthy Lifestyle Basics", Igor Sikorsky KPI' },
+    tools: ['cards'],
+  },
+];
+
+export const subjectById = (id: string) => SUBJECTS.find((s) => s.id === id);

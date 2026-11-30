@@ -1,0 +1,7 @@
+---
+import Subject from '../../views/Subject.astro';
+import { SUBJECTS } from '../../data/subjects';
+export function getStaticPaths() { return SUBJECTS.map((s) => ({ params: { subject: s.id } })); }
+const { subject } = Astro.params;
+---
+<Subject lang="uk" subject={subject!} />

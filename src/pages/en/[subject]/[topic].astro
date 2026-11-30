@@ -1,0 +1,10 @@
+---
+import Topic from '../../../views/Topic.astro';
+import { topicsOf, parts } from '../../../lib/topics';
+export async function getStaticPaths() {
+  const list = await topicsOf('en');
+  return list.map((entry) => { const p = parts(entry); return { params: { subject: p.subject, topic: p.slug }, props: { entry } }; });
+}
+const { entry } = Astro.props;
+---
+<Topic lang="en" entry={entry} />

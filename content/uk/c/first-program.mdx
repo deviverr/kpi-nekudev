@@ -1,0 +1,57 @@
+---
+title: Перша програма
+idea: Програма мовою C — це текст, який компілятор перекладає в машинний код; виконання завжди починається з функції main.
+order: 1
+term: first program
+lecture: «Перші кроки з C», лекція 1
+sources:
+  - title: cppreference — Main function
+    url: https://en.cppreference.com/w/c/language/main_function
+  - title: cppreference — printf
+    url: https://en.cppreference.com/w/c/io/fprintf
+  - title: Чернетка стандарту C17 (N2176), §5.1.2.2
+    url: https://web.archive.org/web/20181230041359if_/http://www.open-std.org/jtc1/sc22/wg14/www/abs/n2176.pdf
+---
+
+## Приклад
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    printf("Hello, world!\n");
+    return 0;
+}
+```
+
+- `#include <stdio.h>` — підключає оголошення функцій вводу-виводу (input/output), зокрема `printf`.
+- `int main(void)` — **сигнатура** (signature) функції: тип результату `int`, назва `main`, параметрів немає (`void`).
+- `{ … }` — **тіло** функції: інструкції, що виконуються по черзі.
+- `printf("…\n")` — друкує текст; `\n` — перехід на новий рядок.
+- `return 0;` — завершує `main` і повідомляє системі: «усе гаразд».
+
+## Як мова влаштована
+
+| Рівень | Що визначає | Приклад |
+|---|---|---|
+| Словник (лексика) | Які «слова» є в мові | `int`, `main`, `0`, `;` |
+| Синтаксис | Як правильно записати | `return 0;` — так, `return 0` — ні |
+| Семантика | Що це означає | `return 0;` — успішне завершення |
+
+**Ключове слово** (keyword) — зарезервоване слово мови (`int`, `return`, `if`…); ним не можна назвати змінну.
+**Ідентифікатор** (identifier) — ім’я, яке дає програміст: літери, цифри, `_`, але не з цифри на початку.
+
+| Можна | Не можна |
+|---|---|
+| `age`, `student_count`, `_value`, `sum2` | `2age`, `student-count`, `int`, `return` |
+
+## Типові помилки
+
+<div class="mistake">
+
+- Пропущена `;` → `error: expected ';'`. Компілятор показує рядок **після** місця помилки — дивіться на рядок вище.
+- `Printf` замість `printf`: C розрізняє великі й малі літери.
+- Немає `#include <stdio.h>` → попередження `implicit declaration of function 'printf'`.
+- Текст у одинарних лапках `'Hello'` — одинарні лапки лише для одного символу: `'A'`.
+
+</div>

@@ -1,0 +1,6 @@
+---
+import type { Lang } from '../data/subjects';
+interface Props { id: string; lang: Lang; props?: Record<string, unknown> }
+const { id, lang, props = {} } = Astro.props;
+---
+<div class="tool" data-tool={id}><p class="muted">…</p></div>

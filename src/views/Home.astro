@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import { SUBJECTS, type Lang } from '../data/subjects';
+import { t, href } from '../i18n/ui';
+import { topicsOf } from '../lib/topics';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const counts = await Promise.all(SUBJECTS.map(async (s) => (await topicsOf(lang, s.id)).length));
+---
+<Base lang={lang}>
+  <h1 class="sr-only">{t(lang, 'site.name')}</h1>
+  <ul class="list home">
+    {SUBJECTS.map((s, i) => (
+      <li><a href={href(lang, `/${s.id}/`)}><span>{s.name[lang]}</span><span class="sub">{counts[i]}</span></a></li>
+    ))}
+    <li><a href={href(lang, '/docs/')}><span>{t(lang, 'nav.docs')}</span><span class="sub">↗</span></a></li>
+    <li><a href={href(lang, '/tools/')}><span>{t(lang, 'nav.tools')}</span><span class="sub">↗</span></a></li>
+  </ul>
+</Base>
+<style>.home { margin-top: 1.5rem; } .home a { font-size: 1.1rem; padding: 0.85rem 0.2rem; }</style>

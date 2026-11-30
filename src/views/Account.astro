@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import type { Lang } from '../data/subjects';
+import { t } from '../i18n/ui';
+import AccountPanel from '../components/AccountPanel.svelte';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+---
+<Base lang={lang} title={t(lang, 'acct.title')} noindex>
+  <h1>{t(lang, 'acct.title')}</h1>
+  <AccountPanel client:load lang={lang} />
+</Base>

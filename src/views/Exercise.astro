@@ -22,7 +22,7 @@ const samples = ex.tests.slice(0, ex.sample);
     <thead><tr><th>{t(lang, 'runner.input')}</th><th>{t(lang, 'runner.expected')}</th></tr></thead>
     <tbody>{samples.map((tc) => <tr><td><pre>{tc.in || ' '}</pre></td><td><pre>{tc.out}</pre></td></tr>)}</tbody>
   </table>
-  <p class="muted small">{lang === 'uk' ? `Ще ${ex.tests.length - ex.sample} прихованих тестів.` : `${ex.tests.length - ex.sample} more hidden tests.`}</p>
+  {ex.tests.length > ex.sample && <p class="muted small">{lang === 'uk' ? `Ще ${ex.tests.length - ex.sample} прихованих тестів.` : `${ex.tests.length - ex.sample} more hidden tests.`}</p>}
   <CodeRunner client:load lang={lang} id={`ex:${ex.id}`} code={ex.starter} tests={ex.tests} hint={ex.hint[lang]} solution={ex.solution} />
   {next && <nav class="pager"><span /><a href={href(lang, `/exercises/${next.id}/`)}>{next.title[lang]} →</a></nav>}
 </Base>

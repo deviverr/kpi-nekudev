@@ -2,9 +2,41 @@
 import type { Lang } from '../data/subjects';
 import CodeRunner from './tools/CodeRunner.svelte';
 import ExerciseList from './tools/ExerciseList.svelte';
+import Flowchart from './tools/Flowchart.svelte';
+import MemoryVis from './tools/MemoryVis.svelte';
+import SortVis from './tools/SortVis.svelte';
+import StructVis from './tools/StructVis.svelte';
+import TruthTable from './tools/TruthTable.svelte';
+import Matrix from './tools/Matrix.svelte';
+import Formula from './tools/Formula.svelte';
+import Plot from './tools/Plot.svelte';
+import Derivative from './tools/Derivative.svelte';
+import Karnaugh from './tools/Karnaugh.svelte';
+import Venn from './tools/Venn.svelte';
+import Graph from './tools/Graph.svelte';
+import Drill from './tools/Drill.svelte';
+import Templates from './tools/Templates.svelte';
+import Spell from './tools/Spell.svelte';
+import Cards from './tools/Cards.svelte';
 interface Props { id: string; lang: Lang; props?: Record<string, unknown> }
 const { id, lang, props = {} } = Astro.props;
 const playground = '#include <stdio.h>\n\nint main(void) {\n    int n;\n    if (scanf("%d", &n) != 1) n = 5;\n    for (int i = 1; i <= n; i++)\n        printf("%d^2 = %d\\n", i, i * i);\n    return 0;\n}\n';
 ---
 {id === 'c-runner' && <CodeRunner client:load lang={lang} id="playground" code={playground} stdin="5" {...props} />}
 {id === 'exercises' && <ExerciseList client:load lang={lang} {...props} />}
+{id === 'flowchart' && <Flowchart client:visible lang={lang} {...props} />}
+{id === 'memory' && <MemoryVis client:visible lang={lang} {...props} />}
+{id === 'sort-vis' && <SortVis client:visible lang={lang} {...props} />}
+{id === 'structures-vis' && <StructVis client:visible lang={lang} {...props} />}
+{id === 'truth-table' && <TruthTable client:visible lang={lang} {...props} />}
+{id === 'matrix' && <Matrix client:visible lang={lang} {...props} />}
+{id === 'formula' && <Formula client:visible lang={lang} {...props} />}
+{id === 'plot' && <Plot client:visible lang={lang} {...props} />}
+{id === 'derivative' && <Derivative client:visible lang={lang} {...props} />}
+{id === 'karnaugh' && <Karnaugh client:visible lang={lang} {...props} />}
+{id === 'venn' && <Venn client:visible lang={lang} {...props} />}
+{id === 'graph' && <Graph client:visible lang={lang} {...props} />}
+{id === 'drill' && <Drill client:visible lang={lang} {...props} />}
+{id === 'templates' && <Templates client:visible lang={lang} {...props} />}
+{id === 'spell' && <Spell client:visible lang={lang} {...props} />}
+{id === 'cards' && <Cards client:visible lang={lang} {...props} />}

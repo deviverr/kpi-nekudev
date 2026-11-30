@@ -7,7 +7,7 @@ import rehypeKatex from 'rehype-katex';
 
 export default defineConfig({
   site: 'https://kpi.nekudev.com',
-  trailingSlash: 'always',
+  trailingSlash: 'ignore',
   build: { format: 'directory', inlineStylesheets: 'auto' },
   i18n: {
     locales: ['uk', 'en'],
@@ -27,5 +27,7 @@ export default defineConfig({
   vite: {
     optimizeDeps: { exclude: ['@yowasp/clang'] },
     worker: { format: 'es' },
+    server: { proxy: { '/api': 'http://127.0.0.1:8799' } },
+    preview: { proxy: { '/api': 'http://127.0.0.1:8799' } },
   },
 });

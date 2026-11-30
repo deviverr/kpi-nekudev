@@ -117,3 +117,6 @@ document.querySelectorAll<HTMLElement>('[data-topic-link]').forEach((el) => {
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 }
+
+// Account sync (no-op when not signed in)
+import('./sync').then((m) => m.watch());

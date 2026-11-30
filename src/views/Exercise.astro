@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import CodeRunner from '../components/tools/CodeRunner.svelte';
+import { exerciseById, EXERCISES } from '../data/exercises';
+import { subjectById, type Lang } from '../data/subjects';
+import { t, href } from '../i18n/ui';
+import { inline } from '../lib/inline';
+interface Props { lang: Lang; id: string }
+const { lang, id } = Astro.props;
+const ex = exerciseById(id)!;
+const s = subjectById(ex.subject)!;
+const list = EXERCISES;
+const i = list.indexOf(ex);
+const next = list[i + 1];
+const samples = ex.tests.slice(0, ex.sample);
+---
+<Base lang={lang} title={ex.title[lang]} description={ex.task[lang]}>
+  <p class="crumb"><a href={href(lang, '/tools/exercises/')}>{t(lang, 'nav.tools')}</a> · <a href={href(lang, `/${ex.subject}/${ex.topic}/`)}>{s.short[lang]}</a></p>
+  <h1>{ex.title[lang]}</h1>
+  <p set:html={inline(ex.task[lang])} />
+  <table class="samples">
+    <thead><tr><th>{t(lang, 'runner.input')}</th><th>{t(lang, 'runner.expected')}</th></tr></thead>
+    <tbody>{samples.map((tc) => <tr><td><pre>{tc.in || ' '}</pre></td><td><pre>{tc.out}</pre></td></tr>)}</tbody>
+  </table>
+  <p class="muted small">{lang === 'uk' ? `Ще ${ex.tests.length - ex.sample} прихованих тестів.` : `${ex.tests.length - ex.sample} more hidden tests.`}</p>
+  <CodeRunner client:load lang={lang} id={`ex:${ex.id}`} code={ex.starter} tests={ex.tests} hint={ex.hint[lang]} solution={ex.solution} />
+  {next && <nav class="pager"><span /><a href={href(lang, `/exercises/${next.id}/`)}>{next.title[lang]} →</a></nav>}
+</Base>
+<style>
+  .crumb { margin: 0.8rem 0 0; font-size: 0.85rem; color: var(--muted); }
+  .crumb a { color: var(--muted); }
+  .samples { display: table; width: 100%; }
+  .samples td { width: 50%; padding: 0; }
+  .samples pre { margin: 0; border: 0; border-radius: 0; }
+  .small { font-size: 0.85rem; }
+</style>

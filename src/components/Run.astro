@@ -1,0 +1,8 @@
+---
+/** MDX: <Run code={`...`} stdin="..." /> — runnable C snippet. Language comes from the URL. */
+import CodeRunner from './tools/CodeRunner.svelte';
+interface Props { code: string; stdin?: string }
+const { code, stdin = '' } = Astro.props;
+const lang = Astro.url.pathname.startsWith('/en/') ? 'en' : 'uk';
+---
+<CodeRunner client:visible lang={lang} code={code.replace(/^\n/, '')} stdin={stdin} compact />

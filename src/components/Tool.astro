@@ -1,0 +1,8 @@
+---
+/** MDX: <Tool id="matrix" /> — embeds a tool inline in a topic. */
+import ToolMount from './ToolMount.astro';
+interface Props { id: string; [k: string]: unknown }
+const { id, ...rest } = Astro.props;
+const lang = Astro.url.pathname.startsWith('/en/') ? 'en' : 'uk';
+---
+<div class="tool"><ToolMount id={id} lang={lang} props={rest} /></div>

@@ -101,3 +101,4 @@ textarea { font-family: var(--mono); font-size: 14px; }
   main { max-width: none; padding: 0; }
   pre { border-color: #ccc; background: #f6f6f6; }
 }
+:root[data-theme='light'] { --hl-kw: #7a3e9d; --hl-type: #1f5fa8; --hl-str: #2f6f1f; --hl-num: #a14b00; --hl-pre: #006b80; --hl-fn: #7a5a00; }

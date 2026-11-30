@@ -1,0 +1,7 @@
+---
+import Exercise from '../../../views/Exercise.astro';
+import { EXERCISES } from '../../../data/exercises';
+export function getStaticPaths() { return EXERCISES.map((e) => ({ params: { id: e.id } })); }
+const { id } = Astro.params;
+---
+<Exercise lang="en" id={id!} />

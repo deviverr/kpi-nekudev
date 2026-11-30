@@ -1,0 +1,14 @@
+---
+/** MDX: <Practice ids={['sum-two']} /> — links to exercises for this topic. */
+import { exerciseById } from '../data/exercises';
+interface Props { ids: string[] }
+const { ids } = Astro.props;
+const lang = Astro.url.pathname.startsWith('/en/') ? 'en' : 'uk';
+const base = lang === 'uk' ? '' : '/en';
+---
+<div class="tool practice">
+  <strong>{lang === 'uk' ? 'Практика' : 'Practice'}</strong>
+  <ul class="list">
+    {ids.map((id) => { const e = exerciseById(id)!; return <li><a href={`${base}/exercises/${e.id}/`} data-ex={`ex:${e.id}`}>{e.title[lang]}</a></li>; })}
+  </ul>
+</div>

@@ -1,6 +1,10 @@
 ---
 import type { Lang } from '../data/subjects';
+import CodeRunner from './tools/CodeRunner.svelte';
+import ExerciseList from './tools/ExerciseList.svelte';
 interface Props { id: string; lang: Lang; props?: Record<string, unknown> }
 const { id, lang, props = {} } = Astro.props;
+const playground = '#include <stdio.h>\n\nint main(void) {\n    int n;\n    if (scanf("%d", &n) != 1) n = 5;\n    for (int i = 1; i <= n; i++)\n        printf("%d^2 = %d\\n", i, i * i);\n    return 0;\n}\n';
 ---
-<div class="tool" data-tool={id}><p class="muted">…</p></div>
+{id === 'c-runner' && <CodeRunner client:load lang={lang} id="playground" code={playground} stdin="5" {...props} />}
+{id === 'exercises' && <ExerciseList client:load lang={lang} {...props} />}

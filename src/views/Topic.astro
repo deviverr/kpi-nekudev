@@ -4,6 +4,7 @@ import { subjectById, type Lang } from '../data/subjects';
 import { t, href } from '../i18n/ui';
 import { topicsOf, parts, topicKey, type Topic } from '../lib/topics';
 import { render } from 'astro:content';
+import { mdxComponents } from '../components/mdx';
 interface Props { lang: Lang; entry: Topic }
 const { lang, entry } = Astro.props;
 const { subject, slug } = parts(entry);
@@ -19,7 +20,7 @@ const d = entry.data;
     <p class="crumb"><a href={href(lang, `/${subject}/`)}>{s.short[lang]}</a> · {i + 1}/{list.length}</p>
     <h1>{d.title}{d.term && lang === 'uk' && <span class="term"> ({d.term})</span>}</h1>
     <p class="idea">{d.idea}</p>
-    <Content />
+    <Content components={mdxComponents} />
     <section id="sources" class="sources">
       <h2>{t(lang, 'topic.sources')}</h2>
       <ul>

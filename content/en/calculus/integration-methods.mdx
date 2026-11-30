@@ -1,0 +1,66 @@
+---
+title: 'Integration methods: substitution and by parts'
+idea: Substitution turns an integral into a table one when it contains a function together with its derivative, and integration by parts moves the derivative from one factor to the other.
+order: 16
+sources:
+  - title: Wikipedia — Integration by parts
+    url: https://en.wikipedia.org/wiki/Integration_by_parts
+  - title: Paul's Online Math Notes — Substitution Rule for Indefinite Integrals
+    url: https://tutorial.math.lamar.edu/Classes/CalcI/SubstitutionRuleIndefinite.aspx
+  - title: Paul's Online Math Notes — Integration by Parts
+    url: https://tutorial.math.lamar.edu/Classes/CalcII/IntegrationByParts.aspx
+  - title: Paul's Online Math Notes — Partial Fractions
+    url: https://tutorial.math.lamar.edu/Classes/CalcII/PartialFractions.aspx
+---
+
+## Example
+
+**Substitution**:
+
+$$\int 2x \cos x^2\,dx = \left[\begin{array}{c} t = x^2 \\ dt = 2x\,dx \end{array}\right] = \int \cos t\,dt = \sin t + C = \sin x^2 + C.$$
+
+- The integrand contains $x^2$ and its differential $2x\,dx$ — a signal to substitute.
+- After integrating, go back to $x$.
+
+**Integration by parts**:
+
+$$\int x e^x\,dx = \left[\begin{array}{ll} u = x, & du = dx \\ dv = e^x dx, & v = e^x \end{array}\right] = x e^x - \int e^x\,dx = (x - 1)e^x + C.$$
+
+- Take as $u$ the factor that simplifies when differentiated ($x$), as $dv$ the one that integrates easily.
+- Check: $\big((x - 1)e^x\big)' = e^x + (x - 1)e^x = x e^x$.
+
+## Formulas and choosing a method
+
+$$\int f(\varphi(x))\,\varphi'(x)\,dx = \int f(t)\,dt\Big|_{t = \varphi(x)}, \qquad \int u\,dv = uv - \int v\,du.$$
+
+| Integrand | Method | Example |
+|---|---|---|
+| $f(\varphi(x))\,\varphi'(x)$ | substitute $t = \varphi(x)$ | $\int \operatorname{tg} x\,dx = \int \frac{\sin x}{\cos x}dx = -\ln\lvert\cos x\rvert + C$ ($t = \cos x$) |
+| $P(x) e^{kx}$, $P(x)\sin kx$, $P(x)\cos kx$ | by parts, $u = P(x)$ | $\int x e^x dx = (x - 1)e^x + C$ |
+| $P(x)\ln x$, $P(x)\operatorname{arctg} x$ | by parts, $u = \ln x$ or $\operatorname{arctg} x$ | $\int \ln x\,dx = x\ln x - x + C$ ($u = \ln x$, $dv = dx$) |
+| rational function $\frac{P(x)}{Q(x)}$ | partial fractions | see below |
+
+**Rational functions in brief.** Factor the denominator and split the fraction into simple ones:
+
+$$\frac{1}{x^2 - 3x + 2} = \frac{1}{(x - 1)(x - 2)} = \frac{A}{x - 1} + \frac{B}{x - 2}.$$
+
+- $1 = A(x - 2) + B(x - 1)$; at $x = 1$: $A = -1$; at $x = 2$: $B = 1$.
+- $\displaystyle\int \frac{dx}{x^2 - 3x + 2} = -\ln|x - 1| + \ln|x - 2| + C = \ln\left|\frac{x - 2}{x - 1}\right| + C$.
+- If the degree of the numerator is not less than that of the denominator, first divide the polynomials.
+
+## Try it
+
+Checking integration by parts: the derivative of $(x - 1)e^x$ must be $x e^x$. Check $x\ln x - x$ and `ln(abs((x-2)/(x-1)))` the same way.
+
+<Tool id="derivative" expr="(x-1) e^x" />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Leaving both $t$ and $x$ in the integral after substituting, or forgetting to return to $x$ in the answer.
+- Choosing $u = e^x$, $dv = x\,dx$ in $\int x e^x\,dx$: the new integral $\int \frac{x^2}{2} e^x dx$ is harder than the original.
+- Losing the minus in the parts formula: $uv - \int v\,du$.
+- Looking for partial fraction coefficients without checking that the fraction is proper.
+
+</div>

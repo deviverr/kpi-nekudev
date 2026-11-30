@@ -1,0 +1,65 @@
+---
+title: Чудові границі й еквівалентні нескінченно малі
+idea: Біля нуля sin α, tg α, ln(1 + α) і eᵅ − 1 поводяться як саме α, тому в добутках і частках їх можна замінити простішими виразами.
+order: 5
+term: remarkable limits and equivalent infinitesimals
+sources:
+  - title: Wikipedia — List of limits
+    url: https://en.wikipedia.org/wiki/List_of_limits
+  - title: Wikipedia — Asymptotic analysis
+    url: https://en.wikipedia.org/wiki/Asymptotic_analysis
+  - title: Paul's Online Math Notes — Proof of Trig Limits
+    url: https://tutorial.math.lamar.edu/Classes/CalcI/ProofTrigDeriv.aspx
+  - title: MIT OCW 18.01SC — Single Variable Calculus
+    url: https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/
+---
+
+## Приклад
+
+$$\lim_{x\to 0} \frac{\sin 3x}{x} = \lim_{x\to 0} \frac{3x}{x} = 3.$$
+
+- При $x \to 0$ маємо $3x \to 0$, тому $\sin 3x \sim 3x$ (наслідок першої чудової границі).
+- Замінюємо множник у частці еквівалентним і скорочуємо $x$.
+
+$$\lim_{x\to 0} \frac{1 - \cos 4x}{x^2} = \lim_{x\to 0} \frac{\frac{(4x)^2}{2}}{x^2} = \lim_{x\to 0} \frac{8x^2}{x^2} = 8.$$
+
+- $1 - \cos \alpha \sim \frac{\alpha^2}{2}$ при $\alpha = 4x \to 0$.
+
+$$\lim_{x\to\infty} \left(1 + \frac{3}{x}\right)^x = \lim_{x\to\infty} \left[\left(1 + \frac{3}{x}\right)^{\frac{x}{3}}\right]^3 = e^3.$$
+
+- Невизначеність $1^\infty$: виділяємо другу чудову границю з $\alpha = \frac{3}{x} \to 0$.
+
+## Дві чудові границі
+
+$$\lim_{x\to 0} \frac{\sin x}{x} = 1 \quad \text{(перша)}, \qquad \lim_{x\to\infty} \left(1 + \frac{1}{x}\right)^x = \lim_{\alpha\to 0} (1 + \alpha)^{\frac{1}{\alpha}} = e \quad \text{(друга)}.$$
+
+**Еквівалентні** (equivalent) нескінченно малі: $\alpha \sim \beta$, якщо $\lim \frac{\alpha}{\beta} = 1$. При $\alpha \to 0$:
+
+| Еквівалентність | Еквівалентність |
+|---|---|
+| $\sin \alpha \sim \alpha$ | $\ln(1 + \alpha) \sim \alpha$ |
+| $\operatorname{tg} \alpha \sim \alpha$ | $e^\alpha - 1 \sim \alpha$ |
+| $\arcsin \alpha \sim \alpha$ | $a^\alpha - 1 \sim \alpha \ln a$ |
+| $\operatorname{arctg} \alpha \sim \alpha$ | $(1 + \alpha)^k - 1 \sim k\alpha$ |
+| $1 - \cos \alpha \sim \frac{\alpha^2}{2}$ | $\log_a(1 + \alpha) \sim \frac{\alpha}{\ln a}$ |
+
+- Замість $\alpha$ може стояти будь-який вираз, що прямує до $0$: $\operatorname{tg} 2x \sim 2x$, $\ln(1 + 3x) \sim 3x$.
+- Приклад: $\lim\limits_{x\to 0} \dfrac{\ln(1 + 3x)}{\sin x} = \lim\limits_{x\to 0} \dfrac{3x}{x} = 3$.
+- Для $1^\infty$ зручна формула: якщо $u \to 1$, $v \to \infty$, то $\lim u^v = e^{\lim v(u - 1)}$.
+
+## Спробуйте
+
+Рушій сам називає, яку еквівалентність застосував. Спробуйте `tg(2x)/x`, `(e^(2x)-1)/tg(x)`, `(1-cos(4x))/x^2`.
+
+<Tool id="derivative" mode="limit" point="0" expr="sin(3x)/x" />
+
+## Типові помилки
+
+<div class="mistake">
+
+- Замінювати еквівалентними доданки в сумі чи різниці: $\dfrac{\operatorname{tg} x - \sin x}{x^3}$ «дорівнює» $\dfrac{x - x}{x^3} = 0$, а насправді границя $\frac{1}{2}$.
+- Застосовувати $\sin \alpha \sim \alpha$, коли $\alpha \not\to 0$: $\lim\limits_{x\to\infty} \frac{\sin x}{x} = 0$, а не $1$.
+- Вважати, що $1^\infty = 1$: $\left(1 + \frac{3}{x}\right)^x \to e^3$.
+- Писати $1 - \cos \alpha \sim \alpha$ замість $\frac{\alpha^2}{2}$.
+
+</div>

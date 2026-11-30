@@ -1,0 +1,71 @@
+---
+title: Похідні вищих порядків і диференціал
+idea: Друга похідна — це похідна від похідної, а диференціал dy = f′(x)dx — головна лінійна частина приросту функції, яка дає швидкі наближені обчислення.
+order: 10
+term: higher-order derivatives and the differential
+sources:
+  - title: Вікіпедія — Диференціал (математика)
+    url: https://uk.wikipedia.org/wiki/Диференціал_(математика)
+  - title: Paul's Online Math Notes — Higher Order Derivatives
+    url: https://tutorial.math.lamar.edu/Classes/CalcI/HigherOrderDerivatives.aspx
+  - title: Paul's Online Math Notes — Differentials
+    url: https://tutorial.math.lamar.edu/Classes/CalcI/Differentials.aspx
+  - title: Wikipedia — Linear approximation
+    url: https://en.wikipedia.org/wiki/Linear_approximation
+---
+
+## Приклад
+
+Знайти $y''$ і $y^{(n)}$ для $y = x e^x$.
+
+- $y' = (x)' e^x + x (e^x)' = e^x + x e^x = (x + 1)e^x$.
+- $y'' = \big((x + 1)e^x\big)' = e^x + (x + 1)e^x = (x + 2)e^x$.
+- Кожне диференціювання додає $1$ до множника: $y^{(n)} = (x + n)e^x$.
+
+Наближено обчислити $\sqrt{4{,}02}$ за допомогою диференціала.
+
+- Беремо $f(x) = \sqrt{x}$, $x_0 = 4$, $\Delta x = 0{,}02$.
+- $f(x_0) = 2$, $f'(x) = \frac{1}{2\sqrt x}$, $f'(4) = \frac14$.
+- $f(x_0 + \Delta x) \approx f(x_0) + f'(x_0)\Delta x = 2 + \frac14 \cdot 0{,}02 = 2{,}005$.
+- Точне значення $\sqrt{4{,}02} = 2{,}004993\ldots$: похибка менша за $0{,}00001$.
+
+## Вищі похідні
+
+$$y'' = (y')', \qquad y''' = (y'')', \qquad y^{(n)} = \left(y^{(n-1)}\right)', \qquad \frac{d^2 y}{dx^2} = \frac{d}{dx}\left(\frac{dy}{dx}\right).$$
+
+| Функція | $y^{(n)}$ |
+|---|---|
+| $e^{kx}$ | $k^n e^{kx}$ |
+| $a^x$ | $a^x \ln^n a$ |
+| $\sin x$ | $\sin\left(x + \frac{n\pi}{2}\right)$ |
+| $\cos x$ | $\cos\left(x + \frac{n\pi}{2}\right)$ |
+| $x^m$, $n \le m$ | $m(m-1)\cdots(m-n+1)\,x^{m-n}$; при $n > m$ (ціле $m$) — $0$ |
+| $\ln x$ | $\frac{(-1)^{n-1}(n-1)!}{x^n}$ |
+
+- Фізичний зміст другої похідної: прискорення $a(t) = s''(t)$.
+- **Формула Лейбніца** для добутку: $(uv)^{(n)} = \sum\limits_{k=0}^{n} C_n^k\, u^{(n-k)} v^{(k)}$.
+
+## Диференціал
+
+- **Диференціал** (differential): $dy = f'(x)\,dx$, де $dx = \Delta x$.
+- Приріст $\Delta y = dy + o(\Delta x)$, тому при малому $\Delta x$: $\Delta y \approx dy$.
+- **Формула наближення**: $f(x_0 + \Delta x) \approx f(x_0) + f'(x_0)\,\Delta x$. Геометрично — значення на дотичній замість значення на графіку.
+- Другий диференціал (для незалежної змінної $x$): $d^2 y = f''(x)\,dx^2$.
+- Приклад: $d(\sin x^2) = 2x\cos x^2\,dx$.
+
+## Спробуйте
+
+Рушій виводить усі похідні до заданого порядку з правилами. Змініть порядок на `3` або вираз на `sin(2x)`.
+
+<Tool id="derivative" expr="x e^x" order={2} />
+
+## Типові помилки
+
+<div class="mistake">
+
+- Підносити похідну до квадрата замість повторного диференціювання: $y'' \ne (y')^2$.
+- Плутати $dx^2 = (dx)^2$ з $d(x^2) = 2x\,dx$.
+- Брати для наближення далеку точку $x_0$: формула точна лише при малому $\Delta x$ — вибирайте $x_0$ з відомим значенням поруч.
+- Забувати, що $\frac{d^2 y}{dx^2}$ — позначення другої похідної, а не частка $d^2y$ на $dx^2$, з якою можна поводитися довільно.
+
+</div>

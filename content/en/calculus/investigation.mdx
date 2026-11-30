@@ -1,0 +1,61 @@
+---
+title: Full investigation of a function
+idea: A full investigation puts everything into one scheme — domain, symmetry, asymptotes, first and second derivatives — and the graph follows without a table of values.
+order: 14
+sources:
+  - title: Wikipedia — Curve sketching
+    url: https://en.wikipedia.org/wiki/Curve_sketching
+  - title: Paul's Online Math Notes — The Shape of a Graph, Part I
+    url: https://tutorial.math.lamar.edu/Classes/CalcI/ShapeofGraphPtI.aspx
+  - title: Paul's Online Math Notes — The Shape of a Graph, Part II
+    url: https://tutorial.math.lamar.edu/Classes/CalcI/ShapeofGraphPtII.aspx
+  - title: Khan Academy — Applying derivatives to analyze functions
+    url: https://www.khanacademy.org/math/calculus-1/cs1-analyzing-functions
+---
+
+## Example
+
+Investigate $y = \dfrac{x^3}{x^2 - 1}$ and sketch its graph.
+
+1. **Domain**: $x^2 - 1 \ne 0$, so $D = (-\infty;\, -1) \cup (-1;\, 1) \cup (1;\, +\infty)$.
+2. **Parity**: $y(-x) = \frac{-x^3}{x^2 - 1} = -y(x)$ — odd, the graph is symmetric about the origin.
+3. **Intercepts**: $y = 0 \iff x = 0$; the only point is $(0;\, 0)$.
+4. **Vertical asymptotes** $x = \pm 1$: $\lim\limits_{x\to 1+0} y = +\infty$, $\lim\limits_{x\to 1-0} y = -\infty$ (symmetric for $x = -1$).
+5. **Oblique asymptote**: $k = \lim\limits_{x\to\infty} \frac{x^2}{x^2 - 1} = 1$, $b = \lim\limits_{x\to\infty} \left(\frac{x^3}{x^2 - 1} - x\right) = \lim\limits_{x\to\infty} \frac{x}{x^2 - 1} = 0$. So $y = x$.
+6. **First derivative**: $y' = \dfrac{3x^2(x^2 - 1) - x^3 \cdot 2x}{(x^2 - 1)^2} = \dfrac{x^2(x^2 - 3)}{(x^2 - 1)^2}$. Critical points: $x = 0$, $x = \pm\sqrt3$.
+7. **Monotonicity and extrema**: $y' > 0$ for $|x| > \sqrt3$ — increasing; $y' < 0$ for $|x| < \sqrt3$, $x \ne 0, \pm 1$ — decreasing. Maximum $y(-\sqrt3) = -\frac{3\sqrt3}{2} \approx -2.60$, minimum $y(\sqrt3) = \frac{3\sqrt3}{2} \approx 2.60$. At $x = 0$ the sign does not change — no extremum.
+8. **Second derivative**: $y'' = \dfrac{2x(x^2 + 3)}{(x^2 - 1)^3}$.
+9. **Concavity**: $y'' < 0$ on $(-\infty;\, -1)$ and $(0;\, 1)$ — concave; $y'' > 0$ on $(-1;\, 0)$ and $(1;\, +\infty)$ — convex. Inflection point $(0;\, 0)$.
+10. **Graph**: three branches; the right one comes down from $+\infty$ near $x = 1$, reaches the minimum $(\sqrt3;\, 2.60)$, then approaches the line $y = x$ from above.
+
+## The scheme
+
+| Step | What to find |
+|---|---|
+| 1 | domain, points of discontinuity |
+| 2 | parity, periodicity |
+| 3 | intercepts with the axes, sign of the function |
+| 4 | vertical, horizontal, oblique asymptotes |
+| 5 | $y'$: intervals of monotonicity, extrema |
+| 6 | $y''$: concavity, inflection points |
+| 7 | summary table and the graph |
+
+- Put the signs of $y'$ and $y''$ into one table with intervals between all special points (discontinuities, zeros of $y'$ and $y''$).
+- Symmetry halves the work: for an odd function it is enough to study $x \ge 0$.
+
+## Try it
+
+Compare your sketch with the plot. Hover over the minimum: $(1.732;\, 2.598)$.
+
+<Tool id="plot" fns={['x^3/(x^2-1)', 'x']} view={[-5, 5, -6, 6]} />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Sketching before finding the asymptotes and drawing branches that cross $x = \pm 1$.
+- Calling $x = 0$ an extremum just because $y'(0) = 0$.
+- Checking the sign of $y'$ only between critical points and skipping the discontinuities $x = \pm 1$, where the sign may also change.
+- Not computing the function values at extrema and inflection points: the graph needs points, not just $x$-coordinates.
+
+</div>

@@ -1,0 +1,59 @@
+---
+title: Правило Лопіталя
+idea: Невизначеність 0/0 або ∞/∞ розкривають, замінивши частку функцій часткою їхніх похідних, а решту невизначеностей спочатку зводять до цих двох.
+order: 11
+term: L'Hôpital's rule
+sources:
+  - title: Вікіпедія — Правило Лопіталя
+    url: https://uk.wikipedia.org/wiki/Правило_Лопіталя
+  - title: Paul's Online Math Notes — L'Hospital's Rule and Indeterminate Forms
+    url: https://tutorial.math.lamar.edu/Classes/CalcI/LHospitalsRule.aspx
+  - title: Wikipedia — L'Hôpital's rule
+    url: https://en.wikipedia.org/wiki/L%27H%C3%B4pital%27s_rule
+  - title: Wikipedia — Indeterminate form
+    url: https://en.wikipedia.org/wiki/Indeterminate_form
+---
+
+## Приклад
+
+Знайти $\lim\limits_{x\to 0} (\cos x)^{\frac{1}{x^2}}$.
+
+- Підстановка: $\cos 0 = 1$, $\frac{1}{x^2} \to \infty$ — невизначеність $1^\infty$.
+- Логарифмуємо: $y = (\cos x)^{1/x^2}$, $\ln y = \dfrac{\ln \cos x}{x^2}$ — тепер $\left[\frac00\right]$.
+- Правило Лопіталя: $\lim\limits_{x\to 0} \dfrac{\ln \cos x}{x^2} = \lim\limits_{x\to 0} \dfrac{\frac{-\sin x}{\cos x}}{2x} = \lim\limits_{x\to 0} \dfrac{-\operatorname{tg} x}{2x} = -\dfrac12$.
+- Повертаємося до $y$: $\lim y = e^{-1/2} = \dfrac{1}{\sqrt e} \approx 0{,}6065$.
+
+## Правило і зведення
+
+Якщо $\lim\limits_{x\to a} \frac{f(x)}{g(x)}$ — невизначеність $\frac00$ або $\frac{\infty}{\infty}$, $f$ і $g$ диференційовні поблизу $a$, $g'(x) \ne 0$ і існує $\lim\limits_{x\to a} \frac{f'(x)}{g'(x)}$, то
+
+$$\lim_{x\to a} \frac{f(x)}{g(x)} = \lim_{x\to a} \frac{f'(x)}{g'(x)}.$$
+
+| Невизначеність | Як звести | Приклад |
+|---|---|---|
+| $\frac00$ | одразу (можна кілька разів) | $\lim\limits_{x\to 0} \frac{x - \sin x}{x^3} = \lim\limits_{x\to 0} \frac{1 - \cos x}{3x^2} = \lim\limits_{x\to 0} \frac{\sin x}{6x} = \frac16$ |
+| $\frac{\infty}{\infty}$ | одразу | $\lim\limits_{x\to +\infty} \frac{\ln x}{x} = \lim\limits_{x\to +\infty} \frac{1/x}{1} = 0$ |
+| $0 \cdot \infty$ | $fg = \frac{f}{1/g}$ | $\lim\limits_{x\to 0+0} x \ln x = \lim\limits_{x\to 0+0} \frac{\ln x}{1/x} = \lim\limits_{x\to 0+0} \frac{1/x}{-1/x^2} = 0$ |
+| $\infty - \infty$ | до спільного знаменника | $\lim\limits_{x\to 0} \left(\frac1x - \frac{1}{e^x - 1}\right) = \lim\limits_{x\to 0} \frac{e^x - 1 - x}{x(e^x - 1)} = \frac12$ |
+| $1^\infty$, $0^0$, $\infty^0$ | $u^v = e^{v \ln u}$, шукаємо $\lim v \ln u$ | $\lim\limits_{x\to 0+0} x^x = e^0 = 1$, $\lim\limits_{x\to +\infty} x^{1/x} = 1$ |
+
+- Похідні чисельника і знаменника беруть **окремо**, а не похідну частки.
+- Після кожного кроку знову підставляємо точку: якщо невизначеність зникла, правило більше не застосовуємо.
+- Для $\infty - \infty$ у прикладі правило застосовано двічі: $\frac{e^x - 1}{e^x - 1 + x e^x} \to \frac00$, далі $\frac{e^x}{2e^x + x e^x} \to \frac12$.
+
+## Спробуйте
+
+Рушій розпізнає вид невизначеності й показує кожне застосування правила. Спробуйте `(x - sin(x))/x^3`, `x ln(x)`, `1/x - 1/(e^x-1)`, `x^x`.
+
+<Tool id="derivative" mode="limit" point="0" expr="(cos(x))^(1/x^2)" />
+
+## Типові помилки
+
+<div class="mistake">
+
+- Диференціювати частку за правилом частки замість того, щоб брати $f'$ і $g'$ окремо.
+- Застосовувати правило, коли невизначеності немає: $\lim\limits_{x\to 0} \frac{\cos x}{x + 1} = 1$, а «за Лопіталем» вийшло б $0$.
+- Забувати повернутися від $\ln y$ до $y$: відповідь у прикладі $e^{-1/2}$, а не $-\frac12$.
+- Робити висновок «границі немає», якщо не існує $\lim \frac{f'}{g'}$: для $\frac{x + \sin x}{x}$ при $x \to \infty$ границя $1$, хоча $\frac{1 + \cos x}{1}$ границі не має.
+
+</div>

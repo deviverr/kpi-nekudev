@@ -1,0 +1,68 @@
+---
+title: Limit of a function
+idea: A limit says what the values of a function approach as x gets close to a; the value at a itself does not matter.
+order: 4
+sources:
+  - title: Wikipedia — Limit of a function
+    url: https://en.wikipedia.org/wiki/Limit_of_a_function
+  - title: Paul's Online Math Notes — The Limit
+    url: https://tutorial.math.lamar.edu/Classes/CalcI/TheLimit.aspx
+  - title: Paul's Online Math Notes — One-Sided Limits
+    url: https://tutorial.math.lamar.edu/Classes/CalcI/OneSidedLimits.aspx
+  - title: Khan Academy — Limits and continuity
+    url: https://www.khanacademy.org/math/calculus-1/cs1-limits-and-continuity
+---
+
+## Example
+
+$$\lim_{x\to 2} \frac{x^2 - 4}{x - 2} = \left[\frac{0}{0}\right] = \lim_{x\to 2} \frac{(x - 2)(x + 2)}{x - 2} = \lim_{x\to 2} (x + 2) = 4.$$
+
+- Substituting $x = 2$ gives $\frac{0}{0}$ — an **indeterminate form**: the answer is not known yet.
+- Factor the numerator: $x^2 - 4 = (x - 2)(x + 2)$.
+- Cancel $x - 2 \ne 0$: as $x \to 2$, the point $x = 2$ itself is not considered.
+- Now substitution gives $4$.
+
+Remove a root by multiplying by the conjugate:
+
+$$\lim_{x\to 0} \frac{\sqrt{x + 4} - 2}{x} = \lim_{x\to 0} \frac{x + 4 - 4}{x\left(\sqrt{x + 4} + 2\right)} = \lim_{x\to 0} \frac{1}{\sqrt{x + 4} + 2} = \frac{1}{4}.$$
+
+At infinity divide by the highest power: $\lim\limits_{x\to\infty} \dfrac{3x^2 - x}{x^2 + 5} = 3$.
+
+## Definition and rules
+
+**Cauchy (ε–δ) definition**:
+
+$$\lim_{x\to a} f(x) = A \iff \forall \varepsilon > 0\ \exists \delta > 0:\ 0 < |x - a| < \delta \Rightarrow |f(x) - A| < \varepsilon.$$
+
+**One-sided limits**: left $\lim\limits_{x\to a-0} f(x)$ and right $\lim\limits_{x\to a+0} f(x)$. The limit exists if and only if both one-sided limits exist and are equal.
+
+- $\lim\limits_{x\to 0-0} \frac{1}{x} = -\infty$, $\lim\limits_{x\to 0+0} \frac{1}{x} = +\infty$.
+- $\frac{|x|}{x}$ as $x \to 0$: $-1$ from the left, $1$ from the right — no limit.
+
+**Limit arithmetic** (if $\lim f = A$, $\lim g = B$ are finite):
+
+| Operation | Limit |
+|---|---|
+| $f \pm g$ | $A \pm B$ |
+| $f \cdot g$ | $A \cdot B$ |
+| $\frac{f}{g}$ | $\frac{A}{B}$ if $B \ne 0$ |
+| $c \cdot f$ | $c \cdot A$ |
+
+**Indeterminate forms**: $\frac{0}{0}$, $\frac{\infty}{\infty}$, $0 \cdot \infty$, $\infty - \infty$, $1^\infty$, $0^0$, $\infty^0$. They are resolved by transformations: factoring, conjugates, dividing by the highest power, remarkable limits, L'Hôpital's rule.
+
+## Try it
+
+The engine shows the steps and a numeric check. Change the point to `1` and the expression to `(x^3-1)/(x^2-1)`.
+
+<Tool id="derivative" mode="limit" point="2" expr="(x^2-4)/(x-2)" />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Writing $\frac{0}{0} = 1$ or $\frac{0}{0} = 0$: it is not a number but a signal to transform the expression.
+- Cancelling $x - 2$ and thinking the function is defined at $2$: the limit exists, the value does not.
+- Using the quotient rule when the limit of the denominator is $0$.
+- Ignoring one-sided limits where the function behaves differently on the left and right ($|x|$, $\frac{1}{x}$, $e^{1/x}$).
+
+</div>

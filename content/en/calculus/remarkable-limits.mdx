@@ -1,0 +1,64 @@
+---
+title: Remarkable limits and equivalent infinitesimals
+idea: Near zero, sin α, tan α, ln(1 + α) and eᵅ − 1 behave like α itself, so in products and quotients they can be replaced with simpler expressions.
+order: 5
+sources:
+  - title: Wikipedia — Asymptotic analysis
+    url: https://en.wikipedia.org/wiki/Asymptotic_analysis
+  - title: Paul's Online Math Notes — Proof of Trig Limits
+    url: https://tutorial.math.lamar.edu/Classes/CalcI/ProofTrigDeriv.aspx
+  - title: Wikipedia — e (mathematical constant)
+    url: https://en.wikipedia.org/wiki/E_(mathematical_constant)
+  - title: MIT OCW 18.01SC — Single Variable Calculus
+    url: https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/
+---
+
+## Example
+
+$$\lim_{x\to 0} \frac{\sin 3x}{x} = \lim_{x\to 0} \frac{3x}{x} = 3.$$
+
+- As $x \to 0$, $3x \to 0$, so $\sin 3x \sim 3x$ (a corollary of the first remarkable limit).
+- Replace the factor in the quotient with its equivalent and cancel $x$.
+
+$$\lim_{x\to 0} \frac{1 - \cos 4x}{x^2} = \lim_{x\to 0} \frac{\frac{(4x)^2}{2}}{x^2} = \lim_{x\to 0} \frac{8x^2}{x^2} = 8.$$
+
+- $1 - \cos \alpha \sim \frac{\alpha^2}{2}$ with $\alpha = 4x \to 0$.
+
+$$\lim_{x\to\infty} \left(1 + \frac{3}{x}\right)^x = \lim_{x\to\infty} \left[\left(1 + \frac{3}{x}\right)^{\frac{x}{3}}\right]^3 = e^3.$$
+
+- The form $1^\infty$: extract the second remarkable limit with $\alpha = \frac{3}{x} \to 0$.
+
+## The two remarkable limits
+
+$$\lim_{x\to 0} \frac{\sin x}{x} = 1 \quad \text{(first)}, \qquad \lim_{x\to\infty} \left(1 + \frac{1}{x}\right)^x = \lim_{\alpha\to 0} (1 + \alpha)^{\frac{1}{\alpha}} = e \quad \text{(second)}.$$
+
+**Equivalent** infinitesimals: $\alpha \sim \beta$ if $\lim \frac{\alpha}{\beta} = 1$. As $\alpha \to 0$:
+
+| Equivalence | Equivalence |
+|---|---|
+| $\sin \alpha \sim \alpha$ | $\ln(1 + \alpha) \sim \alpha$ |
+| $\operatorname{tg} \alpha \sim \alpha$ | $e^\alpha - 1 \sim \alpha$ |
+| $\arcsin \alpha \sim \alpha$ | $a^\alpha - 1 \sim \alpha \ln a$ |
+| $\operatorname{arctg} \alpha \sim \alpha$ | $(1 + \alpha)^k - 1 \sim k\alpha$ |
+| $1 - \cos \alpha \sim \frac{\alpha^2}{2}$ | $\log_a(1 + \alpha) \sim \frac{\alpha}{\ln a}$ |
+
+- $\alpha$ can be any expression tending to $0$: $\operatorname{tg} 2x \sim 2x$, $\ln(1 + 3x) \sim 3x$.
+- Example: $\lim\limits_{x\to 0} \dfrac{\ln(1 + 3x)}{\sin x} = \lim\limits_{x\to 0} \dfrac{3x}{x} = 3$.
+- A handy formula for $1^\infty$: if $u \to 1$, $v \to \infty$, then $\lim u^v = e^{\lim v(u - 1)}$.
+
+## Try it
+
+The engine names the equivalence it used. Try `tg(2x)/x`, `(e^(2x)-1)/tg(x)`, `(1-cos(4x))/x^2`.
+
+<Tool id="derivative" mode="limit" point="0" expr="sin(3x)/x" />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Replacing terms of a sum or difference: $\dfrac{\operatorname{tg} x - \sin x}{x^3}$ would "equal" $\dfrac{x - x}{x^3} = 0$, but the limit is $\frac{1}{2}$.
+- Using $\sin \alpha \sim \alpha$ when $\alpha \not\to 0$: $\lim\limits_{x\to\infty} \frac{\sin x}{x} = 0$, not $1$.
+- Thinking $1^\infty = 1$: $\left(1 + \frac{3}{x}\right)^x \to e^3$.
+- Writing $1 - \cos \alpha \sim \alpha$ instead of $\frac{\alpha^2}{2}$.
+
+</div>

@@ -1,0 +1,72 @@
+---
+title: Sets and number systems
+idea: The real numbers fill the number line with no gaps, and the absolute value of a difference measures distance between points; every definition of a limit rests on this.
+order: 1
+sources:
+  - title: Wikipedia — Real number
+    url: https://en.wikipedia.org/wiki/Real_number
+  - title: Wikipedia — Infimum and supremum
+    url: https://en.wikipedia.org/wiki/Infimum_and_supremum
+  - title: Wikipedia — Interval (mathematics)
+    url: https://en.wikipedia.org/wiki/Interval_(mathematics)
+  - title: MIT OCW 18.01SC — Single Variable Calculus
+    url: https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/
+---
+
+## Example
+
+Solve the inequality $|x - 2| < 3$.
+
+$$|x - 2| < 3 \iff -3 < x - 2 < 3 \iff -1 < x < 5, \qquad x \in (-1;\, 5).$$
+
+- $|x - 2|$ is the distance between $x$ and $2$ on the number line.
+- $|t| < 3$ is the same as the double inequality $-3 < t < 3$.
+- Add $2$ to every part and get the interval $(-1;\, 5)$.
+- This is the **neighbourhood** of $2$ of radius $3$: all points closer to $2$ than $3$.
+
+Second: the set $A = \left\{1 - \frac{1}{n} : n \in \mathbb{N}\right\} = \left\{0, \frac12, \frac23, \frac34, \dots\right\}$.
+
+- The smallest element is $0$, so $\inf A = \min A = 0$.
+- Every element is less than $1$, and for any $\varepsilon > 0$ some element exceeds $1 - \varepsilon$ (take $n > \frac{1}{\varepsilon}$). So $\sup A = 1$, but $1 \notin A$: there is no largest element.
+
+## Number sets and intervals
+
+| Symbol | Name | Examples |
+|---|---|---|
+| $\mathbb{N}$ | natural numbers | $1, 2, 3, \dots$ |
+| $\mathbb{Z}$ | integers | $0, \pm 1, \pm 2, \dots$ |
+| $\mathbb{Q}$ | rational numbers | $\frac{p}{q}$, $p \in \mathbb{Z}$, $q \in \mathbb{N}$: $-\frac{3}{4}$, $0.5$ |
+| $\mathbb{R}$ | real numbers | rational and irrational: $\sqrt{2}$, $\pi$, $e$ |
+
+$\mathbb{N} \subset \mathbb{Z} \subset \mathbb{Q} \subset \mathbb{R}$.
+
+| Notation | Inequality | Name |
+|---|---|---|
+| $[a;\, b]$ | $a \le x \le b$ | closed interval (segment) |
+| $(a;\, b)$ | $a < x < b$ | open interval |
+| $[a;\, b)$, $(a;\, b]$ | one end included | half-open interval |
+| $(a;\, +\infty)$ | $x > a$ | ray |
+
+Ukrainian textbooks separate interval ends with a semicolon, $(a;\, b)$, because the comma is the decimal separator.
+
+- **Absolute value**: $|x| = x$ for $x \ge 0$, $|x| = -x$ for $x < 0$. Triangle inequality: $|a + b| \le |a| + |b|$.
+- **$\varepsilon$-neighbourhood** of $a$: $U_\varepsilon(a) = (a - \varepsilon;\, a + \varepsilon) = \{x : |x - a| < \varepsilon\}$.
+- **Supremum** $\sup A$ — the least number that is not less than any element of $A$; **infimum** $\inf A$ — the greatest number not greater than any element.
+- **Completeness axiom**: every non-empty set of reals bounded above has a $\sup$. In $\mathbb{Q}$ this fails: $\{x \in \mathbb{Q} : x^2 < 2\}$ has no rational supremum.
+
+## Try it
+
+Type the definition of a neighbourhood or your own inequality and copy the LaTeX into a report.
+
+<Tool id="formula" latex="|x-a|<\varepsilon \iff a-\varepsilon<x<a+\varepsilon" />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Assuming $\sup A$ always belongs to $A$: for $A = (0;\, 1)$, $\sup A = 1 \notin A$.
+- Opening $|x - 2| < 3$ as $x - 2 < 3$ only and forgetting $x - 2 > -3$.
+- Putting a square bracket at infinity: $[a;\, +\infty]$ is wrong, $\infty$ is not a number.
+- Confusing $\inf$ with the smallest element: the smallest element may not exist, but the $\inf$ of a set bounded below always does.
+
+</div>

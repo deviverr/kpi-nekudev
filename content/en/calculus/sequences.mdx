@@ -1,0 +1,68 @@
+---
+title: Sequences and their limits
+idea: A number a is the limit of a sequence if for any accuracy ε, from some index on, all terms lie closer to a than ε.
+order: 3
+sources:
+  - title: Wikipedia — Limit of a sequence
+    url: https://en.wikipedia.org/wiki/Limit_of_a_sequence
+  - title: Paul's Online Math Notes — Sequences
+    url: https://tutorial.math.lamar.edu/Classes/CalcII/Sequences.aspx
+  - title: Wikipedia — Monotone convergence theorem
+    url: https://en.wikipedia.org/wiki/Monotone_convergence_theorem
+  - title: Wikipedia — e (mathematical constant)
+    url: https://en.wikipedia.org/wiki/E_(mathematical_constant)
+---
+
+## Example
+
+Find $\lim\limits_{n\to\infty} \dfrac{2n^2 + 1}{n^2 + 3}$ and check it with the definition.
+
+$$\lim_{n\to\infty} \frac{2n^2 + 1}{n^2 + 3} = \lim_{n\to\infty} \frac{2 + \frac{1}{n^2}}{1 + \frac{3}{n^2}} = \frac{2 + 0}{1 + 0} = 2.$$
+
+- Divide the numerator and the denominator by $n^2$, the highest power.
+- $\frac{1}{n^2} \to 0$ and $\frac{3}{n^2} \to 0$, so $\frac{2}{1}$ remains.
+
+Check with the definition: $\left|x_n - 2\right| = \left|\frac{2n^2 + 1 - 2n^2 - 6}{n^2 + 3}\right| = \frac{5}{n^2 + 3}$.
+
+- For $\varepsilon = 0.01$ we need $\frac{5}{n^2 + 3} < 0.01 \iff n^2 > 497$.
+- $22^2 = 484$, $23^2 = 529$, so $N = 22$: for all $n > 22$, $|x_n - 2| < 0.01$.
+- For an arbitrary $\varepsilon$ any $N \ge \sqrt{\frac{5}{\varepsilon}}$ works.
+
+## Definition and properties
+
+A **sequence** is a function of a natural argument: $x_n = f(n)$, $n \in \mathbb{N}$.
+
+**Limit**, the "$\varepsilon$–$N$" definition:
+
+$$\lim_{n\to\infty} x_n = a \iff \forall \varepsilon > 0\ \exists N\ \forall n > N:\ |x_n - a| < \varepsilon.$$
+
+- **Convergent** — has a finite limit; otherwise **divergent**.
+- **Bounded**: $\exists M\ \forall n:\ |x_n| \le M$. A convergent sequence is always bounded; the converse is false: $(-1)^n$ is bounded but diverges.
+- **Weierstrass theorem** (monotone convergence): a monotonic bounded sequence converges.
+- An **infinitesimal** is a sequence with limit $0$: $\frac{1}{n}$, $\frac{(-1)^n}{n^2}$, $q^n$ for $|q| < 1$.
+- The limit of a ratio of polynomials of equal degree is the ratio of the leading coefficients.
+
+**The number $e$**: $x_n = \left(1 + \frac{1}{n}\right)^n$ increases and is bounded, so it converges:
+
+| $n$ | $1$ | $10$ | $100$ | $1000$ |
+|---|---|---|---|---|
+| $x_n$ | $2$ | $2.5937$ | $2.7048$ | $2.7169$ |
+
+$$\lim_{n\to\infty} \left(1 + \frac{1}{n}\right)^n = e \approx 2.71828.$$
+
+## Try it
+
+The engine uses the variable $x$; as $x \to +\infty$ this is the same limit as for $n \to \infty$. Try `(1+1/x)^x` or `(3x^2-x)/(1-x^2)`.
+
+<Tool id="derivative" mode="limit" point="inf" expr="(2x^2+1)/(x^2+3)" />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Thinking $\left(1 + \frac{1}{n}\right)^n \to 1$ because the base tends to $1$: this is the form $1^\infty$, the limit is $e$.
+- Choosing an $N$ that depends on $n$: $N$ may depend only on $\varepsilon$.
+- Dividing only the numerator by the highest power instead of both parts.
+- Concluding convergence from boundedness: $\sin n$ is bounded but has no limit.
+
+</div>

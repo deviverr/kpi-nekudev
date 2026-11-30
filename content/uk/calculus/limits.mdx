@@ -1,0 +1,69 @@
+---
+title: Границя функції
+idea: Границя показує, до чого прямують значення функції, коли x наближається до a, — значення в самій точці a при цьому не важливе.
+order: 4
+term: limit of a function
+sources:
+  - title: Вікіпедія — Границя функції
+    url: https://uk.wikipedia.org/wiki/Границя_функції
+  - title: Paul's Online Math Notes — The Limit
+    url: https://tutorial.math.lamar.edu/Classes/CalcI/TheLimit.aspx
+  - title: Paul's Online Math Notes — One-Sided Limits
+    url: https://tutorial.math.lamar.edu/Classes/CalcI/OneSidedLimits.aspx
+  - title: Khan Academy — Limits and continuity
+    url: https://www.khanacademy.org/math/calculus-1/cs1-limits-and-continuity
+---
+
+## Приклад
+
+$$\lim_{x\to 2} \frac{x^2 - 4}{x - 2} = \left[\frac{0}{0}\right] = \lim_{x\to 2} \frac{(x - 2)(x + 2)}{x - 2} = \lim_{x\to 2} (x + 2) = 4.$$
+
+- Підстановка $x = 2$ дає $\frac{0}{0}$ — **невизначеність** (indeterminate form): відповідь ще невідома.
+- Розкладаємо чисельник: $x^2 - 4 = (x - 2)(x + 2)$.
+- Скорочуємо на $x - 2 \ne 0$: при $x \to 2$ сама точка $x = 2$ не розглядається.
+- Тепер підстановка дає $4$.
+
+Ірраціональність прибираємо множенням на спряжений вираз:
+
+$$\lim_{x\to 0} \frac{\sqrt{x + 4} - 2}{x} = \lim_{x\to 0} \frac{x + 4 - 4}{x\left(\sqrt{x + 4} + 2\right)} = \lim_{x\to 0} \frac{1}{\sqrt{x + 4} + 2} = \frac{1}{4}.$$
+
+На нескінченності ділимо на старший степінь: $\lim\limits_{x\to\infty} \dfrac{3x^2 - x}{x^2 + 5} = 3$.
+
+## Означення і правила
+
+**Границя за Коші** (ε–δ):
+
+$$\lim_{x\to a} f(x) = A \iff \forall \varepsilon > 0\ \exists \delta > 0:\ 0 < |x - a| < \delta \Rightarrow |f(x) - A| < \varepsilon.$$
+
+**Однобічні границі** (one-sided limits): ліва $\lim\limits_{x\to a-0} f(x)$ і права $\lim\limits_{x\to a+0} f(x)$. Границя існує тоді й лише тоді, коли обидві однобічні існують і рівні.
+
+- $\lim\limits_{x\to 0-0} \frac{1}{x} = -\infty$, $\lim\limits_{x\to 0+0} \frac{1}{x} = +\infty$.
+- $\frac{|x|}{x}$ при $x \to 0$: зліва $-1$, справа $1$ — границі не існує.
+
+**Арифметика границь** (якщо $\lim f = A$, $\lim g = B$ скінченні):
+
+| Дія | Границя |
+|---|---|
+| $f \pm g$ | $A \pm B$ |
+| $f \cdot g$ | $A \cdot B$ |
+| $\frac{f}{g}$ | $\frac{A}{B}$, якщо $B \ne 0$ |
+| $c \cdot f$ | $c \cdot A$ |
+
+**Невизначеності**: $\frac{0}{0}$, $\frac{\infty}{\infty}$, $0 \cdot \infty$, $\infty - \infty$, $1^\infty$, $0^0$, $\infty^0$. Їх розкривають перетвореннями: розклад на множники, спряжений вираз, ділення на старший степінь, чудові границі, правило Лопіталя.
+
+## Спробуйте
+
+Рушій показує кроки й числову перевірку. Змініть точку на `1` і вираз на `(x^3-1)/(x^2-1)`.
+
+<Tool id="derivative" mode="limit" point="2" expr="(x^2-4)/(x-2)" />
+
+## Типові помилки
+
+<div class="mistake">
+
+- Писати $\frac{0}{0} = 1$ або $\frac{0}{0} = 0$: це не число, а сигнал перетворити вираз.
+- Скорочувати на $x - 2$ і вважати, що функція визначена в точці $2$: границя існує, а значення — ні.
+- Застосовувати правило частки, коли границя знаменника дорівнює $0$.
+- Забувати однобічні границі там, де функція поводиться по-різному зліва і справа ($|x|$, $\frac{1}{x}$, $e^{1/x}$).
+
+</div>

@@ -1,0 +1,60 @@
+---
+title: Monotonicity and extrema
+idea: The sign of the derivative shows where a function increases and decreases, and extrema are searched for among points where the derivative is zero or does not exist.
+order: 12
+sources:
+  - title: Wikipedia — Maximum and minimum
+    url: https://en.wikipedia.org/wiki/Maximum_and_minimum
+  - title: Paul's Online Math Notes — Minimum and Maximum Values
+    url: https://tutorial.math.lamar.edu/Classes/CalcI/MinMaxValues.aspx
+  - title: Paul's Online Math Notes — Finding Absolute Extrema
+    url: https://tutorial.math.lamar.edu/Classes/CalcI/AbsExtrema.aspx
+  - title: Paul's Online Math Notes — Optimization
+    url: https://tutorial.math.lamar.edu/Classes/CalcI/Optimization.aspx
+---
+
+## Example
+
+Find the intervals of monotonicity and the extrema of $f(x) = x^3 - 3x$; find its largest and smallest values on $[0;\, 2]$.
+
+- $f'(x) = 3x^2 - 3 = 3(x - 1)(x + 1)$. **Critical points**: $x = -1$, $x = 1$.
+- Signs of $f'$: on $(-\infty;\, -1)$ plus — increasing; on $(-1;\, 1)$ minus — decreasing; on $(1;\, +\infty)$ plus — increasing.
+- At $x = -1$ the sign changes from $+$ to $-$: maximum $f(-1) = 2$. At $x = 1$ from $-$ to $+$: minimum $f(1) = -2$.
+- Second-derivative check: $f''(x) = 6x$, $f''(-1) = -6 < 0$ (max), $f''(1) = 6 > 0$ (min).
+- On $[0;\, 2]$ compare the values at interior critical points and at the ends: $f(0) = 0$, $f(1) = -2$, $f(2) = 2$. Largest $2$ (at $x = 2$), smallest $-2$ (at $x = 1$).
+
+Optimisation: a plot by a river is fenced on three sides with $40$ m of fence. What is the largest area?
+
+- The side perpendicular to the river is $x$; the parallel side is $40 - 2x$; $0 < x < 20$.
+- $S(x) = x(40 - 2x) = 40x - 2x^2$, $S'(x) = 40 - 4x = 0 \Rightarrow x = 10$.
+- $S''(x) = -4 < 0$ — a maximum. Dimensions $10 \times 20$ m, $S_{\max} = 200$ m².
+
+## Conditions
+
+| Statement | Formulation |
+|---|---|
+| monotonicity test | $f' > 0$ on an interval — $f$ increases; $f' < 0$ — decreases |
+| necessary condition (Fermat's theorem) | if $x_0$ is an extremum, then $f'(x_0) = 0$ or $f'(x_0)$ does not exist |
+| first sufficient condition | $f'$ changes sign at $x_0$: from $+$ to $-$ — maximum, from $-$ to $+$ — minimum |
+| second sufficient condition | $f'(x_0) = 0$ and $f''(x_0) < 0$ — maximum, $f''(x_0) > 0$ — minimum |
+
+- An **extremum** is local: the value is largest or smallest only among nearby points.
+- **Largest and smallest values on a closed interval** (global max/min): find interior critical points, compute $f$ there and at the ends, pick the largest and smallest.
+- $f'(x_0) = 0$ does not guarantee an extremum: $y = x^3$ only "pauses" at $0$ and keeps increasing.
+
+## Try it
+
+Hover over the turning points: $(-1;\, 2)$ and $(1;\, -2)$. Add the derivative `3x^2 - 3` and see that its zeros are the $x$-coordinates of the extrema.
+
+<Tool id="plot" fns={['x^3 - 3x']} view={[-3, 3, -4, 4]} />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Treating every point with $f'(x_0) = 0$ as an extremum without checking the sign change.
+- Looking for the largest value on a closed interval only among critical points and forgetting the ends.
+- Missing points where the derivative does not exist: $|x|$ has a minimum at $0$ though $f'(0)$ does not exist.
+- Answering "maximum at $x = -1$" when the value is asked: the maximum of the function is $f(-1) = 2$.
+
+</div>

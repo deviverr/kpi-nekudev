@@ -1,0 +1,60 @@
+---
+title: Continuity and points of discontinuity
+idea: A function is continuous at a point if its limit there equals its value, and the one-sided limits decide the type of a discontinuity.
+order: 6
+sources:
+  - title: Wikipedia — Continuous function
+    url: https://en.wikipedia.org/wiki/Continuous_function
+  - title: Wikipedia — Classification of discontinuities
+    url: https://en.wikipedia.org/wiki/Classification_of_discontinuities
+  - title: Paul's Online Math Notes — Continuity
+    url: https://tutorial.math.lamar.edu/Classes/CalcI/Continuity.aspx
+  - title: Khan Academy — Limits and continuity
+    url: https://www.khanacademy.org/math/calculus-1/cs1-limits-and-continuity
+---
+
+## Example
+
+Study the continuity of $f(x) = \dfrac{x^2 - 1}{x^2 - x}$.
+
+- The function is undefined where $x^2 - x = x(x - 1) = 0$: at $x = 0$ and $x = 1$. Elsewhere it is a ratio of polynomials, hence continuous.
+- Simplify: $f(x) = \dfrac{(x - 1)(x + 1)}{x(x - 1)} = \dfrac{x + 1}{x}$ for $x \ne 1$.
+- $x = 1$: $\lim\limits_{x\to 1} \frac{x + 1}{x} = 2$ — finite, the one-sided limits agree. A **removable** discontinuity: define $f(1) = 2$ and the function becomes continuous.
+- $x = 0$: $\lim\limits_{x\to 0-0} \frac{x + 1}{x} = -\infty$, $\lim\limits_{x\to 0+0} \frac{x + 1}{x} = +\infty$. A discontinuity **of the second kind**; $x = 0$ is a vertical asymptote.
+
+A piecewise function $g(x) = \begin{cases} x + 1, & x < 0, \\ x^2, & x \ge 0. \end{cases}$
+
+- $\lim\limits_{x\to 0-0} g(x) = 1$, $\lim\limits_{x\to 0+0} g(x) = 0$: both finite but different — a discontinuity **of the first kind** (jump), jump $0 - 1 = -1$.
+
+## Definition and classification
+
+$f$ is **continuous at** $a$ if $f(a)$ is defined and $\lim\limits_{x\to a} f(x) = f(a)$.
+
+| Type of discontinuity | One-sided limits |
+|---|---|
+| removable | finite and equal, but $\ne f(a)$ or $f(a)$ undefined |
+| first kind, jump | finite, different; jump $f(a+0) - f(a-0)$ |
+| second kind (essential) | at least one infinite or nonexistent |
+
+- Elementary functions are continuous at every point of their domain.
+- Sums, products, quotients (denominator $\ne 0$) and compositions of continuous functions are continuous.
+- **Bolzano–Cauchy theorem**: if $f$ is continuous on $[a;\, b]$ and $f(a)$, $f(b)$ have opposite signs, there is $c \in (a;\, b)$ with $f(c) = 0$.
+- **Weierstrass theorem** (extreme value theorem): a function continuous on a closed interval attains its largest and smallest values there.
+- $e^{1/x}$ at $x = 0$: $0$ from the left, $+\infty$ from the right — second kind.
+
+## Try it
+
+The plot cannot show the "hole" at $(1;\, 2)$ — it is a single point. Near $x = 0$, though, the branches clearly go to $\pm\infty$. Add `abs(x)/x` to see a jump.
+
+<Tool id="plot" fns={['(x^2-1)/(x^2-x)']} view={[-4, 4, -6, 6]} />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Looking for discontinuities only where a denominator is zero and missing the points where a piecewise formula changes.
+- Calling $x = 1$ above a second-kind discontinuity: after cancelling, the limit is finite, so it is removable.
+- Classifying by the value $f(a)$ instead of by the one-sided limits.
+- Confusing a jump with the second kind: for a jump both limits are finite.
+
+</div>

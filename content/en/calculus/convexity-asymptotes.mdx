@@ -1,0 +1,65 @@
+---
+title: Concavity, inflection points, asymptotes
+idea: The sign of the second derivative tells which way the graph bends, and asymptotes show which lines it approaches at infinity or near discontinuities.
+order: 13
+sources:
+  - title: Wikipedia — Asymptote
+    url: https://en.wikipedia.org/wiki/Asymptote
+  - title: Wikipedia — Inflection point
+    url: https://en.wikipedia.org/wiki/Inflection_point
+  - title: Paul's Online Math Notes — The Shape of a Graph, Part II
+    url: https://tutorial.math.lamar.edu/Classes/CalcI/ShapeofGraphPtII.aspx
+  - title: Wikipedia — Convex function
+    url: https://en.wikipedia.org/wiki/Convex_function
+---
+
+## Example
+
+**Concavity**: $y = x^3 - 3x^2$.
+
+- $y' = 3x^2 - 6x$, $y'' = 6x - 6 = 6(x - 1)$.
+- For $x < 1$: $y'' < 0$ — the graph is **concave** (concave down; Ukrainian «опуклий угору»). For $x > 1$: $y'' > 0$ — **convex** (concave up; «опуклий униз»).
+- At $x = 1$ the sign of $y''$ changes: the **inflection point** is $(1;\, -2)$, since $y(1) = 1 - 3 = -2$.
+
+**Asymptotes**: $y = \dfrac{x^2 + 1}{x - 1}$.
+
+- Vertical: $x = 1$, since $\lim\limits_{x\to 1\pm 0} y = \pm\infty$.
+- Oblique $y = kx + b$: $k = \lim\limits_{x\to\infty} \dfrac{y}{x} = \lim\limits_{x\to\infty} \dfrac{x^2 + 1}{x^2 - x} = 1$.
+- $b = \lim\limits_{x\to\infty} (y - kx) = \lim\limits_{x\to\infty} \dfrac{x^2 + 1 - x^2 + x}{x - 1} = \lim\limits_{x\to\infty} \dfrac{x + 1}{x - 1} = 1$.
+- The oblique asymptote is $y = x + 1$.
+
+## Rules
+
+| Condition on an interval | Shape of the graph |
+|---|---|
+| $f''(x) > 0$ | convex (concave up), a "cup" $\cup$; lies above its tangents |
+| $f''(x) < 0$ | concave (concave down), a "cap" $\cap$; lies below its tangents |
+| $f''$ changes sign at $x_0$ (and $f$ is continuous at $x_0$) | $(x_0;\, f(x_0))$ is an inflection point |
+
+- Candidates for inflection points: $f''(x_0) = 0$ or $f''(x_0)$ does not exist. For $y = x^4$, $y''(0) = 0$, but the sign does not change — no inflection.
+
+| Asymptote | How to find |
+|---|---|
+| vertical $x = a$ | $\lim\limits_{x\to a\pm 0} f(x) = \pm\infty$ on at least one side; look at second-kind discontinuities |
+| horizontal $y = b$ | $b = \lim\limits_{x\to\pm\infty} f(x)$ is finite |
+| oblique $y = kx + b$ | $k = \lim\limits_{x\to\pm\infty} \frac{f(x)}{x}$, $b = \lim\limits_{x\to\pm\infty} \big(f(x) - kx\big)$, both finite |
+
+- A horizontal asymptote is an oblique one with $k = 0$. Example: $y = \frac{2x + 1}{x - 3}$ has asymptotes $x = 3$ and $y = 2$.
+- The limits at $+\infty$ and $-\infty$ may differ: $y = \operatorname{arctg} x$ has two horizontal asymptotes $y = \pm\frac{\pi}{2}$.
+
+## Try it
+
+$y = \frac{x^2 + 1}{x - 1}$ with its oblique asymptote $y = x + 1$. Zoom out — the branches hug the line.
+
+<Tool id="plot" fns={['(x^2+1)/(x-1)', 'x + 1']} view={[-6, 8, -8, 12]} />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Calling every point with $f''(x_0) = 0$ an inflection point without checking the sign change.
+- Computing $b$ as $\lim f(x)$ instead of $\lim \big(f(x) - kx\big)$.
+- Looking for vertical asymptotes where the function is continuous or at removable discontinuities.
+- Writing the inflection point as the number $x = 1$ instead of the point $(1;\, -2)$.
+
+</div>

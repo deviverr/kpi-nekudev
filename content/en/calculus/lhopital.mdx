@@ -1,0 +1,58 @@
+---
+title: L'Hôpital's rule
+idea: The forms 0/0 and ∞/∞ are resolved by replacing the ratio of functions with the ratio of their derivatives; the other indeterminate forms are first reduced to these two.
+order: 11
+sources:
+  - title: Wikipedia — L'Hôpital's rule
+    url: https://en.wikipedia.org/wiki/L%27H%C3%B4pital%27s_rule
+  - title: Paul's Online Math Notes — L'Hospital's Rule and Indeterminate Forms
+    url: https://tutorial.math.lamar.edu/Classes/CalcI/LHospitalsRule.aspx
+  - title: Wikipedia — Indeterminate form
+    url: https://en.wikipedia.org/wiki/Indeterminate_form
+  - title: MIT OCW 18.01SC — Single Variable Calculus
+    url: https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/
+---
+
+## Example
+
+Find $\lim\limits_{x\to 0} (\cos x)^{\frac{1}{x^2}}$.
+
+- Substitution: $\cos 0 = 1$, $\frac{1}{x^2} \to \infty$ — the form $1^\infty$.
+- Take the logarithm: $y = (\cos x)^{1/x^2}$, $\ln y = \dfrac{\ln \cos x}{x^2}$ — now $\left[\frac00\right]$.
+- L'Hôpital's rule: $\lim\limits_{x\to 0} \dfrac{\ln \cos x}{x^2} = \lim\limits_{x\to 0} \dfrac{\frac{-\sin x}{\cos x}}{2x} = \lim\limits_{x\to 0} \dfrac{-\operatorname{tg} x}{2x} = -\dfrac12$.
+- Back to $y$: $\lim y = e^{-1/2} = \dfrac{1}{\sqrt e} \approx 0.6065$.
+
+## The rule and reductions
+
+If $\lim\limits_{x\to a} \frac{f(x)}{g(x)}$ is of the form $\frac00$ or $\frac{\infty}{\infty}$, $f$ and $g$ are differentiable near $a$, $g'(x) \ne 0$, and $\lim\limits_{x\to a} \frac{f'(x)}{g'(x)}$ exists, then
+
+$$\lim_{x\to a} \frac{f(x)}{g(x)} = \lim_{x\to a} \frac{f'(x)}{g'(x)}.$$
+
+| Form | How to reduce | Example |
+|---|---|---|
+| $\frac00$ | directly (possibly several times) | $\lim\limits_{x\to 0} \frac{x - \sin x}{x^3} = \lim\limits_{x\to 0} \frac{1 - \cos x}{3x^2} = \lim\limits_{x\to 0} \frac{\sin x}{6x} = \frac16$ |
+| $\frac{\infty}{\infty}$ | directly | $\lim\limits_{x\to +\infty} \frac{\ln x}{x} = \lim\limits_{x\to +\infty} \frac{1/x}{1} = 0$ |
+| $0 \cdot \infty$ | $fg = \frac{f}{1/g}$ | $\lim\limits_{x\to 0+0} x \ln x = \lim\limits_{x\to 0+0} \frac{\ln x}{1/x} = \lim\limits_{x\to 0+0} \frac{1/x}{-1/x^2} = 0$ |
+| $\infty - \infty$ | common denominator | $\lim\limits_{x\to 0} \left(\frac1x - \frac{1}{e^x - 1}\right) = \lim\limits_{x\to 0} \frac{e^x - 1 - x}{x(e^x - 1)} = \frac12$ |
+| $1^\infty$, $0^0$, $\infty^0$ | $u^v = e^{v \ln u}$, find $\lim v \ln u$ | $\lim\limits_{x\to 0+0} x^x = e^0 = 1$, $\lim\limits_{x\to +\infty} x^{1/x} = 1$ |
+
+- Differentiate the numerator and the denominator **separately**, not the quotient.
+- After each step substitute the point again: once the indeterminacy is gone, stop applying the rule.
+- In the $\infty - \infty$ example the rule is applied twice: $\frac{e^x - 1}{e^x - 1 + x e^x} \to \frac00$, then $\frac{e^x}{2e^x + x e^x} \to \frac12$.
+
+## Try it
+
+The engine recognises the form and shows every application of the rule. Try `(x - sin(x))/x^3`, `x ln(x)`, `1/x - 1/(e^x-1)`, `x^x`.
+
+<Tool id="derivative" mode="limit" point="0" expr="(cos(x))^(1/x^2)" />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Differentiating the quotient with the quotient rule instead of taking $f'$ and $g'$ separately.
+- Applying the rule when there is no indeterminacy: $\lim\limits_{x\to 0} \frac{\cos x}{x + 1} = 1$, while "L'Hôpital" would give $0$.
+- Forgetting to go back from $\ln y$ to $y$: the answer above is $e^{-1/2}$, not $-\frac12$.
+- Concluding "no limit" when $\lim \frac{f'}{g'}$ does not exist: for $\frac{x + \sin x}{x}$ as $x \to \infty$ the limit is $1$, although $\frac{1 + \cos x}{1}$ has none.
+
+</div>

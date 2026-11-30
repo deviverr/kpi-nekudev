@@ -1,0 +1,70 @@
+---
+title: Higher-order derivatives and the differential
+idea: The second derivative is the derivative of the derivative, and the differential dy = f′(x)dx is the main linear part of the change in a function, which gives quick approximations.
+order: 10
+sources:
+  - title: Wikipedia — Differential of a function
+    url: https://en.wikipedia.org/wiki/Differential_of_a_function
+  - title: Paul's Online Math Notes — Higher Order Derivatives
+    url: https://tutorial.math.lamar.edu/Classes/CalcI/HigherOrderDerivatives.aspx
+  - title: Paul's Online Math Notes — Differentials
+    url: https://tutorial.math.lamar.edu/Classes/CalcI/Differentials.aspx
+  - title: Wikipedia — Linear approximation
+    url: https://en.wikipedia.org/wiki/Linear_approximation
+---
+
+## Example
+
+Find $y''$ and $y^{(n)}$ for $y = x e^x$.
+
+- $y' = (x)' e^x + x (e^x)' = e^x + x e^x = (x + 1)e^x$.
+- $y'' = \big((x + 1)e^x\big)' = e^x + (x + 1)e^x = (x + 2)e^x$.
+- Each differentiation adds $1$ to the factor: $y^{(n)} = (x + n)e^x$.
+
+Approximate $\sqrt{4.02}$ with the differential.
+
+- Take $f(x) = \sqrt{x}$, $x_0 = 4$, $\Delta x = 0.02$.
+- $f(x_0) = 2$, $f'(x) = \frac{1}{2\sqrt x}$, $f'(4) = \frac14$.
+- $f(x_0 + \Delta x) \approx f(x_0) + f'(x_0)\Delta x = 2 + \frac14 \cdot 0.02 = 2.005$.
+- The exact value is $\sqrt{4.02} = 2.004993\ldots$: the error is less than $0.00001$.
+
+## Higher derivatives
+
+$$y'' = (y')', \qquad y''' = (y'')', \qquad y^{(n)} = \left(y^{(n-1)}\right)', \qquad \frac{d^2 y}{dx^2} = \frac{d}{dx}\left(\frac{dy}{dx}\right).$$
+
+| Function | $y^{(n)}$ |
+|---|---|
+| $e^{kx}$ | $k^n e^{kx}$ |
+| $a^x$ | $a^x \ln^n a$ |
+| $\sin x$ | $\sin\left(x + \frac{n\pi}{2}\right)$ |
+| $\cos x$ | $\cos\left(x + \frac{n\pi}{2}\right)$ |
+| $x^m$, $n \le m$ | $m(m-1)\cdots(m-n+1)\,x^{m-n}$; for $n > m$ (integer $m$) — $0$ |
+| $\ln x$ | $\frac{(-1)^{n-1}(n-1)!}{x^n}$ |
+
+- Physical meaning of the second derivative: acceleration $a(t) = s''(t)$.
+- **Leibniz formula** for a product: $(uv)^{(n)} = \sum\limits_{k=0}^{n} C_n^k\, u^{(n-k)} v^{(k)}$.
+
+## The differential
+
+- **Differential**: $dy = f'(x)\,dx$, where $dx = \Delta x$.
+- The increment $\Delta y = dy + o(\Delta x)$, so for small $\Delta x$: $\Delta y \approx dy$.
+- **Approximation formula**: $f(x_0 + \Delta x) \approx f(x_0) + f'(x_0)\,\Delta x$. Geometrically, the value on the tangent instead of on the graph.
+- Second differential (for the independent variable $x$): $d^2 y = f''(x)\,dx^2$.
+- Example: $d(\sin x^2) = 2x\cos x^2\,dx$.
+
+## Try it
+
+The engine prints every derivative up to the given order, with rules. Change the order to `3` or the expression to `sin(2x)`.
+
+<Tool id="derivative" expr="x e^x" order={2} />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Squaring the derivative instead of differentiating again: $y'' \ne (y')^2$.
+- Confusing $dx^2 = (dx)^2$ with $d(x^2) = 2x\,dx$.
+- Choosing a distant $x_0$ for the approximation: the formula is accurate only for small $\Delta x$ — pick a nearby $x_0$ with a known value.
+- Treating $\frac{d^2 y}{dx^2}$ as an ordinary fraction that can be manipulated freely: it is notation for the second derivative.
+
+</div>

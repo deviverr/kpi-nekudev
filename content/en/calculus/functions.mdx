@@ -1,0 +1,59 @@
+---
+title: Functions and their properties
+idea: A function assigns exactly one y to each x of its domain, and evenness, periodicity and monotonicity tell you what the graph looks like.
+order: 2
+sources:
+  - title: Wikipedia — Function (mathematics)
+    url: https://en.wikipedia.org/wiki/Function_(mathematics)
+  - title: Paul's Online Math Notes — Functions
+    url: https://tutorial.math.lamar.edu/Classes/CalcI/Functions.aspx
+  - title: Paul's Online Math Notes — Inverse Functions
+    url: https://tutorial.math.lamar.edu/Classes/CalcI/InverseFunctions.aspx
+  - title: Khan Academy — Functions
+    url: https://www.khanacademy.org/math/algebra/x2f8bb11595b61c86:functions
+---
+
+## Example
+
+Study $f(x) = \sqrt{9 - x^2}$.
+
+- **Domain**: $9 - x^2 \ge 0 \iff -3 \le x \le 3$, so $D(f) = [-3;\, 3]$.
+- **Evenness**: $f(-x) = \sqrt{9 - (-x)^2} = f(x)$ and $D(f)$ is symmetric about $0$, so the function is even and the graph is symmetric about the $Oy$ axis.
+- **Range**: $E(f) = [0;\, 3]$; the largest value is $f(0) = 3$.
+- **Monotonicity**: increasing on $[-3;\, 0]$, decreasing on $[0;\, 3]$. The graph is the upper half of a circle of radius $3$.
+
+Inverse of $y = 2x + 3$: solve $x = \frac{y - 3}{2}$ and rename the variables: $f^{-1}(x) = \frac{x - 3}{2}$. Check: $f\big(f^{-1}(x)\big) = 2 \cdot \frac{x-3}{2} + 3 = x$.
+
+Composition: for $f(x) = x^2$, $g(x) = \sin x$ we get $f(g(x)) = \sin^2 x$ but $g(f(x)) = \sin x^2$ — different functions.
+
+## Properties
+
+| Property | Definition | Example |
+|---|---|---|
+| even | $f(-x) = f(x)$ | $x^2$, $\cos x$, $\lvert x \rvert$ |
+| odd | $f(-x) = -f(x)$ | $x^3$, $\sin x$, $\tan x$ ($\operatorname{tg} x$) |
+| periodic with period $T > 0$ | $f(x + T) = f(x)$ | $\sin x$, $\cos x$: $T = 2\pi$; $\operatorname{tg} x$: $T = \pi$ |
+| increasing | $x_1 < x_2 \Rightarrow f(x_1) < f(x_2)$ | $e^x$, $\ln x$ |
+| decreasing | $x_1 < x_2 \Rightarrow f(x_1) > f(x_2)$ | $e^{-x}$, $\frac{1}{x}$ on $(0;\, +\infty)$ |
+
+- Both parity conditions require a symmetric domain: $\sqrt{x}$ is neither even nor odd.
+- The period of $\sin(kx)$ is $\frac{2\pi}{k}$: for $\sin 2x$ it is $\pi$.
+- An **inverse** function exists if $f$ takes each value only once (for example, if it is strictly monotonic). The graphs of $f$ and $f^{-1}$ are symmetric about the line $y = x$.
+- **Basic elementary functions**: power $x^a$, exponential $a^x$, logarithmic $\log_a x$, trigonometric $\sin$, $\cos$, $\operatorname{tg}$, $\operatorname{ctg}$ and their inverses $\arcsin$, $\arccos$, $\operatorname{arctg}$, $\operatorname{arcctg}$ (Ukrainian notation for $\tan$, $\cot$, $\arctan$, $\operatorname{arccot}$). Elementary functions are built from these by arithmetic and composition.
+
+## Try it
+
+$e^x$ and $\ln x$ are inverse to each other: their graphs are symmetric about $y = x$. Add $x^3$ and `x^(1/3)` (works for $x > 0$ only) and compare.
+
+<Tool id="plot" fns={['e^x', 'ln(x)', 'x']} view={[-4, 5, -3, 5]} />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Finding the domain from the root only and forgetting the denominator and the logarithm: for $\frac{\ln x}{x - 2}$, $D = (0;\, 2) \cup (2;\, +\infty)$.
+- Confusing $f^{-1}(x)$ with $\frac{1}{f(x)}$: for $f(x) = 2x + 3$ the inverse is $\frac{x-3}{2}$, not $\frac{1}{2x+3}$.
+- Thinking every function is either even or odd: $x^2 + x$ is neither.
+- Treating composition as commutative: $\sin x^2 \ne \sin^2 x$.
+
+</div>

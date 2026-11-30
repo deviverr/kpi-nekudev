@@ -1,0 +1,60 @@
+---
+title: Derivatives of implicit and parametric functions
+idea: An implicit function is differentiated right inside its equation, remembering that y depends on x, and for a parametric one y′ is the ratio of the derivatives with respect to the parameter.
+order: 9
+sources:
+  - title: Wikipedia — Implicit function
+    url: https://en.wikipedia.org/wiki/Implicit_function
+  - title: Wikipedia — Parametric equation
+    url: https://en.wikipedia.org/wiki/Parametric_equation
+  - title: Paul's Online Math Notes — Tangents with Parametric Equations
+    url: https://tutorial.math.lamar.edu/Classes/CalcII/ParaTangent.aspx
+  - title: MIT OCW 18.01SC — Single Variable Calculus
+    url: https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/
+---
+
+## Example
+
+**Implicit function**: $x^2 + y^2 = 25$; find $y'$ and $y''$ at $M(3;\, 4)$.
+
+- Differentiate both sides with respect to $x$, treating $y = y(x)$: $2x + 2y\,y' = 0$, so $y' = -\dfrac{x}{y}$.
+- At $M$: $y' = -\frac{3}{4}$.
+- Again, by the quotient rule: $y'' = -\dfrac{y - x y'}{y^2} = -\dfrac{y + \frac{x^2}{y}}{y^2} = -\dfrac{x^2 + y^2}{y^3} = -\dfrac{25}{y^3}$.
+- At $M$: $y'' = -\frac{25}{64}$.
+
+**Parametric function**: $x = 2\cos t$, $y = 3\sin t$ (an ellipse); find $y'_x$ and $y''_{xx}$ at $t = \frac{\pi}{4}$.
+
+$$y'_x = \frac{y'_t}{x'_t} = \frac{3\cos t}{-2\sin t} = -\frac{3}{2}\operatorname{ctg} t.$$
+
+$$y''_{xx} = \frac{\left(y'_x\right)'_t}{x'_t} = \frac{\frac{3}{2\sin^2 t}}{-2\sin t} = -\frac{3}{4\sin^3 t}.$$
+
+- At $t = \frac{\pi}{4}$: $y'_x = -\frac32$, $\sin^3 \frac{\pi}{4} = \frac{\sqrt2}{4}$, so $y''_{xx} = -\frac{3}{\sqrt2} = -\frac{3\sqrt2}{2} \approx -2.121$.
+- For the second derivative, divide the derivative **of $y'_x$ with respect to $t$** by $x'_t$ again.
+
+## Formulas
+
+| Given as | $y'$ | $y''$ |
+|---|---|---|
+| implicitly, $F(x, y) = 0$ | differentiate the equation, $y$ a function of $x$, solve for $y'$ | differentiate the expression for $y'$, substitute the found $y'$ |
+| parametrically, $x = x(t)$, $y = y(t)$ | $\dfrac{y'_t}{x'_t}$ | $\dfrac{(y'_x)'_t}{x'_t} = \dfrac{y''_{tt}x'_t - y'_t x''_{tt}}{(x'_t)^3}$ |
+
+- An **implicit** function is given by an equation not solved for $y$: $x^3 + y^3 = 3xy$.
+- Differentiating $y^2$ with respect to $x$ gives $2y\,y'$ — the chain rule.
+- Tangent to a parametric curve at $t_0$: $y - y(t_0) = y'_x(t_0)\,(x - x(t_0))$. For the ellipse at $t = \frac{\pi}{4}$ the point is $(\sqrt2;\, \frac{3\sqrt2}{2})$.
+
+## Try it
+
+The ellipse $x = 2\cos t$, $y = 3\sin t$. Change it to a circle (`cos(t)`, `sin(t)`) or a cycloid (`t - sin(t)`, `1 - cos(t)`).
+
+<Tool id="plot" mode="param" xt="2cos(t)" yt="3sin(t)" tmin="0" tmax="2pi" view={[-4, 4, -4, 4]} />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Differentiating $y^2$ as $2y$, without the factor $y'$.
+- Computing $y''_{xx}$ as $\dfrac{y''_{tt}}{x''_{tt}}$ — wrong; the correct formula is above.
+- Forgetting to divide by $x'_t$ a second time for $y''_{xx}$.
+- Substituting the point into $y'$ before finding $y''$: then there is nothing left to differentiate.
+
+</div>

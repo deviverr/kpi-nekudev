@@ -1,0 +1,71 @@
+---
+title: Множини і числові множини
+idea: Дійсні числа заповнюють числову пряму без дірок, а модуль різниці вимірює відстань між точками — на цьому тримаються всі означення границі.
+order: 1
+term: sets and number systems
+sources:
+  - title: Вікіпедія — Дійсне число
+    url: https://uk.wikipedia.org/wiki/Дійсне_число
+  - title: Wikipedia — Infimum and supremum
+    url: https://en.wikipedia.org/wiki/Infimum_and_supremum
+  - title: Wikipedia — Interval (mathematics)
+    url: https://en.wikipedia.org/wiki/Interval_(mathematics)
+  - title: MIT OCW 18.01SC — Single Variable Calculus
+    url: https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/
+---
+
+## Приклад
+
+Розв’язати нерівність $|x - 2| < 3$.
+
+$$|x - 2| < 3 \iff -3 < x - 2 < 3 \iff -1 < x < 5, \qquad x \in (-1;\, 5).$$
+
+- $|x - 2|$ — відстань між точками $x$ і $2$ на числовій прямій.
+- Нерівність $|t| < 3$ рівносильна подвійній $-3 < t < 3$.
+- До всіх частин додаємо $2$ і отримуємо інтервал $(-1;\, 5)$.
+- Це **окіл** (neighbourhood) точки $2$ радіуса $3$: усі точки, ближчі до $2$, ніж на $3$.
+
+Друге: множина $A = \left\{1 - \frac{1}{n} : n \in \mathbb{N}\right\} = \left\{0, \frac12, \frac23, \frac34, \dots\right\}$.
+
+- Найменший елемент $0$, тому $\inf A = \min A = 0$.
+- Усі елементи менші за $1$, і для будь-якого $\varepsilon > 0$ є елемент, більший за $1 - \varepsilon$ (досить $n > \frac{1}{\varepsilon}$). Тому $\sup A = 1$, але $1 \notin A$: найбільшого елемента немає.
+
+## Числові множини і проміжки
+
+| Позначення | Назва | Приклади |
+|---|---|---|
+| $\mathbb{N}$ | натуральні (natural) | $1, 2, 3, \dots$ |
+| $\mathbb{Z}$ | цілі (integers) | $0, \pm 1, \pm 2, \dots$ |
+| $\mathbb{Q}$ | раціональні (rational) | $\frac{p}{q}$, $p \in \mathbb{Z}$, $q \in \mathbb{N}$: $-\frac{3}{4}$, $0{,}5$ |
+| $\mathbb{R}$ | дійсні (real) | раціональні й ірраціональні: $\sqrt{2}$, $\pi$, $e$ |
+
+$\mathbb{N} \subset \mathbb{Z} \subset \mathbb{Q} \subset \mathbb{R}$.
+
+| Запис | Нерівність | Назва |
+|---|---|---|
+| $[a;\, b]$ | $a \le x \le b$ | відрізок (closed interval) |
+| $(a;\, b)$ | $a < x < b$ | інтервал (open interval) |
+| $[a;\, b)$, $(a;\, b]$ | один кінець включено | півінтервал |
+| $(a;\, +\infty)$ | $x > a$ | промінь |
+
+- **Модуль** (absolute value): $|x| = x$ при $x \ge 0$, $|x| = -x$ при $x < 0$. Властивість: $|a + b| \le |a| + |b|$.
+- **$\varepsilon$-окіл** точки $a$: $U_\varepsilon(a) = (a - \varepsilon;\, a + \varepsilon) = \{x : |x - a| < \varepsilon\}$.
+- **Точна верхня межа** (supremum) $\sup A$ — найменше з чисел, що не менші за всі елементи $A$; **точна нижня межа** (infimum) $\inf A$ — найбільше з чисел, що не більші за всі елементи.
+- **Аксіома повноти**: кожна непорожня обмежена зверху множина дійсних чисел має $\sup$. У $\mathbb{Q}$ це не так: $\{x \in \mathbb{Q} : x^2 < 2\}$ не має раціонального супремуму.
+
+## Спробуйте
+
+Наберіть означення околу або власну нерівність і скопіюйте LaTeX у звіт.
+
+<Tool id="formula" latex="|x-a|<\varepsilon \iff a-\varepsilon<x<a+\varepsilon" />
+
+## Типові помилки
+
+<div class="mistake">
+
+- Вважати, що $\sup A$ завжди належить $A$: для $A = (0;\, 1)$ маємо $\sup A = 1 \notin A$.
+- Розкривати $|x - 2| < 3$ як $x - 2 < 3$ і забувати ліву частину $x - 2 > -3$.
+- Ставити квадратну дужку біля нескінченності: $[a;\, +\infty]$ — неправильно, $\infty$ не число.
+- Плутати $\inf$ з найменшим елементом: найменшого елемента може не бути, а $\inf$ обмеженої знизу множини існує завжди.
+
+</div>

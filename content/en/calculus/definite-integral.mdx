@@ -1,0 +1,65 @@
+---
+title: The definite integral
+idea: The definite integral is the limit of Riemann sums; for a non-negative function it equals the area under the graph and is computed from an antiderivative by the Newton–Leibniz formula.
+order: 17
+sources:
+  - title: Wikipedia — Integral
+    url: https://en.wikipedia.org/wiki/Integral
+  - title: Paul's Online Math Notes — Computing Definite Integrals
+    url: https://tutorial.math.lamar.edu/Classes/CalcI/ComputingDefiniteIntegrals.aspx
+  - title: Paul's Online Math Notes — Area Between Curves
+    url: https://tutorial.math.lamar.edu/Classes/CalcI/AreaBetweenCurves.aspx
+  - title: Wikipedia — Fundamental theorem of calculus
+    url: https://en.wikipedia.org/wiki/Fundamental_theorem_of_calculus
+---
+
+## Example
+
+$$\int_0^2 x^2\,dx = \left.\frac{x^3}{3}\right|_0^2 = \frac{8}{3} - 0 = \frac{8}{3}.$$
+
+- Find an antiderivative $F(x) = \frac{x^3}{3}$ (no $C$ — it cancels).
+- Substitute the upper limit, then the lower one, and subtract.
+
+Area between $y = x$ and $y = x^2$:
+
+- The limits are the $x$-coordinates of the intersections: $x = x^2 \iff x = 0$ or $x = 1$.
+- On $[0;\, 1]$ the line is above the parabola ($x \ge x^2$), so
+$$S = \int_0^1 \left(x - x^2\right) dx = \left.\left(\frac{x^2}{2} - \frac{x^3}{3}\right)\right|_0^1 = \frac12 - \frac13 = \frac16.$$
+
+One more: $\displaystyle\int_0^{\pi} \sin x\,dx = -\cos x\Big|_0^{\pi} = -(-1) - (-1) = 2$.
+
+## Formulas and properties
+
+**Newton–Leibniz formula** (fundamental theorem of calculus): if $f$ is continuous on $[a;\, b]$ and $F$ is an antiderivative, then
+
+$$\int_a^b f(x)\,dx = F(b) - F(a) = F(x)\Big|_a^b.$$
+
+| Property | Formula |
+|---|---|
+| swapping limits | $\int_a^b f\,dx = -\int_b^a f\,dx$, $\int_a^a f\,dx = 0$ |
+| additivity | $\int_a^b f\,dx = \int_a^c f\,dx + \int_c^b f\,dx$ |
+| linearity | $\int_a^b (\alpha f + \beta g)\,dx = \alpha\int_a^b f\,dx + \beta\int_a^b g\,dx$ |
+| odd function | $\int_{-a}^{a} f\,dx = 0$ |
+| even function | $\int_{-a}^{a} f\,dx = 2\int_0^a f\,dx$ |
+| substitution | change the limits too: $\int_0^1 2x e^{x^2} dx = \int_0^1 e^t dt = e - 1$ |
+
+- **Area between curves**: $S = \int_a^b \big(f_{\text{top}}(x) - f_{\text{bottom}}(x)\big)\,dx$.
+- The integral keeps the sign: $\int_{-1}^{1} x^3\,dx = 0$, while the area between $y = x^3$ and the $Ox$ axis on $[-1;\, 1]$ is $2\int_0^1 x^3\,dx = \frac12$.
+- **Riemann sum**: $\sum f(\xi_i)\Delta x_i$; the definite integral is its limit as the largest $\Delta x_i \to 0$.
+
+## Try it
+
+The region between $y = x$ and $y = x^2$; the tool finds the intersections $(0;\, 0)$ and $(1;\, 1)$ — the limits of integration.
+
+<Tool id="plot" fns={['x', 'x^2']} view={[-0.5, 1.5, -0.5, 1.5]} />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Subtracting in the wrong order: $F(a) - F(b)$ instead of $F(b) - F(a)$.
+- Computing an area as the integral of a function that changes sign: the parts below the axis count as negative.
+- Applying the formula to a discontinuous function: $\int_{-1}^{1} \frac{dx}{x^2} \ne -2$ — the integrand is unbounded at $0$, the integral diverges.
+- Keeping the old limits after a substitution.
+
+</div>

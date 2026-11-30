@@ -1,0 +1,61 @@
+---
+title: Похідні неявних і параметричних функцій
+idea: Неявну функцію диференціюють прямо в рівнянні, пам’ятаючи, що y залежить від x, а для параметричної y′ дорівнює відношенню похідних за параметром.
+order: 9
+term: implicit and parametric differentiation
+sources:
+  - title: Вікіпедія — Неявна функція
+    url: https://uk.wikipedia.org/wiki/Неявна_функція
+  - title: Wikipedia — Implicit function
+    url: https://en.wikipedia.org/wiki/Implicit_function
+  - title: Wikipedia — Parametric equation
+    url: https://en.wikipedia.org/wiki/Parametric_equation
+  - title: Paul's Online Math Notes — Tangents with Parametric Equations
+    url: https://tutorial.math.lamar.edu/Classes/CalcII/ParaTangent.aspx
+---
+
+## Приклад
+
+**Неявна функція**: $x^2 + y^2 = 25$, знайти $y'$ і $y''$ у точці $M(3;\, 4)$.
+
+- Диференціюємо обидві частини за $x$, вважаючи $y = y(x)$: $2x + 2y\,y' = 0$, звідки $y' = -\dfrac{x}{y}$.
+- У точці $M$: $y' = -\frac{3}{4}$.
+- Ще раз за правилом частки: $y'' = -\dfrac{y - x y'}{y^2} = -\dfrac{y + \frac{x^2}{y}}{y^2} = -\dfrac{x^2 + y^2}{y^3} = -\dfrac{25}{y^3}$.
+- У точці $M$: $y'' = -\frac{25}{64}$.
+
+**Параметрична функція**: $x = 2\cos t$, $y = 3\sin t$ (еліпс), знайти $y'_x$ і $y''_{xx}$ при $t = \frac{\pi}{4}$.
+
+$$y'_x = \frac{y'_t}{x'_t} = \frac{3\cos t}{-2\sin t} = -\frac{3}{2}\operatorname{ctg} t.$$
+
+$$y''_{xx} = \frac{\left(y'_x\right)'_t}{x'_t} = \frac{\frac{3}{2\sin^2 t}}{-2\sin t} = -\frac{3}{4\sin^3 t}.$$
+
+- При $t = \frac{\pi}{4}$: $y'_x = -\frac32$, $\sin^3 \frac{\pi}{4} = \frac{\sqrt2}{4}$, тому $y''_{xx} = -\frac{3}{\sqrt2} = -\frac{3\sqrt2}{2} \approx -2{,}121$.
+- Для другої похідної ділимо похідну **від $y'_x$ за $t$** знову на $x'_t$.
+
+## Формули
+
+| Спосіб задання | $y'$ | $y''$ |
+|---|---|---|
+| неявно $F(x, y) = 0$ | диференціюємо рівняння, $y$ — функція від $x$, і виражаємо $y'$ | диференціюємо вираз для $y'$, замість $y'$ підставляємо знайдене |
+| параметрично $x = x(t)$, $y = y(t)$ | $\dfrac{y'_t}{x'_t}$ | $\dfrac{(y'_x)'_t}{x'_t} = \dfrac{y''_{tt}x'_t - y'_t x''_{tt}}{(x'_t)^3}$ |
+
+- **Неявна** (implicit) функція задана рівнянням, не розв’язаним відносно $y$: $x^3 + y^3 = 3xy$.
+- При диференціюванні $y^2$ за $x$ отримуємо $2y\,y'$ — це правило складеної функції.
+- Дотична до параметричної кривої в точці $t_0$: $y - y(t_0) = y'_x(t_0)\,(x - x(t_0))$. Для еліпса при $t = \frac{\pi}{4}$ точка $(\sqrt2;\, \frac{3\sqrt2}{2})$.
+
+## Спробуйте
+
+Еліпс $x = 2\cos t$, $y = 3\sin t$. Змініть параметризацію на коло (`cos(t)`, `sin(t)`) або на циклоїду (`t - sin(t)`, `1 - cos(t)`).
+
+<Tool id="plot" mode="param" xt="2cos(t)" yt="3sin(t)" tmin="0" tmax="2pi" view={[-4, 4, -4, 4]} />
+
+## Типові помилки
+
+<div class="mistake">
+
+- Диференціювати $y^2$ як $2y$, без множника $y'$.
+- Шукати $y''_{xx}$ як $\dfrac{y''_{tt}}{x''_{tt}}$ — це неправильно; правильна формула вище.
+- Забувати ділити на $x'_t$ удруге при обчисленні $y''_{xx}$.
+- Підставляти точку в $y'$ раніше, ніж знайдено $y''$: тоді диференціювати вже нічого.
+
+</div>

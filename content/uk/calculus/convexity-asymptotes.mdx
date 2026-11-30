@@ -1,0 +1,66 @@
+---
+title: Опуклість, точки перегину, асимптоти
+idea: Знак другої похідної визначає, куди вигнутий графік, а асимптоти показують, до яких прямих він наближається на нескінченності або біля точок розриву.
+order: 13
+term: concavity, inflection points, asymptotes
+sources:
+  - title: Вікіпедія — Асимптота
+    url: https://uk.wikipedia.org/wiki/Асимптота
+  - title: Wikipedia — Inflection point
+    url: https://en.wikipedia.org/wiki/Inflection_point
+  - title: Paul's Online Math Notes — The Shape of a Graph, Part II
+    url: https://tutorial.math.lamar.edu/Classes/CalcI/ShapeofGraphPtII.aspx
+  - title: Wikipedia — Asymptote
+    url: https://en.wikipedia.org/wiki/Asymptote
+---
+
+## Приклад
+
+**Опуклість**: $y = x^3 - 3x^2$.
+
+- $y' = 3x^2 - 6x$, $y'' = 6x - 6 = 6(x - 1)$.
+- При $x < 1$: $y'' < 0$ — графік **опуклий угору** (concave). При $x > 1$: $y'' > 0$ — **опуклий униз** (convex).
+- У $x = 1$ знак $y''$ змінюється: **точка перегину** (inflection point) $(1;\, -2)$, бо $y(1) = 1 - 3 = -2$.
+
+**Асимптоти**: $y = \dfrac{x^2 + 1}{x - 1}$.
+
+- Вертикальна: $x = 1$, бо $\lim\limits_{x\to 1\pm 0} y = \pm\infty$.
+- Похила $y = kx + b$: $k = \lim\limits_{x\to\infty} \dfrac{y}{x} = \lim\limits_{x\to\infty} \dfrac{x^2 + 1}{x^2 - x} = 1$.
+- $b = \lim\limits_{x\to\infty} (y - kx) = \lim\limits_{x\to\infty} \dfrac{x^2 + 1 - x^2 + x}{x - 1} = \lim\limits_{x\to\infty} \dfrac{x + 1}{x - 1} = 1$.
+- Похила асимптота $y = x + 1$.
+
+## Правила
+
+| Умова на інтервалі | Вигляд графіка |
+|---|---|
+| $f''(x) > 0$ | опуклий униз (convex), «чаша» $\cup$; лежить над дотичними |
+| $f''(x) < 0$ | опуклий угору (concave), «шапка» $\cap$; лежить під дотичними |
+| $f''$ змінює знак у $x_0$ (і $f$ неперервна в $x_0$) | $(x_0;\, f(x_0))$ — точка перегину |
+
+- Кандидати в точки перегину: $f''(x_0) = 0$ або $f''(x_0)$ не існує. Для $y = x^4$ маємо $y''(0) = 0$, але знак не змінюється — перегину немає.
+
+| Асимптота (asymptote) | Як знайти |
+|---|---|
+| вертикальна $x = a$ | $\lim\limits_{x\to a\pm 0} f(x) = \pm\infty$ хоча б з одного боку; шукаємо в точках розриву II роду |
+| горизонтальна $y = b$ | $b = \lim\limits_{x\to\pm\infty} f(x)$ скінченна |
+| похила $y = kx + b$ | $k = \lim\limits_{x\to\pm\infty} \frac{f(x)}{x}$, $b = \lim\limits_{x\to\pm\infty} \big(f(x) - kx\big)$, обидві скінченні |
+
+- Горизонтальна — окремий випадок похилої при $k = 0$. Приклад: $y = \frac{2x + 1}{x - 3}$ має асимптоти $x = 3$ і $y = 2$.
+- Границі при $x \to +\infty$ і $x \to -\infty$ можуть різнитися: $y = \operatorname{arctg} x$ має дві горизонтальні асимптоти $y = \pm\frac{\pi}{2}$.
+
+## Спробуйте
+
+Графік $y = \frac{x^2 + 1}{x - 1}$ разом з похилою асимптотою $y = x + 1$. Віддаліть масштаб — гілки притискаються до прямої.
+
+<Tool id="plot" fns={['(x^2+1)/(x-1)', 'x + 1']} view={[-6, 8, -8, 12]} />
+
+## Типові помилки
+
+<div class="mistake">
+
+- Вважати точкою перегину кожну точку з $f''(x_0) = 0$ без перевірки зміни знака.
+- Шукати $b$ як $\lim f(x)$ замість $\lim \big(f(x) - kx\big)$.
+- Шукати вертикальні асимптоти там, де функція неперервна, або в точках усувного розриву.
+- Записувати точку перегину як число $x = 1$ замість точки $(1;\, -2)$.
+
+</div>

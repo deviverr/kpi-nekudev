@@ -1,0 +1,72 @@
+---
+title: Правила диференціювання і таблиця похідних
+idea: Будь-яку елементарну функцію можна продиференціювати, знаючи таблицю похідних і чотири правила — суми, добутку, частки й складеної функції.
+order: 8
+term: differentiation rules
+sources:
+  - title: Вікіпедія — Таблиця похідних
+    url: https://uk.wikipedia.org/wiki/Таблиця_похідних
+  - title: Paul's Online Math Notes — Product and Quotient Rule
+    url: https://tutorial.math.lamar.edu/Classes/CalcI/ProductQuotientRule.aspx
+  - title: Paul's Online Math Notes — Chain Rule
+    url: https://tutorial.math.lamar.edu/Classes/CalcI/ChainRule.aspx
+  - title: Wikipedia — Differentiation rules
+    url: https://en.wikipedia.org/wiki/Differentiation_rules
+---
+
+## Приклад
+
+$$y = x^3 \ln x, \qquad y' = (x^3)' \ln x + x^3 (\ln x)' = 3x^2 \ln x + x^3 \cdot \frac{1}{x} = 3x^2 \ln x + x^2.$$
+
+- Добуток двох функцій — правило $(uv)' = u'v + uv'$ з $u = x^3$, $v = \ln x$.
+
+$$y = \frac{x^2 + 1}{x - 1}, \qquad y' = \frac{2x(x - 1) - (x^2 + 1)\cdot 1}{(x - 1)^2} = \frac{x^2 - 2x - 1}{(x - 1)^2}.$$
+
+- Частка — правило $\left(\frac{u}{v}\right)' = \frac{u'v - uv'}{v^2}$; у чисельнику спочатку похідна чисельника.
+
+$$y = \sin x^2, \qquad y' = \cos x^2 \cdot (x^2)' = 2x \cos x^2; \qquad y = \operatorname{tg} 3x, \qquad y' = \frac{3}{\cos^2 3x}.$$
+
+- Складена функція: похідна зовнішньої функції (аргумент не змінюємо) множиться на похідну внутрішньої.
+
+## Правила
+
+| Правило | Формула |
+|---|---|
+| стала | $C' = 0$ |
+| сталий множник | $(Cu)' = Cu'$ |
+| сума (різниця) | $(u \pm v)' = u' \pm v'$ |
+| добуток | $(uv)' = u'v + uv'$ |
+| частка | $\left(\frac{u}{v}\right)' = \frac{u'v - uv'}{v^2}$ |
+| складена функція (chain rule) | $\big(f(u(x))\big)' = f'(u) \cdot u'(x)$ |
+
+## Таблиця похідних
+
+| Функція | Похідна | Функція | Похідна |
+|---|---|---|---|
+| $x^n$ | $n x^{n-1}$ | $\sin x$ | $\cos x$ |
+| $\sqrt{x}$ | $\frac{1}{2\sqrt{x}}$ | $\cos x$ | $-\sin x$ |
+| $\frac{1}{x}$ | $-\frac{1}{x^2}$ | $\operatorname{tg} x$ | $\frac{1}{\cos^2 x}$ |
+| $a^x$ | $a^x \ln a$ | $\operatorname{ctg} x$ | $-\frac{1}{\sin^2 x}$ |
+| $e^x$ | $e^x$ | $\arcsin x$ | $\frac{1}{\sqrt{1 - x^2}}$ |
+| $\log_a x$ | $\frac{1}{x \ln a}$ | $\arccos x$ | $-\frac{1}{\sqrt{1 - x^2}}$ |
+| $\ln x$ | $\frac{1}{x}$ | $\operatorname{arctg} x$ | $\frac{1}{1 + x^2}$ |
+| $\lg x$ | $\frac{1}{x \ln 10}$ | $\operatorname{arcctg} x$ | $-\frac{1}{1 + x^2}$ |
+
+Для $y = u^v$ (змінні і основа, і показник) застосовують **логарифмічне диференціювання** (logarithmic differentiation): $\ln y = v \ln u$, звідки $y' = u^v (v \ln u)'$. Наприклад, $(x^x)' = x^x(\ln x + 1)$.
+
+## Спробуйте
+
+Рушій називає правило на кожному кроці. Перевірте свої відповіді: `(x^2+1)/(x-1)`, `sin(x^2)`, `x^x`.
+
+<Tool id="derivative" expr="x^3 ln(x)" />
+
+## Типові помилки
+
+<div class="mistake">
+
+- Вважати, що $(uv)' = u'v'$: для $x \cdot x$ це дало б $1$ замість $2x$.
+- Міняти порядок у чисельнику правила частки: $uv' - u'v$ дає протилежний знак.
+- Забувати множник внутрішньої функції: $(\sin 5x)' = 5\cos 5x$, а не $\cos 5x$.
+- Застосовувати $(x^n)' = nx^{n-1}$ до $a^x$ або до $x^x$.
+
+</div>

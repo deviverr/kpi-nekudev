@@ -1,0 +1,60 @@
+---
+title: 'The derivative: definition, geometric and physical meaning'
+idea: The derivative is the limit of the ratio of the change in a function to the change in its argument; on a graph it is the slope of the tangent, in physics the instantaneous rate.
+order: 7
+sources:
+  - title: Wikipedia — Derivative
+    url: https://en.wikipedia.org/wiki/Derivative
+  - title: Paul's Online Math Notes — The Definition of the Derivative
+    url: https://tutorial.math.lamar.edu/Classes/CalcI/DefnOfDerivative.aspx
+  - title: Paul's Online Math Notes — Tangent Lines and Rates of Change
+    url: https://tutorial.math.lamar.edu/Classes/CalcI/Tangents_Rates.aspx
+  - title: 3Blue1Brown — Essence of calculus
+    url: https://www.3blue1brown.com/topics/calculus
+---
+
+## Example
+
+Find the derivative of $f(x) = x^2$ from the definition, and the tangent and normal lines at $x_0 = 1$.
+
+$$f'(x) = \lim_{\Delta x\to 0} \frac{(x + \Delta x)^2 - x^2}{\Delta x} = \lim_{\Delta x\to 0} \frac{2x\Delta x + \Delta x^2}{\Delta x} = \lim_{\Delta x\to 0} (2x + \Delta x) = 2x.$$
+
+- Divide the increment of the function $\Delta y = f(x + \Delta x) - f(x)$ by the increment of the argument $\Delta x$.
+- Cancel $\Delta x$, then take the limit.
+
+The point of tangency is $M_0(1;\, 1)$, since $f(1) = 1$; the slope is $k = f'(1) = 2$.
+
+- **Tangent**: $y - y_0 = f'(x_0)(x - x_0)$, so $y - 1 = 2(x - 1)$, $y = 2x - 1$.
+- **Normal** is perpendicular to the tangent: $y - y_0 = -\dfrac{1}{f'(x_0)}(x - x_0)$, so $y - 1 = -\frac12(x - 1)$, $y = -\frac{x}{2} + \frac32$.
+
+Physical meaning: a point moves by the law $s(t) = t^3 - 2t$ (m). Velocity $v(t) = s'(t) = 3t^2 - 2$, $v(2) = 10$ m/s; acceleration $a(t) = v'(t) = 6t$, $a(2) = 12$ m/s².
+
+## Definition and meaning
+
+$$f'(x_0) = \lim_{\Delta x\to 0} \frac{f(x_0 + \Delta x) - f(x_0)}{\Delta x}, \qquad \text{notation: } y', \ \frac{dy}{dx}, \ f'(x).$$
+
+| Meaning | What $f'(x_0)$ is |
+|---|---|
+| geometric | $\tan \alpha$ ($\operatorname{tg} \alpha$) — the slope of the tangent, $\alpha$ the angle with the $Ox$ axis |
+| physical | the instantaneous rate of change: $v = s'(t)$, $a = v'(t)$ |
+
+- A function that has a derivative at a point is **differentiable** there.
+- A differentiable function is continuous; the converse is false: $|x|$ is continuous at $0$, but the ratio is $-1$ on the left and $1$ on the right — no derivative (the graph has a corner).
+- If $f'(x_0) = 0$, the tangent is horizontal, $y = f(x_0)$, and the normal is vertical, $x = x_0$.
+
+## Try it
+
+The parabola, its tangent and normal at $(1;\, 1)$. Change the point: for $x_0 = 2$ the tangent is $y = 4x - 4$.
+
+<Tool id="plot" fns={['x^2', '2x - 1', '-x/2 + 3/2']} view={[-2, 3, -1, 5]} />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Putting $f'(x)$ into the tangent equation instead of the number $f'(x_0)$: a tangent is a line, it has no $x^2$.
+- Using $-f'(x_0)$ for the normal instead of $-\frac{1}{f'(x_0)}$.
+- Forgetting to compute $y_0 = f(x_0)$ and writing $y = f'(x_0)(x - x_0)$.
+- Thinking every continuous function has a derivative.
+
+</div>

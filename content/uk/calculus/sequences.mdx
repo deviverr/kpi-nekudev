@@ -1,0 +1,69 @@
+---
+title: Числові послідовності та їх границя
+idea: Число a — границя послідовності, якщо для будь-якої точності ε, починаючи з деякого номера, усі члени лежать ближче до a, ніж на ε.
+order: 3
+term: sequences and their limits
+sources:
+  - title: Вікіпедія — Границя послідовності
+    url: https://uk.wikipedia.org/wiki/Границя_послідовності
+  - title: Paul's Online Math Notes — Sequences
+    url: https://tutorial.math.lamar.edu/Classes/CalcII/Sequences.aspx
+  - title: Wikipedia — Monotone convergence theorem
+    url: https://en.wikipedia.org/wiki/Monotone_convergence_theorem
+  - title: Wikipedia — e (mathematical constant)
+    url: https://en.wikipedia.org/wiki/E_(mathematical_constant)
+---
+
+## Приклад
+
+Знайти $\lim\limits_{n\to\infty} \dfrac{2n^2 + 1}{n^2 + 3}$ і перевірити за означенням.
+
+$$\lim_{n\to\infty} \frac{2n^2 + 1}{n^2 + 3} = \lim_{n\to\infty} \frac{2 + \frac{1}{n^2}}{1 + \frac{3}{n^2}} = \frac{2 + 0}{1 + 0} = 2.$$
+
+- Ділимо чисельник і знаменник на $n^2$ — найвищий степінь.
+- $\frac{1}{n^2} \to 0$ і $\frac{3}{n^2} \to 0$, тому залишається $\frac{2}{1}$.
+
+Перевірка за означенням: $\left|x_n - 2\right| = \left|\frac{2n^2 + 1 - 2n^2 - 6}{n^2 + 3}\right| = \frac{5}{n^2 + 3}$.
+
+- Для $\varepsilon = 0{,}01$ потрібно $\frac{5}{n^2 + 3} < 0{,}01 \iff n^2 > 497$.
+- $22^2 = 484$, $23^2 = 529$, тому $N = 22$: при всіх $n > 22$ маємо $|x_n - 2| < 0{,}01$.
+- Для довільного $\varepsilon$ годиться будь-яке $N \ge \sqrt{\frac{5}{\varepsilon}}$.
+
+## Означення і властивості
+
+**Послідовність** (sequence) — функція натурального аргументу: $x_n = f(n)$, $n \in \mathbb{N}$.
+
+**Границя** (limit), означення «$\varepsilon$–$N$»:
+
+$$\lim_{n\to\infty} x_n = a \iff \forall \varepsilon > 0\ \exists N\ \forall n > N:\ |x_n - a| < \varepsilon.$$
+
+- **Збіжна** (convergent) — має скінченну границю; інакше **розбіжна** (divergent).
+- **Обмежена** (bounded): $\exists M\ \forall n:\ |x_n| \le M$. Збіжна послідовність завжди обмежена; обернене хибне: $(-1)^n$ обмежена, але розбіжна.
+- **Теорема Вейєрштрасса**: монотонна й обмежена послідовність збігається.
+- **Нескінченно мала** (infinitesimal) — послідовність з границею $0$: $\frac{1}{n}$, $\frac{(-1)^n}{n^2}$, $q^n$ при $|q| < 1$.
+- Границю частки многочленів однакового степеня визначає відношення старших коефіцієнтів.
+
+**Число $e$**: $x_n = \left(1 + \frac{1}{n}\right)^n$ зростає і обмежена, тому збігається:
+
+| $n$ | $1$ | $10$ | $100$ | $1000$ |
+|---|---|---|---|---|
+| $x_n$ | $2$ | $2{,}5937$ | $2{,}7048$ | $2{,}7169$ |
+
+$$\lim_{n\to\infty} \left(1 + \frac{1}{n}\right)^n = e \approx 2{,}71828.$$
+
+## Спробуйте
+
+Рушій працює зі змінною $x$; при $x \to +\infty$ це та сама границя, що й для $n \to \infty$. Спробуйте `(1+1/x)^x` або `(3x^2-x)/(1-x^2)`.
+
+<Tool id="derivative" mode="limit" point="inf" expr="(2x^2+1)/(x^2+3)" />
+
+## Типові помилки
+
+<div class="mistake">
+
+- Вважати, що $\left(1 + \frac{1}{n}\right)^n \to 1$, бо основа прямує до $1$: це невизначеність $1^\infty$, границя дорівнює $e$.
+- Вибирати $N$, яке залежить від $n$: $N$ може залежати лише від $\varepsilon$.
+- Ділити на старший степінь лише чисельника, а не обох частин дробу.
+- Робити висновок про збіжність з обмеженості: $\sin n$ обмежена, але границі не має.
+
+</div>

@@ -1,0 +1,71 @@
+---
+title: Первісна і невизначений інтеграл
+idea: Інтегрування — дія, обернена до диференціювання; первісних нескінченно багато, і всі вони відрізняються на сталу C.
+order: 15
+term: antiderivative and indefinite integral
+sources:
+  - title: Вікіпедія — Первісна
+    url: https://uk.wikipedia.org/wiki/Первісна
+  - title: Paul's Online Math Notes — Indefinite Integrals
+    url: https://tutorial.math.lamar.edu/Classes/CalcI/IndefiniteIntegrals.aspx
+  - title: Paul's Online Math Notes — Computing Indefinite Integrals
+    url: https://tutorial.math.lamar.edu/Classes/CalcI/ComputingIndefiniteIntegrals.aspx
+  - title: Wikipedia — Lists of integrals
+    url: https://en.wikipedia.org/wiki/Lists_of_integrals
+---
+
+## Приклад
+
+$$\int \left(3x^2 + \frac1x - \cos x\right) dx = x^3 + \ln|x| - \sin x + C.$$
+
+- Інтеграл суми дорівнює сумі інтегралів; кожен доданок — табличний.
+- $\int 3x^2\,dx = 3 \cdot \frac{x^3}{3} = x^3$, $\int \frac{dx}{x} = \ln|x|$, $\int \cos x\,dx = \sin x$.
+- Перевірка диференціюванням: $\left(x^3 + \ln|x| - \sin x + C\right)' = 3x^2 + \frac1x - \cos x$ — збігається з підінтегральною функцією.
+
+$$\int \frac{(x + 1)^2}{x}\,dx = \int \left(x + 2 + \frac1x\right) dx = \frac{x^2}{2} + 2x + \ln|x| + C.$$
+
+- Спочатку розкриваємо дужки і ділимо почленно — так дріб розпадається на табличні інтеграли.
+
+## Означення і властивості
+
+**Первісна** (antiderivative) функції $f$ на проміжку — така функція $F$, що $F'(x) = f(x)$. **Невизначений інтеграл** (indefinite integral) — сукупність усіх первісних:
+
+$$\int f(x)\,dx = F(x) + C, \qquad C = \text{const}.$$
+
+| Властивість | Формула |
+|---|---|
+| похідна інтеграла | $\left(\int f(x)\,dx\right)' = f(x)$ |
+| інтеграл диференціала | $\int dF(x) = F(x) + C$ |
+| сталий множник | $\int k f(x)\,dx = k \int f(x)\,dx$, $k \ne 0$ |
+| сума | $\int (f \pm g)\,dx = \int f\,dx \pm \int g\,dx$ |
+| лінійна заміна | $\int f(kx + b)\,dx = \frac1k F(kx + b) + C$ |
+
+## Таблиця інтегралів
+
+| Інтеграл | Результат | Інтеграл | Результат |
+|---|---|---|---|
+| $\int x^n dx$, $n \ne -1$ | $\frac{x^{n+1}}{n+1} + C$ | $\int \sin x\,dx$ | $-\cos x + C$ |
+| $\int \frac{dx}{x}$ | $\ln\lvert x \rvert + C$ | $\int \cos x\,dx$ | $\sin x + C$ |
+| $\int a^x dx$ | $\frac{a^x}{\ln a} + C$ | $\int \frac{dx}{\cos^2 x}$ | $\operatorname{tg} x + C$ |
+| $\int e^x dx$ | $e^x + C$ | $\int \frac{dx}{\sin^2 x}$ | $-\operatorname{ctg} x + C$ |
+| $\int \frac{dx}{1 + x^2}$ | $\operatorname{arctg} x + C$ | $\int \frac{dx}{\sqrt{1 - x^2}}$ | $\arcsin x + C$ |
+| $\int \frac{dx}{x^2 + a^2}$ | $\frac1a \operatorname{arctg} \frac{x}{a} + C$ | $\int \frac{dx}{\sqrt{a^2 - x^2}}$ | $\arcsin \frac{x}{a} + C$ |
+| $\int \frac{dx}{x^2 - a^2}$ | $\frac{1}{2a} \ln\left\lvert \frac{x - a}{x + a} \right\rvert + C$ | $\int \frac{dx}{\sqrt{x^2 \pm a^2}}$ | $\ln\left\lvert x + \sqrt{x^2 \pm a^2} \right\rvert + C$ |
+
+## Спробуйте
+
+Перевіряйте відповідь диференціюванням: похідна знайденої первісної має дорівнювати підінтегральній функції. Тут — первісна з прикладу (для $x > 0$, де $\ln|x| = \ln x$).
+
+<Tool id="derivative" expr="x^3 + ln(x) - sin(x)" />
+
+## Типові помилки
+
+<div class="mistake">
+
+- Забувати $+\,C$: без сталої записано лише одну первісну, а не невизначений інтеграл.
+- Застосовувати $\frac{x^{n+1}}{n+1}$ при $n = -1$: $\int \frac{dx}{x} = \ln|x| + C$.
+- Вважати, що інтеграл добутку дорівнює добутку інтегралів: $\int x \cdot x\,dx = \frac{x^3}{3} + C$, а не $\frac{x^2}{2} \cdot \frac{x^2}{2}$.
+- Помилятися зі знаком: $\int \sin x\,dx = -\cos x + C$.
+- Писати $\ln x$ замість $\ln|x|$: первісна $\frac1x$ визначена і при $x < 0$.
+
+</div>

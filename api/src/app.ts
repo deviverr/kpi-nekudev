@@ -6,7 +6,8 @@ import { token, sha256, challenge, verifyTelegram, RateLimiter } from './securit
 import { merge, sanitize, emptyProgress } from '../../src/lib/xp';
 
 export interface Config {
-  origin: string; // https://kpi.nekudev.com
+  origin: string; // https://kpi.nekudev.com (canonical, used for OAuth redirects)
+  extraOrigins?: string[]; // also accepted for CSRF checks (local dev only)
   secureCookies: boolean;
   google?: { id: string; secret: string };
   github?: { id: string; secret: string };
@@ -32,7 +33,7 @@ export function createApp(cfg: Config, db: DB, fetchImpl: typeof fetch = fetch) 
     // CSRF: state-changing requests must come from our origin with our header.
     if (!['GET', 'HEAD', 'OPTIONS'].includes(c.req.method)) {
       const origin = c.req.header('origin');
-      if (origin !== cfg.origin || c.req.header('x-kpi') !== '1') return c.json({ error: 'csrf' }, 403);
+      if (!origin || ![cfg.origin, ...(cfg.extraOrigins ?? [])].includes(origin) || c.req.header('x-kpi') !== '1') return c.json({ error: 'csrf' }, 403);
     }
     const sid = getCookie(c, 'sid');
     let user: User | null = null;

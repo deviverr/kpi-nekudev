@@ -11,8 +11,9 @@ export default defineConfig({
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
   ],
-  webServer: [
+  // Locally the servers are usually already running; in CI they are started here.
+  webServer: process.env.CI ? [
     { command: 'pnpm api:build && OAUTH_MOCK=1 DB_PATH=:memory: PORT=8799 node api/dist/server.mjs', port: 8799, reuseExistingServer: true },
     { command: 'pnpm astro preview --port 4322', port: 4322, reuseExistingServer: true },
-  ],
+  ] : undefined,
 });

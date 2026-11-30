@@ -6,6 +6,7 @@ const env = process.env;
 const pair = (id?: string, secret?: string) => (id && secret ? { id, secret } : undefined);
 const cfg: Config = {
   origin: env.ORIGIN ?? 'http://localhost:4321',
+  extraOrigins: env.ORIGIN ? [] : ['http://localhost:4322'],
   secureCookies: env.ORIGIN?.startsWith('https://') ?? false,
   google: pair(env.GOOGLE_CLIENT_ID, env.GOOGLE_CLIENT_SECRET),
   github: pair(env.GITHUB_CLIENT_ID, env.GITHUB_CLIENT_SECRET),

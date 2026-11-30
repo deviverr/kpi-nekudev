@@ -4,6 +4,7 @@ import svelte from '@astrojs/svelte';
 import sitemap from '@astrojs/sitemap';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
+import stripMarkers from './src/lib/md/strip-markers.mjs';
 
 export default defineConfig({
   site: 'https://kpi.nekudev.com',
@@ -15,7 +16,7 @@ export default defineConfig({
     routing: { prefixDefaultLocale: false },
   },
   markdown: {
-    remarkPlugins: [remarkMath],
+    remarkPlugins: [remarkMath, stripMarkers],
     rehypePlugins: [rehypeKatex],
     shikiConfig: { themes: { light: 'github-light', dark: 'github-dark' }, defaultColor: false },
   },

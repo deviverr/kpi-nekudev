@@ -9,6 +9,8 @@ const { code, stdin = '' } = Astro.props;
 const lang = Astro.url.pathname.startsWith('/en/') ? 'en' : 'uk';
 const files: Record<string, string> = {};
 for (const m of code.matchAll(/\/\/\s*file\s+([\w.-]+):\s*(.*)/g)) files[m[1]!] = m[2]!.replace(/\\n/g, '\n');
+const args = (code.match(/\/\/\s*args:\s*(.*)/)?.[1] ?? '').split(/\s+/).filter(Boolean);
+const shown = code.replace(/^\n/, '').replace(/^[ \t]*\/\/\s*expect:.*\n/gm, '');
 const input = stdin || (code.match(/\/\/\s*stdin:\s*(.*)/)?.[1]?.replace(/\\n/g, '\n') ?? '');
 ---
-<CodeRunner client:visible lang={lang} code={code.replace(/^\n/, '')} stdin={input} files={files} compact />
+<CodeRunner client:visible lang={lang} code={shown} stdin={input} files={files} args={args} compact />

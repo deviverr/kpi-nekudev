@@ -10,8 +10,8 @@
   interface Test { in: string; out: string; files?: Record<string, string> }
   let {
     lang, code = '', stdin = '', id = '', tests = [] as Test[], files = {} as Record<string, string>,
-    hint = '', solution = '', compact = false,
-  }: { lang: 'uk' | 'en'; code?: string; stdin?: string; id?: string; tests?: Test[]; files?: Record<string, string>; hint?: string; solution?: string; compact?: boolean } = $props();
+    hint = '', solution = '', compact = false, args = [] as string[],
+  }: { args?: string[]; lang: 'uk' | 'en'; code?: string; stdin?: string; id?: string; tests?: Test[]; files?: Record<string, string>; hint?: string; solution?: string; compact?: boolean } = $props();
 
   const T = UI[lang];
   let host: HTMLDivElement;
@@ -53,7 +53,7 @@
   async function exec(wasm: Uint8Array, stdinText: string, f: Record<string, string>) {
     const r = await getApi();
     status = T['runner.running'];
-    try { return await r.run(wasm, { stdin: stdinText, files: f }); }
+    try { return await r.run(wasm, { stdin: stdinText, files: f, args }); }
     catch (e) { if ((e as Error).message === r.TIMEOUT) { status = T['runner.timeout']; return null; } throw e; }
   }
 

@@ -31,7 +31,7 @@ http://kpi-staging.nekudev.com:8080 {
 	@static path *.png *.svg *.ico *.webmanifest /cat/*
 	header @static Cache-Control "public, max-age=86400"
 	@html path / *.html */
-	header @html Cache-Control "public, max-age=0, must-revalidate"
+	header @html Cache-Control "public, max-age=0, must-revalidate, no-transform"
 	header /sw.js Cache-Control "no-cache"
 
 	handle {
@@ -71,7 +71,7 @@ http://kpi-staging.nekudev.com:8080 {
 	@static path *.png *.svg *.ico *.webmanifest /cat/*
 	header @static Cache-Control "public, max-age=86400"
 	@html path / *.html */
-	header @html Cache-Control "public, max-age=0, must-revalidate"
+	header @html Cache-Control "public, max-age=0, must-revalidate, no-transform"
 	header /sw.js Cache-Control "no-cache"
 
 	handle {

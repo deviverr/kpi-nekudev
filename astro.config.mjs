@@ -28,6 +28,8 @@ export default defineConfig({
   vite: {
     optimizeDeps: { exclude: ['@yowasp/clang'] },
     worker: { format: 'es' },
+    // Never inline assets as data: URLs (the compiler fetches its wasm parts; CSP allows only 'self').
+    build: { assetsInlineLimit: 0 },
     server: { proxy: { '/api': 'http://127.0.0.1:8799' } },
     preview: { proxy: { '/api': 'http://127.0.0.1:8799' } },
   },

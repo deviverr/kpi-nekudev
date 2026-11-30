@@ -26,11 +26,11 @@ kill $SRV
 node scripts/csp.mjs dist > dist/_csp.caddy
 node scripts/precompress.mjs dist
 
-ssh "$DEPLOY_HOST" "mkdir -p $REMOTE/releases $REMOTE/data $REMOTE/data-staging $REMOTE/backups"
+ssh "$DEPLOY_HOST" "mkdir -p $REMOTE/releases $REMOTE/data $REMOTE/data-staging $REMOTE/backups $REMOTE/api/dist"
 # Both hostnames must resolve to some release for Caddy to start; use a placeholder until the first real deploy.
 ssh "$DEPLOY_HOST" "cd $REMOTE/releases && if [ ! -d placeholder ]; then mkdir placeholder && printf '<!doctype html><meta charset=utf-8><title>kpi.nekudev.com</title><p>Скоро.' > placeholder/index.html && cp placeholder/index.html placeholder/404.html && printf 'header X-Robots-Tag noindex\\n' > placeholder/_csp.caddy; fi; [ -e current ] || ln -s placeholder current; [ -e staging ] || ln -s placeholder staging"
 
-rsync -az --delete deploy/ "$DEPLOY_HOST:$REMOTE/" --exclude '*.env' --exclude 'cloudflared/credentials.json' --exclude releases --exclude data --exclude data-staging --exclude backups
+rsync -az --delete deploy/ "$DEPLOY_HOST:$REMOTE/" --exclude '*.env' --exclude 'cloudflared/credentials.json' --exclude releases --exclude data --exclude data-staging --exclude backups --exclude api
 rsync -az api/dist/server.mjs "$DEPLOY_HOST:$REMOTE/api/dist/"
 PREV=$(ssh "$DEPLOY_HOST" "readlink $REMOTE/releases/$LINK || true")
 # Reuse unchanged files from the previous release to keep uploads small.
@@ -43,7 +43,7 @@ switch() {
 }
 check() {
   for i in 1 2 3 4 5 6; do
-    if ssh "$DEPLOY_HOST" "wget -qO- --header 'Host: $HOSTHDR' http://127.0.0.1:8090/api/health >/dev/null && wget -qO- --header 'Host: $HOSTHDR' http://127.0.0.1:8090/ | grep -q '<html'"; then
+    if ssh "$DEPLOY_HOST" "wget -qO- --header 'Host: $HOSTHDR' http://127.0.0.1:8197/api/health >/dev/null && wget -qO- --header 'Host: $HOSTHDR' http://127.0.0.1:8197/ | grep -q '<html'"; then
       if [ "${SKIP_PUBLIC_CHECK:-0}" = 1 ] || curl -fsS --max-time 10 "$URL/api/health" >/dev/null; then return 0; fi
     fi
     sleep 5

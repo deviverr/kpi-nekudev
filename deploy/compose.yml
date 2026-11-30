@@ -10,25 +10,28 @@ services:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ./releases:/releases:ro
     ports:
-      - "127.0.0.1:8090:8080"
+      - "127.0.0.1:8197:8080"
     depends_on: [api, api-staging]
   api:
     build: { context: ., dockerfile: api.Dockerfile }
     image: kpi-nekudev-api:latest
     restart: unless-stopped
     env_file: ./api.env
+    user: "${KPI_UID:-1001}:${KPI_GID:-1001}"
     volumes:
       - ./data:/data
   api-staging:
     image: kpi-nekudev-api:latest
     restart: unless-stopped
     env_file: ./api-staging.env
+    user: "${KPI_UID:-1001}:${KPI_GID:-1001}"
     volumes:
       - ./data-staging:/data
   tunnel:
     image: cloudflare/cloudflared:latest
     restart: unless-stopped
     command: tunnel --config /etc/cloudflared/config.yml run
+    user: "${KPI_UID:-1001}:${KPI_GID:-1001}"
     volumes:
       - ./cloudflared:/etc/cloudflared:ro
     depends_on: [web]

@@ -27,6 +27,9 @@ node scripts/csp.mjs dist > dist/_csp.caddy
 node scripts/precompress.mjs dist
 
 ssh "$DEPLOY_HOST" "mkdir -p $REMOTE/releases $REMOTE/data $REMOTE/data-staging $REMOTE/backups"
+# Both hostnames must resolve to some release for Caddy to start; use a placeholder until the first real deploy.
+ssh "$DEPLOY_HOST" "cd $REMOTE/releases && if [ ! -d placeholder ]; then mkdir placeholder && printf '<!doctype html><meta charset=utf-8><title>kpi.nekudev.com</title><p>Скоро.' > placeholder/index.html && cp placeholder/index.html placeholder/404.html && printf 'header X-Robots-Tag noindex\\n' > placeholder/_csp.caddy; fi; [ -e current ] || ln -s placeholder current; [ -e staging ] || ln -s placeholder staging"
+
 rsync -az --delete deploy/ "$DEPLOY_HOST:$REMOTE/" --exclude '*.env' --exclude 'cloudflared/credentials.json' --exclude releases --exclude data --exclude data-staging --exclude backups
 rsync -az api/dist/server.mjs "$DEPLOY_HOST:$REMOTE/api/dist/"
 PREV=$(ssh "$DEPLOY_HOST" "readlink $REMOTE/releases/$LINK || true")

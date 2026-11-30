@@ -21,14 +21,14 @@
       fn: 'Функції', param: 'Параметрична', add: 'Додати функцію', remove: 'Прибрати', zoomIn: 'Збільшити', zoomOut: 'Зменшити', reset: 'Скинути вигляд',
       roots: 'Нулі', inter: 'Перетини', none: 'у видимій області немає', bad: 'Помилка у виразі', loading: 'Завантаження…', mode: 'Режим',
       canvas: 'Графік функцій. Стрілки — зсув, + і − — масштаб, 0 — початковий вигляд.', trace: 'Точка', visible: 'видимо', of: 'і',
-      hint: 'Перетягуйте графік, масштабуйте коліщатком або двома пальцями. Наведіть або торкніться — побачите координати.',
+      hint: 'Перетягуйте графік, масштабуйте Ctrl + коліщатко, кнопками ± або двома пальцями. Наведіть або торкніться — побачите координати.',
       tRange: 'Межі t', show: 'Показати',
     },
     en: {
       fn: 'Functions', param: 'Parametric', add: 'Add function', remove: 'Remove', zoomIn: 'Zoom in', zoomOut: 'Zoom out', reset: 'Reset view',
       roots: 'Roots', inter: 'Intersections', none: 'none in view', bad: 'Error in expression', loading: 'Loading…', mode: 'Mode',
       canvas: 'Function plot. Arrows pan, + and − zoom, 0 resets.', trace: 'Point', visible: 'visible', of: 'and',
-      hint: 'Drag to pan, zoom with the wheel or two fingers. Hover or tap to see coordinates.',
+      hint: 'Drag to pan, zoom with Ctrl + wheel, the ± buttons or two fingers. Hover or tap to see coordinates.',
       tRange: 't range', show: 'Show',
     },
   }[lang];
@@ -253,6 +253,8 @@
     if (pointers.size < 2) pinchDist = 0;
   }
   function onWheel(e: WheelEvent) {
+    // Plain wheel scrolls the page; Ctrl/⌘ + wheel (or trackpad pinch, which sets ctrlKey) zooms.
+    if (!e.ctrlKey && !e.metaKey) return;
     e.preventDefault();
     const p = local(e);
     zoom(Math.exp(Math.sign(e.deltaY) * Math.min(Math.abs(e.deltaY), 100) * 0.0025), wx(p.x), wy(p.y));

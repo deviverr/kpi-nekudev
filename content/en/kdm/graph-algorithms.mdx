@@ -1,0 +1,68 @@
+---
+title: "Graph algorithms: BFS, DFS, Dijkstra"
+idea: Breadth-first search walks the graph layer by layer with a queue, depth-first search goes deep with a stack, and Dijkstra's algorithm repeatedly fixes the vertex with the smallest temporary distance.
+order: 13
+sources:
+  - title: Wikipedia — Dijkstra's algorithm
+    url: https://en.wikipedia.org/wiki/Dijkstra%27s_algorithm
+  - title: Wikipedia — Breadth-first search
+    url: https://en.wikipedia.org/wiki/Breadth-first_search
+  - title: Wikipedia — Depth-first search
+    url: https://en.wikipedia.org/wiki/Depth-first_search
+  - title: Khan Academy — Algorithms (Breadth-first search)
+    url: https://www.khanacademy.org/computing/computer-science/algorithms
+---
+
+## Example
+
+Shortest distances from vertex 1 in the graph with edges $\{1,2\}{:}7$, $\{1,3\}{:}9$, $\{1,6\}{:}14$, $\{2,3\}{:}10$, $\{2,4\}{:}15$, $\{3,4\}{:}11$, $\{3,6\}{:}2$, $\{4,5\}{:}6$, $\{5,6\}{:}9$. Each row shows the temporary labels before a vertex is chosen; "—" marks a permanent label.
+
+| Iteration | 1 | 2 | 3 | 4 | 5 | 6 | chosen |
+|---|---|---|---|---|---|---|---|
+| 1 | 0 | ∞ | ∞ | ∞ | ∞ | ∞ | 1 |
+| 2 | — | 7 | 9 | ∞ | ∞ | 14 | 2 |
+| 3 | — | — | 9 | 22 | ∞ | 14 | 3 |
+| 4 | — | — | — | 20 | ∞ | 11 | 6 |
+| 5 | — | — | — | 20 | 20 | — | 4 |
+| 6 | — | — | — | — | 20 | — | 5 |
+
+- Iteration 1: $d(1) = 0$; update the neighbours: $d(2) = 7$, $d(3) = 9$, $d(6) = 14$.
+- Iteration 2: the smallest label is at 2. $d(3) = \min(9, 7 + 10) = 9$, $d(4) = 7 + 15 = 22$.
+- Iteration 3: vertex 3. $d(4) = \min(22, 9 + 11) = 20$, $d(6) = \min(14, 9 + 2) = 11$.
+- Iteration 4: vertex 6. $d(5) = 11 + 9 = 20$.
+- Iterations 5–6: vertices 4 and 5 (both 20) improve nothing.
+- Answer: $d = (0, 7, 9, 20, 20, 11)$. The path to 5 is recovered through the "parents": $1 \to 3 \to 6 \to 5$.
+
+## Three algorithms
+
+| | BFS (breadth-first search) | DFS (depth-first search) | Dijkstra |
+|---|---|---|---|
+| structure | queue (FIFO) | stack (LIFO) or recursion | pick the minimum label |
+| order | in layers: neighbours first, then their neighbours | as deep as possible, then backtrack | by increasing distance |
+| gives | shortest paths by number of edges | components, cycles, topological sort | shortest weighted paths, weights $\ge 0$ |
+| complexity | $O(V + E)$ | $O(V + E)$ | $O(V^2)$, with a heap $O((V + E)\log V)$ |
+
+On the "Traversal" graph (edges $1\text{–}2$, $1\text{–}3$, $2\text{–}4$, $2\text{–}5$, $3\text{–}6$, $3\text{–}7$, $5\text{–}8$, $6\text{–}8$) from 1, taking neighbours in increasing order:
+
+- BFS: $1, 2, 3, 4, 5, 6, 7, 8$; distances in edges: 2 and 3 are at 1, vertices 4–7 at 2, vertex 8 at 3.
+- DFS: $1, 2, 4, 5, 8, 6, 3, 7$: from 4 we go back to 2, from 8 on to 6, and 3 is reached from 6.
+
+A **temporary label** is the current distance estimate, which may still decrease. Once a vertex is chosen its label becomes **permanent**: with non-negative weights no shorter path to it can appear.
+
+## Try it
+
+Run Dijkstra step by step and compare the table with the example. Switch the algorithm to BFS or DFS, or pick the "Traversal" example.
+
+<Tool id="graph" preset="dijkstra" algo="dijkstra" />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Using Dijkstra on a graph with negative weights: a permanent label may turn out wrong.
+- Updating the labels of vertices that are already permanent.
+- Mixing up the structures: BFS takes the vertex at the front of the queue, DFS the one on top of the stack.
+- Expecting BFS to find shortest paths in a weighted graph: it only counts edges.
+- Marking a vertex visited in BFS when it leaves the queue instead of when it enters: it then gets queued twice.
+
+</div>

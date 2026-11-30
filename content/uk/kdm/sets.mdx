@@ -1,0 +1,74 @@
+---
+title: Множини й операції над ними
+idea: Множина — це набір різних елементів без порядку, а операції над множинами відповідають логічним «або», «і» та «не».
+order: 1
+term: sets and set operations
+sources:
+  - title: Вікіпедія — Множина
+    url: https://uk.wikipedia.org/wiki/Множина
+  - title: Wikipedia — Set (mathematics)
+    url: https://en.wikipedia.org/wiki/Set_(mathematics)
+  - title: Wikipedia — Inclusion–exclusion principle
+    url: https://en.wikipedia.org/wiki/Inclusion%E2%80%93exclusion_principle
+  - title: MIT OCW 6.042J — Mathematics for Computer Science
+    url: https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/
+---
+
+## Приклад
+
+Універсум $U = \{1, 2, \dots, 8\}$, $A = \{1, 2, 3, 4\}$, $B = \{3, 4, 5, 6\}$.
+
+| Операція | Запис | Результат |
+|---|---|---|
+| об’єднання (union) | $A \cup B$ | $\{1, 2, 3, 4, 5, 6\}$ |
+| перетин (intersection) | $A \cap B$ | $\{3, 4\}$ |
+| різниця (difference) | $A \setminus B$ | $\{1, 2\}$ |
+| симетрична різниця (symmetric difference) | $A \,\Delta\, B$ | $\{1, 2, 5, 6\}$ |
+| доповнення (complement) | $\overline{A} = U \setminus A$ | $\{5, 6, 7, 8\}$ |
+| доповнення об’єднання | $\overline{A \cup B}$ | $\{7, 8\}$ |
+
+- $A \cup B$ — елементи, що є хоча б в одній множині.
+- $A \cap B$ — елементи, що є в обох.
+- $A \setminus B$ — елементи $A$, яких немає в $B$; $B \setminus A = \{5, 6\}$.
+- $A \,\Delta\, B = (A \setminus B) \cup (B \setminus A)$ — елементи рівно однієї з множин.
+- $\overline{A}$ залежить від універсуму $U$: без $U$ доповнення не визначене.
+- Перевірка закону де Моргана: $\overline{A} \cap \overline{B} = \{5,6,7,8\} \cap \{1,2,7,8\} = \{7, 8\} = \overline{A \cup B}$.
+
+## Основні поняття
+
+- **Потужність** (cardinality) $|A|$ — кількість елементів скінченної множини: $|A| = 4$.
+- $A \subseteq B$ — $A$ є **підмножиною** (subset) $B$: кожен елемент $A$ належить $B$.
+- **Булеан** (power set) $P(A)$ — множина всіх підмножин; $|P(A)| = 2^{|A|}$, для $|A| = 4$ це $16$.
+- Порядок і повтори не важливі: $\{1, 2, 2\} = \{2, 1\}$.
+
+| Закон | Формула |
+|---|---|
+| де Моргана | $\overline{A \cup B} = \overline{A} \cap \overline{B}$, $\overline{A \cap B} = \overline{A} \cup \overline{B}$ |
+| дистрибутивність | $A \cap (B \cup C) = (A \cap B) \cup (A \cap C)$ |
+| подвійне доповнення | $\overline{\overline{A}} = A$ |
+
+**Формула включень-виключень** (inclusion–exclusion):
+
+$$|A \cup B| = |A| + |B| - |A \cap B|$$
+
+$$|A \cup B \cup C| = |A| + |B| + |C| - |A \cap B| - |A \cap C| - |B \cap C| + |A \cap B \cap C|$$
+
+Для прикладу вище: $|A \cup B| = 4 + 4 - 2 = 6$. Якщо $|A| = 12$, $|B| = 10$, $|C| = 8$, попарні перетини $5, 4, 3$, а потрійний $2$, то $|A \cup B \cup C| = 30 - 12 + 2 = 20$.
+
+## Спробуйте
+
+Діаграма Венна порівнює два вирази за областями. Тут перевіряємо закон де Моргана; змініть другий вираз на `A' ∪ B'` і подивіться, які області відрізняються. Пріоритет: доповнення, потім $\cap$, потім $\cup$, $\setminus$, $\Delta$.
+
+<Tool id="venn" expr="(A ∪ B)'" compare="A' ∩ B'" />
+
+## Типові помилки
+
+<div class="mistake">
+
+- Плутати $A \setminus B$ і $B \setminus A$: різниця не комутативна.
+- Шукати доповнення, не задавши універсум $U$.
+- У формулі включень-виключень забути додати потрійний перетин: його спершу тричі додали, потім тричі відняли.
+- Писати $\overline{A \cup B} = \overline{A} \cup \overline{B}$: за законом де Моргана $\cup$ змінюється на $\cap$.
+- Рахувати повторені елементи двічі: у множині кожен елемент є лише один раз.
+
+</div>

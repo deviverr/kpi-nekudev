@@ -1,0 +1,58 @@
+---
+title: "Minimization: Karnaugh maps"
+idea: Neighbouring cells of a Karnaugh map differ in one variable, so a rectangular group of 2, 4 or 8 ones merges into one short conjunction.
+order: 9
+sources:
+  - title: Wikipedia — Karnaugh map
+    url: https://en.wikipedia.org/wiki/Karnaugh_map
+  - title: Wikipedia — Implicant
+    url: https://en.wikipedia.org/wiki/Implicant
+  - title: Wikipedia — Quine–McCluskey algorithm
+    url: https://en.wikipedia.org/wiki/Quine%E2%80%93McCluskey_algorithm
+  - title: MIT OCW 6.004 — Computation Structures
+    url: https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/
+---
+
+## Example
+
+Minimise $f(x_1, x_2, x_3) = \lor(1, 3, 4, 5, 7)$. Map rows are $x_1$, columns are $x_2 x_3$ in Gray code $00, 01, 11, 10$; the cell number is the binary number $x_1 x_2 x_3$.
+
+| $x_1 \backslash x_2 x_3$ | 00 | 01 | 11 | 10 |
+|---|---|---|---|---|
+| **0** | 0 (#0) | **1** (#1) | **1** (#3) | 0 (#2) |
+| **1** | **1** (#4) | **1** (#5) | **1** (#7) | 0 (#6) |
+
+- The group of four ones #1, 3, 5, 7: $x_1$ and $x_2$ change, only $x_3 = 1$ stays → the conjunction $x_3$.
+- The group of two ones #4, 5: $x_1 = 1$, $x_2 = 0$ stay → $x_1 \neg x_2$.
+- All ones are covered, so the **minimal DNF** is $f = x_3 \lor x_1 \neg x_2$ (3 literals instead of 15 in the canonical DNF).
+- **Minimal CNF**: group the zeros #0, 2, 6. The pair #0, 2 (neighbours across the edge): $x_1 = 0$, $x_3 = 0$ → $(x_1 \lor x_3)$. The pair #2, 6: $x_2 = 1$, $x_3 = 0$ → $(\neg x_2 \lor x_3)$.
+- $f = (x_1 \lor x_3)(\neg x_2 \lor x_3)$. Expanding the brackets gives the same minimal DNF.
+
+## Grouping rules
+
+- Groups are rectangles of $1, 2, 4, 8, \dots$ cells (a power of two). Bigger groups mean fewer literals: a group of $2^k$ cells removes $k$ variables.
+- The map wraps around: the left edge touches the right one, the top touches the bottom, and the four corners of a 4×4 map form one group.
+- Groups may overlap; every one must be covered at least once.
+- An **implicant** is a conjunction that is 1 only where $f = 1$. A **prime implicant** cannot lose any literal (a maximal group). An **essential** prime implicant is the only one covering some one; it is in every minimal DNF.
+- The basis is the merging law $x A \lor \neg x A = A$: two neighbouring cells differ only in $x$.
+- For the minimal CNF group the zeros; a variable equal to 0 enters the disjunction as is, a variable equal to 1 enters negated.
+
+**Don't-care values** (marked $\times$) are assignments where the value of $f$ does not matter. Include them in a group when that makes the group bigger. For $f = \lor(1, 3)$ the minimal DNF is $\neg x_1 x_3$; if assignments 5 and 7 are don't-cares, the group #1, 3, 5, 7 gives just $x_3$.
+
+## Try it
+
+Clicking a cell cycles $0 \to 1 \to \times$. Switch to the minimal CNF mode to see the groups of zeros and compare with the solution above.
+
+<Tool id="karnaugh" n={3} minterms="1 3 4 5 7" />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Ordering columns $00, 01, 10, 11$: neighbouring cells then differ in two variables and merging goes wrong.
+- Taking groups of 3 or 6 cells: the size must be a power of two.
+- Missing adjacency across the map edge and taking two small groups instead of one big one.
+- Adding a group whose ones are already covered: the formula stays correct but is no longer minimal.
+- Writing the CNF variables with the same signs as in the DNF.
+
+</div>

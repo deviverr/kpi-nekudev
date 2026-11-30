@@ -1,0 +1,70 @@
+---
+title: Propositions and logical connectives
+idea: A proposition is either true (1) or false (0), and a logical connective is a rule that turns the values of its arguments into 0 or 1.
+order: 5
+sources:
+  - title: Wikipedia — Logical connective
+    url: https://en.wikipedia.org/wiki/Logical_connective
+  - title: Wikipedia — Truth table
+    url: https://en.wikipedia.org/wiki/Truth_table
+  - title: Wikipedia — Sheffer stroke
+    url: https://en.wikipedia.org/wiki/Sheffer_stroke
+  - title: Wikipedia — Logical NOR
+    url: https://en.wikipedia.org/wiki/Logical_NOR
+---
+
+## Example
+
+The table of all basic connectives of two variables:
+
+| $a$ | $b$ | $\neg a$ | $a \land b$ | $a \lor b$ | $a \to b$ | $a \leftrightarrow b$ | $a \oplus b$ | $a \mid b$ | $a \downarrow b$ |
+|---|---|---|---|---|---|---|---|---|---|
+| 0 | 0 | 1 | 0 | 0 | 1 | 1 | 0 | 1 | 1 |
+| 0 | 1 | 1 | 0 | 1 | 1 | 0 | 1 | 1 | 0 |
+| 1 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 1 | 0 |
+| 1 | 1 | 0 | 1 | 1 | 1 | 1 | 0 | 0 | 0 |
+
+Evaluate $F = (a \to b) \land \neg c$ at $a = 1$, $b = 0$, $c = 0$:
+
+- $a \to b = 1 \to 0 = 0$ (the only row where implication is false).
+- $\neg c = \neg 0 = 1$.
+- $F = 0 \land 1 = 0$.
+
+## Connectives
+
+A **proposition** is a statement that is either true or false: "$7$ is prime" (1). "What time is it?" is not a proposition.
+
+| Connective | Sign | Read as | Equals 1 when |
+|---|---|---|---|
+| negation | $\neg a$ | not $a$ | $a = 0$ |
+| conjunction | $a \land b$ | $a$ and $b$ | both are 1 |
+| disjunction | $a \lor b$ | $a$ or $b$ | at least one is 1 |
+| implication | $a \to b$ | if $a$ then $b$ | not ($a = 1$, $b = 0$) |
+| equivalence | $a \leftrightarrow b$ | $a$ if and only if $b$ | $a = b$ |
+| exclusive or (XOR) | $a \oplus b$ | either $a$ or $b$ | $a \ne b$ |
+| Sheffer stroke (NAND) | $a \mid b$ | not ($a$ and $b$) | at least one is 0 |
+| Peirce arrow (NOR) | $a \downarrow b$ | neither $a$ nor $b$ | both are 0 |
+
+- In $a \to b$, $a$ is the **antecedent** and $b$ the **consequent**. Anything follows from a false antecedent: $0 \to b = 1$.
+- **Precedence** (highest first): $\neg$, then $\land$ and $\mid$, then $\lor$, $\oplus$, $\downarrow$, then $\to$, then $\leftrightarrow$.
+- So $a \lor b \land c = a \lor (b \land c)$. At $a = 1$, $b = 0$, $c = 0$ this is $1$, while $(a \lor b) \land c = 0$.
+- Implication is right-associative: $a \to b \to c = a \to (b \to c)$.
+- A formula of $n$ variables has $2^n$ assignments (table rows). Rows are numbered by the binary number $ab\ldots$: the assignment $100$ is row $4$.
+
+## Try it
+
+A truth table with intermediate columns. Type the Sheffer stroke as `↑` (an ASCII `|` in the field means $\lor$) and the Peirce arrow as `↓`.
+
+<Tool id="truth-table" expr="a ∨ b ∧ ¬c" />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Treating $1 \to 0$ and $0 \to 1$ alike: only $1 \to 0$ is false.
+- Reading $a \lor b \land c$ left to right: $\land$ binds tighter.
+- Mixing up $\lor$ and $\oplus$: for $a = b = 1$ disjunction gives 1, XOR gives 0.
+- Mixing up $\mid$ (NAND, 0 only on $11$) and $\downarrow$ (NOR, 1 only on $00$).
+- Missing rows: 3 variables give $8$ assignments, not $6$.
+
+</div>

@@ -1,0 +1,73 @@
+---
+title: Sets and set operations
+idea: A set is a collection of distinct elements with no order, and set operations mirror the logical "or", "and" and "not".
+order: 1
+sources:
+  - title: Wikipedia — Set (mathematics)
+    url: https://en.wikipedia.org/wiki/Set_(mathematics)
+  - title: Wikipedia — Inclusion–exclusion principle
+    url: https://en.wikipedia.org/wiki/Inclusion%E2%80%93exclusion_principle
+  - title: Wikipedia — De Morgan's laws
+    url: https://en.wikipedia.org/wiki/De_Morgan%27s_laws
+  - title: MIT OCW 6.042J — Mathematics for Computer Science
+    url: https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/
+---
+
+## Example
+
+Universe $U = \{1, 2, \dots, 8\}$, $A = \{1, 2, 3, 4\}$, $B = \{3, 4, 5, 6\}$.
+
+| Operation | Notation | Result |
+|---|---|---|
+| union | $A \cup B$ | $\{1, 2, 3, 4, 5, 6\}$ |
+| intersection | $A \cap B$ | $\{3, 4\}$ |
+| difference | $A \setminus B$ | $\{1, 2\}$ |
+| symmetric difference | $A \,\Delta\, B$ | $\{1, 2, 5, 6\}$ |
+| complement | $\overline{A} = U \setminus A$ | $\{5, 6, 7, 8\}$ |
+| complement of the union | $\overline{A \cup B}$ | $\{7, 8\}$ |
+
+- $A \cup B$: elements in at least one of the sets.
+- $A \cap B$: elements in both.
+- $A \setminus B$: elements of $A$ that are not in $B$; $B \setminus A = \{5, 6\}$.
+- $A \,\Delta\, B = (A \setminus B) \cup (B \setminus A)$: elements in exactly one of the sets.
+- $\overline{A}$ depends on the universe $U$: without $U$ the complement is undefined.
+- Checking De Morgan's law: $\overline{A} \cap \overline{B} = \{5,6,7,8\} \cap \{1,2,7,8\} = \{7, 8\} = \overline{A \cup B}$.
+
+## Key notions
+
+- **Cardinality** $|A|$ is the number of elements of a finite set: $|A| = 4$.
+- $A \subseteq B$: $A$ is a **subset** of $B$, every element of $A$ belongs to $B$.
+- The **power set** $P(A)$ is the set of all subsets; $|P(A)| = 2^{|A|}$, which is $16$ for $|A| = 4$.
+- Order and repetition do not matter: $\{1, 2, 2\} = \{2, 1\}$.
+
+| Law | Formula |
+|---|---|
+| De Morgan | $\overline{A \cup B} = \overline{A} \cap \overline{B}$, $\overline{A \cap B} = \overline{A} \cup \overline{B}$ |
+| distributivity | $A \cap (B \cup C) = (A \cap B) \cup (A \cap C)$ |
+| double complement | $\overline{\overline{A}} = A$ |
+
+**Inclusion–exclusion**:
+
+$$|A \cup B| = |A| + |B| - |A \cap B|$$
+
+$$|A \cup B \cup C| = |A| + |B| + |C| - |A \cap B| - |A \cap C| - |B \cap C| + |A \cap B \cap C|$$
+
+For the example above: $|A \cup B| = 4 + 4 - 2 = 6$. If $|A| = 12$, $|B| = 10$, $|C| = 8$, the pairwise intersections are $5, 4, 3$ and the triple one is $2$, then $|A \cup B \cup C| = 30 - 12 + 2 = 20$.
+
+## Try it
+
+The Venn diagram compares two expressions region by region. Here it checks De Morgan's law; change the second expression to `A' ∪ B'` and see which regions differ. Precedence: complement, then $\cap$, then $\cup$, $\setminus$, $\Delta$.
+
+<Tool id="venn" expr="(A ∪ B)'" compare="A' ∩ B'" />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Mixing up $A \setminus B$ and $B \setminus A$: difference is not commutative.
+- Taking a complement without fixing the universe $U$.
+- Forgetting to add back the triple intersection in inclusion–exclusion: it was added three times and subtracted three times.
+- Writing $\overline{A \cup B} = \overline{A} \cup \overline{B}$: De Morgan's law turns $\cup$ into $\cap$.
+- Counting repeated elements twice: each element is in a set only once.
+
+</div>

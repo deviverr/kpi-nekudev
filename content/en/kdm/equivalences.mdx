@@ -1,0 +1,74 @@
+---
+title: Logical equivalences and laws of Boolean algebra
+idea: Two formulas are equivalent when their truth tables coincide; the laws of Boolean algebra let you transform and simplify formulas without tables.
+order: 6
+sources:
+  - title: Wikipedia — Logical equivalence
+    url: https://en.wikipedia.org/wiki/Logical_equivalence
+  - title: Wikipedia — De Morgan's laws
+    url: https://en.wikipedia.org/wiki/De_Morgan%27s_laws
+  - title: Wikipedia — Boolean algebra
+    url: https://en.wikipedia.org/wiki/Boolean_algebra
+  - title: MIT OCW 6.042J — Mathematics for Computer Science
+    url: https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/
+---
+
+## Example
+
+Simplify $F = (a \to b) \land (a \to \neg b)$:
+
+$$
+\begin{aligned}
+F &= (\neg a \lor b) \land (\neg a \lor \neg b) && \text{(1) } x \to y \equiv \neg x \lor y \\
+  &= \neg a \lor (b \land \neg b) && \text{(2) distributivity} \\
+  &= \neg a \lor 0 && \text{(3) } b \land \neg b \equiv 0 \\
+  &= \neg a && \text{(4) } x \lor 0 \equiv x
+\end{aligned}
+$$
+
+- (1) Remove the implication: only $\neg$, $\land$, $\lor$ remain.
+- (2) Factor out the common $\neg a$: $(x \lor y) \land (x \lor z) \equiv x \lor y \land z$.
+- (3) A variable and its negation cannot both be true (law of contradiction).
+- (4) A zero inside a disjunction changes nothing.
+
+One more: $\neg(a \land \neg b) \lor b \equiv \neg a \lor b \lor b \equiv \neg a \lor b \equiv a \to b$ (De Morgan, double negation, idempotence).
+
+## Main laws
+
+$F \equiv G$ (equivalent) when their values agree on every assignment; in other words, $F \leftrightarrow G$ is a **tautology**, a formula that is always 1.
+
+| Law | For $\land$ | For $\lor$ |
+|---|---|---|
+| commutativity | $a \land b \equiv b \land a$ | $a \lor b \equiv b \lor a$ |
+| associativity | $a \land (b \land c) \equiv (a \land b) \land c$ | $a \lor (b \lor c) \equiv (a \lor b) \lor c$ |
+| distributivity | $a \land (b \lor c) \equiv a \land b \lor a \land c$ | $a \lor b \land c \equiv (a \lor b) \land (a \lor c)$ |
+| De Morgan | $\neg(a \land b) \equiv \neg a \lor \neg b$ | $\neg(a \lor b) \equiv \neg a \land \neg b$ |
+| absorption | $a \land (a \lor b) \equiv a$ | $a \lor a \land b \equiv a$ |
+| merging | $a \land b \lor a \land \neg b \equiv a$ | $(a \lor b) \land (a \lor \neg b) \equiv a$ |
+| idempotence | $a \land a \equiv a$ | $a \lor a \equiv a$ |
+| constants | $a \land 1 \equiv a$, $a \land 0 \equiv 0$ | $a \lor 0 \equiv a$, $a \lor 1 \equiv 1$ |
+| contradiction / excluded middle | $a \land \neg a \equiv 0$ | $a \lor \neg a \equiv 1$ |
+
+Other connectives through $\neg$, $\land$, $\lor$:
+
+- $a \to b \equiv \neg a \lor b \equiv \neg b \to \neg a$ (contrapositive).
+- $a \leftrightarrow b \equiv (a \to b) \land (b \to a)$.
+- $a \oplus b \equiv \neg(a \leftrightarrow b) \equiv a \land \neg b \lor \neg a \land b$.
+- $a \mid b \equiv \neg(a \land b)$, $a \downarrow b \equiv \neg(a \lor b)$, $\neg\neg a \equiv a$.
+
+## Try it
+
+$F \leftrightarrow G$ is a tautology exactly when $F \equiv G$. The tool should report "tautology". Replace the right side with `(b → a)` and you will see the assignments where the equivalence fails.
+
+<Tool id="truth-table" expr="(a → b) ↔ (¬a ∨ b)" />
+
+## Common mistakes
+
+<div class="mistake">
+
+- $\neg(a \land b) \equiv \neg a \land \neg b$ is wrong: De Morgan turns $\land$ into $\lor$.
+- Treating $a \to b$ and $b \to a$ as equivalent: they differ at $a = 1$, $b = 0$.
+- Losing the negation when expanding an implication: $\neg(a \to b) \equiv a \land \neg b$, not $\neg a \lor b$.
+- Using only the "school" distributive law: in Boolean algebra $\lor$ also distributes over $\land$.
+
+</div>

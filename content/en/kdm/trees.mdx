@@ -1,0 +1,73 @@
+---
+title: Trees and spanning trees
+idea: A tree is a connected graph without cycles, so a tree on n vertices has exactly n − 1 edges; a minimum spanning tree joins all vertices at the lowest total cost.
+order: 12
+sources:
+  - title: Wikipedia — Tree (graph theory)
+    url: https://en.wikipedia.org/wiki/Tree_(graph_theory)
+  - title: Wikipedia — Minimum spanning tree
+    url: https://en.wikipedia.org/wiki/Minimum_spanning_tree
+  - title: Wikipedia — Kruskal's algorithm
+    url: https://en.wikipedia.org/wiki/Kruskal%27s_algorithm
+  - title: Wikipedia — Prim's algorithm
+    url: https://en.wikipedia.org/wiki/Prim%27s_algorithm
+---
+
+## Example
+
+A graph with 6 vertices and 9 weighted edges: $\{1,2\}{:}4$, $\{1,3\}{:}1$, $\{2,3\}{:}2$, $\{2,4\}{:}5$, $\{3,4\}{:}8$, $\{3,5\}{:}6$, $\{4,5\}{:}3$, $\{4,6\}{:}7$, $\{5,6\}{:}9$. Find a minimum spanning tree with **Kruskal's algorithm**.
+
+| Step | Edge (weight) | Decision |
+|---|---|---|
+| 1 | $\{1,3\}$ (1) | take |
+| 2 | $\{2,3\}$ (2) | take |
+| 3 | $\{4,5\}$ (3) | take |
+| 4 | $\{1,2\}$ (4) | skip: cycle $1\text{–}2\text{–}3$ |
+| 5 | $\{2,4\}$ (5) | take: joins the parts $\{1,2,3\}$ and $\{4,5\}$ |
+| 6 | $\{3,5\}$ (6) | skip: 3 and 5 are already connected |
+| 7 | $\{4,6\}$ (7) | take; now $6 - 1 = 5$ edges, done |
+
+- Edges are sorted by increasing weight; each is taken unless it closes a cycle.
+- Tree weight: $1 + 2 + 3 + 5 + 7 = 18$.
+- **Prim's algorithm** from vertex 1 grows a single tree, each time taking the lightest edge leaving it: $\{1,3\}$, $\{3,2\}$, $\{2,4\}$, $\{4,5\}$, $\{4,6\}$. The same edges, the same weight 18.
+
+## Properties of trees
+
+For a graph with $n$ vertices the following are equivalent (each defines a **tree**):
+
+- connected and acyclic;
+- connected with $n - 1$ edges;
+- acyclic with $n - 1$ edges;
+- any two vertices are joined by exactly one path;
+- connected, but removing any edge disconnects it;
+- acyclic, but adding any edge creates exactly one cycle.
+
+More facts:
+
+- A tree with $n \ge 2$ vertices has at least two **leaves** (vertices of degree 1).
+- A **forest** is an acyclic graph; each of its components is a tree.
+- A **spanning tree** is a subgraph that is a tree and contains all vertices of a connected graph. A **minimum** one has the smallest total weight.
+- **Cayley's formula**: the complete graph $K_n$ has $n^{n-2}$ spanning trees; for $K_4$ that is $4^2 = 16$.
+
+| | Kruskal | Prim |
+|---|---|---|
+| idea | sort all edges, take those that make no cycle | one tree grows from a start vertex |
+| intermediate result | a forest | a single tree |
+| cycle check | disjoint-set union (DSU) | is the vertex already in the tree |
+
+## Try it
+
+Run Kruskal and Prim step by step on the example graph. Change the weight of $\{3,5\}$ to 4 and see which edge enters the tree now.
+
+<Tool id="graph" preset="mst" algo="kruskal" />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Taking an edge in Kruskal that closes a cycle because it is light.
+- In Prim, taking the lightest edge of the whole graph instead of the lightest edge leaving the current tree.
+- Stopping before or after $n - 1$ edges.
+- Confusing a minimum spanning tree with shortest paths from one vertex: that is Dijkstra's problem, not Prim's.
+
+</div>

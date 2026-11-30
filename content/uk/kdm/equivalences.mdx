@@ -1,0 +1,75 @@
+---
+title: Рівносильності й закони алгебри логіки
+idea: Дві формули рівносильні, якщо мають однакові таблиці істинності; закони алгебри логіки дозволяють перетворювати й спрощувати формули без таблиць.
+order: 6
+term: logical equivalences
+sources:
+  - title: Wikipedia — Logical equivalence
+    url: https://en.wikipedia.org/wiki/Logical_equivalence
+  - title: Wikipedia — De Morgan's laws
+    url: https://en.wikipedia.org/wiki/De_Morgan%27s_laws
+  - title: Wikipedia — Boolean algebra
+    url: https://en.wikipedia.org/wiki/Boolean_algebra
+  - title: MIT OCW 6.042J — Mathematics for Computer Science
+    url: https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/
+---
+
+## Приклад
+
+Спростимо $F = (a \to b) \land (a \to \neg b)$:
+
+$$
+\begin{aligned}
+F &= (\neg a \lor b) \land (\neg a \lor \neg b) && \text{(1) } x \to y \equiv \neg x \lor y \\
+  &= \neg a \lor (b \land \neg b) && \text{(2) дистрибутивність} \\
+  &= \neg a \lor 0 && \text{(3) } b \land \neg b \equiv 0 \\
+  &= \neg a && \text{(4) } x \lor 0 \equiv x
+\end{aligned}
+$$
+
+- (1) Позбуваємося імплікації: залишаються лише $\neg$, $\land$, $\lor$.
+- (2) Спільний множник $\neg a$ виносимо: $(x \lor y) \land (x \lor z) \equiv x \lor y \land z$.
+- (3) Змінна й її заперечення не можуть бути істинними водночас (закон суперечності).
+- (4) Нуль у диз’юнкції нічого не змінює.
+
+Ще один приклад: $\neg(a \land \neg b) \lor b \equiv \neg a \lor b \lor b \equiv \neg a \lor b \equiv a \to b$ (де Морган, подвійне заперечення, ідемпотентність).
+
+## Основні закони
+
+$F \equiv G$ (рівносильні, equivalent), якщо на кожному наборі значення збігаються; інакше кажучи, $F \leftrightarrow G$ — **тавтологія** (tautology), формула, що завжди дорівнює 1.
+
+| Закон | Для $\land$ | Для $\lor$ |
+|---|---|---|
+| комутативність | $a \land b \equiv b \land a$ | $a \lor b \equiv b \lor a$ |
+| асоціативність | $a \land (b \land c) \equiv (a \land b) \land c$ | $a \lor (b \lor c) \equiv (a \lor b) \lor c$ |
+| дистрибутивність | $a \land (b \lor c) \equiv a \land b \lor a \land c$ | $a \lor b \land c \equiv (a \lor b) \land (a \lor c)$ |
+| де Моргана | $\neg(a \land b) \equiv \neg a \lor \neg b$ | $\neg(a \lor b) \equiv \neg a \land \neg b$ |
+| поглинання (absorption) | $a \land (a \lor b) \equiv a$ | $a \lor a \land b \equiv a$ |
+| склеювання (merging) | $a \land b \lor a \land \neg b \equiv a$ | $(a \lor b) \land (a \lor \neg b) \equiv a$ |
+| ідемпотентність | $a \land a \equiv a$ | $a \lor a \equiv a$ |
+| з константами | $a \land 1 \equiv a$, $a \land 0 \equiv 0$ | $a \lor 0 \equiv a$, $a \lor 1 \equiv 1$ |
+| суперечності / виключеного третього | $a \land \neg a \equiv 0$ | $a \lor \neg a \equiv 1$ |
+
+Вираження інших операцій через $\neg$, $\land$, $\lor$:
+
+- $a \to b \equiv \neg a \lor b \equiv \neg b \to \neg a$ (контрапозиція).
+- $a \leftrightarrow b \equiv (a \to b) \land (b \to a)$.
+- $a \oplus b \equiv \neg(a \leftrightarrow b) \equiv a \land \neg b \lor \neg a \land b$.
+- $a \mid b \equiv \neg(a \land b)$, $a \downarrow b \equiv \neg(a \lor b)$, $\neg\neg a \equiv a$.
+
+## Спробуйте
+
+Формула $F \leftrightarrow G$ — тавтологія тоді й лише тоді, коли $F \equiv G$. Інструмент має показати «тавтологія». Замініть праву частину на `(b → a)` — і побачите набори, де рівносильність порушується.
+
+<Tool id="truth-table" expr="(a → b) ↔ (¬a ∨ b)" />
+
+## Типові помилки
+
+<div class="mistake">
+
+- $\neg(a \land b) \equiv \neg a \land \neg b$ — неправильно: за де Морганом $\land$ змінюється на $\lor$.
+- Вважати $a \to b$ і $b \to a$ рівносильними: на наборі $a = 1$, $b = 0$ вони різні.
+- Забувати дужки після розкриття імплікації: $\neg(a \to b) \equiv a \land \neg b$, а не $\neg a \lor b$.
+- Застосовувати лише «шкільну» дистрибутивність: в алгебрі логіки $\lor$ так само розкривається відносно $\land$.
+
+</div>

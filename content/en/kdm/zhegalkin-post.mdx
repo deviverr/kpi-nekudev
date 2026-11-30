@@ -1,0 +1,77 @@
+---
+title: Zhegalkin polynomial and Post classes
+idea: Every Boolean function is written uniquely as an XOR of conjunctions of variables (its Zhegalkin polynomial), and a set of functions is complete when it does not lie entirely inside any of the five Post classes.
+order: 8
+sources:
+  - title: Wikipedia — Zhegalkin polynomial
+    url: https://en.wikipedia.org/wiki/Zhegalkin_polynomial
+  - title: Wikipedia — Functional completeness
+    url: https://en.wikipedia.org/wiki/Functional_completeness
+  - title: Wikipedia — Post's lattice
+    url: https://en.wikipedia.org/wiki/Post%27s_lattice
+  - title: Wikipedia — Algebraic normal form
+    url: https://en.wikipedia.org/wiki/Algebraic_normal_form
+---
+
+## Example
+
+The Zhegalkin polynomial of $f(a, b) = a \to b$, value vector $f = (1, 1, 0, 1)$. **Triangle method**: the first row is the vector, each next row holds the XORs of neighbouring numbers of the row above.
+
+```
+set   triangle
+ 00   1  1  0  1
+ 01   0  1  1
+ 10   1  0
+ 11   1
+```
+
+- The leftmost numbers $1, 0, 1, 1$ are the coefficients of the monomials of sets $00, 01, 10, 11$.
+- Set $00 \to 1$, $01 \to b$, $10 \to a$, $11 \to ab$ (take the variables equal to 1).
+- Coefficient 1 goes with $1$, $a$, $ab$, so $a \to b = 1 \oplus a \oplus ab$.
+- Check at $a = 1$, $b = 0$: $1 \oplus 1 \oplus 0 = 0$, as it should be.
+
+More examples: $\neg a = 1 \oplus a$, $a \lor b = a \oplus b \oplus ab$, $a \leftrightarrow b = 1 \oplus a \oplus b$.
+
+## Post classes
+
+| Class | Definition | How to check |
+|---|---|---|
+| $T_0$, preserves 0 | $f(0, \dots, 0) = 0$ | the first value of the vector is 0 |
+| $T_1$, preserves 1 | $f(1, \dots, 1) = 1$ | the last value is 1 |
+| $S$, self-dual | $f(\neg x_1, \dots, \neg x_n) = \neg f(x_1, \dots, x_n)$ | the $i$-th value from the start and the $i$-th from the end always differ |
+| $M$, monotone | $\alpha \le \beta$ (componentwise) implies $f(\alpha) \le f(\beta)$ | no pair of sets where the larger gives 0 and the smaller gives 1 |
+| $L$, linear | the Zhegalkin polynomial has no products | only $c_0 \oplus c_1 x_1 \oplus \dots$ |
+
+| $f$ | $T_0$ | $T_1$ | $S$ | $M$ | $L$ |
+|---|---|---|---|---|---|
+| $0$ | + | − | − | + | + |
+| $1$ | − | + | − | + | + |
+| $\neg a$ | − | − | + | − | + |
+| $a \land b$, $a \lor b$ | + | + | − | + | − |
+| $a \oplus b$ | + | − | − | − | + |
+| $a \to b$ | − | + | − | − | − |
+| $a \mid b$, $a \downarrow b$ | − | − | − | − | − |
+
+**Post's functional completeness theorem**: a set of functions is **functionally complete** (every Boolean function can be built from it) if and only if for each of the five classes it contains a function outside that class.
+
+- $\{\to, 0\}$ is complete: $\to$ lies outside $T_0$, $S$, $M$, $L$, and $0$ lies outside $T_1$.
+- $\{\neg, \land\}$ is complete: $\neg \notin T_0, T_1, M$, $\land \notin S, L$.
+- $\{\land, \lor\}$ is not complete: both functions are in $T_0$ (and in $M$), so $\neg a$ cannot be built.
+- $\{\mid\}$ and $\{\downarrow\}$ are complete on their own: each lies outside every class.
+
+## Try it
+
+The tool builds the triangle, the polynomial and the Post-class table. For the Sheffer stroke it reports that the function alone forms a complete set. Enter `a → b` to check the example.
+
+<Tool id="truth-table" expr="a ↑ b" />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Reading coefficients off the bottom row or the right edge of the triangle: you need the left column.
+- Mixing up a set's monomial: $10$ means $a$, not $b$ (the first variable is the most significant bit).
+- Calling a function monotone because its vector "mostly grows": only componentwise comparable sets are compared.
+- Looking for one function outside all classes in a complete set: it is enough that each class has its own witness.
+
+</div>

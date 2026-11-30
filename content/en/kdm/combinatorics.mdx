@@ -1,0 +1,72 @@
+---
+title: Combinatorics
+idea: To count options, answer two questions, whether order matters and whether elements may repeat, and take the matching formula.
+order: 4
+sources:
+  - title: Khan Academy — Counting, permutations, and combinations
+    url: https://www.khanacademy.org/math/statistics-probability/counting-permutations-and-combinations
+  - title: Wikipedia — Combination
+    url: https://en.wikipedia.org/wiki/Combination
+  - title: Wikipedia — Binomial theorem
+    url: https://en.wikipedia.org/wiki/Binomial_theorem
+  - title: Wikipedia — Pascal's triangle
+    url: https://en.wikipedia.org/wiki/Pascal%27s_triangle
+---
+
+## Example
+
+A group has 10 students.
+
+1. Choose a head, a deputy and a secretary (order matters, no repetition): $A_{10}^3 = 10 \cdot 9 \cdot 8 = 720$.
+2. Choose three delegates (order does not matter): $C_{10}^3 = \frac{720}{3!} = 120$.
+3. A 4-digit PIN (order matters, digits repeat): $10^4 = 10\,000$.
+4. Line up 5 people: $P_5 = 5! = 120$.
+5. Buy 5 pastries of three kinds (order does not matter, repeats allowed): $\overline{C}_3^5 = C_{3+5-1}^5 = C_7^5 = 21$.
+6. Words from the letters of "MAMA": $\frac{4!}{2! \cdot 2!} = 6$ (swapping the two M's or the two A's changes nothing).
+
+- Item 2 is item 1 divided by $3!$: item 1 counts each trio of delegates $3! = 6$ times.
+
+## Rules and formulas
+
+- **Sum rule**: 5 maths books or 3 C books; one book can be chosen in $5 + 3 = 8$ ways (the options do not overlap).
+- **Product rule**: one maths book **and** one C book: $5 \cdot 3 = 15$ ways.
+
+| Order matters? | No repetition | With repetition |
+|---|---|---|
+| yes, $k$ of $n$ | arrangements $A_n^k = \frac{n!}{(n-k)!}$ | $\overline{A}_n^k = n^k$ |
+| yes, all $n$ | permutations $P_n = n!$ | $P(n_1, \dots, n_m) = \frac{n!}{n_1! \cdots n_m!}$ |
+| no, $k$ of $n$ | combinations $C_n^k = \frac{n!}{k!\,(n-k)!}$ | $\overline{C}_n^k = C_{n+k-1}^k$ |
+
+**Binomial theorem**: $(a + b)^n = \sum_{k=0}^{n} C_n^k a^{n-k} b^k$.
+
+$$(a + b)^4 = a^4 + 4a^3 b + 6a^2 b^2 + 4a b^3 + b^4$$
+
+**Pascal's triangle**: each number is the sum of the two above it, $C_n^k = C_{n-1}^{k-1} + C_{n-1}^k$.
+
+```
+        1
+       1 1
+      1 2 1
+     1 3 3 1
+    1 4 6 4 1
+  1 5 10 10 5 1
+```
+
+Row $n$ sums to $2^n$: $1 + 4 + 6 + 4 + 1 = 16$.
+
+## Try it
+
+When options overlap, inclusion–exclusion replaces the sum rule. How many numbers from 1 to 100 are divisible by 2 or by 3? $A$ is the even numbers ($50$), $B$ the multiples of 3 ($33$), $A \cap B$ the multiples of 6 ($16$): $|A \cup B| = 50 + 33 - 16 = 67$. The diagram shows that $A \cup B$ consists of three non-overlapping regions; elements mode lets you enter your own sets.
+
+<Tool id="venn" expr="A ∪ B" compare="(A \ B) ∪ (A ∩ B) ∪ (B \ A)" />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Using $A_n^k$ when order does not matter (delegates), or $C_n^k$ when it does (positions).
+- Applying the sum rule to overlapping options: the common ones get counted twice.
+- Writing $\overline{C}_n^k = C_{n+k-1}^{n}$ instead of $C_{n+k-1}^{k}$ (or the equal $C_{n+k-1}^{n-1}$).
+- Forgetting that $0! = 1$ and $C_n^0 = C_n^n = 1$.
+
+</div>

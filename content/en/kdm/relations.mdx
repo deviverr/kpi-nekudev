@@ -1,0 +1,62 @@
+---
+title: Binary relations
+idea: A binary relation on a set is a subset of pairs (x, y), that is, a list of who is related to whom.
+order: 2
+sources:
+  - title: Wikipedia — Binary relation
+    url: https://en.wikipedia.org/wiki/Binary_relation
+  - title: Wikipedia — Equivalence relation
+    url: https://en.wikipedia.org/wiki/Equivalence_relation
+  - title: Wikipedia — Partially ordered set
+    url: https://en.wikipedia.org/wiki/Partially_ordered_set
+  - title: MIT OCW 6.042J — Mathematics for Computer Science
+    url: https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/
+---
+
+## Example
+
+On $A = \{1, 2, 3, 4\}$ define $R$: $x R y$ if $x - y$ is even (same parity).
+
+$$R = \{(1,1), (1,3), (3,1), (3,3), (2,2), (2,4), (4,2), (4,4)\}$$
+
+Relation matrix (row is $x$, column is $y$, $1$ means $(x, y) \in R$):
+
+$$M_R = \begin{pmatrix} 1 & 0 & 1 & 0 \\ 0 & 1 & 0 & 1 \\ 1 & 0 & 1 & 0 \\ 0 & 1 & 0 & 1 \end{pmatrix}$$
+
+- Reflexive: $x - x = 0$ is even, so the diagonal is all ones.
+- Symmetric: if $x - y$ is even, so is $y - x$; the matrix is symmetric.
+- Transitive: the sum of two even differences $(x - y) + (y - z) = x - z$ is even.
+- So $R$ is an **equivalence relation**; its classes are $[1] = \{1, 3\}$ and $[2] = \{2, 4\}$.
+
+## Definitions
+
+The **Cartesian product** $A \times B = \{(a, b) : a \in A, b \in B\}$ has $|A| \cdot |B|$ pairs. A **binary relation** on $A$ is any subset $R \subseteq A \times A$. For $|A| = 3$, $|B| = 2$ there are $|A \times B| = 6$ pairs and $2^6 = 64$ relations between $A$ and $B$.
+
+| Property | Condition | In the matrix | In the graph |
+|---|---|---|---|
+| reflexive | $x R x$ for every $x$ | diagonal of ones | a loop at every vertex |
+| symmetric | $x R y \Rightarrow y R x$ | $M = M^T$ | every arc has a reverse arc |
+| antisymmetric | $x R y,\ y R x \Rightarrow x = y$ | $m_{xy} = m_{yx} = 1$ only when $x = y$ | no pair of opposite arcs |
+| transitive | $x R y,\ y R z \Rightarrow x R z$ | — | a path $x \to y \to z$ has a shortcut $x \to z$ |
+
+- **Equivalence** = reflexive + symmetric + transitive. Equivalence classes do not overlap and cover the whole set (a partition).
+- **Partial order** = reflexive + antisymmetric + transitive. Examples: $\le$ on numbers, $\subseteq$ on sets, divisibility $x \mid y$ on positive integers.
+- The order is "partial" because some elements are incomparable: neither $2 \mid 3$ nor $3 \mid 2$.
+- The relation $<$ is transitive and antisymmetric but not reflexive, so it is a strict order, not a partial order.
+
+## Try it
+
+The divisibility graph on $\{1, 2, 3, 4, 6\}$: an arc $x \to y$ when $x \mid y$ and $x \ne y$. The editor does not draw loops $(x, x)$; they are implied. Check antisymmetry (no opposite arcs) and transitivity (for $1 \to 2 \to 4$ there is $1 \to 4$). The adjacency matrix under "Matrices and properties" is $M_R$ without its diagonal.
+
+<Tool id="graph" directed edges={"1 2\n1 3\n1 4\n1 6\n2 4\n2 6\n3 6"} algo="bfs" />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Thinking antisymmetric means "not symmetric". Equality is both symmetric and antisymmetric.
+- Checking transitivity for a few pairs only: every chain $x R y$, $y R z$ counts.
+- Forgetting the reflexive pairs $(x, x)$ when listing an equivalence relation.
+- Mixing up $A \times B$ and $B \times A$: pairs are ordered, $(1, 2) \ne (2, 1)$.
+
+</div>

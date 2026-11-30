@@ -1,0 +1,57 @@
+---
+title: Functions (mappings)
+idea: A function assigns every element of the first set exactly one element of the second; an injection never merges elements, a surjection misses nothing, a bijection does both.
+order: 3
+sources:
+  - title: Wikipedia — Bijection, injection and surjection
+    url: https://en.wikipedia.org/wiki/Bijection,_injection_and_surjection
+  - title: Wikipedia — Function composition
+    url: https://en.wikipedia.org/wiki/Function_composition
+  - title: Wikipedia — Inverse function
+    url: https://en.wikipedia.org/wiki/Inverse_function
+  - title: MIT OCW 6.042J — Mathematics for Computer Science
+    url: https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/
+---
+
+## Example
+
+$f, g : \mathbb{R} \to \mathbb{R}$, $f(x) = 2x + 1$, $g(x) = x^2$.
+
+- $f$ is an **injection**: $2x_1 + 1 = 2x_2 + 1$ implies $x_1 = x_2$.
+- $f$ is a **surjection**: for any $y$ the number $x = \frac{y - 1}{2}$ gives $f(x) = y$.
+- So $f$ is a **bijection** with the inverse $f^{-1}(y) = \frac{y - 1}{2}$; check: $f^{-1}(f(5)) = f^{-1}(11) = 5$.
+- $g$ is not injective: $g(-2) = g(2) = 4$. Not surjective: $-1$ has no preimage.
+- Restricted to $[0, +\infty) \to [0, +\infty)$, $g$ becomes a bijection with the inverse $\sqrt{y}$.
+- **Composition**: $(g \circ f)(x) = g(f(x)) = (2x + 1)^2$, while $(f \circ g)(x) = f(g(x)) = 2x^2 + 1$. At $1$ they give $9$ and $3$, so $g \circ f \ne f \circ g$.
+
+## Definitions
+
+A **function** (mapping) $f : X \to Y$ is a relation in which every $x \in X$ has exactly one **image** $f(x) \in Y$. $X$ is the domain, $Y$ the codomain, $f(X)$ the range.
+
+| Type | Condition | Arrows in the graph $X \to Y$ |
+|---|---|---|
+| injection | $f(x_1) = f(x_2) \Rightarrow x_1 = x_2$ | at most one enters each $y$ |
+| surjection | every $y$ has an $x$ with $f(x) = y$ | at least one enters each $y$ |
+| bijection | injection and surjection | exactly one enters each $y$ |
+
+- The inverse $f^{-1} : Y \to X$ exists exactly when $f$ is a bijection; $f^{-1}(f(x)) = x$.
+- $(g \circ f)(x) = g(f(x))$: $f$ runs first, then $g$. Composition is associative but not commutative.
+- For finite $|X| = m$, $|Y| = n$: there are $n^m$ functions and $n(n-1)\cdots(n-m+1)$ injections. For $m = 3$, $n = 4$: $4^3 = 64$ and $4 \cdot 3 \cdot 2 = 24$. A 3-element set has $3! = 6$ bijections onto itself.
+- Between finite sets a bijection exists only when $|X| = |Y|$.
+
+## Try it
+
+The function $f : \{1, 2, 3\} \to \{4, 5, 6, 7\}$ as a directed graph: $f(1) = 5$, $f(2) = 4$, $f(3) = 7$. Under "Matrices and properties" look at the degrees: exactly one arc leaves each $x$ (it is a function), at most one enters each $y$ (injection). No arc enters $6$, so it is not a surjection. Delete vertex $6$ and $f : \{1, 2, 3\} \to \{4, 5, 7\}$ becomes a bijection.
+
+<Tool id="graph" directed edges={"1 5\n2 4\n3 7\n6"} algo="bfs" />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Calling a rule a function when some $x$ has two images or none.
+- Reading $g \circ f$ left to right: $f$ acts first, because $(g \circ f)(x) = g(f(x))$.
+- Looking for the inverse of a function that is not a bijection.
+- Forgetting that surjectivity depends on the codomain: $x^2$ is not onto as $\mathbb{R} \to \mathbb{R}$, but it is onto as $\mathbb{R} \to [0, +\infty)$.
+
+</div>

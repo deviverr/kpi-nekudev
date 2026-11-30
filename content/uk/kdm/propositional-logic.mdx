@@ -1,0 +1,71 @@
+---
+title: Висловлення і логічні операції
+idea: Висловлення буває лише істинним (1) або хибним (0), а логічна операція — це правило, що за значеннями аргументів дає 0 або 1.
+order: 5
+term: propositions and logical connectives
+sources:
+  - title: Wikipedia — Logical connective
+    url: https://en.wikipedia.org/wiki/Logical_connective
+  - title: Wikipedia — Truth table
+    url: https://en.wikipedia.org/wiki/Truth_table
+  - title: Wikipedia — Sheffer stroke
+    url: https://en.wikipedia.org/wiki/Sheffer_stroke
+  - title: Wikipedia — Logical NOR
+    url: https://en.wikipedia.org/wiki/Logical_NOR
+---
+
+## Приклад
+
+Таблиця всіх основних операцій для двох змінних:
+
+| $a$ | $b$ | $\neg a$ | $a \land b$ | $a \lor b$ | $a \to b$ | $a \leftrightarrow b$ | $a \oplus b$ | $a \mid b$ | $a \downarrow b$ |
+|---|---|---|---|---|---|---|---|---|---|
+| 0 | 0 | 1 | 0 | 0 | 1 | 1 | 0 | 1 | 1 |
+| 0 | 1 | 1 | 0 | 1 | 1 | 0 | 1 | 1 | 0 |
+| 1 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 1 | 0 |
+| 1 | 1 | 0 | 1 | 1 | 1 | 1 | 0 | 0 | 0 |
+
+Обчислимо $F = (a \to b) \land \neg c$ на наборі $a = 1$, $b = 0$, $c = 0$:
+
+- $a \to b = 1 \to 0 = 0$ (єдиний рядок, де імплікація хибна).
+- $\neg c = \neg 0 = 1$.
+- $F = 0 \land 1 = 0$.
+
+## Операції
+
+**Висловлення** (proposition) — твердження, про яке можна сказати «істинне» чи «хибне»: «$7$ — просте число» (1). «Котра година?» — не висловлення.
+
+| Операція | Знак | Читається | Дорівнює 1, коли |
+|---|---|---|---|
+| заперечення (negation) | $\neg a$ | не $a$ | $a = 0$ |
+| кон’юнкція (conjunction) | $a \land b$ | $a$ і $b$ | обидва 1 |
+| диз’юнкція (disjunction) | $a \lor b$ | $a$ або $b$ | хоча б один 1 |
+| імплікація (implication) | $a \to b$ | якщо $a$, то $b$ | не ($a = 1$, $b = 0$) |
+| еквіваленція (equivalence) | $a \leftrightarrow b$ | $a$ тоді й лише тоді, коли $b$ | $a = b$ |
+| сума за модулем 2 (XOR) | $a \oplus b$ | або $a$, або $b$ | $a \ne b$ |
+| штрих Шеффера (NAND) | $a \mid b$ | не ($a$ і $b$) | хоча б один 0 |
+| стрілка Пірса (NOR) | $a \downarrow b$ | ні $a$, ні $b$ | обидва 0 |
+
+- В імплікації $a$ — **засновок** (antecedent), $b$ — **висновок** (consequent). З хибного засновку випливає будь-що: $0 \to b = 1$.
+- **Пріоритет** (від найвищого): $\neg$, потім $\land$ і $\mid$, потім $\lor$, $\oplus$, $\downarrow$, потім $\to$, потім $\leftrightarrow$.
+- Тому $a \lor b \land c = a \lor (b \land c)$. На наборі $a = 1$, $b = 0$, $c = 0$ це $1$, а $(a \lor b) \land c = 0$.
+- Імплікація правоасоціативна: $a \to b \to c = a \to (b \to c)$.
+- Формула від $n$ змінних має $2^n$ наборів (рядків таблиці). Рядки нумерують двійковим числом $ab\ldots$: набір $100$ має номер $4$.
+
+## Спробуйте
+
+Таблиця істинності з проміжними стовпцями. Штрих Шеффера вводьте як `↑` (ASCII `|` у полі означає $\lor$), стрілку Пірса — `↓`.
+
+<Tool id="truth-table" expr="a ∨ b ∧ ¬c" />
+
+## Типові помилки
+
+<div class="mistake">
+
+- Вважати $1 \to 0$ і $0 \to 1$ однаковими: хибна лише $1 \to 0$.
+- Читати $a \lor b \land c$ зліва направо: $\land$ має вищий пріоритет.
+- Плутати $\lor$ і $\oplus$: при $a = b = 1$ диз’юнкція дає 1, а сума за модулем 2 — 0.
+- Плутати $\mid$ (NAND, 0 лише на $11$) і $\downarrow$ (NOR, 1 лише на $00$).
+- Пропускати набори: для 3 змінних їх $8$, а не $6$.
+
+</div>

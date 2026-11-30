@@ -1,0 +1,69 @@
+---
+title: "Graphs: basic notions"
+idea: A graph is a set of vertices with edges between them; the degrees of all vertices always add up to twice the number of edges.
+order: 10
+sources:
+  - title: Wikipedia — Graph theory
+    url: https://en.wikipedia.org/wiki/Graph_theory
+  - title: Wikipedia — Handshaking lemma
+    url: https://en.wikipedia.org/wiki/Handshaking_lemma
+  - title: Wikipedia — Adjacency matrix
+    url: https://en.wikipedia.org/wiki/Adjacency_matrix
+  - title: Wikipedia — Incidence matrix
+    url: https://en.wikipedia.org/wiki/Incidence_matrix
+  - title: Khan Academy — Algorithms (Representing graphs)
+    url: https://www.khanacademy.org/computing/computer-science/algorithms
+---
+
+## Example
+
+$G = (V, E)$, $V = \{1, 2, 3, 4, 5\}$, edges $e_1 = \{1,2\}$, $e_2 = \{1,3\}$, $e_3 = \{2,3\}$, $e_4 = \{3,4\}$, $e_5 = \{4,5\}$.
+
+| Vertex | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| degree $\deg v$ | 2 | 2 | 3 | 2 | 1 |
+
+- $\sum \deg v = 2 + 2 + 3 + 2 + 1 = 10 = 2 \cdot |E| = 2 \cdot 5$.
+- Vertex 5 is a **pendant** vertex: degree 1.
+
+The adjacency matrix $A$ (1 if the vertices are joined) and the incidence matrix $B$ (rows are vertices, columns are edges $e_1..e_5$, 1 if the vertex is an end of the edge):
+
+$$
+A = \begin{pmatrix}
+0&1&1&0&0\\ 1&0&1&0&0\\ 1&1&0&1&0\\ 0&0&1&0&1\\ 0&0&0&1&0
+\end{pmatrix},
+\qquad
+B = \begin{pmatrix}
+1&1&0&0&0\\ 1&0&1&0&0\\ 0&1&1&1&0\\ 0&0&0&1&1\\ 0&0&0&0&1
+\end{pmatrix}
+$$
+
+- $A$ is symmetric because the graph is undirected; a row sum is the vertex degree.
+- Every column of $B$ has exactly two ones, the two ends of the edge.
+
+## Notions
+
+- A **graph** $G = (V, E)$ is a set of **vertices** $V$ and **edges** $E$, pairs of vertices. The ends of an edge are **adjacent**; the edge is **incident** to its ends.
+- A **simple graph** has no **loops** (an edge from a vertex to itself) and no **multiple edges** (several edges between the same pair).
+- The **degree** $\deg v$ is the number of edges incident to $v$; a loop adds 2.
+- **Handshaking lemma**: $\sum_{v \in V} \deg v = 2|E|$. Corollary: the number of odd-degree vertices is always even.
+- The **complete graph** $K_n$ joins every pair of vertices, $|E| = \frac{n(n-1)}{2}$; $K_5$ has ten edges.
+- A **directed graph** (digraph) has **arcs** $u \to v$. The out-degree $\deg^+ v$ counts arcs leaving $v$, the in-degree $\deg^- v$ arcs entering it; $\sum \deg^+ v = \sum \deg^- v = |E|$. In a digraph's incidence matrix $1$ means the arc leaves, $-1$ that it enters.
+- In a **weighted graph** every edge carries a number, its weight (length, cost). A weight matrix then replaces $A$.
+
+## Try it
+
+This is the graph from the example. Open "Matrices and properties" and compare with $A$, $B$ and the degrees above. Add an edge (click two vertices) and check that the degree sum grew by 2. The "Directed" switch turns edges into arcs.
+
+<Tool id="graph" edges={"1 2\n1 3\n2 3\n3 4\n4 5"} algo="bfs" />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Taking the degree sum as $|E|$: every edge is counted twice, so divide by 2.
+- Letting a loop add 1 to the degree instead of 2.
+- Mixing up adjacency (vertex–vertex) and incidence (vertex–edge): the columns of the incidence matrix are edges.
+- Writing a symmetric adjacency matrix for a digraph: an arc $u \to v$ gives only $a_{uv} = 1$.
+
+</div>

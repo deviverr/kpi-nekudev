@@ -16,7 +16,7 @@ const DECK_OF: Record<string, string> = { zszh: 'zszh-basics', ons: 'ons-basics'
 
 const read = (lang: string, subj: string, slug: string) => readFileSync(join('content', lang, subj, `${slug}.mdx`), 'utf8');
 const front = (src: string) => src.split('---')[1];
-const order = (src: string) => Number(/^order:\s*(\d+)/m.exec(front(src))?.[1]);
+const order = (src: string) => Number(/^order:\s*(\d+)/m.exec(front(src) ?? '')?.[1]);
 
 describe('ons/zszh topics exist in both languages with the same order', () => {
   for (const [subj, slugs] of Object.entries(TOPICS)) {
@@ -30,10 +30,10 @@ describe('ons/zszh topics exist in both languages with the same order', () => {
         expect(order(uk)).toBe(i + 1);
         expect(order(en)).toBe(i + 1);
         for (const src of [uk, en]) {
-          const urls = [...front(src).matchAll(/url:\s*(\S+)/g)].map((m) => m[1]);
+          const urls = [...(front(src) ?? '').matchAll(/url:\s*(\S+)/g)].map((m) => m[1]!);
           expect(urls.length).toBeGreaterThanOrEqual(1);
           for (const u of urls) expect(u.startsWith('https://')).toBe(true);
-          expect(src).toContain(`<Tool id="cards" deck="${DECK_OF[subj]}" />`);
+          expect(src).toContain(`<Tool id="cards" deck="${DECK_OF[subj]!}" />`);
         }
       });
     });
@@ -83,7 +83,7 @@ const card = (deck: string, id: string) => {
 describe('numbers in topics agree with the flashcards', () => {
   for (const [subj, slug, id, uk, en] of NUMBERS) {
     it(`${subj}/${slug} ~ ${id}: ${uk} / ${en}`, () => {
-      const c = card(DECK_OF[subj], id);
+      const c = card(DECK_OF[subj]!, id);
       expect(read('uk', subj, slug)).toContain(uk);
       expect(read('en', subj, slug).toLowerCase()).toContain(en.toLowerCase());
       if (id === 'apa-intext') {

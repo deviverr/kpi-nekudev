@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { parse } from 'mathjs';
 import { parseExpr, evaluate, type E } from '../../src/tools/calculus/ast';
 import { limit, parsePoint } from '../../src/tools/calculus/limit';
-import { derivative, nthDerivative } from '../../src/tools/calculus/diff';
+import { nthDerivative } from '../../src/tools/calculus/diff';
 
 const SLUGS = ['sets-numbers', 'functions', 'sequences', 'limits', 'remarkable-limits', 'continuity', 'derivative',
   'diff-rules', 'implicit-parametric', 'higher-derivatives', 'lhopital', 'monotonic-extrema', 'convexity-asymptotes',

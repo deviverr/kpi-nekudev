@@ -4,7 +4,7 @@ import { generateSW } from 'workbox-build';
 const { count, size, warnings } = await generateSW({
   globDirectory: 'dist',
   globPatterns: ['**/*.{html,css,js,mjs,svg,png,ico,webmanifest,woff2,json}'],
-  globIgnores: ['**/llvm*', '**/pagefind/**', 'sw.js', 'workbox-*.js', '**/og.png'],
+  globIgnores: ['**/llvm*', '**/pagefind/**', 'sw.js', 'workbox-*.js', '**/og.png', '_astro/mathlive*', '_astro/esm.*', '_astro/editor.*', '_astro/katex.*', '_astro/*.woff2'],
   swDest: 'dist/sw.js',
   maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
   cleanupOutdatedCaches: true,
@@ -15,6 +15,7 @@ const { count, size, warnings } = await generateSW({
   runtimeCaching: [
     { urlPattern: ({ url }) => url.pathname.startsWith('/api/'), handler: 'NetworkOnly' },
     { urlPattern: ({ url }) => /\/_astro\/llvm/.test(url.pathname), handler: 'CacheFirst', options: { cacheName: 'compiler', expiration: { maxEntries: 8 } } },
+    { urlPattern: ({ url }) => url.pathname.startsWith('/_astro/'), handler: 'CacheFirst', options: { cacheName: 'assets', expiration: { maxEntries: 200 } } },
     { urlPattern: ({ url }) => url.pathname.startsWith('/pagefind/'), handler: 'StaleWhileRevalidate', options: { cacheName: 'search' } },
     { urlPattern: ({ request }) => request.mode === 'navigate', handler: 'NetworkFirst', options: { cacheName: 'pages', networkTimeoutSeconds: 4 } },
   ],

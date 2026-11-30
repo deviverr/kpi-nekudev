@@ -50,7 +50,7 @@ export function parseDiagnostics(text: string, lang: Lang): Diag[] {
   return out;
 }
 
-export function explainRuntime(exit: number, trap: string | undefined, lang: Lang): string | null {
+export function explainRuntime(_exit: number, trap: string | undefined, lang: Lang): string | null {
   if (!trap) return null;
   if (/out of bounds|memory access/i.test(trap))
     return lang === 'uk' ? 'Звернення до пам’яті поза межами (аналог Segmentation fault): вихід за межі масиву, NULL-вказівник або звільнена пам’ять.' : 'Out-of-bounds memory access (like a segmentation fault): array overrun, NULL pointer or freed memory.';

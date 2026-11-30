@@ -11,7 +11,7 @@ const topics = defineCollection({
     order: z.number(),
     /** Optional English term shown in parentheses on UA pages. */
     term: z.string().optional(),
-    sources: z.array(z.object({ title: z.string(), url: z.string().url() })).min(1),
+    sources: z.array(z.object({ title: z.string(), url: z.url() })).min(1),
     lecture: z.string().optional(),
   }),
 });

@@ -20,6 +20,7 @@ if [ "${SKIP_BUILD:-0}" != 1 ]; then
   pnpm api:build
 fi
 node scripts/csp.mjs dist > dist/_csp.caddy
+node scripts/precompress.mjs dist
 
 ssh "$DEPLOY_HOST" "mkdir -p $REMOTE/releases $REMOTE/data $REMOTE/data-staging $REMOTE/backups"
 rsync -az --delete deploy/ "$DEPLOY_HOST:$REMOTE/" --exclude '*.env' --exclude 'cloudflared/credentials.json' --exclude releases --exclude data --exclude data-staging --exclude backups

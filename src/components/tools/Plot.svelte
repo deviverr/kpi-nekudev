@@ -89,6 +89,12 @@
   function resetView() {
     if (view) { [vx0, vx1, vy0, vy1] = view; }
     else { vx0 = -10; vx1 = 10; const h = (10 * H) / W; vy0 = -h; vy1 = h; }
+    if (mode === 'param') {
+      // Curves (circles, ellipses) need equal units on both axes: widen the narrower span.
+      const cx = (vx0 + vx1) / 2, cy = (vy0 + vy1) / 2;
+      const ux = (vx1 - vx0) / W, uy = (vy1 - vy0) / H, u = Math.max(ux, uy);
+      vx0 = cx - (u * W) / 2; vx1 = cx + (u * W) / 2; vy0 = cy - (u * H) / 2; vy1 = cy + (u * H) / 2;
+    }
     trace = null; draw(); scheduleRoots();
   }
   const sx = (x: number) => ((x - vx0) / (vx1 - vx0)) * W;

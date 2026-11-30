@@ -1,0 +1,137 @@
+---
+title: 'Cheat sheet: C'
+order: 10
+idea: Types, formats, operators, control flow, arrays, strings, pointers, memory, files and common mistakes on one sheet.
+---
+
+## Types and formats
+
+| Type | Bytes* | `printf` | `scanf` |
+|---|---|---|---|
+| `char` | 1 | `%c` / `%d` | `" %c"` |
+| `int` | 4 | `%d` | `%d` |
+| `unsigned` | 4 | `%u` | `%u` |
+| `long` | 8 (wasm, Windows: 4) | `%ld` | `%ld` |
+| `long long` | 8 | `%lld` | `%lld` |
+| `float` | 4 | `%f` | `%f` |
+| `double` | 8 | `%f` `%e` `%g` | `%lf` |
+| `size_t` | 8 (wasm: 4) | `%zu` | `%zu` |
+| string `char[]` | — | `%s` | `%99s` (no `&`) |
+| pointer | 8 (wasm: 4) | `%p` | — |
+
+\* typical values. Also: `%x` (hex), `%o` (octal), `%%`. Width/precision: `%5d` `%-5d` `%05d` `%8.3f` `%.2f`.
+
+## Operator precedence (highest first)
+
+| Operators | Assoc. |
+|---|---|
+| `()` `[]` `->` `.` `x++` `x--` | → |
+| `!` `~` `++x` `--x` `-x` `*p` `&x` `(type)` `sizeof` | ← |
+| `*` `/` `%` | → |
+| `+` `-` | → |
+| `<<` `>>` | → |
+| `<` `<=` `>` `>=` | → |
+| `==` `!=` | → |
+| `&`, then `^`, then `\|` | → |
+| `&&`, then `\|\|` | → |
+| `?:` | ← |
+| `=` `+=` `-=` `*=` `/=` `%=` … | ← |
+| `,` | → |
+
+`7 / 2 == 3`, `7 % 2 == 1`, `-7 / 2 == -3`, `-7 % 2 == -1`, `(double)7 / 2 == 3.5`.
+
+## Control flow
+
+```c
+if (a > 0) { … } else if (a == 0) { … } else { … }
+switch (k) { case 1: case 2: …; break; default: …; }
+for (int i = 0; i < n; i++) { … }
+while (cond) { … }
+do { … } while (cond);
+break;  continue;  return x;
+y = cond ? a : b;
+```
+
+## Arrays, strings
+
+```c
+int a[5] = {1, 2};            // 1 2 0 0 0
+int n = sizeof a / sizeof a[0];   // only where declared
+int m[3][4];  m[r][c];        // k = r * 4 + c
+char s[] = "KPI";             // 4 bytes: 'K' 'P' 'I' '\0'
+fgets(line, sizeof line, stdin);
+line[strcspn(line, "\n")] = '\0';
+```
+
+## Pointers
+
+```c
+int x = 5, *p = &x;   *p = 7;        // x == 7
+void swap(int *a, int *b);  swap(&x, &y);
+p[i] == *(p + i);   a == &a[0];
+struct pt q, *pp = &q;   q.x;   pp->x;   // == (*pp).x
+```
+
+## Library
+
+| Header | Functions |
+|---|---|
+| `stdio.h` | `printf` `scanf` `fprintf` `fscanf` `fgets` `puts` `putchar` `getchar` `snprintf` `sscanf` `fopen` `fclose` |
+| `string.h` | `strlen` `strcpy` `strncpy` `strcat` `strcmp` `strncmp` `strchr` `strstr` `strcspn` `memcpy` `memset` |
+| `stdlib.h` | `malloc` `calloc` `realloc` `free` `qsort` `abs` `atoi` `strtol` `rand` `srand` `exit` |
+| `math.h` (`-lm`) | `sqrt` `pow` `fabs` `floor` `ceil` `round` `fmod` `sin` `cos` `exp` `log` `log10` |
+| `ctype.h`, `limits.h` | `isdigit` `isalpha` `isspace` `toupper` `tolower`; `INT_MAX` `INT_MIN` |
+
+`strcmp(a, b)`: `<0`, `0` (equal), `>0`. `scanf` returns the number of values read, or `EOF`.
+
+## Memory
+
+```c
+int *a = malloc(n * sizeof *a);   if (a == NULL) { … }
+int *z = calloc(n, sizeof *z);    // zeros
+int *t = realloc(a, m * sizeof *t);
+if (t == NULL) { free(a); … } else a = t;
+free(a);  a = NULL;               // one free per malloc
+```
+
+| Memory | What | Lives |
+|---|---|---|
+| stack | locals, parameters | until the block ends |
+| static | globals, `static`, literals | whole run (zeroed) |
+| heap | `malloc`/`calloc`/`realloc` | until `free` |
+
+## Files
+
+```c
+FILE *f = fopen("in.txt", "r");   if (f == NULL) { … }
+while (fscanf(f, "%d", &v) == 1) { … }
+fprintf(out, "%d\n", v);  fclose(f);
+```
+
+Modes: `"r"` read (missing → `NULL`), `"w"` write, erasing, `"a"` append, `"r+"` read and write. `stderr`: `fprintf(stderr, …)`.
+
+## Compiling
+
+```bash
+clang -std=c17 -Wall -Wextra -g main.c -o app -lm
+clang -g -fsanitize=address,undefined main.c -o app
+./app < in.txt > out.txt;  echo $?
+```
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| `if (x = 5)` | `if (x == 5)` |
+| `scanf("%d", x)` | `scanf("%d", &x)` |
+| `%f` in `scanf` for `double` | `%lf` |
+| `for (i = 0; i <= n; i++)` | `i < n` |
+| `sum / n` (ints) | `(double)sum / n` |
+| `if (s == "exit")` | `strcmp(s, "exit") == 0` |
+| `char s[3] = "KPI";` | `char s[] = "KPI";` |
+| `0 < x < 10` | `0 < x && x < 10` |
+| `while (!feof(f))` | `while (fscanf(…) == 1)` |
+| `for (size_t i = n - 1; i >= 0; i--)` | `for (size_t i = n; i-- > 0; )` |
+| return `&local` | a value or `malloc` |
+| `int s; s += x;` | `int s = 0;` |
+| missing `break` in `switch` | `break;` in each `case` |

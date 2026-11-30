@@ -1,0 +1,125 @@
+---
+title: 'Cheat sheet: Algorithms'
+order: 11
+idea: Complexity of sorts, searches, data structures and graph algorithms, plus key code skeletons, on one sheet.
+---
+
+## Complexity classes
+
+$O(1) < O(\log n) < O(n) < O(n \log n) < O(n^2) < O(2^n)$. For $n = 10^6$: $\log_2 n \approx 20$, $n \log_2 n \approx 2 \cdot 10^7$, $n^2 = 10^{12}$. A computer does $\approx 10^8$–$10^9$ operations/s.
+
+## Sorting
+
+| Algorithm | Best | Average | Worst | Memory | Stable |
+|---|---|---|---|---|---|
+| bubble (with flag) | $n$ | $n^2$ | $n^2$ | $1$ | yes |
+| selection | $n^2$ | $n^2$ | $n^2$ | $1$ | no |
+| insertion | $n$ | $n^2$ | $n^2$ | $1$ | yes |
+| merge | $n \log n$ | $n \log n$ | $n \log n$ | $n$ | yes |
+| quick | $n \log n$ | $n \log n$ | $n^2$ | $\log n$ | no |
+| heap | $n \log n$ | $n \log n$ | $n \log n$ | $1$ | no |
+| counting | $n + k$ | $n + k$ | $n + k$ | $n + k$ | yes* |
+
+\* stable variant: prefix sums + a right-to-left pass.
+
+## Searching
+
+| | Requirement | Worst |
+|---|---|---|
+| linear | — | $n$ |
+| binary | sorted | $\lfloor \log_2 n \rfloor + 1$ comparisons |
+
+## Data structures
+
+| Structure | Operations |
+|---|---|
+| array | access $O(1)$; insert/delete at front $O(n)$; search $O(n)$ |
+| singly linked list | access $O(n)$; insert at front / after a node $O(1)$ |
+| stack (LIFO) | `push`, `pop`, `peek` $O(1)$ |
+| queue (FIFO), circular buffer | `enqueue`, `dequeue` $O(1)$ |
+| binary heap | min $O(1)$; insert, `extract_min` $O(\log n)$; build $O(n)$ |
+| hash table (chaining) | search/insert/delete $O(1 + \alpha)$, worst $O(n)$ |
+| BST | $O(h)$: balanced $O(\log n)$, degenerate $O(n)$ |
+
+Heap in an array (from 0): parent `(i - 1) / 2`, children `2i + 1`, `2i + 2`. $\alpha = n / m$.
+
+## Graphs
+
+| | Memory | Edge $u$–$v$? | Neighbours of $u$ |
+|---|---|---|---|
+| adjacency matrix | $V^2$ | $O(1)$ | $O(V)$ |
+| adjacency list | $V + E$ | $O(\deg u)$ | $O(\deg u)$ |
+
+| Algorithm | Structure | Complexity |
+|---|---|---|
+| BFS | queue | $O(V + E)$; matrix $O(V^2)$ |
+| DFS | stack / recursion | $O(V + E)$; matrix $O(V^2)$ |
+| Dijkstra (weights $\ge 0$) | array / heap | $O(V^2)$ / $O((V + E) \log V)$ |
+| Prim | array / heap | $O(V^2)$ / $O(E \log V)$ |
+| Kruskal | sorting + DSU | $O(E \log E)$ |
+
+$\sum \deg v = 2E$; a spanning tree has $V - 1$ edges.
+
+## Binary search and lower bound
+
+```c
+int lo = 0, hi = n - 1;
+while (lo <= hi) {
+    int mid = lo + (hi - lo) / 2;
+    if (a[mid] == x) return mid;
+    if (a[mid] < x) lo = mid + 1; else hi = mid - 1;
+}
+return -1;
+/* lower bound: first a[i] >= x */
+int lo = 0, hi = n;
+while (lo < hi) {
+    int mid = lo + (hi - lo) / 2;
+    if (a[mid] < x) lo = mid + 1; else hi = mid;
+}
+return lo;
+```
+
+## Partition (quicksort)
+
+```c
+int partition(int a[], int lo, int hi) {   /* pivot a[hi] */
+    int p = a[hi], i = lo;
+    for (int j = lo; j < hi; j++)
+        if (a[j] < p) { int t = a[i]; a[i] = a[j]; a[j] = t; i++; }
+    int t = a[i]; a[i] = a[hi]; a[hi] = t;
+    return i;
+}
+```
+
+## Heap: sift-down
+
+```c
+void sift_down(int a[], int n, int i) {
+    for (;;) {
+        int m = i, l = 2 * i + 1, r = l + 1;
+        if (l < n && a[l] < a[m]) m = l;
+        if (r < n && a[r] < a[m]) m = r;
+        if (m == i) return;
+        int t = a[i]; a[i] = a[m]; a[m] = t; i = m;
+    }
+}
+```
+
+## BFS and relaxation
+
+```c
+dist[s] = 0; queue[tail++] = s;           /* other dist = -1 */
+while (head < tail) {
+    int u = queue[head++];
+    for (int v = 1; v <= n; v++)
+        if (adj[u][v] && dist[v] == -1) { dist[v] = dist[u] + 1; queue[tail++] = v; }
+}
+if (d[u] + w < d[v]) { d[v] = d[u] + w; prev[v] = u; }   /* Dijkstra */
+```
+
+## DSU (Kruskal)
+
+```c
+int find(int v) { while (parent[v] != v) v = parent[v] = parent[parent[v]]; return v; }
+int unite(int a, int b) { a = find(a); b = find(b); if (a == b) return 0; parent[a] = b; return 1; }
+```

@@ -1,0 +1,308 @@
+---
+title: Glossary UA ↔ EN
+order: 2
+idea: Key terms from every topic on the site, in Ukrainian and English, with a one-line definition.
+---
+
+## Programming (C)
+
+| English | Українською | Definition |
+|---|---|---|
+| source code | вихідний код | the program text written in a programming language |
+| compiler | компілятор | translates source code into machine (object) code |
+| preprocessor | препроцесор | handles `#include` and `#define` before compilation |
+| linker | компонувальник | combines object files and libraries into an executable |
+| object file | об’єктний файл | output of compiling one source file, not yet runnable |
+| executable | виконуваний файл | a file that can be run |
+| warning | попередження | compiler message about suspicious but legal code |
+| debugger | налагоджувач | a tool that runs a program step by step and shows variables |
+| identifier | ідентифікатор | the name of a variable, function or type |
+| keyword | ключове слово | a reserved word of the language: `int`, `if`, `return` |
+| variable | змінна | a named piece of memory of a given type |
+| data type | тип даних | sets a value’s size, representation and allowed operations |
+| declaration | оголошення | introduces a name and its type to the compiler |
+| definition | визначення | a declaration that creates the variable or gives the function body |
+| initialization | ініціалізація | giving a variable its first value in the declaration |
+| literal | літерал | a value written directly in code: `42`, `3.14`, `'A'` |
+| implicit conversion | неявне перетворення | automatic type change in a mixed expression or assignment |
+| cast | явне перетворення | type change with the `(type)` operator |
+| integer division | цілочисельне ділення | division of integers that drops the fraction |
+| remainder | остача від ділення | the result of the `%` operator |
+| precedence | пріоритет | the order in which operators apply without parentheses |
+| compound assignment | складене присвоєння | `x += 5` is the same as `x = x + 5` |
+| ternary operator | тернарний оператор | `cond ? a : b` picks one of two values |
+| short-circuit evaluation | скорочене обчислення | the right side of `&&` or `\|\|` is skipped once the result is known |
+| iteration | ітерація | one run of a loop body |
+| infinite loop | нескінченний цикл | a loop whose condition never becomes false |
+| off-by-one error | помилка на одиницю | a loop runs one time too many or too few |
+| array | масив | same-type elements stored one after another under one name |
+| index | індекс | an element’s position, from 0 to n − 1 |
+| out-of-bounds access | вихід за межі масиву | access to a non-existent element; undefined behaviour |
+| two-dimensional array | двовимірний масив | an array of equal-length rows, stored row by row |
+| prototype | прототип | a function declaration without a body |
+| parameter | параметр | a variable in the function header |
+| argument | аргумент | a value passed in a function call |
+| pass by value | передача за значенням | the function receives a copy of the argument |
+| local variable | локальна змінна | a variable visible only inside its block |
+| lifetime | час життя | the time during which a variable exists |
+| pointer | вказівник | a variable that holds the address of another object |
+| dereference | розіменування | access to the value at an address: `*p` |
+| string | рядок | a character array ending with `'\0'` |
+| null character | нульовий символ | the zero byte that marks the end of a string |
+| string literal | рядковий літерал | a read-only string in double quotes |
+| structure | структура | a type that groups several fields of different types |
+| member | поле | a component of a structure: `p.x`, `ptr->x` |
+| enumeration | перелічення | a type with named integer constants |
+| two’s complement | доповняльний код | the way negative integers are stored: the top bit has negative weight |
+| wraparound | обертання | an unsigned value that leaves its range is taken modulo $2^n$ |
+| stack | стек | memory for call frames: local variables and parameters |
+| heap | купа | memory for blocks obtained with `malloc` |
+| static storage | статична пам’ять | global and `static` variables; they live for the whole run |
+| memory leak | витік пам’яті | an allocated block that nothing points to any more |
+| dangling pointer | висячий вказівник | a pointer to freed or no-longer-existing memory |
+| undefined behaviour (UB) | невизначена поведінка | a rule violation for which the standard guarantees nothing |
+| sanitizer | санітайзер | a run-time checker for memory errors and UB |
+| standard error (stderr) | стандартний потік помилок | a separate stream for error messages |
+| pipe | конвеєр | one program’s output becomes another’s input: `a \| b` |
+| exit status | код завершення | the number a program returns to the system; 0 means success |
+| working directory | робочий каталог | the directory relative paths start from |
+| include guard | захист від повторного включення | `#ifndef`/`#define`/`#endif` in a header file |
+| commit | коміт | a saved snapshot of changes in a git repository |
+| flowchart | блок-схема | an algorithm drawn with standard shapes (ISO 5807) |
+
+## Algorithms and data structures
+
+| English | Українською | Definition |
+|---|---|---|
+| time complexity | часова складність | the number of operations as a function of input size $n$ |
+| Big O notation | O-нотація | an upper bound on growth up to a constant factor |
+| worst case | найгірший випадок | the input on which an algorithm does the most work |
+| recursion | рекурсія | a function calls itself on a smaller problem |
+| base case | базовий випадок | the case answered without another recursive call |
+| call stack | стек викликів | the frames of all unfinished function calls |
+| stack overflow | переповнення стеку | a crash from too deep recursion or a huge local array |
+| prefix sums | префіксні суми | `p[i] = a[0] + … + a[i-1]`; any range sum in $O(1)$ |
+| two pointers | два вказівники | two indices moving towards each other or in one direction |
+| in place | на місці | the algorithm uses only $O(1)$ extra memory |
+| invariant | інваріант | a statement true before every loop iteration |
+| bubble sort | сортування бульбашкою | swap neighbours until the largest bubbles to the end |
+| selection sort | сортування вибором | the minimum of the rest goes to the next position |
+| insertion sort | сортування вставками | each element is inserted into the sorted prefix |
+| merge sort | сортування злиттям | split in half, sort, merge the sorted halves |
+| quicksort | швидке сортування | partition around a pivot and recurse |
+| heapsort | пірамідальне сортування | build a max-heap, swap the root with the last element |
+| counting sort | сортування підрахунком | count each value from a small range, $O(n + k)$ |
+| stable sort | стійке сортування | keeps equal elements in their original order |
+| pivot | опорний елемент | the element the array is partitioned around |
+| divide and conquer | розділяй і володарюй | split into smaller problems, recurse, combine |
+| comparator | компаратор | a comparison function for `qsort`: negative, 0 or positive |
+| linear search | лінійний пошук | checking elements one by one, $O(n)$ |
+| binary search | бінарний пошук | halving a sorted array, $O(\log n)$ |
+| lower bound | нижня межа | the first index `i` with `a[i] >= x` |
+| stack (data structure) | стек (структура) | LIFO: last in, first out |
+| queue | черга | FIFO: first in, first out |
+| circular buffer | кільцевий буфер | an array queue with indices taken modulo capacity |
+| singly linked list | однозв’язний список | nodes each pointing to the next one |
+| node | вузол | an element of a list or tree: data and pointers |
+| binary search tree (BST) | бінарне дерево пошуку | smaller keys on the left, larger on the right |
+| root | корінь | the top node of a tree |
+| leaf | лист | a node with no children |
+| height | висота дерева | the number of edges on the longest root-to-leaf path |
+| in-order traversal | симетричний обхід | left, node, right; in a BST gives keys in order |
+| binary heap | бінарна купа | a complete binary tree in an array, parent ≤ children (min) |
+| priority queue | пріоритетна черга | the highest-priority element leaves first |
+| sift-down | просіювання вниз | swap a node with its smaller child until the heap order holds |
+| hash table | хеш-таблиця | an array whose slot is computed by a hash function; $O(1)$ on average |
+| hash function | хеш-функція | maps a key to a slot from 0 to $m - 1$ |
+| collision | колізія | two different keys with the same hash |
+| separate chaining | метод ланцюжків | each slot holds a list of keys with that hash |
+| load factor | коефіцієнт заповнення | $\alpha = n / m$, the average chain length |
+| adjacency matrix | матриця суміжності | `adj[u][v] = 1` if the edge exists; $O(V^2)$ memory |
+| adjacency list | списки суміжності | a list of neighbours per vertex; $O(V + E)$ |
+| breadth-first search (BFS) | пошук у ширину | layer-by-layer traversal with a queue; shortest paths in edges |
+| depth-first search (DFS) | пошук у глибину | go as deep as possible using a stack or recursion |
+| relaxation | релаксація | if $d[u] + w < d[v]$, set $d[v] = d[u] + w$ |
+| Dijkstra’s algorithm | алгоритм Дейкстри | single-source shortest paths for non-negative weights |
+| minimum spanning tree (MST) | мінімальне кістякове дерево | a tree on all vertices with the least total weight |
+| disjoint set union (DSU) | система неперетинних множин | `find` and `unite`; the cycle check in Kruskal’s algorithm |
+
+## Linear algebra and analytic geometry
+
+| English | Українською | Definition |
+|---|---|---|
+| matrix | матриця | a rectangular $m \times n$ table of numbers |
+| transpose | транспонована матриця | $A^T$: rows become columns |
+| trace | слід матриці | the sum of the main-diagonal entries |
+| determinant | визначник | the number $\det A$ assigned to a square matrix |
+| minor | мінор | the determinant left after deleting rows and columns |
+| cofactor | алгебраїчне доповнення | $A_{ij} = (-1)^{i+j} M_{ij}$ |
+| cofactor expansion | розклад за рядком | $\det A = \sum_j a_{ij} A_{ij}$ |
+| non-singular matrix | невироджена матриця | a square matrix with $\det A \ne 0$ |
+| inverse matrix | обернена матриця | $A^{-1}$: $A A^{-1} = A^{-1} A = E$ |
+| adjugate | приєднана матриця | the transposed matrix of cofactors |
+| rank | ранг | the largest order of a non-zero minor |
+| system of linear equations | СЛАР | a system of linear algebraic equations $AX = B$ |
+| consistent system | сумісна система | a system with at least one solution |
+| homogeneous system | однорідна система | a system with zero right-hand side $AX = 0$ |
+| Cramer’s rule | метод Крамера | $x_i = \Delta_i / \Delta$ when $\Delta \ne 0$ |
+| Gaussian elimination | метод Гаусса | reduce to echelon form, then back substitution |
+| row echelon form | східчаста матриця | each row starts with more zeros than the one above |
+| Rouché–Capelli theorem | теорема Кронекера — Капеллі | a system is consistent iff rank of the matrix equals rank of the augmented matrix |
+| general solution | загальний розв’язок | all solutions expressed through free variables |
+| vector | вектор | a directed segment, given by coordinates |
+| collinear vectors | колінеарні вектори | lying on one line or parallel lines |
+| coplanar vectors | компланарні вектори | parallel to one plane |
+| unit vector | орт | a vector of length 1 |
+| direction cosines | напрямні косинуси | cosines of the angles between a vector and the axes |
+| dot product | скалярний добуток | $\vec a \cdot \vec b = \|\vec a\| \|\vec b\| \cos\varphi$, a number |
+| cross product | векторний добуток | a vector perpendicular to both; its length is the parallelogram area |
+| scalar triple product | мішаний добуток | $(\vec a \times \vec b) \cdot \vec c$; its absolute value is the parallelepiped volume |
+| vector space | лінійний простір | a set with addition and scalar multiplication satisfying 8 axioms |
+| linear combination | лінійна комбінація | $\lambda_1 \vec a_1 + \dots + \lambda_k \vec a_k$ |
+| linearly independent vectors | лінійно незалежні вектори | only the trivial combination gives zero |
+| basis | базис | an independent set that spans the space |
+| dimension | розмірність | the number of vectors in a basis |
+| subspace | підпростір | a subset closed under the linear operations |
+| Euclidean space | евклідів простір | a vector space with an inner product |
+| norm | норма | the length of a vector: $\lVert x \rVert = \sqrt{(x, x)}$ |
+| orthogonal vectors | ортогональні вектори | vectors whose inner product is 0 |
+| linear operator | лінійний оператор | a map with $A(\alpha x + \beta y) = \alpha Ax + \beta Ay$ |
+| eigenvalue | власне число | $\lambda$ such that $Ax = \lambda x$ for some $x \ne 0$ |
+| eigenvector | власний вектор | a non-zero $x$ with $Ax = \lambda x$ |
+| characteristic equation | характеристичне рівняння | $\det(A - \lambda E) = 0$ |
+| conic sections | криві другого порядку | ellipse, hyperbola, parabola |
+| eccentricity | ексцентриситет | $\varepsilon = c / a$: how stretched a conic is |
+
+## Calculus
+
+| English | Українською | Definition |
+|---|---|---|
+| domain | область визначення | the set of arguments for which the function is defined |
+| range | множина значень | all values the function takes |
+| bounded function | обмежена функція | $\|f(x)\| \le M$ for all $x$ |
+| inverse function | обернена функція | $f^{-1}$: $f^{-1}(f(x)) = x$ |
+| supremum | точна верхня межа | the least upper bound of a set |
+| sequence | послідовність | a function of a natural argument $a_n$ |
+| convergent sequence | збіжна послідовність | has a finite limit |
+| limit | границя | the number the function values approach |
+| neighbourhood | окіл | an interval $(a - \delta, a + \delta)$ around a point |
+| one-sided limits | однобічні границі | limits as $x \to a^-$ and $x \to a^+$ |
+| infinitesimal | нескінченно мала | a function whose limit is 0 |
+| equivalent infinitesimals | еквівалентні нескінченно малі | $\lim \alpha / \beta = 1$, e.g. $\sin x \sim x$ |
+| indeterminate form | невизначеність | forms like $\frac{0}{0}$, $\frac{\infty}{\infty}$, $1^\infty$ |
+| remarkable limits | чудові границі | $\lim_{x \to 0} \frac{\sin x}{x} = 1$, $\lim_{x \to \infty} (1 + \frac1x)^x = e$ |
+| continuity | неперервність | $\lim_{x \to a} f(x) = f(a)$ |
+| point of discontinuity | точка розриву | a point where continuity fails |
+| removable discontinuity | усувний розрив | the limit exists but differs from $f(a)$ or $f(a)$ is undefined |
+| derivative | похідна | $f'(x) = \lim_{\Delta x \to 0} \frac{\Delta y}{\Delta x}$ |
+| tangent line | дотична | $y = f(x_0) + f'(x_0)(x - x_0)$ |
+| normal line | нормаль | the line perpendicular to the tangent at the point |
+| differentiable function | диференційовна функція | has a finite derivative at the point |
+| differential | диференціал | $dy = f'(x)\,dx$, the linear part of the increment |
+| higher-order derivative | похідна вищого порядку | the derivative of a derivative: $f''$, $f^{(n)}$ |
+| implicit function | неявна функція | given by an equation $F(x, y) = 0$ |
+| logarithmic differentiation | логарифмічне диференціювання | take the logarithm first, then differentiate |
+| L’Hôpital’s rule | правило Лопіталя | $\lim \frac{f}{g} = \lim \frac{f'}{g'}$ for $\frac00$ and $\frac{\infty}{\infty}$ |
+| critical point | критична точка | a point where $f' = 0$ or does not exist |
+| extremum | екстремум | a local maximum or minimum |
+| convex (concave up) | опуклий униз | $f'' > 0$: the graph lies above its tangents |
+| concave (concave down) | опуклий угору | $f'' < 0$: the graph lies below its tangents |
+| inflection point | точка перегину | a point where concavity changes |
+| asymptote | асимптота | a line the graph approaches without bound |
+| antiderivative | первісна | $F$ with $F'(x) = f(x)$ |
+| indefinite integral | невизначений інтеграл | the set of all antiderivatives $F(x) + C$ |
+| substitution | заміна змінної | $\int f(g(x)) g'(x)\,dx = \int f(t)\,dt$ |
+| integration by parts | інтегрування частинами | $\int u\,dv = uv - \int v\,du$ |
+| Riemann sum | інтегральна сума | $\sum f(\xi_i) \Delta x_i$ |
+| definite integral | визначений інтеграл | the limit of Riemann sums on $[a, b]$ |
+| fundamental theorem of calculus | формула Ньютона — Лейбніца | $\int_a^b f(x)\,dx = F(b) - F(a)$ |
+
+## Discrete mathematics
+
+| English | Українською | Definition |
+|---|---|---|
+| set | множина | a collection of distinct elements without order |
+| subset | підмножина | $A \subseteq B$: every element of $A$ is in $B$ |
+| cardinality | потужність | $\|A\|$, the number of elements |
+| power set | булеан | the set of all subsets, $2^{\|A\|}$ elements |
+| union | об’єднання | $A \cup B$: elements of at least one set |
+| intersection | перетин | $A \cap B$: common elements |
+| symmetric difference | симетрична різниця | $A \,\Delta\, B$: elements of exactly one set |
+| complement | доповнення | $\overline{A} = U \setminus A$ |
+| Cartesian product | декартів добуток | $A \times B$: all pairs $(a, b)$ |
+| binary relation | бінарне відношення | a subset $R \subseteq A \times A$ |
+| equivalence relation | відношення еквівалентності | reflexive, symmetric and transitive |
+| partial order | частковий порядок | reflexive, antisymmetric and transitive |
+| mapping (function) | відображення | every $x \in X$ has exactly one image in $Y$ |
+| injection | ін’єкція | distinct arguments have distinct images |
+| surjection | сюр’єкція | every $y$ has a preimage |
+| bijection | бієкція | both an injection and a surjection |
+| arrangements | розміщення | $A_n^k = \frac{n!}{(n-k)!}$: order matters |
+| permutations | перестановки | $P_n = n!$ |
+| combinations | комбінації | $C_n^k = \frac{n!}{k!(n-k)!}$: order does not matter |
+| binomial theorem | біном Ньютона | $(a + b)^n = \sum C_n^k a^{n-k} b^k$ |
+| inclusion–exclusion | формула включень-виключень | $\|A \cup B\| = \|A\| + \|B\| - \|A \cap B\|$ |
+| proposition | висловлення | a statement that is either true or false |
+| conjunction | кон’юнкція | $a \land b$: AND, 1 only if both are 1 |
+| disjunction | диз’юнкція | $a \lor b$: OR, 1 if at least one is 1 |
+| implication | імплікація | $a \to b$: false only for $a = 1$, $b = 0$ |
+| equivalence | еквіваленція | $a \leftrightarrow b$: 1 when $a = b$ |
+| exclusive or (XOR) | сума за модулем 2 | $a \oplus b$: 1 when $a \ne b$ |
+| Sheffer stroke (NAND) | штрих Шеффера | $a \mid b = \neg(a \land b)$ |
+| Peirce arrow (NOR) | стрілка Пірса | $a \downarrow b = \neg(a \lor b)$ |
+| tautology | тавтологія | a formula that is always 1 |
+| literal | літерал | a variable or its negation |
+| canonical DNF | ДДНФ | the disjunction of minterms where $f = 1$ |
+| canonical CNF | ДКНФ | the conjunction of maxterms where $f = 0$ |
+| minterm | мінтерм | a conjunction of all $n$ variables; 1 on exactly one row |
+| Zhegalkin polynomial | поліном Жегалкіна | an XOR of conjunctions of variables |
+| self-dual function | самодвоїста функція | $f(\neg x_1, \dots, \neg x_n) = \neg f(x_1, \dots, x_n)$ |
+| monotone function | монотонна функція | $\alpha \le \beta$ implies $f(\alpha) \le f(\beta)$ |
+| functionally complete set | функціонально повна система | any Boolean function can be built from it |
+| Karnaugh map | карта Карно | a Gray-code table for minimising DNF/CNF |
+| implicant | імпліканта | a conjunction that is 1 only where $f = 1$ |
+| graph | граф | $G = (V, E)$: vertices and edges |
+| degree | степінь вершини | the number of incident edges; a loop counts twice |
+| adjacent vertices | суміжні вершини | joined by an edge |
+| directed graph | орієнтований граф | a graph with arcs $u \to v$ |
+| walk | маршрут | a sequence of vertices joined by edges |
+| trail | ланцюг | a walk with no repeated edge |
+| path | простий ланцюг | a walk with no repeated vertex |
+| connected graph | зв’язний граф | any two vertices are joined by a walk |
+| Eulerian circuit | ейлерів цикл | uses every edge exactly once |
+| Hamiltonian cycle | гамільтонів цикл | visits every vertex exactly once |
+| bipartite graph | дводольний граф | vertices split into two parts, edges only between them |
+| tree | дерево | a connected acyclic graph; $n - 1$ edges |
+| spanning tree | кістякове дерево | a subgraph that is a tree on all vertices |
+
+## Documents and academic writing
+
+| English | Українською | Definition |
+|---|---|---|
+| lab report | звіт з лабораторної роботи | a document with the aim, procedure, results and conclusions |
+| title page | титульний аркуш | the first page: institution, department, title, author, reviewer |
+| aim | мета роботи | one sentence on what is to be achieved |
+| problem statement | постановка задачі | what to do, the input data, the variant |
+| conclusions | висновки | the answer to the aim with concrete results |
+| appendix | додаток | material after the main text: full code, large tables |
+| listing | лістинг | program text in a report, in a monospace font |
+| figure | рисунок | a diagram, chart or screenshot; caption below it |
+| table | таблиця | data in rows and columns; title above it |
+| list of references | список використаних джерел | bibliographic entries for everything cited |
+| bibliographic entry | бібліографічний опис | a record of a source per DSTU 8302:2015 or APA |
+| citation | посилання | an in-text mark pointing to a source: [1] |
+| quotation | пряма цитата | a word-for-word passage in quotation marks with a citation |
+| paraphrase | переказ | someone else’s idea in your words, also cited |
+| abstract | анотація | a brief summary of a document’s content |
+| keywords | ключові слова | words used to find the work in databases |
+| review essay | реферат | a literature review without new results of one’s own |
+| conference abstract | тези | the main points of a talk in brief |
+| research article | наукова стаття | a paper with the author’s own research results |
+| course paper | курсова робота | an independent semester project with a defence |
+| peer review | рецензування | checking a manuscript by independent experts |
+| primary source | первинне джерело | original data or results |
+| academic integrity | академічна доброчесність | values, principles and rules of honest study and research |
+| academic plagiarism | академічний плагіат | presenting others’ work as your own without citation |
+| self-plagiarism | самоплагіат | reusing your own earlier work without saying so |
+| fabrication | фабрикація | inventing data that do not exist |
+| falsification | фальсифікація | altering real data |

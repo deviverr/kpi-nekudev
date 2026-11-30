@@ -1,0 +1,137 @@
+---
+title: 'Шпаргалка: C'
+order: 10
+idea: Типи, формати, оператори, керування, масиви, рядки, вказівники, пам’ять, файли й типові помилки на одному аркуші.
+---
+
+## Типи і формати
+
+| Тип | Байти* | `printf` | `scanf` |
+|---|---|---|---|
+| `char` | 1 | `%c` / `%d` | `" %c"` |
+| `int` | 4 | `%d` | `%d` |
+| `unsigned` | 4 | `%u` | `%u` |
+| `long` | 8 (wasm, Windows: 4) | `%ld` | `%ld` |
+| `long long` | 8 | `%lld` | `%lld` |
+| `float` | 4 | `%f` | `%f` |
+| `double` | 8 | `%f` `%e` `%g` | `%lf` |
+| `size_t` | 8 (wasm: 4) | `%zu` | `%zu` |
+| рядок `char[]` | — | `%s` | `%99s` (без `&`) |
+| вказівник | 8 (wasm: 4) | `%p` | — |
+
+\* типові значення. Ще: `%x` (16-ве), `%o` (8-ве), `%%`. Ширина/точність: `%5d` `%-5d` `%05d` `%8.3f` `%.2f`.
+
+## Пріоритет операторів (згори — вищий)
+
+| Оператори | Асоц. |
+|---|---|
+| `()` `[]` `->` `.` `x++` `x--` | → |
+| `!` `~` `++x` `--x` `-x` `*p` `&x` `(type)` `sizeof` | ← |
+| `*` `/` `%` | → |
+| `+` `-` | → |
+| `<<` `>>` | → |
+| `<` `<=` `>` `>=` | → |
+| `==` `!=` | → |
+| `&`, потім `^`, потім `\|` | → |
+| `&&`, потім `\|\|` | → |
+| `?:` | ← |
+| `=` `+=` `-=` `*=` `/=` `%=` … | ← |
+| `,` | → |
+
+`7 / 2 == 3`, `7 % 2 == 1`, `-7 / 2 == -3`, `-7 % 2 == -1`, `(double)7 / 2 == 3.5`.
+
+## Керування
+
+```c
+if (a > 0) { … } else if (a == 0) { … } else { … }
+switch (k) { case 1: case 2: …; break; default: …; }
+for (int i = 0; i < n; i++) { … }
+while (cond) { … }
+do { … } while (cond);
+break;  continue;  return x;
+y = cond ? a : b;
+```
+
+## Масиви, рядки
+
+```c
+int a[5] = {1, 2};            // 1 2 0 0 0
+int n = sizeof a / sizeof a[0];   // лише там, де оголошено
+int m[3][4];  m[r][c];        // k = r * 4 + c
+char s[] = "KPI";             // 4 байти: 'K' 'P' 'I' '\0'
+fgets(line, sizeof line, stdin);
+line[strcspn(line, "\n")] = '\0';
+```
+
+## Вказівники
+
+```c
+int x = 5, *p = &x;   *p = 7;        // x == 7
+void swap(int *a, int *b);  swap(&x, &y);
+p[i] == *(p + i);   a == &a[0];
+struct pt q, *pp = &q;   q.x;   pp->x;   // == (*pp).x
+```
+
+## Бібліотека
+
+| Заголовок | Функції |
+|---|---|
+| `stdio.h` | `printf` `scanf` `fprintf` `fscanf` `fgets` `puts` `putchar` `getchar` `snprintf` `sscanf` `fopen` `fclose` |
+| `string.h` | `strlen` `strcpy` `strncpy` `strcat` `strcmp` `strncmp` `strchr` `strstr` `strcspn` `memcpy` `memset` |
+| `stdlib.h` | `malloc` `calloc` `realloc` `free` `qsort` `abs` `atoi` `strtol` `rand` `srand` `exit` |
+| `math.h` (`-lm`) | `sqrt` `pow` `fabs` `floor` `ceil` `round` `fmod` `sin` `cos` `exp` `log` `log10` |
+| `ctype.h`, `limits.h` | `isdigit` `isalpha` `isspace` `toupper` `tolower`; `INT_MAX` `INT_MIN` |
+
+`strcmp(a, b)`: `<0`, `0` (рівні), `>0`. `scanf` повертає кількість прочитаних значень або `EOF`.
+
+## Пам’ять
+
+```c
+int *a = malloc(n * sizeof *a);   if (a == NULL) { … }
+int *z = calloc(n, sizeof *z);    // нулі
+int *t = realloc(a, m * sizeof *t);
+if (t == NULL) { free(a); … } else a = t;
+free(a);  a = NULL;               // кожен malloc — рівно один free
+```
+
+| Пам’ять | Що там | Живе |
+|---|---|---|
+| стек | локальні змінні, параметри | до виходу з блоку |
+| статична | глобальні, `static`, літерали | уся програма (нулі) |
+| купа | `malloc`/`calloc`/`realloc` | до `free` |
+
+## Файли
+
+```c
+FILE *f = fopen("in.txt", "r");   if (f == NULL) { … }
+while (fscanf(f, "%d", &v) == 1) { … }
+fprintf(out, "%d\n", v);  fclose(f);
+```
+
+Режими: `"r"` читання (немає → `NULL`), `"w"` запис зі стиранням, `"a"` дописування, `"r+"` читання й запис. `stderr`: `fprintf(stderr, …)`.
+
+## Компіляція
+
+```bash
+clang -std=c17 -Wall -Wextra -g main.c -o app -lm
+clang -g -fsanitize=address,undefined main.c -o app
+./app < in.txt > out.txt;  echo $?
+```
+
+## Типові помилки
+
+| Помилка | Правильно |
+|---|---|
+| `if (x = 5)` | `if (x == 5)` |
+| `scanf("%d", x)` | `scanf("%d", &x)` |
+| `%f` у `scanf` для `double` | `%lf` |
+| `for (i = 0; i <= n; i++)` | `i < n` |
+| `sum / n` (цілі) | `(double)sum / n` |
+| `if (s == "exit")` | `strcmp(s, "exit") == 0` |
+| `char s[3] = "KPI";` | `char s[] = "KPI";` |
+| `0 < x < 10` | `0 < x && x < 10` |
+| `while (!feof(f))` | `while (fscanf(…) == 1)` |
+| `for (size_t i = n - 1; i >= 0; i--)` | `for (size_t i = n; i-- > 0; )` |
+| повернути `&local` | значення або `malloc` |
+| `int s; s += x;` | `int s = 0;` |
+| забутий `break` у `switch` | `break;` у кожному `case` |

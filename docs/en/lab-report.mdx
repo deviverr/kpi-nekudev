@@ -1,0 +1,150 @@
+---
+title: How to format a lab report
+order: 1
+idea: The usual structure of a first-year lab report at a Ukrainian university and its formatting rules, from the title page to the reference list.
+---
+
+Below are the most common requirements. Exact margins, the listing font, where page numbers go and the order of sections are set by **your department’s methodical guidelines**: check them before every report. Your teacher’s own requirements take priority. Reports are written in Ukrainian, so the Ukrainian wording is given where you need to copy it.
+
+## Report structure
+
+| No. | Section (Ukrainian heading) | What to write |
+|---|---|---|
+| 1 | title page (титульний аркуш) | see the sample below |
+| 2 | aim (мета роботи) | one or two sentences: what to learn or investigate |
+| 3 | problem statement (постановка задачі) | your variant’s task word for word, input and output |
+| 4 | theory (теоретичні відомості) | briefly: notions, formulas, algorithms the solution relies on (with citations) |
+| 5 | algorithm (алгоритм) | a description in words and a flowchart per ISO 5807 (ДСТУ ISO 5807:2016) |
+| 6 | program code (код програми) | a commented listing; long code goes to an appendix |
+| 7 | results (результати) | screenshots of runs, a test table “input, expected, actual output” |
+| 8 | conclusions (висновки) | the answer to the aim with concrete results |
+| 9 | references (список використаних джерел) | per DSTU 8302:2015 (or the style your department requires) |
+| 10 | appendices (додатки) | full code, large tables (if needed) |
+
+Some departments merge sections 2–3, add “Procedure” (Хід роботи) or “Review questions” (Контрольні питання): follow your guidelines.
+
+## Title page
+
+```text
+          МІНІСТЕРСТВО ОСВІТИ І НАУКИ УКРАЇНИ
+     НАЦІОНАЛЬНИЙ ТЕХНІЧНИЙ УНІВЕРСИТЕТ УКРАЇНИ
+«КИЇВСЬКИЙ ПОЛІТЕХНІЧНИЙ ІНСТИТУТ імені ІГОРЯ СІКОРСЬКОГО»
+       Факультет (навчально-науковий інститут) …
+                     Кафедра …
+
+                       ЗВІТ
+             з лабораторної роботи № 1
+         з дисципліни «Основи програмування»
+       на тему «Лінійні та розгалужені алгоритми»
+                    Варіант № N
+
+Виконав:                              Перевірив:
+студент групи КП-6Х                   посада, науковий ступінь
+Іван ПЕТРЕНКО                         Ім’я ПРІЗВИЩЕ
+
+                    Київ — 2026
+```
+
+- Lines from the top: ministry, university, faculty (institute), department; then “REPORT on lab work No. 1, course …, topic …, variant No. N”; “Done by: student of group …” and “Checked by: position, degree, name”; city and year.
+- Write the faculty (institute) and department names in full, as in official university documents.
+- Names follow the “First-name SURNAME” pattern used in modern Ukrainian documents.
+- The title page has no visible page number but is counted.
+
+## Aim, task, theory
+
+- **Aim** is a result, not a process: “Learn to use `for` and `while` loops to process sequences”, not “Write a program”.
+- **Problem statement**: the variant’s task in full, so the report can be checked without the assignment at hand.
+- **Theory**: only what the solution actually uses; other people’s wording needs a citation [1].
+
+## Algorithm and flowchart
+
+Draw the flowchart with standard ISO 5807 shapes: terminator (start/end), process, decision (a diamond with “yes”/“no” exits), data (parallelogram), loop limit. The chart must match the code. Below you can type C code, get the chart and save it as SVG or PNG for the report.
+
+<Tool id="flowchart" />
+
+## Code and results
+
+```c
+#include <stdio.h>
+
+/* Computes 1 + 2 + ... + n */
+int main(void) {
+    int n;
+    if (scanf("%d", &n) != 1 || n < 1) {
+        printf("bad input\n");
+        return 1;
+    }
+    long long s = 0;
+    for (int i = 1; i <= n; i++)
+        s += i;
+    printf("sum = %lld\n", s);
+    return 0;
+}
+// stdin: 5
+/* output:
+sum = 15
+*/
+```
+
+Table 1 — Test results (in the report: «Таблиця 1 — Результати тестування»)
+
+| No. | Input | Expected output | Actual output |
+|---|---|---|---|
+| 1 | `5` | `sum = 15` | `sum = 15` |
+| 2 | `1` | `sum = 1` | `sum = 1` |
+| 3 | `abc` | `bad input` | `bad input` |
+
+- Tests should cover a normal case, the boundaries (the smallest value) and invalid input.
+- A screenshot of a run is a figure with a number and title below it: «Рисунок 2 — Результат роботи програми для n = 5».
+- Conclusions are specific: “The program computes the sum correctly for n from 1 to 10⁵ and reports invalid input.”
+
+## Formatting
+
+| Parameter | Typical requirement |
+|---|---|
+| paper | A4, portrait, one side of the sheet |
+| margins | left 30 mm, right 10–15 mm, top and bottom 20 mm (check your guidelines) |
+| font | Times New Roman, 14 pt |
+| line spacing | 1.5 |
+| first-line indent | 1.25 cm (a common requirement), justified text |
+| page numbers | Arabic numerals; the title page is counted but not numbered; position (top right or bottom centre) is set by the department |
+| section headings | bold, no full stop at the end |
+| formulas | centred, number in parentheses on the right: (1) |
+| listings | monospace font (Courier New, Consolas), 10–12 pt, single spacing; size and font are set by the department |
+
+Captions (per DSTU 3008:2015 and most department guidelines):
+
+- **Table**: number and title **above** the table: «Таблиця 1 — Результати тестування».
+- **Figure**: number and title **below** the figure: «Рисунок 1 — Блок-схема алгоритму».
+- A dash separates the number and the title; no full stop after the title.
+- Every figure and table must be referred to in the text: «як видно з рисунка 1» (as figure 1 shows).
+
+## References per DSTU 8302:2015
+
+```text
+1. Kernighan B. W., Ritchie D. M. The C Programming Language. 2nd ed.
+   Englewood Cliffs : Prentice Hall, 1988. 272 p.
+2. Watson J. D., Crick F. H. C. Molecular structure of nucleic acids:
+   a structure for deoxyribose nucleic acid. Nature. 1953. Vol. 171,
+   No. 4356. P. 737–738. DOI: 10.1038/171737a0.
+3. C reference. cppreference.com. URL: https://en.cppreference.com/w/c
+   (дата звернення: 01.09.2026).
+```
+
+- Book pattern: authors. Title. Edition. City : Publisher, year. Number of pages.
+- Web resource: title, site, `URL:` and the access date («дата звернення»).
+- Entries are written in the source’s language; in the text cite by number in square brackets: [1], with a quotation [1, p. 25].
+- Number the list in order of first citation or alphabetically, as the department requires. More in the topic “Citation and references”.
+
+## Common mistakes
+
+<div class="mistake">
+
+- An aim that repeats the title, and conclusions without a single number or fact.
+- A flowchart that does not match the code, or uses arbitrary shapes instead of standard ones.
+- A screenshot of code instead of a text listing: it cannot be checked or copied.
+- Figures and tables without numbers, titles or references in the text.
+- A citation in the text with no entry in the list (or the other way round).
+- Using AI without saying so: a breach of academic integrity.
+
+</div>

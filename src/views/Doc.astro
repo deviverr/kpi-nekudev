@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import { render, type CollectionEntry } from 'astro:content';
+import type { Lang } from '../data/subjects';
+import { t, href } from '../i18n/ui';
+import { mdxComponents } from '../components/mdx';
+interface Props { lang: Lang; entry: CollectionEntry<'docs'> }
+const { lang, entry } = Astro.props;
+const { Content } = await render(entry);
+const slug = entry.id.split('/')[1]!;
+const pdf = slug.startsWith('cheat-') ? `/pdf/${lang}-${slug}.pdf` : null;
+---
+<Base lang={lang} title={entry.data.title} description={entry.data.idea}>
+  <p class="crumb noprint"><a href={href(lang, '/docs/')}>{t(lang, 'nav.docs')}</a>{pdf && <Fragment> · <a href={pdf} download>PDF</a></Fragment>}</p>
+  <h1>{entry.data.title}</h1>
+  <div class:list={['doc', { cheat: slug.startsWith('cheat-') }]}><Content components={mdxComponents} /></div>
+</Base>
+<style>
+  .crumb { margin: 0.8rem 0 0; font-size: 0.85rem; color: var(--muted); }
+  .crumb a { color: var(--muted); }
+  @media print {
+    .cheat { columns: 2; column-gap: 1.2rem; font-size: 9pt; line-height: 1.35; }
+    .cheat :global(h2) { font-size: 10.5pt; margin: 0.4rem 0 0.2rem; break-after: avoid; }
+    .cheat :global(pre), .cheat :global(table) { break-inside: avoid; font-size: 8pt; }
+    :global(h1) { font-size: 14pt; margin: 0 0 0.3rem; }
+    @page { size: A4; margin: 10mm; }
+  }
+</style>

@@ -1,0 +1,10 @@
+---
+import Doc from '../../views/Doc.astro';
+import { getCollection } from 'astro:content';
+export async function getStaticPaths() {
+  const list = await getCollection('docs', (d) => d.id.startsWith('uk/'));
+  return list.map((entry) => ({ params: { slug: entry.id.split('/')[1] }, props: { entry } }));
+}
+const { entry } = Astro.props;
+---
+<Doc lang="uk" entry={entry} />

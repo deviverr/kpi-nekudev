@@ -1,0 +1,32 @@
+# kpi.nekudev.com — runs as an unprivileged user (docker group); no host config is touched.
+# Public traffic arrives through a Cloudflare Tunnel (cloudflared), so no ports are opened on the host.
+name: kpi-nekudev
+services:
+  web:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./releases:/releases:ro
+    ports:
+      - "127.0.0.1:8090:8080"
+    depends_on: [api, api-staging]
+  api:
+    build: { context: ., dockerfile: api.Dockerfile }
+    image: kpi-nekudev-api:latest
+    restart: unless-stopped
+    env_file: ./api.env
+    volumes:
+      - ./data:/data
+  api-staging:
+    image: kpi-nekudev-api:latest
+    restart: unless-stopped
+    env_file: ./api-staging.env
+    volumes:
+      - ./data-staging:/data
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    env_file: ./tunnel.env
+    depends_on: [web]

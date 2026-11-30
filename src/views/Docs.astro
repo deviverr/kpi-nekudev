@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import type { Lang } from '../data/subjects';
+import { t, href } from '../i18n/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const list = (await getCollection('docs', (d) => d.id.startsWith(lang + '/'))).sort((a, b) => a.data.order - b.data.order);
+---
+<Base lang={lang} title={t(lang, 'nav.docs')}>
+  <h1>{t(lang, 'nav.docs')}</h1>
+  <ul class="list">
+    {list.map((d) => <li><a href={href(lang, `/docs/${d.id.split('/')[1]}/`)}><span>{d.data.title}</span>{d.data.idea && <span class="sub">{d.data.idea}</span>}</a></li>)}
+  </ul>
+</Base>

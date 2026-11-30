@@ -32,6 +32,15 @@ ssh "$DEPLOY_HOST" "cd $REMOTE/releases && if [ ! -d placeholder ]; then mkdir p
 
 rsync -az --delete deploy/ "$DEPLOY_HOST:$REMOTE/" --exclude '*.env' --exclude 'cloudflared/credentials.json' --exclude releases --exclude data --exclude data-staging --exclude backups --exclude api
 rsync -az api/dist/server.mjs "$DEPLOY_HOST:$REMOTE/api/dist/"
+# Secrets: merge .env.production (if present) into the API env files on the server. Values are never printed.
+if [ -f .env.production ]; then
+  for pair in "api.env https://kpi.nekudev.com" "api-staging.env https://kpi-staging.nekudev.com"; do
+    set -- $pair
+    # The Telegram login widget only works on the domain set in BotFather (production).
+    filter='^[A-Z_]+=.+'; [ "$1" = api-staging.env ] && filter='^(GOOGLE|GITHUB)_[A-Z_]+=.+'
+    { echo "ORIGIN=$2"; echo "TRUST_PROXY=1"; grep -E "$filter" .env.production; } | ssh "$DEPLOY_HOST" "umask 077; cat > $REMOTE/$1"
+  done
+fi
 PREV=$(ssh "$DEPLOY_HOST" "readlink $REMOTE/releases/$LINK || true")
 # Reuse unchanged files from the previous release to keep uploads small.
 LINKDEST=""

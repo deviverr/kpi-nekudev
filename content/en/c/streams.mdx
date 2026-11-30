@@ -1,0 +1,103 @@
+---
+title: Standard streams, redirection and pipes
+idea: A program reads stdin, writes results to stdout and errors to stderr, so the shell can connect it to files or other programs without changing the code.
+order: 21
+lecture: '"Growing memory and Unix programs", lecture 11'
+sources:
+  - title: cppreference — stdin, stdout, stderr
+    url: https://en.cppreference.com/w/c/io/std_streams
+  - title: cppreference — EXIT_SUCCESS, EXIT_FAILURE
+    url: https://en.cppreference.com/w/c/program/EXIT_status
+  - title: Bash Reference Manual — Redirections
+    url: https://www.gnu.org/software/bash/manual/html_node/Redirections.html
+  - title: Bash Reference Manual — Pipelines
+    url: https://www.gnu.org/software/bash/manual/html_node/Pipelines.html
+---
+
+## Example
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int x, n = 0;
+    while (scanf("%d", &x) == 1) {
+        printf("%d\n", 2 * x);
+        n++;
+    }
+    if (!feof(stdin)) {
+        fprintf(stderr, "error: not a number after %d values\n", n);
+        return EXIT_FAILURE;
+    }
+    fprintf(stderr, "done: %d values\n", n);
+    return EXIT_SUCCESS;
+}
+```
+
+Built as `double`, in a terminal:
+
+```bash
+./double < in.txt > out.txt     # input from a file, result into a file
+./double < in.txt 2> log.txt    # stderr messages go separately to log.txt
+./double < in.txt | sort -n     # pipe: double's output becomes sort's input
+./double < in.txt; echo $?      # exit status: 0 or 1
+./double < in.txt > out.txt && echo ok
+```
+
+- `scanf` reads **standard input** (stdin), `printf` writes to **standard output** (stdout). The program does not know whether it is a keyboard or a file.
+- `fprintf(stderr, …)` writes to **standard error** (stderr): those lines do not land in `out.txt` and do not spoil the data for the next program.
+- `feof(stdin)` tells "input ended" apart from "a non-number appeared".
+- `return EXIT_FAILURE` (1) is the **exit status**; the shell shows it with `echo $?`.
+
+## Streams and shell operators
+
+| Stream | Descriptor | Connected by default to |
+|---|---|---|
+| `stdin` | 0 | keyboard |
+| `stdout` | 1 | screen |
+| `stderr` | 2 | screen |
+
+| Syntax | Meaning |
+|---|---|
+| `< file` | stdin is read from the file |
+| `> file` | stdout to the file (overwrites) |
+| `>> file` | stdout appended to the end |
+| `2> file` | stderr to the file |
+| `a \| b` | **pipe**: stdout of `a` → stdin of `b` |
+| `a && b` | `b` runs only if `a` returned 0 |
+
+The Unix idea: many small programs, each does one thing and reads/writes plain text. Complex processing is assembled with pipes.
+
+## Try it
+
+<Run code={`// stdin: hello\\nunix tools\\n
+#include <stdio.h>
+#include <ctype.h>
+
+int main(void) {
+    int c;
+    long lines = 0;
+    while ((c = getchar()) != EOF) {
+        putchar(toupper(c));
+        if (c == '\\n') lines++;
+    }
+    fprintf(stderr, "lines: %ld\\n", lines);
+    return 0;
+}
+/* output:
+HELLO
+UNIX TOOLS
+*/`} stdin={`hello\nunix tools\n`} />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Error messages printed with `printf` end up in the results file or in the next program of the pipe.
+- `return 0` after an error: `&&` and scripts think everything is fine. An error has both text (stderr) and a non-zero status.
+- `char c = getchar();`: `EOF` does not fit into `char` reliably; the variable must be `int`.
+- `./app > data.txt` for a file with input data: `>` empties the file first. Input needs `<`.
+- The program prints a prompt "Enter n:" to stdout, so the results file gets extra text. Prompts go to stderr or nowhere.
+
+</div>

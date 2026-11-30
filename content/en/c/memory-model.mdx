@@ -1,0 +1,92 @@
+---
+title: 'Memory model: stack, heap, static memory'
+idea: 'Every variable lives as long as its storage duration allows: until the function call ends (stack), until the program ends (static memory) or until free (heap).'
+order: 18
+lecture: '"The memory model and dynamic memory allocation", lecture 10'
+sources:
+  - title: cppreference — Storage duration and linkage
+    url: https://en.cppreference.com/w/c/language/storage_duration
+  - title: cppreference — Lifetime
+    url: https://en.cppreference.com/w/c/language/lifetime
+  - title: cppreference — malloc
+    url: https://en.cppreference.com/w/c/memory/malloc
+  - title: Wikipedia — Call stack
+    url: https://en.wikipedia.org/wiki/Call_stack
+---
+
+## Example
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int calls = 0;                     /* static memory: the whole run */
+
+int square(int x) {                /* x and r: in square's frame on the stack */
+    int r = x * x;
+    calls++;
+    return r;
+}
+
+int main(void) {
+    int a = 5;                     /* stack: main's frame */
+    int *p = malloc(sizeof *p);    /* p on the stack, the block on the heap */
+    if (p == NULL) return 1;
+    *p = square(a);
+    printf("%d %d\n", *p, calls);
+    free(p);
+    return 0;
+}
+/* output:
+25 1
+*/
+```
+
+- `calls` is declared outside functions: **static storage**. It exists before `main`, disappears when the program ends, and is 0 without an initialiser.
+- `a`, `x`, `r`, `p` are **automatic** variables on the **stack**.
+- Calling `square` pushes a **stack frame** with `x` and `r`; after `return` the frame is popped.
+- `malloc` takes a block from the **heap**; it lives until `free`, regardless of functions.
+
+## Three storage durations
+
+| Duration | Where | Created | Destroyed | Initial value |
+|---|---|---|---|---|
+| static | globals, `static` inside a function, string literals | before `main` | when the program ends | zeros |
+| automatic | local variables and parameters | on entering the block | on leaving the block | indeterminate ("garbage") |
+| allocated | blocks from `malloc`/`calloc`/`realloc` | at the call | after `free` | `malloc`: garbage, `calloc`: zeros |
+
+A typical address layout of a process (the C standard does not require it, but most systems work this way):
+
+```text
+high addresses  [ stack     ]  grows down: main's frame, square's frame below it
+                [   ↓   ↑   ]
+                [ heap      ]  grows up: malloc blocks
+                [ static    ]  calls, string literals
+low addresses   [ code      ]  machine instructions of main and square
+```
+
+## Why you must not return the address of a local
+
+```c
+int *bad(void) {
+    int x = 42;
+    return &x;       /* bad's frame is gone after return */
+}
+```
+
+After `bad` returns, `x` no longer exists; the pointer points to a spot the next call will overwrite. Clang warns: `address of stack memory associated with local variable 'x' returned`. Fixes: return the value itself, take a buffer from the caller, or allocate a block with `malloc`.
+
+## Try it
+
+<Tool id="memory" />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Returning `&x` for a local `x`: the pointer dangles right after `return`.
+- A huge local array `int big[10000000];` causes a stack overflow: the stack is usually only a few megabytes. Use the heap.
+- Expecting a local variable to be 0: without initialisation it holds garbage. Only static variables are zero-filled.
+- `static int n = 0;` inside a function is not reset on every call: the value is kept between calls.
+
+</div>

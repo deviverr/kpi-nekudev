@@ -1,0 +1,96 @@
+---
+title: Типи даних і змінні
+idea: Тип каже компілятору, скільки пам’яті займає значення, як читати його біти і які операції з ним дозволені; змінна — це іменована ділянка пам’яті певного типу.
+order: 3
+term: data types and variables
+lecture: «Перші кроки з C», «Конструкції керування», лекції 1–2
+sources:
+  - title: cppreference — Arithmetic types
+    url: https://en.cppreference.com/w/c/language/arithmetic_types
+  - title: cppreference — Floating constant
+    url: https://en.cppreference.com/w/c/language/floating_constant
+  - title: cppreference — Integer constant
+    url: https://en.cppreference.com/w/c/language/integer_constant
+  - title: cppreference — Numeric limits (limits.h)
+    url: https://en.cppreference.com/w/c/types/limits
+---
+
+## Приклад
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    int age = 18;
+    char grade = 'A';
+    float temperature = 36.6f;
+    double price = 199.99;
+    printf("%d %c\n", age, grade);
+    printf("%f %.1f\n", temperature, temperature);
+    printf("%.2f\n", price);
+    printf("%zu %zu\n", sizeof(int), sizeof(double));
+    return 0;
+}
+/* output:
+18 A
+36.599998 36.6
+199.99
+4 8
+*/
+```
+
+- `int age = 18;` — **оголошення** (declaration) змінної `age` типу `int` з **ініціалізацією** (initialization) значенням 18.
+- `char grade = 'A';` — один символ в одинарних лапках; насправді це маленьке ціле число, код символу (65).
+- `36.6f` — **літерал** (literal) типу `float` завдяки суфіксу `f`; `199.99` без суфікса має тип `double`.
+- `36.599998` — `float` зберігає лише 6–7 значущих цифр, тому 36,6 записано неточно.
+- `sizeof(int)` — розмір типу в байтах; друкують через `%zu`.
+
+## Основні типи
+
+| Тип | Розмір (зазвичай) | Діапазон |
+|---|---|---|
+| `char` | 1 байт | від −128 до 127 |
+| `short` | 2 байти | від −32 768 до 32 767 |
+| `int` | 4 байти | від −2 147 483 648 до 2 147 483 647 |
+| `long` | 8 байтів | від −9 223 372 036 854 775 808 до 9 223 372 036 854 775 807 |
+| `float` | 4 байти | ≈ від 1,2·10⁻³⁸ до 3,4·10³⁸, 6–7 цифр |
+| `double` | 8 байтів | ≈ від 2,2·10⁻³⁰⁸ до 1,8·10³⁰⁸, 15–16 цифр |
+
+Стандарт гарантує лише мінімальні розміри. Зазвичай на 64-бітних системах (Linux/macOS) `long` — 8 байтів; у браузерному запуску (wasm32) і в Windows — 4.
+
+- `void` — «немає значення»: `void f(void)` нічого не повертає й не приймає.
+- Оголосити кілька змінних одного типу: `int a = 1, b = 2;`.
+- Змінна без ініціалізації містить «сміття»: читати її до присвоєння — **невизначена поведінка** (undefined behavior, UB), тобто стандарт нічого не гарантує.
+
+## Спробуйте
+
+<Run code={`#include <stdio.h>
+
+int main(void) {
+    char letter = 'A';
+    int code = letter;
+    float f = 0.1f;
+    double d = 0.1;
+    printf("%c %d\\n", letter, code);
+    printf("%c\\n", letter + 2);
+    printf("%.10f\\n%.10f\\n", f, d);
+    return 0;
+}
+/* output:
+A 65
+C
+0.1000000015
+0.1000000000
+*/`} />
+
+## Типові помилки
+
+<div class="mistake">
+
+- `int x; printf("%d", x);` — змінна не ініціалізована, результат непередбачуваний. Компілятор з `-Wall` попереджає.
+- `int n = 3.9;` — дробова частина відкидається, `n` дорівнює 3.
+- `"A"` замість `'A'`: подвійні лапки — це рядок, а не символ.
+- Порівнювати дробові числа через `==`: `0.1 + 0.2 == 0.3` дає 0 (хибність).
+- Покладатися на те, що `long` завжди 8 байтів: це залежить від системи.
+
+</div>

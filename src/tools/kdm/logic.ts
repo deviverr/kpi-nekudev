@@ -324,7 +324,9 @@ export function monomial(k: number, vars: string[], style: Style): string {
 }
 export function zhegalkin(vec: number[], vars: string[], style: Style = 'plain'): string {
   const c = zhegalkinCoeffs(vec);
-  const terms = c.flatMap((x, k) => (x ? [monomial(k, vars, style)] : []));
+  const pc = (k: number) => k.toString(2).replace(/0/g, '').length;
+  const ks = c.flatMap((x, k) => (x ? [k] : [])).sort((a, b) => pc(a) - pc(b) || b - a);
+  const terms = ks.map((k) => monomial(k, vars, style));
   return terms.length ? terms.join(style === 'latex' ? ' \\oplus ' : ' ⊕ ') : '0';
 }
 

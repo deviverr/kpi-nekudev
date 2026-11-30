@@ -1,0 +1,134 @@
+---
+title: Multi-file program
+idea: A header .h declares what exists, a .c file defines how it works, and the linker joins all .c files into one program.
+order: 17
+lecture: '"Structures, enumerations and a multi-file program", lecture 8'
+sources:
+  - title: cppreference — Source file inclusion
+    url: https://en.cppreference.com/w/c/preprocessor/include
+  - title: cppreference — Storage-class specifiers
+    url: https://en.cppreference.com/w/c/language/storage_class_specifiers
+  - title: GCC — Once-Only Headers
+    url: https://gcc.gnu.org/onlinedocs/cpp/Once-Only-Headers.html
+  - title: GCC — Overall Options (-c, -o)
+    url: https://gcc.gnu.org/onlinedocs/gcc/Overall-Options.html
+---
+
+## Example
+
+Three files in one directory. The header `stats.h`:
+
+```c
+#ifndef STATS_H
+#define STATS_H
+
+void stats_add(int x);
+double stats_mean(void);
+
+extern int stats_count;   /* declaration: the variable itself lives in stats.c */
+
+#endif
+```
+
+The implementation `stats.c`:
+
+```c
+#include "stats.h"
+
+int stats_count = 0;      /* definition: memory is reserved here */
+static long sum = 0;      /* static: visible only inside stats.c */
+
+void stats_add(int x) {
+    sum += x;
+    stats_count++;
+}
+
+double stats_mean(void) {
+    return stats_count ? (double)sum / stats_count : 0.0;
+}
+```
+
+A fragment of `main.c` (inside `main`):
+
+```c
+#include <stdio.h>
+#include "stats.h"
+
+/* ... */
+stats_add(4);
+stats_add(5);
+stats_add(6);
+printf("%d numbers, mean %.2f\n", stats_count, stats_mean());
+```
+
+Build and run:
+
+```bash
+gcc -Wall -Wextra main.c stats.c -o app
+./app
+```
+
+- `#ifndef STATS_H … #endif` is an **include guard**: if the header is included twice, its contents are skipped the second time.
+- `#include "stats.h"` makes the preprocessor paste in the header text; quotes mean "look next to this file first", `<…>` means the standard directories.
+- `extern int stats_count;` is a **declaration** with no memory; the **definition** `int stats_count = 0;` appears exactly once, in `stats.c`.
+- `static` at file scope hides a name from other files: `sum` will not clash with someone else's `sum`.
+- `gcc main.c stats.c` compiles both `.c` files and **links** them into one executable `app`.
+
+## What goes where
+
+| `.h` (interface) | `.c` (implementation) |
+|---|---|
+| type descriptions: `struct`, `enum`, `typedef` | function bodies |
+| function prototypes | definitions of global variables |
+| `extern` declarations of variables | `static` helper functions and variables |
+| `#define` constants | `#include` of its own `.h` as a check |
+
+Separate compilation: `gcc -c main.c` and `gcc -c stats.c` produce `main.o` and `stats.o`; `gcc main.o stats.o -o app` links them. After a change in one file only that file is recompiled.
+
+## Try it
+
+The playground takes a single file, so the same parts are put together here.
+
+<Run code={`#include <stdio.h>
+
+/* --- stats.h --- */
+void stats_add(int x);
+double stats_mean(void);
+extern int stats_count;
+
+/* --- stats.c --- */
+int stats_count = 0;
+static long sum = 0;
+
+void stats_add(int x) {
+    sum += x;
+    stats_count++;
+}
+
+double stats_mean(void) {
+    return stats_count ? (double)sum / stats_count : 0.0;
+}
+
+/* --- main.c --- */
+int main(void) {
+    stats_add(4);
+    stats_add(5);
+    stats_add(6);
+    printf("%d numbers, mean %.2f\\n", stats_count, stats_mean());
+    return 0;
+}
+/* output:
+3 numbers, mean 5.00
+*/`} />
+
+## Common mistakes
+
+<div class="mistake">
+
+- `gcc main.c -o app` without `stats.c` → `undefined reference to 'stats_add'`: the header gives declarations, not code.
+- `#include "stats.c"` instead of `.h`: function bodies end up in several files and the linker reports `multiple definition`.
+- A definition `int stats_count = 0;` right in the `.h`: every `.c` that includes it creates its own variable → `multiple definition`.
+- No `#ifndef` guard: a double include gives `redefinition of 'struct …'`.
+- A function is marked `static` in `stats.c` but called from `main.c`: other files cannot see it.
+
+</div>

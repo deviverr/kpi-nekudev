@@ -1,0 +1,108 @@
+---
+title: 'Files: fopen, fscanf, fprintf, fclose'
+idea: A file is read and written with the same formats as the console — fscanf and fprintf take an extra first argument, a FILE * pointer to the open file.
+order: 11
+lecture: '"Functions, pointers and files", "Retrospective and more", lectures 4–5'
+sources:
+  - title: cppreference — fopen
+    url: https://en.cppreference.com/w/c/io/fopen
+  - title: cppreference — fclose
+    url: https://en.cppreference.com/w/c/io/fclose
+  - title: cppreference — scanf, fscanf, sscanf
+    url: https://en.cppreference.com/w/c/io/fscanf
+  - title: cppreference — printf, fprintf, sprintf
+    url: https://en.cppreference.com/w/c/io/fprintf
+---
+
+## Example
+
+The file `input.txt` holds the numbers `3 4` on the first line and `5` on the second.
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    FILE *in = fopen("input.txt", "r");
+    if (in == NULL) {
+        printf("cannot open input.txt\n");
+        return 1;
+    }
+    int value, sum = 0, count = 0;
+    while (fscanf(in, "%d", &value) == 1) {
+        sum += value;
+        count++;
+    }
+    fclose(in);
+    printf("count=%d sum=%d\n", count, sum);
+    return 0;
+}
+// file input.txt: 3 4\n5
+/* output:
+count=3 sum=12
+*/
+```
+
+- `FILE *in` is a pointer to the structure the library uses to work with an open file.
+- `fopen("input.txt", "r")` opens the file for reading; it returns `NULL` if the file is missing or access is denied.
+- `if (in == NULL)`: this check is mandatory; using `NULL` as a file is undefined behavior.
+- `fscanf(in, "%d", &value)` works like `scanf` but reads from the file. It returns how many values it read, and `EOF` (a negative number) at the end of the file.
+- `while (… == 1)` reads while a number was read successfully; the loop stops both at the end of the file and at a "non-number".
+- `fclose(in)` closes the file and frees its resources.
+
+## fopen modes
+
+| Mode | What it does | If the file is missing |
+|---|---|---|
+| `"r"` | read | `NULL` |
+| `"w"` | write from scratch: old contents are **erased** | creates it |
+| `"a"` | append to the end | creates it |
+| `"r+"` | read and write | `NULL` |
+
+`printf(…)` is the same as `fprintf(stdout, …)`, and `scanf(…)` is `fscanf(stdin, …)`. `stdin` and `stdout` are the console's already open "files".
+
+Data written with `fprintf` may sit in a buffer until `fclose`; without closing, part of it can be lost.
+
+## Try it
+
+<Run code={`#include <stdio.h>
+
+int main(void) {
+    FILE *out = fopen("scores.txt", "w");
+    if (out == NULL) return 1;
+    for (int i = 1; i <= 3; i++) {
+        fprintf(out, "%d %d\\n", i, i * 10);
+    }
+    fclose(out);
+
+    FILE *app = fopen("scores.txt", "a");
+    if (app == NULL) return 1;
+    fprintf(app, "4 99\\n");
+    fclose(app);
+
+    FILE *in = fopen("scores.txt", "r");
+    if (in == NULL) return 1;
+    int id, score;
+    while (fscanf(in, "%d %d", &id, &score) == 2) {
+        printf("#%d: %d\\n", id, score);
+    }
+    fclose(in);
+    return 0;
+}
+/* output:
+#1: 10
+#2: 20
+#3: 30
+#4: 99
+*/`} />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Not checking what `fopen` returned: with a missing file the program crashes on the first `fscanf`.
+- `while (!feof(in))`: `feof` becomes true only **after** a failed read, so the last value is processed twice. Check the result of `fscanf`.
+- Opening an existing file with `"w"` when you meant to add to it: the contents vanish. Use `"a"` to append.
+- Forgetting `fclose`: written data may never reach the file.
+- Looking for the file in the wrong directory: a relative path `"input.txt"` is resolved from the program's current directory, not from the source file.
+
+</div>

@@ -1,0 +1,95 @@
+---
+title: Algorithm flowcharts
+idea: A flowchart shows an algorithm with standard shapes joined by flowlines, and each shape stands for a particular kind of action.
+order: 27
+sources:
+  - title: ISO 5807:1985 — Documentation symbols and conventions for flowcharts
+    url: https://www.iso.org/standard/11955.html
+  - title: Wikipedia — Flowchart
+    url: https://en.wikipedia.org/wiki/Flowchart
+  - title: Вікіпедія — Блок-схема
+    url: https://uk.wikipedia.org/wiki/%D0%91%D0%BB%D0%BE%D0%BA-%D1%81%D1%85%D0%B5%D0%BC%D0%B0
+---
+
+## Example
+
+The sum $1 + 2 + \dots + n$:
+
+```text
+              ( Start )
+                  |
+             / Input n /
+                  |
+           [ s = 0;  i = 1 ]
+                  |
+      +---------->|
+      |           |
+      ^     < i <= n ? >---no---+
+      |           | yes         |
+      |     [  s = s + i  ]     |
+      |           |             |
+      |     [  i = i + 1  ]     |
+      |           |             |
+      +-----------+             |
+                                |
+                         / Output s /
+                                |
+                            ( End )
+```
+
+- `( )` is a **terminator**: "Start" and "End".
+- `/ /` is **data**: input of `n` and output of `s`.
+- `[ ]` is a **process**: assignment and calculation.
+- `< >` is a **decision** (diamond): the condition `i <= n`; the exits are labelled "yes" and "no".
+- The return line goes up, so it carries an arrow `^`.
+
+The same algorithm in C:
+
+```c
+scanf("%d", &n);
+s = 0;
+for (i = 1; i <= n; i++)
+    s = s + i;
+printf("%d\n", s);
+```
+
+## Shapes per ISO 5807 (DSTU ISO 5807:2016, GOST 19.701-90)
+
+| Symbol | Shape | Purpose |
+|---|---|---|
+| terminator | oval or rectangle with rounded ends | "Start", "End", entry and exit of a subroutine |
+| process | rectangle | calculation, assignment: `s = s + i` |
+| decision | diamond | a condition; one entry, exits labelled "yes" / "no" |
+| data | parallelogram | input and output |
+| predefined process | rectangle with double vertical sides | a call of a function described by its own chart |
+| loop limit | rectangle with clipped corners: top corners for the start, bottom corners for the end | a pair with the same name around the loop body |
+| connector | circle with a label | a break in a line: two circles with the same label are one line |
+| annotation | open square bracket joined by a dashed line | a comment on a symbol |
+
+## Line rules and common constructs
+
+- The main direction is **top to bottom and left to right**; there arrows may be omitted. A line going up or right to left **must have an arrow**.
+- Lines are only horizontal and vertical, with as few crossings as possible. Several lines merge into one before entering a symbol.
+- A process or data symbol has one entry and one exit; a decision has at least two labelled exits.
+- `if … else`: a diamond, two branches that meet at one point below it. Without `else` one branch is an empty line.
+- `while`: the diamond **before** the body; after the body the line returns up to the diamond's entry (as in the example).
+- `do … while`: body first, then the diamond; the "yes" branch returns up.
+- `for`: like `while` (initialisation is a process before the diamond, the step is the last block of the body) or a pair of "loop limit" symbols with a header such as `i = 1, n`.
+
+In lab reports at KPI the flowchart is a separate figure before the program code: it must match the code exactly, and each symbol holds a short action (a formula or words), not a full line of C.
+
+## Try it
+
+<Tool id="flowchart" />
+
+## Common mistakes
+
+<div class="mistake">
+
+- A diamond with a single exit, or exits without "yes" / "no" labels.
+- The loop's return line goes up without an arrow.
+- Input or output drawn as a rectangle instead of a parallelogram.
+- A symbol holding the code line `for (int i = 1; i <= n; i++)` instead of a short action.
+- The chart does not match the program: a different condition, a different order, a missing output.
+
+</div>

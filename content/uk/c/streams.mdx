@@ -1,0 +1,104 @@
+---
+title: Стандартні потоки, перенаправлення і конвеєри
+idea: Програма читає stdin, пише результат у stdout, а помилки в stderr, тож оболонка може під’єднати її до файлів чи до інших програм без зміни коду.
+order: 21
+term: standard streams, redirection and pipes
+lecture: «Пам'ять, що росте, і програми Unix», лекція 11
+sources:
+  - title: cppreference — stdin, stdout, stderr
+    url: https://en.cppreference.com/w/c/io/std_streams
+  - title: cppreference — EXIT_SUCCESS, EXIT_FAILURE
+    url: https://en.cppreference.com/w/c/program/EXIT_status
+  - title: Bash Reference Manual — Redirections
+    url: https://www.gnu.org/software/bash/manual/html_node/Redirections.html
+  - title: Bash Reference Manual — Pipelines
+    url: https://www.gnu.org/software/bash/manual/html_node/Pipelines.html
+---
+
+## Приклад
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int x, n = 0;
+    while (scanf("%d", &x) == 1) {
+        printf("%d\n", 2 * x);
+        n++;
+    }
+    if (!feof(stdin)) {
+        fprintf(stderr, "error: not a number after %d values\n", n);
+        return EXIT_FAILURE;
+    }
+    fprintf(stderr, "done: %d values\n", n);
+    return EXIT_SUCCESS;
+}
+```
+
+Якщо зібрати це як `double`, у терміналі:
+
+```bash
+./double < in.txt > out.txt     # вхід із файла, результат у файл
+./double < in.txt 2> log.txt    # повідомлення stderr — окремо в log.txt
+./double < in.txt | sort -n     # конвеєр: вихід double стає входом sort
+./double < in.txt; echo $?      # код завершення: 0 або 1
+./double < in.txt > out.txt && echo ok
+```
+
+- `scanf` читає **стандартний вхід** (stdin), `printf` пише в **стандартний вихід** (stdout). Програма не знає, клавіатура це чи файл.
+- `fprintf(stderr, …)` пише в **стандартний потік помилок** (stderr): ці рядки не потрапляють у `out.txt` і не псують дані для наступної програми.
+- `feof(stdin)` відрізняє «вхід закінчився» від «трапилося не число».
+- `return EXIT_FAILURE` (1) — **код завершення** (exit status); оболонка показує його через `echo $?`.
+
+## Потоки й оператори оболонки
+
+| Потік | Дескриптор | Типово під’єднано до |
+|---|---|---|
+| `stdin` | 0 | клавіатура |
+| `stdout` | 1 | екран |
+| `stderr` | 2 | екран |
+
+| Запис | Значення |
+|---|---|
+| `< file` | stdin читається з файла |
+| `> file` | stdout у файл (перезаписує) |
+| `>> file` | stdout дописується в кінець |
+| `2> file` | stderr у файл |
+| `a \| b` | **конвеєр** (pipe): stdout `a` → stdin `b` |
+| `a && b` | `b` запускається лише якщо `a` повернула 0 |
+
+Ідея Unix: багато маленьких програм, кожна робить одне й читає/пише простий текст. Складну обробку збирають конвеєром.
+
+## Спробуйте
+
+<Run code={`// stdin: hello\\nunix tools\\n
+#include <stdio.h>
+#include <ctype.h>
+
+int main(void) {
+    int c;
+    long lines = 0;
+    while ((c = getchar()) != EOF) {
+        putchar(toupper(c));
+        if (c == '\\n') lines++;
+    }
+    fprintf(stderr, "lines: %ld\\n", lines);
+    return 0;
+}
+/* output:
+HELLO
+UNIX TOOLS
+*/`} stdin={`hello\nunix tools\n`} />
+
+## Типові помилки
+
+<div class="mistake">
+
+- Повідомлення про помилки через `printf` — вони потрапляють у файл результатів або в наступну програму конвеєра.
+- `return 0` після помилки — `&&` і скрипти вважають, що все гаразд. Помилка має і текст (stderr), і ненульовий код.
+- `char c = getchar();` — `EOF` не вміщується в `char` коректно; змінна має бути `int`.
+- `./app > data.txt` для файла з вхідними даними — `>` спершу очищає файл. Для входу потрібен `<`.
+- Програма друкує запрошення «Введіть n:» у stdout — у файлі результатів з’являється зайвий текст. Підказки — у stderr або ніде.
+
+</div>

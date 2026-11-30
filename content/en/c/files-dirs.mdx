@@ -1,0 +1,116 @@
+---
+title: Paths and directories
+idea: A relative path counts from the working directory the program was started in, and creating and reading directories takes POSIX functions that are not part of standard C.
+order: 23
+lecture: '"Unix programs: arguments, paths and directories", lecture 12'
+sources:
+  - title: POSIX — mkdir
+    url: https://pubs.opengroup.org/onlinepubs/9699919799/functions/mkdir.html
+  - title: POSIX — opendir
+    url: https://pubs.opengroup.org/onlinepubs/9699919799/functions/opendir.html
+  - title: POSIX — readdir
+    url: https://pubs.opengroup.org/onlinepubs/9699919799/functions/readdir.html
+  - title: POSIX — getcwd
+    url: https://pubs.opengroup.org/onlinepubs/9699919799/functions/getcwd.html
+  - title: cppreference — snprintf
+    url: https://en.cppreference.com/w/c/io/fprintf
+---
+
+## Example
+
+```c
+#include <stdio.h>
+#include <unistd.h>
+
+int main(void) {
+    char cwd[512];
+    if (getcwd(cwd, sizeof cwd) == NULL) {
+        perror("getcwd");
+        return 1;
+    }
+    printf("working directory: %s\n", cwd);
+
+    char path[600];
+    snprintf(path, sizeof path, "%s/%s", cwd, "notes.txt");
+    printf("absolute path: %s\n", path);
+    return 0;
+}
+```
+
+- `getcwd` (`unistd.h`, POSIX) writes the **working directory** into the buffer: the directory the program was started from.
+- `snprintf` builds a path from parts and never goes past `sizeof path`; `strcat` is not used for this.
+- `perror` prints the system error text to stderr, for example `No such file or directory`.
+
+## Paths
+
+| Path | Kind | Counted from |
+|---|---|---|
+| `/home/student/lab/data.txt` | **absolute** | the root `/` |
+| `data.txt`, `out/a.txt` | **relative** | the working directory |
+| `./data.txt` | relative | `.` is the current directory |
+| `../data.txt` | relative | `..` is the parent directory |
+
+The working directory is where you launched the program, not where it lives: after `cd /tmp && ~/lab/app`, `fopen("out.txt", "w")` creates the file in `/tmp`. The `~` is expanded by the shell; `fopen` does not understand it.
+
+## Directories: mkdir, opendir, readdir
+
+These functions come from **POSIX** (the standard behind Unix, Linux, macOS), not from the C standard. On Windows (MSVC) there is no `dirent.h`, and `mkdir` looks different.
+
+- `mkdir("out", 0755)` (`sys/stat.h`) creates a directory; if it already exists it returns −1 with `errno == EEXIST`.
+- `0755` is an **octal** number (leading `0`): owner `7 = 4 + 2 + 1` (r, w, x), group and others `5 = 4 + 1` (r, x). For a directory `r` means listing names, `w` creating and deleting entries, `x` entering it. The final mode is also trimmed by `umask`.
+- `opendir` → `readdir` in a loop until `NULL` → `closedir` (`dirent.h`). Every directory has the entries `.` and `..`, which are skipped; the order of names is not guaranteed.
+- `e->d_name` is only the name; to open the file, build the path `dir/name` with `snprintf`.
+
+## Try it
+
+The playground has only a temporary in-memory directory, so everything here is relative to `.`.
+
+<Run code={`#include <stdio.h>
+#include <string.h>
+#include <errno.h>
+#include <sys/stat.h>
+#include <dirent.h>
+
+int main(void) {
+    if (mkdir("out", 0755) != 0 && errno != EEXIST) {
+        perror("mkdir");
+        return 1;
+    }
+
+    char path[64];
+    for (int day = 1; day <= 3; day++) {
+        snprintf(path, sizeof path, "out/day%d.txt", day);
+        FILE *f = fopen(path, "w");
+        if (f == NULL) { perror(path); return 1; }
+        fprintf(f, "report for day %d\\n", day);
+        fclose(f);
+    }
+
+    DIR *d = opendir("out");
+    if (d == NULL) { perror("opendir"); return 1; }
+    int files = 0;
+    struct dirent *e;
+    while ((e = readdir(d)) != NULL) {
+        if (strcmp(e->d_name, ".") == 0 || strcmp(e->d_name, "..") == 0)
+            continue;
+        files++;
+    }
+    closedir(d);
+    printf("out/ has %d files\\n", files);
+    return 0;
+}
+/* output:
+out/ has 3 files
+*/`} />
+
+## Common mistakes
+
+<div class="mistake">
+
+- `mkdir("out", 755)`: decimal 755 gives completely different permissions; you need `0755`.
+- Opening `e->d_name` without the directory name: the program looks for the file in the working directory, not in `out/`.
+- Forgetting to skip `.` and `..`: a recursive walk loops forever or counts extra entries.
+- The path `"C:\data\in.txt"` in C: `\d` and `\i` are invalid escape sequences (the compiler warns); write `\\` or `/`.
+- Assuming the program always starts in the project directory: the path depends on where the command was run.
+
+</div>

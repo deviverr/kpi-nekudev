@@ -1,0 +1,115 @@
+---
+title: Функції
+idea: Функція — іменований шматок коду з параметрами й результатом; аргументи передаються копіями, тому функція не може змінити змінні того, хто її викликав.
+order: 9
+term: functions
+lecture: «Функції, вказівники та файли», лекція 4
+sources:
+  - title: cppreference — Functions
+    url: https://en.cppreference.com/w/c/language/functions
+  - title: cppreference — Function declarations
+    url: https://en.cppreference.com/w/c/language/function_declaration
+  - title: cppreference — Function definitions
+    url: https://en.cppreference.com/w/c/language/function_definition
+  - title: cppreference — Scope
+    url: https://en.cppreference.com/w/c/language/scope
+  - title: cppreference — Storage duration
+    url: https://en.cppreference.com/w/c/language/storage_duration
+---
+
+## Приклад
+
+```c
+#include <stdio.h>
+
+int power(int base, int exp);
+
+int main(void) {
+    int x = 3;
+    printf("%d\n", power(x, 4));
+    printf("%d\n", power(2, 10));
+    printf("x=%d\n", x);
+    return 0;
+}
+
+int power(int base, int exp) {
+    int result = 1;
+    while (exp > 0) {
+        result *= base;
+        exp--;
+    }
+    return result;
+}
+/* output:
+81
+1024
+x=3
+*/
+```
+
+- `int power(int base, int exp);` — **оголошення** (declaration), або **прототип** (prototype): назва, типи параметрів і результату, без тіла. Після нього `main` може викликати `power`, хоча код функції нижче.
+- `int power(…) { … }` — **визначення** (definition): та сама сигнатура плюс тіло.
+- `base`, `exp` — **параметри** (parameters); `x` і `4` у виклику — **аргументи** (arguments).
+- `return result;` — повертає значення й одразу завершує функцію.
+- `exp--` змінює лише локальну копію: аргументи передаються **за значенням** (by value).
+
+## Область видимості й час життя
+
+| Поняття | Правило |
+|---|---|
+| **Локальна змінна** (local variable) | Оголошена в блоці `{ … }`; видима лише в ньому |
+| **Час життя** (lifetime) | Локальна змінна створюється під час входу в блок і зникає після виходу; наступний виклик отримає нову |
+| **Параметр** | Поводиться як локальна змінна, ініціалізована аргументом |
+| `void` замість типу | Функція нічого не повертає; `return;` без значення |
+| `(void)` у параметрах | Функція не приймає аргументів |
+
+Однакові імена в різних функціях — різні змінні. `result` у `power` і `result` у `main` ніяк не пов’язані.
+
+## Спробуйте
+
+<Run code={`#include <stdio.h>
+
+void print_line(int n) {
+    for (int i = 0; i < n; i++) printf("-");
+    printf("\\n");
+}
+
+void try_change(int v) {
+    v = 100;
+    printf("inside: %d\\n", v);
+}
+
+int max2(int a, int b) {
+    return a > b ? a : b;
+}
+
+int main(void) {
+    int v = 5;
+    print_line(10);
+    try_change(v);
+    printf("outside: %d\\n", v);
+    printf("max: %d\\n", max2(4, 9));
+    print_line(10);
+    return 0;
+}
+/* output:
+----------
+inside: 100
+outside: 5
+max: 9
+----------
+*/`} />
+
+<Practice ids={['factorial']} />
+
+## Типові помилки
+
+<div class="mistake">
+
+- Виклик функції до її оголошення — повідомлення `implicit declaration of function`. Додайте прототип угорі.
+- Забутий `return` у функції, що повертає `int`: використати такий результат — невизначена поведінка (undefined behavior). `-Wall` попереджає.
+- Очікувати, що `void inc(int x) { x++; }` змінить змінну викликача — змінюється копія. Для цього потрібен вказівник.
+- Повертати адресу локальної змінної: після виходу з функції її вже не існує.
+- Прототип і визначення з різними типами параметрів — помилка `conflicting types`.
+
+</div>

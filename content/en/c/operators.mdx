@@ -1,0 +1,109 @@
+---
+title: Operators and type conversions
+idea: The result of an expression depends on the operand types — dividing two ints drops the fraction, so for an exact result one operand is explicitly converted to double.
+order: 5
+lecture: '"Control structures", lecture 2'
+sources:
+  - title: cppreference — Arithmetic operators
+    url: https://en.cppreference.com/w/c/language/operator_arithmetic
+  - title: cppreference — Implicit conversions
+    url: https://en.cppreference.com/w/c/language/conversion
+  - title: cppreference — Cast operator
+    url: https://en.cppreference.com/w/c/language/cast
+  - title: cppreference — C Operator Precedence
+    url: https://en.cppreference.com/w/c/language/operator_precedence
+---
+
+## Example
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    int a = 7, b = 2;
+    printf("%d %d\n", a / b, a % b);
+    printf("%f\n", (double)a / b);
+    printf("%f\n", (double)(a / b));
+    int x = 10;
+    x += 5;
+    x *= 2;
+    x %= 7;
+    printf("%d\n", x);
+    int i = 5;
+    int pre = ++i;
+    int post = i++;
+    printf("%d %d %d\n", pre, post, i);
+    printf("%d %d\n", -7 / 2, -7 % 2);
+    return 0;
+}
+/* output:
+3 1
+3.500000
+3.000000
+2
+6 6 7
+-3 -1
+*/
+```
+
+- `a / b` is **integer division**: 7 / 2 = 3, the fraction is dropped.
+- `a % b` is the **remainder**: 7 % 2 = 1. Works only with integers.
+- `(double)a / b` is an **explicit conversion** (cast): `a` becomes 7.0, then `b` is implicitly converted to `double` too, and the division is fractional: 3.5.
+- `(double)(a / b)` does the integer division first (3), then converts: 3.0. The parentheses matter.
+- `x += 5` is **compound assignment**, the same as `x = x + 5`. Likewise `-=`, `*=`, `/=`, `%=`.
+- `++i` increments first, then gives the value (6); `i++` gives the old value (6), then increments (7).
+- Division of negatives rounds towards zero: −7 / 2 = −3, and the remainder takes the sign of the dividend: −1.
+
+## Conversions and precedence
+
+**Implicit conversion**: when an operation mixes `int` and `double`, the `int` is converted to `double`. On assignment the value is converted to the variable's type: `int n = 3.99;` gives 3.
+
+**Precedence**, from highest to lowest:
+
+| Group | Operators |
+|---|---|
+| Unary | `!`, `++`, `--`, `-x`, `(type)` |
+| Multiplicative | `*`, `/`, `%` |
+| Additive | `+`, `-` |
+| Comparison | `<`, `<=`, `>`, `>=`, then `==`, `!=` |
+| Logical | `&&`, then `\|\|` |
+| Assignment | `=`, `+=`, `-=` … |
+
+`2 + 3 * 4` is 14, while `(2 + 3) * 4` is 20. When in doubt, add parentheses.
+
+## Try it
+
+<Run code={`#include <stdio.h>
+
+int main(void) {
+    int c = 25;
+    printf("%d\\n", 9 / 5 * c + 32);
+    printf("%.1f\\n", 9.0 / 5 * c + 32);
+    double price = 3.99;
+    int whole = (int)price;
+    printf("%d\\n", whole);
+    printf("%d\\n", 2 + 3 * 4);
+    printf("%d\\n", (2 + 3) * 4);
+    return 0;
+}
+/* output:
+57
+77.0
+3
+14
+20
+*/`} />
+
+<Practice ids={['average']} />
+
+## Common mistakes
+
+<div class="mistake">
+
+- `double avg = sum / n;` with integer `sum` and `n`: the division has already happened in integers. Write `(double)sum / n`.
+- `x / 0` for integers is undefined behavior, usually a crash.
+- `%` with fractions (`5.5 % 2`) is a compile error.
+- `i = i++ + 1;` or `printf("%d %d", i, i++)`: a variable is changed and read in one expression with no ordering, which is undefined behavior.
+- `int` overflow (`2147483647 + 1`) is undefined behavior too, not "wrap-around".
+
+</div>

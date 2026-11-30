@@ -1,0 +1,102 @@
+---
+title: 'Динамічна пам’ять: malloc і free'
+idea: malloc позичає в купи блок потрібного розміру під час роботи програми, а free повертає його рівно один раз.
+order: 19
+term: dynamic memory allocation
+lecture: «Модель пам'яті і динамічне виділення пам'яті», лекція 10
+sources:
+  - title: cppreference — malloc
+    url: https://en.cppreference.com/w/c/memory/malloc
+  - title: cppreference — calloc
+    url: https://en.cppreference.com/w/c/memory/calloc
+  - title: cppreference — free
+    url: https://en.cppreference.com/w/c/memory/free
+  - title: cppreference — Dynamic memory management
+    url: https://en.cppreference.com/w/c/memory
+---
+
+## Приклад
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    size_t n = 5;
+    int *a = malloc(n * sizeof *a);
+    if (a == NULL) {
+        fprintf(stderr, "out of memory\n");
+        return 1;
+    }
+    for (size_t i = 0; i < n; i++)
+        a[i] = (int)(i * i);
+    for (size_t i = 0; i < n; i++)
+        printf("%d%c", a[i], i + 1 < n ? ' ' : '\n');
+    free(a);
+    a = NULL;
+    return 0;
+}
+/* output:
+0 1 4 9 16
+*/
+```
+
+- `malloc(n * sizeof *a)` просить у купи $n$ елементів розміру `*a` (тут `int`) і повертає адресу першого байта.
+- `sizeof *a` — ідіома: розмір береться з самого вказівника, тож рядок не зламається, якщо тип `a` зміниться.
+- `if (a == NULL)` — `malloc` повертає `NULL`, коли пам’яті немає; без перевірки програма впаде на першому записі.
+- `a[i]` — з блоком працюємо як зі звичайним масивом.
+- `free(a)` повертає блок системі; `a = NULL` не дає випадково скористатися старою адресою.
+
+## Правила
+
+| Функція | Що повертає | Вміст блока |
+|---|---|---|
+| `malloc(bytes)` | адресу або `NULL` | не ініціалізований |
+| `calloc(n, size)` | адресу або `NULL` | заповнений нулями |
+| `free(p)` | нічого | блок більше не наш |
+
+- Кожен успішний `malloc` — рівно один `free`. `free(NULL)` нічого не робить і безпечний.
+- У C результат `malloc` не треба приводити `(int *)`: `void *` перетворюється сам.
+- **Витік пам’яті** (memory leak) — блок, на який не лишилося жодного вказівника: звільнити його вже неможливо.
+- **Висячий вказівник** (dangling pointer) — вказівник на звільнений блок. Читання чи запис через нього — невизначена поведінка.
+- `calloc(n, size)` сам перевіряє переповнення добутку $n \cdot size$, тому для масивів він надійніший.
+
+## Спробуйте
+
+<Run code={`// stdin: 5\\n3 1 4 1 5
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int n;
+    if (scanf("%d", &n) != 1 || n <= 0) return 1;
+
+    int *a = malloc((size_t)n * sizeof *a);
+    if (a == NULL) return 1;
+
+    for (int i = 0; i < n; i++)
+        if (scanf("%d", &a[i]) != 1) { free(a); return 1; }
+
+    for (int i = n - 1; i >= 0; i--)
+        printf("%d%c", a[i], i > 0 ? ' ' : '\\n');
+
+    free(a);
+    return 0;
+}
+/* output:
+5 1 4 1 3
+*/`} stdin={`5\n3 1 4 1 5`} />
+
+<Practice ids={['dyn-array']} />
+
+## Типові помилки
+
+<div class="mistake">
+
+- `malloc(n)` замість `malloc(n * sizeof *a)` — виділено $n$ байтів, а не $n$ чисел, записи вийдуть за межі блока.
+- `sizeof a` замість `sizeof *a` — це розмір вказівника, а не елемента.
+- Немає перевірки на `NULL` перед першим записом.
+- Подвійне `free(a)` або читання `a[0]` після `free` — невизначена поведінка; після звільнення присвойте `a = NULL`.
+- `a = malloc(...)` удруге без `free` попереднього блока — витік: стару адресу втрачено.
+
+</div>

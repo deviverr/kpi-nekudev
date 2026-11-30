@@ -1,0 +1,95 @@
+---
+title: Data types and variables
+idea: A type tells the compiler how much memory a value takes, how to read its bits and which operations are allowed; a variable is a named piece of memory of a given type.
+order: 3
+lecture: '"First steps with C", "Control structures", lectures 1–2'
+sources:
+  - title: cppreference — Arithmetic types
+    url: https://en.cppreference.com/w/c/language/arithmetic_types
+  - title: cppreference — Floating constant
+    url: https://en.cppreference.com/w/c/language/floating_constant
+  - title: cppreference — Integer constant
+    url: https://en.cppreference.com/w/c/language/integer_constant
+  - title: cppreference — Numeric limits (limits.h)
+    url: https://en.cppreference.com/w/c/types/limits
+---
+
+## Example
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    int age = 18;
+    char grade = 'A';
+    float temperature = 36.6f;
+    double price = 199.99;
+    printf("%d %c\n", age, grade);
+    printf("%f %.1f\n", temperature, temperature);
+    printf("%.2f\n", price);
+    printf("%zu %zu\n", sizeof(int), sizeof(double));
+    return 0;
+}
+/* output:
+18 A
+36.599998 36.6
+199.99
+4 8
+*/
+```
+
+- `int age = 18;` is the **declaration** of a variable `age` of type `int` with **initialisation** to 18.
+- `char grade = 'A';` holds one character in single quotes; really it is a small integer, the character code (65).
+- `36.6f` is a `float` **literal** thanks to the `f` suffix; `199.99` without a suffix is a `double`.
+- `36.599998`: a `float` keeps only 6–7 significant digits, so 36.6 is stored inexactly.
+- `sizeof(int)` is the size of a type in bytes; print it with `%zu`.
+
+## Basic types
+
+| Type | Size (usually) | Range |
+|---|---|---|
+| `char` | 1 byte | −128 to 127 |
+| `short` | 2 bytes | −32,768 to 32,767 |
+| `int` | 4 bytes | −2,147,483,648 to 2,147,483,647 |
+| `long` | 8 bytes | −9,223,372,036,854,775,808 to 9,223,372,036,854,775,807 |
+| `float` | 4 bytes | ≈ 1.2·10⁻³⁸ to 3.4·10³⁸, 6–7 digits |
+| `double` | 8 bytes | ≈ 2.2·10⁻³⁰⁸ to 1.8·10³⁰⁸, 15–16 digits |
+
+The standard only guarantees minimum sizes. On 64-bit Linux/macOS `long` is usually 8 bytes; in the in-browser runner (wasm32) and on Windows it is 4.
+
+- `void` means "no value": `void f(void)` returns nothing and takes nothing.
+- Several variables of one type: `int a = 1, b = 2;`.
+- A variable without initialisation holds garbage: reading it before assignment is **undefined behavior** (UB), meaning the standard guarantees nothing.
+
+## Try it
+
+<Run code={`#include <stdio.h>
+
+int main(void) {
+    char letter = 'A';
+    int code = letter;
+    float f = 0.1f;
+    double d = 0.1;
+    printf("%c %d\\n", letter, code);
+    printf("%c\\n", letter + 2);
+    printf("%.10f\\n%.10f\\n", f, d);
+    return 0;
+}
+/* output:
+A 65
+C
+0.1000000015
+0.1000000000
+*/`} />
+
+## Common mistakes
+
+<div class="mistake">
+
+- `int x; printf("%d", x);`: the variable is uninitialised, the result is unpredictable. The compiler warns with `-Wall`.
+- `int n = 3.9;` drops the fractional part, `n` is 3.
+- `"A"` instead of `'A'`: double quotes make a string, not a character.
+- Comparing fractions with `==`: `0.1 + 0.2 == 0.3` gives 0 (false).
+- Assuming `long` is always 8 bytes: it depends on the system.
+
+</div>

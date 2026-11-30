@@ -1,5 +1,6 @@
 # kpi.nekudev.com — runs as an unprivileged user (docker group); no host config is touched.
 # Public traffic arrives through a Cloudflare Tunnel (cloudflared), so no ports are opened on the host.
+# cloudflared/credentials.json (tunnel secret) lives only on the server.
 name: kpi-nekudev
 services:
   web:
@@ -27,6 +28,7 @@ services:
   tunnel:
     image: cloudflare/cloudflared:latest
     restart: unless-stopped
-    command: tunnel --no-autoupdate run
-    env_file: ./tunnel.env
+    command: tunnel --config /etc/cloudflared/config.yml run
+    volumes:
+      - ./cloudflared:/etc/cloudflared:ro
     depends_on: [web]

@@ -1,0 +1,117 @@
+---
+title: Шляхи й каталоги
+idea: Відносний шлях відраховується від робочого каталогу, з якого запустили програму, а створювати й читати каталоги допомагають функції POSIX, яких немає в стандартному C.
+order: 23
+term: paths and directories
+lecture: «Програми Unix: аргументи, шляхи та каталоги», лекція 12
+sources:
+  - title: POSIX — mkdir
+    url: https://pubs.opengroup.org/onlinepubs/9699919799/functions/mkdir.html
+  - title: POSIX — opendir
+    url: https://pubs.opengroup.org/onlinepubs/9699919799/functions/opendir.html
+  - title: POSIX — readdir
+    url: https://pubs.opengroup.org/onlinepubs/9699919799/functions/readdir.html
+  - title: POSIX — getcwd
+    url: https://pubs.opengroup.org/onlinepubs/9699919799/functions/getcwd.html
+  - title: cppreference — snprintf
+    url: https://en.cppreference.com/w/c/io/fprintf
+---
+
+## Приклад
+
+```c
+#include <stdio.h>
+#include <unistd.h>
+
+int main(void) {
+    char cwd[512];
+    if (getcwd(cwd, sizeof cwd) == NULL) {
+        perror("getcwd");
+        return 1;
+    }
+    printf("working directory: %s\n", cwd);
+
+    char path[600];
+    snprintf(path, sizeof path, "%s/%s", cwd, "notes.txt");
+    printf("absolute path: %s\n", path);
+    return 0;
+}
+```
+
+- `getcwd` (`unistd.h`, POSIX) записує в буфер **робочий каталог** (working directory) — каталог, з якого запустили програму.
+- `snprintf` складає шлях із частин і не виходить за `sizeof path`; для цього не беруть `strcat`.
+- `perror` друкує в stderr текст системної помилки, наприклад `No such file or directory`.
+
+## Шляхи
+
+| Шлях | Тип | Звідки відраховується |
+|---|---|---|
+| `/home/student/lab/data.txt` | **абсолютний** (absolute) | від кореня `/` |
+| `data.txt`, `out/a.txt` | **відносний** (relative) | від робочого каталогу |
+| `./data.txt` | відносний | `.` — поточний каталог |
+| `../data.txt` | відносний | `..` — батьківський каталог |
+
+Робочий каталог — це місце запуску, а не місце, де лежить програма: після `cd /tmp && ~/lab/app` файл `fopen("out.txt", "w")` з’явиться в `/tmp`. Символ `~` розгортає оболонка, `fopen` його не розуміє.
+
+## Каталоги: mkdir, opendir, readdir
+
+Ці функції описує **POSIX** (стандарт Unix, Linux, macOS), а не стандарт C. У Windows (MSVC) `dirent.h` немає, а `mkdir` має інший вигляд.
+
+- `mkdir("out", 0755)` (`sys/stat.h`) створює каталог; якщо він уже є — повертає −1 і `errno == EEXIST`.
+- `0755` — **вісімкове** число (провідний `0`): права власника `7 = 4 + 2 + 1` (r, w, x), групи й інших `5 = 4 + 1` (r, x). Для каталогу `r` — бачити імена, `w` — створювати й видаляти записи, `x` — заходити всередину. Остаточні права ще обрізає `umask`.
+- `opendir` → `readdir` у циклі до `NULL` → `closedir` (`dirent.h`). Записи `.` і `..` є в кожному каталозі, їх пропускають; порядок імен не гарантовано.
+- `e->d_name` — лише ім’я; щоб відкрити файл, складіть шлях `каталог/ім’я` через `snprintf`.
+
+## Спробуйте
+
+У пісочниці є лише тимчасовий каталог у пам’яті, тому тут усе відносно `.`.
+
+<Run code={`#include <stdio.h>
+#include <string.h>
+#include <errno.h>
+#include <sys/stat.h>
+#include <dirent.h>
+
+int main(void) {
+    if (mkdir("out", 0755) != 0 && errno != EEXIST) {
+        perror("mkdir");
+        return 1;
+    }
+
+    char path[64];
+    for (int day = 1; day <= 3; day++) {
+        snprintf(path, sizeof path, "out/day%d.txt", day);
+        FILE *f = fopen(path, "w");
+        if (f == NULL) { perror(path); return 1; }
+        fprintf(f, "report for day %d\\n", day);
+        fclose(f);
+    }
+
+    DIR *d = opendir("out");
+    if (d == NULL) { perror("opendir"); return 1; }
+    int files = 0;
+    struct dirent *e;
+    while ((e = readdir(d)) != NULL) {
+        if (strcmp(e->d_name, ".") == 0 || strcmp(e->d_name, "..") == 0)
+            continue;
+        files++;
+    }
+    closedir(d);
+    printf("out/ has %d files\\n", files);
+    return 0;
+}
+/* output:
+out/ has 3 files
+*/`} />
+
+## Типові помилки
+
+<div class="mistake">
+
+- `mkdir("out", 755)` — десяткове 755 дає зовсім інші права; потрібно `0755`.
+- Відкривати `e->d_name` без імені каталогу — програма шукає файл у робочому каталозі, а не в `out/`.
+- Забути пропустити `.` і `..` — рекурсивний обхід зациклюється, а підрахунок дає зайві записи.
+- Шлях `"C:\data\in.txt"` у C: `\d` і `\i` — неприпустимі escape-послідовності (компілятор попередить); пишіть `\\` або `/`.
+- Вважати, що програма завжди запускається з каталогу проєкту: шлях залежить від того, де виконали команду.
+
+</div>

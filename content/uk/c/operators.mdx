@@ -1,0 +1,110 @@
+---
+title: Оператори й перетворення типів
+idea: Результат виразу залежить від типів операндів — ділення двох int відкидає дробову частину, тому для точного результату один операнд явно перетворюють на double.
+order: 5
+term: operators and type conversions
+lecture: «Конструкції керування», лекція 2
+sources:
+  - title: cppreference — Arithmetic operators
+    url: https://en.cppreference.com/w/c/language/operator_arithmetic
+  - title: cppreference — Implicit conversions
+    url: https://en.cppreference.com/w/c/language/conversion
+  - title: cppreference — Cast operator
+    url: https://en.cppreference.com/w/c/language/cast
+  - title: cppreference — C Operator Precedence
+    url: https://en.cppreference.com/w/c/language/operator_precedence
+---
+
+## Приклад
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    int a = 7, b = 2;
+    printf("%d %d\n", a / b, a % b);
+    printf("%f\n", (double)a / b);
+    printf("%f\n", (double)(a / b));
+    int x = 10;
+    x += 5;
+    x *= 2;
+    x %= 7;
+    printf("%d\n", x);
+    int i = 5;
+    int pre = ++i;
+    int post = i++;
+    printf("%d %d %d\n", pre, post, i);
+    printf("%d %d\n", -7 / 2, -7 % 2);
+    return 0;
+}
+/* output:
+3 1
+3.500000
+3.000000
+2
+6 6 7
+-3 -1
+*/
+```
+
+- `a / b` — **цілочисельне ділення** (integer division): 7 / 2 = 3, дробова частина відкидається.
+- `a % b` — **остача від ділення** (remainder): 7 % 2 = 1. Працює лише з цілими.
+- `(double)a / b` — **явне перетворення** (cast): `a` стає 7.0, тоді й `b` неявно стає `double`, ділення дробове — 3.5.
+- `(double)(a / b)` — спочатку ціле ділення (3), потім перетворення: 3.0. Дужки важливі.
+- `x += 5` — **складене присвоєння** (compound assignment), те саме, що `x = x + 5`. Аналогічно `-=`, `*=`, `/=`, `%=`.
+- `++i` спершу збільшує, потім віддає значення (6); `i++` віддає старе значення (6), потім збільшує (7).
+- Ділення від’ємних округлює до нуля: −7 / 2 = −3, а остача має знак діленого: −1.
+
+## Перетворення і пріоритет
+
+**Неявне перетворення** (implicit conversion): якщо в операції змішано `int` і `double`, `int` перетворюється на `double`. Під час присвоєння значення перетворюється на тип змінної: `int n = 3.99;` дає 3.
+
+**Пріоритет** (precedence), від вищого до нижчого:
+
+| Група | Оператори |
+|---|---|
+| Унарні | `!`, `++`, `--`, `-x`, `(type)` |
+| Мультиплікативні | `*`, `/`, `%` |
+| Адитивні | `+`, `-` |
+| Порівняння | `<`, `<=`, `>`, `>=`, потім `==`, `!=` |
+| Логічні | `&&`, потім `\|\|` |
+| Присвоєння | `=`, `+=`, `-=` … |
+
+`2 + 3 * 4` дорівнює 14, а `(2 + 3) * 4` — 20. Сумніваєтеся — ставте дужки.
+
+## Спробуйте
+
+<Run code={`#include <stdio.h>
+
+int main(void) {
+    int c = 25;
+    printf("%d\\n", 9 / 5 * c + 32);
+    printf("%.1f\\n", 9.0 / 5 * c + 32);
+    double price = 3.99;
+    int whole = (int)price;
+    printf("%d\\n", whole);
+    printf("%d\\n", 2 + 3 * 4);
+    printf("%d\\n", (2 + 3) * 4);
+    return 0;
+}
+/* output:
+57
+77.0
+3
+14
+20
+*/`} />
+
+<Practice ids={['average']} />
+
+## Типові помилки
+
+<div class="mistake">
+
+- `double avg = sum / n;` для цілих `sum` і `n` — ділення вже відбулося цілочисельно. Пишіть `(double)sum / n`.
+- `x / 0` для цілих — невизначена поведінка (undefined behavior), зазвичай аварійне завершення.
+- `%` з дробовими числами (`5.5 % 2`) — помилка компіляції.
+- `i = i++ + 1;` чи `printf("%d %d", i, i++)` — змінна змінюється й читається в одному виразі без порядку: невизначена поведінка.
+- Переповнення `int` (`2147483647 + 1`) — теж невизначена поведінка, а не «обертання».
+
+</div>

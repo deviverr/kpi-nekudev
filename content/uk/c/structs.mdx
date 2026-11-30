@@ -1,0 +1,116 @@
+---
+title: Структури
+idea: Структура збирає кілька пов’язаних значень різних типів в одну змінну з іменованими полями.
+order: 15
+term: structures
+lecture: «Робота з масивами і не тільки», лекція 7; «Структури, перелічення і програма з кількох файлів», лекція 8
+sources:
+  - title: cppreference — Struct declaration
+    url: https://en.cppreference.com/w/c/language/struct
+  - title: cppreference — Struct and union initialization
+    url: https://en.cppreference.com/w/c/language/struct_initialization
+  - title: cppreference — Member access operators
+    url: https://en.cppreference.com/w/c/language/operator_member_access
+  - title: cppreference — typedef declaration
+    url: https://en.cppreference.com/w/c/language/typedef
+---
+
+## Приклад
+
+```c
+#include <stdio.h>
+
+struct Item {
+    char name[16];
+    int qty;
+    double price;
+};
+
+void add_stock(struct Item *it, int n) {
+    it->qty += n;
+}
+
+int main(void) {
+    struct Item pen = {"pen", 3, 12.5};
+    struct Item ruler = {.price = 20.0, .name = "ruler"};
+
+    add_stock(&pen, 2);
+    printf("%s: %d x %.2f\n", pen.name, pen.qty, pen.price);
+    printf("%s: %d x %.2f\n", ruler.name, ruler.qty, ruler.price);
+    return 0;
+}
+/* output:
+pen: 5 x 12.50
+ruler: 0 x 20.00
+*/
+```
+
+- `struct Item { … };` — опис нового типу з трьома **полями** (members). Крапка з комою після `}` обов’язкова.
+- `{"pen", 3, 12.5}` — ініціалізація полів по порядку.
+- `{.price = 20.0, .name = "ruler"}` — **позначена ініціалізація** (designated initializer): поля за іменами, у будь-якому порядку; пропущені (`qty`) стають нулями.
+- `pen.qty` — доступ до поля змінної через `.`.
+- `it->qty` — доступ до поля через вказівник; це те саме, що `(*it).qty`.
+- `add_stock(&pen, 2)` передає адресу, тому функція змінює саме `pen`, а не копію.
+
+## Правила
+
+| Дія | Запис | Примітка |
+|---|---|---|
+| Поле змінної | `p.x` | `p` — структура |
+| Поле через вказівник | `ptr->x` | `ptr` — вказівник на структуру |
+| Масив структур | `items[i].qty` | спершу елемент, потім поле |
+| Копіювання | `b = a;` | копіює всі поля, разом із масивами всередині |
+| Порівняння | `a == b` | помилка компіляції; порівнюйте поля |
+
+- Передача **за значенням** копіює всю структуру: зміни всередині функції не повертаються. Щоб змінити — передайте `struct Item *`; щоб лише читати без копіювання — `const struct Item *`.
+- Функція може **повертати структуру**: так зручно повернути кілька значень разом.
+- `typedef struct { … } Point;` дає типу коротке ім’я: далі пишемо `Point p;` замість `struct Point p;`.
+- `sizeof` структури може бути більшим за суму полів: компілятор додає **вирівнювання** (padding).
+
+## Спробуйте
+
+<Run code={`#include <stdio.h>
+
+typedef struct {
+    double x, y;
+} Point;
+
+Point midpoint(Point a, Point b) {
+    Point m = {(a.x + b.x) / 2, (a.y + b.y) / 2};
+    return m;
+}
+
+void shift(Point *p, double dx) {
+    p->x += dx;
+}
+
+int main(void) {
+    Point pts[3] = {{0, 0}, {4, 2}, {.y = 6}};
+    Point m = midpoint(pts[0], pts[1]);
+    shift(&pts[2], 1.5);
+
+    printf("mid = (%.1f, %.1f)\\n", m.x, m.y);
+    for (int i = 0; i < 3; i++)
+        printf("%d: (%.1f, %.1f)\\n", i, pts[i].x, pts[i].y);
+    return 0;
+}
+/* output:
+mid = (2.0, 1.0)
+0: (0.0, 0.0)
+1: (4.0, 2.0)
+2: (1.5, 6.0)
+*/`} />
+
+<Practice ids={['struct-point']} />
+
+## Типові помилки
+
+<div class="mistake">
+
+- Немає `;` після `}` в описі структури — компілятор скаржиться на наступний рядок.
+- `ptr.x` для вказівника → `error: member reference type … is a pointer; did you mean to use '->'?`.
+- `*ptr.x` читається як `*(ptr.x)`: оператор `.` сильніший за `*`. Пишіть `ptr->x` або `(*ptr).x`.
+- Функція отримала структуру за значенням і змінила її, а в `main` нічого не змінилося — передайте вказівник.
+- `Item pen;` без `typedef` — помилка: у C повне ім’я типу `struct Item`.
+
+</div>

@@ -1,0 +1,101 @@
+---
+title: 'Input and output: printf and scanf'
+idea: printf turns values into text by a template, scanf does the opposite — it reads text and stores numbers at the variables' addresses; the format specifier must match the type.
+order: 4
+lecture: '"Control structures", lecture 2'
+sources:
+  - title: cppreference — printf, fprintf, sprintf
+    url: https://en.cppreference.com/w/c/io/fprintf
+  - title: cppreference — scanf, fscanf, sscanf
+    url: https://en.cppreference.com/w/c/io/fscanf
+  - title: C17 standard draft (N2176), §7.21.6
+    url: https://web.archive.org/web/20181230041359if_/http://www.open-std.org/jtc1/sc22/wg14/www/abs/n2176.pdf
+---
+
+## Example
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    int age;
+    double height;
+    char grade;
+    int read = scanf("%d %lf %c", &age, &height, &grade);
+    if (read != 3) {
+        printf("bad input\n");
+        return 1;
+    }
+    printf("age=%d height=%.2f grade=%c\n", age, height, grade);
+    return 0;
+}
+// stdin: 18 1.756 A
+/* output:
+age=18 height=1.76 grade=A
+*/
+```
+
+- `scanf("%d %lf %c", …)` reads an integer, a fraction and a character; a space in the template skips any spaces and newlines.
+- `&age` is the variable's **address**: scanf must know where to store the number.
+- `read`: scanf **returns** how many values it read successfully; here we expect 3.
+- `%.2f` prints a `double` with two digits after the point (rounded).
+
+## Format specifiers
+
+| Type | `printf` | `scanf` |
+|---|---|---|
+| `int` | `%d` | `%d` |
+| `long` | `%ld` | `%ld` |
+| `float` | `%f` | `%f` |
+| `double` | `%f` | `%lf` |
+| `char` | `%c` | `%c` or `" %c"` |
+| string | `%s` | `%s` |
+| `%` sign | `%%` | — |
+
+**Width and precision** in `printf`:
+
+| Format | Value | Result |
+|---|---|---|
+| `%5d` | 42 | `   42` (right-aligned) |
+| `%-5d` | 42 | `42   ` (left-aligned) |
+| `%05d` | 42 | `00042` |
+| `%8.3f` | 3.14159 | `   3.142` (8 characters, 3 after the point) |
+
+`%c` in scanf reads **any** character, even a space or the `\n` left after the previous number. A space before it, `" %c"`, skips blanks first.
+
+## Try it
+
+<Run stdin="42 x" code={`#include <stdio.h>
+
+int main(void) {
+    int n;
+    char c;
+    if (scanf("%d", &n) != 1) return 1;
+    if (scanf(" %c", &c) != 1) return 1;
+    printf("[%5d]\\n[%-5d]\\n[%05d]\\n", n, n, n);
+    printf("[%8.3f]\\n", 3.14159);
+    printf("char: %c\\n", c);
+    return 0;
+}
+// stdin: 42 x
+/* output:
+[   42]
+[42   ]
+[00042]
+[   3.142]
+char: x
+*/`} />
+
+<Practice ids={['sum-two']} />
+
+## Common mistakes
+
+<div class="mistake">
+
+- `scanf("%d", age)` without `&`: scanf writes to a random address; this is undefined behavior, often a crash.
+- `%f` in scanf for a `double`: you need `%lf`, otherwise the number gets corrupted.
+- `%d` in printf for a `double`, or `%f` for an `int`: mismatched format, undefined behavior. `-Wall` warns about it.
+- `scanf("%c", &c)` after a number reads the leftover `\n`; write `" %c"`.
+- Not checking scanf's result: if the user types letters instead of a number, the variable stays uninitialised.
+
+</div>

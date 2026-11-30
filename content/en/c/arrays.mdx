@@ -1,0 +1,97 @@
+---
+title: Arrays
+idea: An array is several variables of one type that sit in memory one after another under a shared name; each is reached by its number from 0 to n − 1.
+order: 8
+lecture: '"Loops and arrays", "Unsigned types, arrays and strings", lectures 3, 6'
+sources:
+  - title: cppreference — Array declaration
+    url: https://en.cppreference.com/w/c/language/array
+  - title: cppreference — Array initialization
+    url: https://en.cppreference.com/w/c/language/array_initialization
+  - title: cppreference — sizeof operator
+    url: https://en.cppreference.com/w/c/language/sizeof
+  - title: cppreference — Undefined behavior
+    url: https://en.cppreference.com/w/c/language/behavior
+---
+
+## Example
+
+```c
+#include <stdio.h>
+
+double average(const int a[], int n) {
+    int sum = 0;
+    for (int i = 0; i < n; i++) {
+        sum += a[i];
+    }
+    return (double)sum / n;
+}
+
+int main(void) {
+    int scores[5] = {80, 95, 60, 75, 90};
+    int n = sizeof scores / sizeof scores[0];
+    scores[2] = 70;
+    printf("first=%d last=%d\n", scores[0], scores[n - 1]);
+    printf("avg=%.1f\n", average(scores, n));
+    return 0;
+}
+/* output:
+first=80 last=90
+avg=82.0
+*/
+```
+
+- `int scores[5] = {…};` is an array of 5 `int` **elements**, initialised at once.
+- `sizeof scores / sizeof scores[0]` is the size of the whole array in bytes (20) divided by the size of one element (4): the element count, 5.
+- `scores[2] = 70;` the **index** starts at 0, so this is the third element.
+- `scores[n - 1]` is the last element; `scores[n]` does not exist.
+- `average(scores, n)`: a function gets the array and, **separately**, its length, because it cannot know it by itself. `const` promises the function does not change the array.
+
+## Declaration and initialisation
+
+| Code | Contents |
+|---|---|
+| `int a[5] = {1, 2};` | `1 2 0 0 0`, the rest is filled with zeros |
+| `int a[5] = {0};` | `0 0 0 0 0` |
+| `int a[] = {7, 8, 9};` | size 3, taken from the number of values |
+| `int a[5];` (local) | garbage: values are indeterminate |
+
+**Out of bounds**: `a[5]` or `a[-1]` for `int a[5]` is undefined behavior. C does not check indices: the program may read someone else's memory, corrupt another variable or crash.
+
+Inside a function the parameter `int a[]` is really a pointer, so `sizeof a` there gives the size of a pointer, not of the array. Count elements where the array is declared.
+
+## Try it
+
+<Run code={`#include <stdio.h>
+
+int main(void) {
+    int a[5] = {1, 2};
+    int b[4] = {0};
+    int c[] = {7, 8, 9};
+    int nc = sizeof c / sizeof c[0];
+    for (int i = 0; i < 5; i++) printf("%d ", a[i]);
+    printf("\\n");
+    for (int i = 0; i < 4; i++) printf("%d ", b[i]);
+    printf("\\n");
+    printf("c has %d elements\\n", nc);
+    return 0;
+}
+/* output:
+1 2 0 0 0
+0 0 0 0
+c has 3 elements
+*/`} />
+
+<Practice ids={['array-max', 'reverse-array']} />
+
+## Common mistakes
+
+<div class="mistake">
+
+- `for (int i = 0; i <= n; i++)`: the last step reads `a[n]`, outside the array.
+- `int a[5]; a = b;`: arrays cannot be assigned as a whole; copy element by element in a loop.
+- `sizeof a / sizeof a[0]` inside a function gives nonsense, not the length; pass `n`.
+- Forgetting to initialise a local array and then adding to its elements.
+- Sizing an array with a variable that has no value yet: `int n; int a[n];` is undefined behavior.
+
+</div>

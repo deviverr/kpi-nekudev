@@ -1,0 +1,104 @@
+---
+title: Рядки
+idea: Рядок у C — це масив символів, що закінчується нульовим символом '\0'; усі функції з string.h шукають саме цей кінець.
+order: 14
+term: strings
+lecture: «Беззнакові типи, масиви та рядки», лекція 6; «Робота з масивами і не тільки», лекція 7
+sources:
+  - title: cppreference — Null-terminated byte strings
+    url: https://en.cppreference.com/w/c/string/byte
+  - title: cppreference — String literals
+    url: https://en.cppreference.com/w/c/language/string_literal
+  - title: cppreference — fgets
+    url: https://en.cppreference.com/w/c/io/fgets
+  - title: cppreference — strcmp
+    url: https://en.cppreference.com/w/c/string/byte/strcmp
+---
+
+## Приклад
+
+```c
+#include <stdio.h>
+#include <string.h>
+
+int main(void) {
+    char name[16] = "KPI";
+    char greeting[32];
+
+    strcpy(greeting, "Hello, ");
+    strcat(greeting, name);
+
+    printf("%s (%zu chars)\n", greeting, strlen(greeting));
+    printf("%d\n", strcmp(name, "KPI") == 0);
+    return 0;
+}
+/* output:
+Hello, KPI (10 chars)
+1
+*/
+```
+
+- `char name[16] = "KPI";` — масив на 16 байтів; заповнено чотири: `'K' 'P' 'I' '\0'`, решта — нулі.
+- `"Hello, "` — **рядковий літерал** (string literal): незмінний масив символів із `'\0'` наприкінці.
+- `strcpy` копіює рядок разом із `'\0'`, `strcat` дописує другий рядок у кінець першого.
+- `%s` друкує символи до першого `'\0'`; `strlen` рахує їх без `'\0'` і повертає `size_t` (формат `%zu`).
+- `strcmp` повертає `0`, коли рядки однакові.
+
+## Як рядок лежить у пам’яті
+
+| Індекс | 0 | 1 | 2 | 3 | 4…15 |
+|---|---|---|---|---|---|
+| `name[i]` | `'K'` | `'P'` | `'I'` | `'\0'` | `'\0'` |
+
+**Нульовий символ** (null character) `'\0'` — байт зі значенням 0, позначка кінця. Масив для рядка з $n$ літер потребує щонайменше $n + 1$ байт.
+
+| Функція | Що робить | Небезпека |
+|---|---|---|
+| `strlen(s)` | довжина без `'\0'` | без `'\0'` читає за межі масиву |
+| `strcpy(d, s)` | копіює `s` у `d` | не перевіряє розмір `d` |
+| `strcat(d, s)` | дописує `s` у кінець `d` | у `d` має вистачити місця на обидва рядки й `'\0'` |
+| `strcmp(a, b)` | `<0`, `0`, `>0` | `0` означає «рівні», а не «хибно» |
+
+Безпечніше складати рядки через `snprintf(d, sizeof d, "%s%s", a, b)`: вона ніколи не пише більше за `sizeof d` байт.
+
+## Введення рядків
+
+- `scanf("%99s", word)` для `char word[100]` читає одне слово до пробілу; число 99 залишає байт на `'\0'`. Знак `&` не потрібен: ім’я масиву вже є адресою.
+- `fgets(line, sizeof line, stdin)` читає цілий рядок разом із `'\n'`. Прибрати його: `line[strcspn(line, "\n")] = '\0';`.
+
+## Спробуйте
+
+<Run code={`// stdin: Hello KPI
+#include <stdio.h>
+#include <string.h>
+
+int main(void) {
+    char line[100];
+    if (fgets(line, sizeof line, stdin) == NULL) return 1;
+    line[strcspn(line, "\\n")] = '\\0';
+
+    printf("[%s] length %zu\\n", line, strlen(line));
+    if (strcmp(line, "exit") == 0)
+        printf("bye\\n");
+    else
+        printf("not exit\\n");
+    return 0;
+}
+/* output:
+[Hello KPI] length 9
+not exit
+*/`} stdin="Hello KPI" />
+
+<Practice ids={['count-vowels']} />
+
+## Типові помилки
+
+<div class="mistake">
+
+- `if (s == "exit")` порівнює адреси, а не текст. Для вмісту — лише `strcmp(s, "exit") == 0`.
+- `char s[3] = "KPI";` компілюється, але `'\0'` не вміщується: `printf("%s", s)` читає чужу пам’ять. Пишіть `char s[] = "KPI";` — розмір (4) порахує компілятор.
+- `scanf("%s", s)` без ширини переповнює масив на довгому слові. Завжди задавайте ширину на 1 меншу за розмір.
+- `s = "new";` для масиву — помилка компіляції: масиви не присвоюють. Використовуйте `strcpy` або `snprintf`.
+- `char *p = "abc"; p[0] = 'x';` — зміна літерала, невизначена поведінка. Для змінного рядка: `char p[] = "abc";`.
+
+</div>

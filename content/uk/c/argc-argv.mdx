@@ -1,0 +1,97 @@
+---
+title: Аргументи командного рядка
+idea: Слова після імені програми в команді запуску потрапляють у main як масив рядків argv, а їхня кількість — в argc.
+order: 22
+term: command-line arguments
+lecture: «Програми Unix: аргументи, шляхи та каталоги», лекція 12
+sources:
+  - title: cppreference — Main function
+    url: https://en.cppreference.com/w/c/language/main_function
+  - title: cppreference — strtol
+    url: https://en.cppreference.com/w/c/string/byte/strtol
+  - title: cppreference — atoi
+    url: https://en.cppreference.com/w/c/string/byte/atoi
+  - title: Bash Reference Manual — Quoting
+    url: https://www.gnu.org/software/bash/manual/html_node/Quoting.html
+---
+
+## Приклад
+
+```c
+#include <stdio.h>
+
+int main(int argc, char *argv[]) {
+    printf("argc = %d\n", argc);
+    for (int i = 0; i < argc; i++)
+        printf("argv[%d] = %s\n", i, argv[i]);
+    return 0;
+}
+```
+
+- `int argc` — **кількість аргументів** (argument count), разом з іменем програми, тому завжди щонайменше 1.
+- `char *argv[]` — **масив рядків** (argument vector); у параметрі це те саме, що `char **argv`.
+- `argv[0]` — ім’я, під яким програму запустили; справжні аргументи починаються з `argv[1]`.
+- `argv[argc]` дорівнює `NULL`.
+
+## Що отримує програма
+
+| Команда | `argc` | `argv` |
+|---|---|---|
+| `./args` | 1 | `"./args"` |
+| `./args 42` | 2 | `"./args"`, `"42"` |
+| `./args a "b c"` | 3 | `"./args"`, `"a"`, `"b c"` |
+| `./args *.txt` | залежить від файлів | оболонка сама підставляє імена файлів |
+
+Оболонка ділить команду на слова за пробілами; лапки об’єднують слова в один аргумент і самі в `argv` не потрапляють.
+
+Аргумент — це **текст**. Число `"42"` треба перетворити:
+
+- `atoi(s)` — просто, але для `"abc"` повертає 0 і не повідомляє про помилку.
+- `strtol(s, &end, 10)` — повертає число, а в `end` — адресу першого непрочитаного символу. Якщо `end == s`, цифр не було; якщо `*end != '\0'`, після числа є сміття; `errno == ERANGE` — число не вміщується в `long`.
+
+## Спробуйте
+
+Аргументи в цьому прикладі задано рядком `// args: 7 12`. Без аргументів програма друкує підказку в stderr і повертає 1.
+
+<Run code={`// args: 7 12
+#include <stdio.h>
+#include <stdlib.h>
+#include <errno.h>
+
+int parse_long(const char *s, long *out) {
+    char *end;
+    errno = 0;
+    long v = strtol(s, &end, 10);
+    if (end == s || *end != '\\0' || errno == ERANGE) return 1;
+    *out = v;
+    return 0;
+}
+
+int main(int argc, char *argv[]) {
+    if (argc != 3) {
+        fprintf(stderr, "usage: %s A B\\n", argv[0]);
+        return 1;
+    }
+    long a, b;
+    if (parse_long(argv[1], &a) != 0 || parse_long(argv[2], &b) != 0) {
+        fprintf(stderr, "error: arguments must be integers\\n");
+        return 1;
+    }
+    printf("%ld * %ld = %ld\\n", a, b, a * b);
+    return 0;
+}
+/* output:
+7 * 12 = 84
+*/`} />
+
+## Типові помилки
+
+<div class="mistake">
+
+- `argv[1]` без перевірки `argc` — якщо аргументів немає, це `NULL`, і програма падає.
+- `atoi(argv[1])` для перевірки введення: `"12abc"` дає 12, `"abc"` — 0, і жодної помилки.
+- `if (argv[1] == "-v")` порівнює адреси; для тексту — `strcmp(argv[1], "-v") == 0`.
+- Вважати `argv[0]` першим аргументом — це ім’я програми.
+- `./app Lviv city` замість `./app "Lviv city"`: без лапок пробіл ділить назву на два аргументи (`argc` дорівнює 3, а не 2).
+
+</div>

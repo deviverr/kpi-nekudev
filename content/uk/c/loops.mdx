@@ -1,0 +1,107 @@
+---
+title: 'Цикли: while, for, do-while'
+idea: Цикл повторює тіло, доки умова істинна; for зручний, коли кількість повторень відома, while — коли ні, а do-while виконує тіло щонайменше раз.
+order: 7
+term: loops
+lecture: «Цикли та масиви», лекція 3
+sources:
+  - title: cppreference — for loop
+    url: https://en.cppreference.com/w/c/language/for
+  - title: cppreference — while loop
+    url: https://en.cppreference.com/w/c/language/while
+  - title: cppreference — do-while loop
+    url: https://en.cppreference.com/w/c/language/do
+  - title: cppreference — break statement
+    url: https://en.cppreference.com/w/c/language/break
+  - title: cppreference — continue statement
+    url: https://en.cppreference.com/w/c/language/continue
+---
+
+## Приклад
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    for (int i = 1; i <= 5; i++) {
+        printf("%d ", i * i);
+    }
+    printf("\n");
+
+    int n = 3;
+    while (n > 0) {
+        printf("%d...", n);
+        n--;
+    }
+    printf("go\n");
+
+    int x;
+    do {
+        if (scanf("%d", &x) != 1) return 1;
+    } while (x <= 0);
+    printf("got %d\n", x);
+    return 0;
+}
+// stdin: -4 0 7
+/* output:
+1 4 9 16 25
+3...2...1...go
+got 7
+*/
+```
+
+- `for (початок; умова; крок)` — `int i = 1` виконується раз, `i <= 5` перевіряється перед кожною **ітерацією** (iteration), `i++` — після кожної.
+- `while (n > 0)` — перевіряє умову перед тілом; якщо вона одразу хибна, тіло не виконається жодного разу. `n--` у тілі наближає вихід.
+- `do { … } while (x <= 0);` — тіло виконується, потім перевіряється умова. Зручно для повторного запиту вводу: тут прочитано −4 і 0, цикл зупинився на 7.
+
+## Керування циклом
+
+| Конструкція | Що робить |
+|---|---|
+| `break` | негайно виходить із найближчого циклу (або `switch`) |
+| `continue` | пропускає решту тіла й переходить до наступної ітерації |
+| вкладений цикл (nested loop) | внутрішній цикл повністю проходить на кожному кроці зовнішнього |
+
+**Помилка на одиницю** (off-by-one error): `i <= n` дає n повторень при старті з 1, а `i < n` при старті з 0. Перевіряйте першу й останню ітерацію подумки.
+
+**Нескінченний цикл** (infinite loop): `while (1) { … }` закінчується лише через `break` або `return`. Ненавмисний нескінченний цикл з’являється, коли змінна умови не змінюється.
+
+## Спробуйте
+
+<Run code={`#include <stdio.h>
+
+int main(void) {
+    for (int row = 1; row <= 3; row++) {
+        for (int col = 1; col <= 4; col++) {
+            printf("%4d", row * col);
+        }
+        printf("\\n");
+    }
+    for (int i = 1; i <= 10; i++) {
+        if (i % 2 == 0) continue;
+        if (i > 7) break;
+        printf("%d ", i);
+    }
+    printf("\\n");
+    return 0;
+}
+/* output:
+   1   2   3   4
+   2   4   6   8
+   3   6   9  12
+1 3 5 7
+*/`} />
+
+<Practice ids={['sum-to-n', 'triangle']} />
+
+## Типові помилки
+
+<div class="mistake">
+
+- `for (int i = 0; i < n; i++);` — крапка з комою робить тіло порожнім; блок нижче виконається один раз.
+- Забути змінити змінну умови в `while` — цикл ніколи не закінчиться.
+- `i <= n` замість `i < n` для масиву з n елементів — вихід за межі на останній ітерації.
+- Використовувати `i` після `for (int i = …)`: змінна існує лише всередині циклу.
+- `break` у вкладеному циклі виходить тільки з внутрішнього.
+
+</div>

@@ -1,0 +1,118 @@
+---
+title: Двовимірні масиви
+idea: Двовимірний масив — це масив рядків однакової довжини; у пам’яті рядки лежать один за одним, тому елемент знаходять за номером рядка і стовпчика.
+order: 12
+term: two-dimensional arrays
+lecture: «Ретроспектива і не тільки», «Робота з масивами і не тільки», лекції 5, 7
+sources:
+  - title: cppreference — Array declaration (multidimensional arrays)
+    url: https://en.cppreference.com/w/c/language/array
+  - title: cppreference — Array initialization
+    url: https://en.cppreference.com/w/c/language/array_initialization
+  - title: Wikipedia — Row- and column-major order
+    url: https://en.wikipedia.org/wiki/Row-_and_column-major_order
+---
+
+## Приклад
+
+```c
+#include <stdio.h>
+
+int total(int m[][3], int rows) {
+    int sum = 0;
+    for (int r = 0; r < rows; r++) {
+        for (int c = 0; c < 3; c++) {
+            sum += m[r][c];
+        }
+    }
+    return sum;
+}
+
+int main(void) {
+    int m[2][3] = {
+        {1, 2, 3},
+        {4, 5, 6}
+    };
+    m[1][2] = 60;
+    for (int r = 0; r < 2; r++) {
+        for (int c = 0; c < 3; c++) {
+            printf("%4d", m[r][c]);
+        }
+        printf("\n");
+    }
+    printf("total=%d\n", total(m, 2));
+    return 0;
+}
+/* output:
+   1   2   3
+   4   5  60
+total=75
+*/
+```
+
+- `int m[2][3]` — 2 рядки (rows) по 3 стовпчики (columns), разом 6 елементів типу `int`.
+- `{ {1, 2, 3}, {4, 5, 6} }` — ініціалізація по рядках; внутрішні дужки відповідають рядкам.
+- `m[1][2]` — спершу номер рядка, потім стовпчика, обидва від 0: другий рядок, третій стовпчик.
+- Два вкладені цикли: зовнішній іде по рядках, внутрішній — по стовпчиках рядка.
+- `int m[][3]` у параметрі — кількість рядків можна не вказувати (її передають окремо як `rows`), а кількість стовпчиків **обов’язкова**.
+
+## Як масив лежить у пам’яті
+
+C зберігає двовимірний масив **по рядках** (row-major order): спочатку весь рядок 0, потім рядок 1.
+
+| Позиція в пам’яті | 0 | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|---|
+| Елемент | `m[0][0]` | `m[0][1]` | `m[0][2]` | `m[1][0]` | `m[1][1]` | `m[1][2]` |
+
+Елемент `m[r][c]` стоїть на позиції `r * cols + c`. Саме тому компілятору потрібна кількість стовпчиків: без неї він не знає, де починається наступний рядок.
+
+- `sizeof m / sizeof m[0]` — кількість рядків; `sizeof m[0] / sizeof m[0][0]` — кількість стовпчиків.
+- `int flat[2][3] = {1, 2, 3, 4, 5, 6};` теж допустимо: значення заповнюють масив по рядках.
+
+## Спробуйте
+
+<Run code={`#include <stdio.h>
+
+int main(void) {
+    int grades[3][4] = {
+        {90, 85, 70, 100},
+        {60, 75, 80, 95},
+        {88, 92, 79, 81}
+    };
+    int rows = sizeof grades / sizeof grades[0];
+    int cols = sizeof grades[0] / sizeof grades[0][0];
+    for (int r = 0; r < rows; r++) {
+        int sum = 0;
+        for (int c = 0; c < cols; c++) sum += grades[r][c];
+        printf("student %d: %d\\n", r + 1, sum);
+    }
+    for (int c = 0; c < cols; c++) {
+        int best = grades[0][c];
+        for (int r = 1; r < rows; r++) {
+            if (grades[r][c] > best) best = grades[r][c];
+        }
+        printf("task %d best: %d\\n", c + 1, best);
+    }
+    return 0;
+}
+/* output:
+student 1: 345
+student 2: 310
+student 3: 340
+task 1 best: 90
+task 2 best: 92
+task 3 best: 80
+task 4 best: 100
+*/`} />
+
+## Типові помилки
+
+<div class="mistake">
+
+- `m[1, 2]` замість `m[1][2]` — кома тут оператор, вираз означає `m[2]`, тобто рядок, а не елемент.
+- Переплутати порядок індексів: `m[c][r]` замість `m[r][c]` — для неквадратної матриці це вихід за межі.
+- Параметр `int m[][]` — помилка компіляції: кількість стовпчиків має бути відома.
+- Зовнішній цикл до `cols`, а внутрішній до `rows` — обхід «не того» виміру.
+- Вважати, що `int m[2][3];` всередині функції заповнений нулями. Для нулів пишіть `= {0}`.
+
+</div>

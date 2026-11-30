@@ -1,0 +1,109 @@
+---
+title: 'Conditions: if, else, switch'
+idea: A condition in C is an expression that gives 0 (false) or anything else (true); by it, if, else and switch choose which branch of code to run.
+order: 6
+lecture: '"Control structures", lecture 2'
+sources:
+  - title: cppreference — if statement
+    url: https://en.cppreference.com/w/c/language/if
+  - title: cppreference — switch statement
+    url: https://en.cppreference.com/w/c/language/switch
+  - title: cppreference — Logical operators
+    url: https://en.cppreference.com/w/c/language/operator_logical
+  - title: cppreference — Comparison operators
+    url: https://en.cppreference.com/w/c/language/operator_comparison
+---
+
+## Example
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    int score;
+    if (scanf("%d", &score) != 1) return 1;
+    if (score < 0 || score > 100) {
+        printf("invalid\n");
+    } else if (score >= 90) {
+        printf("A\n");
+    } else if (score >= 75) {
+        printf("B\n");
+    } else if (score >= 60) {
+        printf("C\n");
+    } else {
+        printf("F\n");
+    }
+    printf("%s\n", score >= 60 ? "passed" : "failed");
+    return 0;
+}
+// stdin: 82
+/* output:
+B
+passed
+*/
+```
+
+- `score < 0 || score > 100` is a **logical OR**: true if at least one part is true.
+- `else if` is a **chain** of checks from top to bottom; the first branch with a true condition runs and the rest are skipped. That is why `score >= 75` needs no `&& score < 90`.
+- `else` is the "in every other case" branch.
+- `condition ? a : b` is the **ternary operator**: it gives `a` if the condition is true, otherwise `b`.
+
+## Comparison and logic
+
+| Operator | Meaning | Example (x = 5) |
+|---|---|---|
+| `==`, `!=` | equal, not equal | `x == 5` → 1 |
+| `<`, `<=`, `>`, `>=` | less than, … | `x > 7` → 0 |
+| `&&` | and (both true) | `x > 0 && x < 10` → 1 |
+| `\|\|` | or (at least one) | `x < 0 \|\| x > 3` → 1 |
+| `!` | not | `!(x == 5)` → 0 |
+
+**Short-circuit evaluation**: if the left side of `&&` is false, or the left side of `||` is true, the right side is not evaluated. So `x != 0 && 10 / x > 1` is safe even when `x == 0`.
+
+**switch** compares an integer value with `case` constants. Without `break`, execution "falls through" into the next `case`; `default` runs when no `case` matched.
+
+## Try it
+
+<Run stdin="6" code={`#include <stdio.h>
+
+int main(void) {
+    int day;
+    if (scanf("%d", &day) != 1) return 1;
+    switch (day) {
+    case 1: case 2: case 3: case 4: case 5:
+        printf("weekday\\n");
+        break;
+    case 6:
+    case 7:
+        printf("weekend\\n");
+        break;
+    default:
+        printf("no such day\\n");
+    }
+    int x = 0;
+    if (x != 0 && 10 / x > 1) {
+        printf("big\\n");
+    } else {
+        printf("safe\\n");
+    }
+    return 0;
+}
+// stdin: 6
+/* output:
+weekend
+safe
+*/`} />
+
+<Practice ids={['even-odd', 'max-three']} />
+
+## Common mistakes
+
+<div class="mistake">
+
+- `if (x = 5)` instead of `if (x == 5)`: that is assignment, the condition is always true. `-Wall` warns.
+- `if (0 < x < 10)` reads as `(0 < x) < 10`, which is always 1. Write `0 < x && x < 10`.
+- A semicolon after the condition: `if (x > 0);` makes the body empty, and the next block always runs.
+- A forgotten `break` in `switch`: the following branches run too.
+- Without braces, `if` covers only one statement; the second one always runs.
+
+</div>

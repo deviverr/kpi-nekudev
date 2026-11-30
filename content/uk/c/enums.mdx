@@ -1,0 +1,106 @@
+---
+title: Перелічення
+idea: Перелічення дає цілим числам зрозумілі імена, щоб замість «стан 2» писати SHIPPED.
+order: 16
+term: enumerations
+lecture: «Структури, перелічення і програма з кількох файлів», лекція 8
+sources:
+  - title: cppreference — Enumerations
+    url: https://en.cppreference.com/w/c/language/enum
+  - title: cppreference — switch statement
+    url: https://en.cppreference.com/w/c/language/switch
+  - title: Чернетка стандарту C17 (N2176), §6.7.2.2
+    url: https://web.archive.org/web/20181230041359if_/http://www.open-std.org/jtc1/sc22/wg14/www/abs/n2176.pdf
+---
+
+## Приклад
+
+```c
+#include <stdio.h>
+
+enum Light { RED, YELLOW, GREEN };
+
+const char *light_name(enum Light l) {
+    switch (l) {
+    case RED:    return "red";
+    case YELLOW: return "yellow";
+    case GREEN:  return "green";
+    }
+    return "unknown";
+}
+
+int main(void) {
+    enum Light now = RED;
+    printf("%d %s\n", (int)now, light_name(now));
+    now = GREEN;
+    printf("%d %s\n", (int)now, light_name(now));
+    return 0;
+}
+/* output:
+0 red
+2 green
+*/
+```
+
+- `enum Light { RED, YELLOW, GREEN };` — **перелічуваний тип** (enumeration) і три **константи переліку** (enumerators) зі значеннями 0, 1, 2.
+- `enum Light now` — змінна цього типу; усередині це звичайне ціле число.
+- `switch` над переліком читається без таблиці кодів; якщо пропустити `case`, `-Wall` попередить: `enumeration value 'GREEN' not handled in switch`.
+- `return "unknown"` після `switch` потрібен: перелічення не гарантує, що в змінній лише RED, YELLOW чи GREEN.
+- `(int)now` — друкуємо число через `%d`; рядка «RED» у програмі немає, його треба повернути самим.
+
+## Правила
+
+| Запис | Значення констант |
+|---|---|
+| `enum { A, B, C }` | 0, 1, 2 |
+| `enum { A = 1, B, C }` | 1, 2, 3 |
+| `enum { OK = 0, WARN = 10, FAIL }` | 0, 10, 11 |
+
+- Без `=` кожна константа дорівнює попередній + 1; значення можуть іти з пропусками.
+- Константа переліку має тип `int`, її можна використати як розмір масиву чи мітку `case`.
+- Останній елемент `…_COUNT` зручно дає кількість значень: `enum Light { RED, YELLOW, GREEN, LIGHT_COUNT };`.
+- Число з введення **перевіряйте перед перетворенням**: `enum Light l = 7;` компілюється без жодної помилки.
+- Перелічення часто стоїть полем у структурі: `struct Order { int id; enum Status status; };`.
+
+## Спробуйте
+
+<Run code={`// stdin: 1 0 2 2 3 7
+#include <stdio.h>
+
+typedef enum { NEW, PAID, SHIPPED, STATUS_COUNT } Status;
+
+typedef struct {
+    int id;
+    Status status;
+} Order;
+
+int main(void) {
+    const char *names[STATUS_COUNT] = {"NEW", "PAID", "SHIPPED"};
+    int id, code;
+    while (scanf("%d %d", &id, &code) == 2) {
+        if (code < 0 || code >= STATUS_COUNT) {
+            printf("order %d: bad status %d\\n", id, code);
+            continue;
+        }
+        Order o = {id, (Status)code};
+        printf("order %d: %s\\n", o.id, names[o.status]);
+    }
+    return 0;
+}
+/* output:
+order 1: NEW
+order 2: SHIPPED
+order 3: bad status 7
+*/`} stdin="1 0 2 2 3 7" />
+
+## Типові помилки
+
+<div class="mistake">
+
+- `printf("%s", now)` — константа переліку не рядок. Для назви потрібен масив рядків або `switch`.
+- Перетворення `(Status)code` без перевірки діапазону: далі `names[o.status]` вийде за межі масиву.
+- Перевірка `0…2` скопійована для переліку з пропусками (0, 10, 11) — допустимі значення треба перелічити явно.
+- Немає `;` після `}` в описі `enum`, як і для `struct`.
+- Дві константи з однаковим іменем у різних переліках — помилка: константи всіх переліків в одній області видимості (scope) ділять спільний простір імен.
+
+</div>

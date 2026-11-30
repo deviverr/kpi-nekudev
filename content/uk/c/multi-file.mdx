@@ -1,0 +1,135 @@
+---
+title: Програма з кількох файлів
+idea: Заголовний файл .h оголошує, що існує, файл .c визначає, як це працює, а компонувальник зводить усі .c в одну програму.
+order: 17
+term: multi-file program
+lecture: «Структури, перелічення і програма з кількох файлів», лекція 8
+sources:
+  - title: cppreference — Source file inclusion
+    url: https://en.cppreference.com/w/c/preprocessor/include
+  - title: cppreference — Storage-class specifiers
+    url: https://en.cppreference.com/w/c/language/storage_class_specifiers
+  - title: GCC — Once-Only Headers
+    url: https://gcc.gnu.org/onlinedocs/cpp/Once-Only-Headers.html
+  - title: GCC — Overall Options (-c, -o)
+    url: https://gcc.gnu.org/onlinedocs/gcc/Overall-Options.html
+---
+
+## Приклад
+
+Три файли в одному каталозі. Заголовок `stats.h`:
+
+```c
+#ifndef STATS_H
+#define STATS_H
+
+void stats_add(int x);
+double stats_mean(void);
+
+extern int stats_count;   /* оголошення: сама змінна живе в stats.c */
+
+#endif
+```
+
+Реалізація `stats.c`:
+
+```c
+#include "stats.h"
+
+int stats_count = 0;      /* визначення: пам'ять виділено тут */
+static long sum = 0;      /* static: видно лише всередині stats.c */
+
+void stats_add(int x) {
+    sum += x;
+    stats_count++;
+}
+
+double stats_mean(void) {
+    return stats_count ? (double)sum / stats_count : 0.0;
+}
+```
+
+Фрагмент `main.c` (усередині `main`):
+
+```c
+#include <stdio.h>
+#include "stats.h"
+
+/* ... */
+stats_add(4);
+stats_add(5);
+stats_add(6);
+printf("%d numbers, mean %.2f\n", stats_count, stats_mean());
+```
+
+Збирання й запуск:
+
+```bash
+gcc -Wall -Wextra main.c stats.c -o app
+./app
+```
+
+- `#ifndef STATS_H … #endif` — **захист від повторного включення** (include guard): якщо заголовок підключили двічі, вдруге його вміст пропускається.
+- `#include "stats.h"` — препроцесор вставляє текст заголовка; лапки означають «шукати спершу поруч із файлом», `<…>` — у стандартних каталогах.
+- `extern int stats_count;` — **оголошення** (declaration) без пам’яті; **визначення** (definition) `int stats_count = 0;` — рівно одне, у `stats.c`.
+- `static` на рівні файлу ховає ім’я від інших файлів: `sum` не конфліктуватиме з чужим `sum`.
+- `gcc main.c stats.c` компілює обидва `.c` і **компонує** (links) їх в один виконуваний файл `app`.
+
+## Що куди класти
+
+| `.h` (інтерфейс) | `.c` (реалізація) |
+|---|---|
+| описи типів: `struct`, `enum`, `typedef` | тіла функцій |
+| прототипи функцій | визначення глобальних змінних |
+| `extern`-оголошення змінних | `static`-функції й змінні «для себе» |
+| `#define`-константи | `#include` власного `.h` для перевірки |
+
+Окрема компіляція: `gcc -c main.c` і `gcc -c stats.c` дають `main.o` і `stats.o`; `gcc main.o stats.o -o app` компонує. Після зміни одного файлу перекомпільовують лише його.
+
+## Спробуйте
+
+Пісочниця приймає один файл, тому тут ті самі частини зведено разом.
+
+<Run code={`#include <stdio.h>
+
+/* --- stats.h --- */
+void stats_add(int x);
+double stats_mean(void);
+extern int stats_count;
+
+/* --- stats.c --- */
+int stats_count = 0;
+static long sum = 0;
+
+void stats_add(int x) {
+    sum += x;
+    stats_count++;
+}
+
+double stats_mean(void) {
+    return stats_count ? (double)sum / stats_count : 0.0;
+}
+
+/* --- main.c --- */
+int main(void) {
+    stats_add(4);
+    stats_add(5);
+    stats_add(6);
+    printf("%d numbers, mean %.2f\\n", stats_count, stats_mean());
+    return 0;
+}
+/* output:
+3 numbers, mean 5.00
+*/`} />
+
+## Типові помилки
+
+<div class="mistake">
+
+- `gcc main.c -o app` без `stats.c` → `undefined reference to 'stats_add'`: заголовок дає оголошення, але не код.
+- `#include "stats.c"` замість `.h` — тіла функцій потрапляють у кілька файлів, і компонувальник бачить `multiple definition`.
+- Визначення `int stats_count = 0;` прямо в `.h` — кожен `.c`, що його включає, створює свою змінну → `multiple definition`.
+- Немає захисту `#ifndef` — подвійне включення дає `redefinition of 'struct …'`.
+- Функцію позначено `static` у `stats.c`, а викликають її з `main.c` — для інших файлів вона невидима.
+
+</div>

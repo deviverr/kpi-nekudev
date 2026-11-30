@@ -1,0 +1,95 @@
+---
+title: Основи git
+idea: Git зберігає історію проєкту як послідовність знімків (комітів), тож будь-яку версію можна переглянути, порівняти або повернути.
+order: 26
+term: git basics
+sources:
+  - title: Pro Git (українською)
+    url: https://git-scm.com/book/uk/v2
+  - title: Pro Git (English)
+    url: https://git-scm.com/book/en/v2
+  - title: Git reference — gitignore
+    url: https://git-scm.com/docs/gitignore
+  - title: Git reference
+    url: https://git-scm.com/docs
+---
+
+## Приклад
+
+```bash
+git init lab1                 # створити репозиторій у новому каталозі lab1
+cd lab1
+# ... пишемо main.c ...
+git status                    # main.c — untracked
+git add main.c                # додати зміни до індексу
+git commit -m "Add input validation for n"
+git log --oneline             # a1b2c3d Add input validation for n
+git diff                      # зміни, ще не додані до індексу
+```
+
+- `git init` створює прихований каталог `.git` — там уся історія.
+- `git status` показує, які файли змінено, а які git ще не відстежує (untracked).
+- `git add` переносить зміни в **індекс** (staging area) — набір того, що увійде в наступний коміт.
+- `git commit -m "…"` створює **коміт** (commit): знімок файлів з індексу, автора, дату й повідомлення.
+- `git log` — історія комітів, `git diff` — різниця між робочими файлами й індексом (`git diff --staged` — між індексом і останнім комітом).
+
+Один раз на комп’ютері задайте ім’я й пошту: `git config --global user.name "…"` і `git config --global user.email "…"`.
+
+## Три місця і віддалений репозиторій
+
+| Місце | Що там | Як потрапити далі |
+|---|---|---|
+| робочий каталог (working tree) | файли, які ви редагуєте | `git add` |
+| індекс (staging area) | підготовлені зміни | `git commit` |
+| репозиторій (`.git`) | усі коміти | `git push` на сервер |
+
+- `git remote add origin <URL>` — під’єднати **віддалений репозиторій** (remote), наприклад на GitHub.
+- `git push -u origin main` — надіслати коміти; далі просто `git push`. `git pull` — забрати чужі зміни.
+- **Гілка** (branch) — окрема лінія комітів: `git switch -c fix-input` створює й вмикає гілку, `git switch main` повертає, `git merge fix-input` зливає її в поточну.
+- `.gitignore` перелічує те, що не треба зберігати: виконувані файли, `*.o`, налаштування редактора.
+
+Добре повідомлення коміту — короткий (до ~50 символів) наказовий рядок про те, що робить зміна: «Fix off-by-one in array loop», а не «fix» чи «update».
+
+## Спробуйте
+
+Програма друкує типовий `.gitignore` для навчального проєкту на C — його можна скопіювати у файл:
+
+<Run code={`#include <stdio.h>
+
+int main(void) {
+    const char *lines[] = {
+        "# build results",
+        "app",
+        "*.o",
+        "*.exe",
+        "# editor and system files",
+        ".vscode/",
+        ".DS_Store",
+    };
+    size_t n = sizeof lines / sizeof lines[0];
+    for (size_t i = 0; i < n; i++)
+        puts(lines[i]);
+    return 0;
+}
+/* output:
+# build results
+app
+*.o
+*.exe
+# editor and system files
+.vscode/
+.DS_Store
+*/`} />
+
+## Типові помилки
+
+<div class="mistake">
+
+- `git commit` без `git add` — коміт порожній або без нових файлів: git бере лише те, що в індексі.
+- Коміт виконуваних файлів і `.o` — історія роздувається; додайте їх у `.gitignore` до першого коміту.
+- `.gitignore` не діє на файли, які вже відстежуються: спершу `git rm --cached app`.
+- Повідомлення «asdf», «fix», «final2» — за тиждень неможливо зрозуміти, що змінилося.
+- `git push` відхилено (`rejected`), бо на сервері є нові коміти: спершу `git pull`, потім `git push`.
+- Паролі, токени й ключі в репозиторії — вони лишаються в історії навіть після видалення файлу.
+
+</div>

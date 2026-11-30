@@ -1,0 +1,115 @@
+---
+title: Structures
+idea: A structure groups several related values of different types into one variable with named fields.
+order: 15
+lecture: '"Working with arrays and more", lecture 7; "Structures, enumerations and a multi-file program", lecture 8'
+sources:
+  - title: cppreference — Struct declaration
+    url: https://en.cppreference.com/w/c/language/struct
+  - title: cppreference — Struct and union initialization
+    url: https://en.cppreference.com/w/c/language/struct_initialization
+  - title: cppreference — Member access operators
+    url: https://en.cppreference.com/w/c/language/operator_member_access
+  - title: cppreference — typedef declaration
+    url: https://en.cppreference.com/w/c/language/typedef
+---
+
+## Example
+
+```c
+#include <stdio.h>
+
+struct Item {
+    char name[16];
+    int qty;
+    double price;
+};
+
+void add_stock(struct Item *it, int n) {
+    it->qty += n;
+}
+
+int main(void) {
+    struct Item pen = {"pen", 3, 12.5};
+    struct Item ruler = {.price = 20.0, .name = "ruler"};
+
+    add_stock(&pen, 2);
+    printf("%s: %d x %.2f\n", pen.name, pen.qty, pen.price);
+    printf("%s: %d x %.2f\n", ruler.name, ruler.qty, ruler.price);
+    return 0;
+}
+/* output:
+pen: 5 x 12.50
+ruler: 0 x 20.00
+*/
+```
+
+- `struct Item { … };` describes a new type with three **members** (fields). The semicolon after `}` is required.
+- `{"pen", 3, 12.5}` initialises the members in order.
+- `{.price = 20.0, .name = "ruler"}` is a **designated initializer**: members by name, in any order; the ones left out (`qty`) become zero.
+- `pen.qty` accesses a member of a variable with `.`.
+- `it->qty` accesses a member through a pointer; it is the same as `(*it).qty`.
+- `add_stock(&pen, 2)` passes the address, so the function changes `pen` itself, not a copy.
+
+## Rules
+
+| Action | Syntax | Note |
+|---|---|---|
+| Member of a variable | `p.x` | `p` is a struct |
+| Member through a pointer | `ptr->x` | `ptr` points to a struct |
+| Array of structs | `items[i].qty` | element first, then member |
+| Copy | `b = a;` | copies every member, arrays inside included |
+| Compare | `a == b` | compile error; compare members |
+
+- Passing **by value** copies the whole struct: changes inside the function do not come back. To modify, pass `struct Item *`; to read without copying, pass `const struct Item *`.
+- A function can **return a struct**: a handy way to return several values together.
+- `typedef struct { … } Point;` gives the type a short name, so you write `Point p;` instead of `struct Point p;`.
+- `sizeof` a struct can be larger than the sum of its members: the compiler adds **padding** for alignment.
+
+## Try it
+
+<Run code={`#include <stdio.h>
+
+typedef struct {
+    double x, y;
+} Point;
+
+Point midpoint(Point a, Point b) {
+    Point m = {(a.x + b.x) / 2, (a.y + b.y) / 2};
+    return m;
+}
+
+void shift(Point *p, double dx) {
+    p->x += dx;
+}
+
+int main(void) {
+    Point pts[3] = {{0, 0}, {4, 2}, {.y = 6}};
+    Point m = midpoint(pts[0], pts[1]);
+    shift(&pts[2], 1.5);
+
+    printf("mid = (%.1f, %.1f)\\n", m.x, m.y);
+    for (int i = 0; i < 3; i++)
+        printf("%d: (%.1f, %.1f)\\n", i, pts[i].x, pts[i].y);
+    return 0;
+}
+/* output:
+mid = (2.0, 1.0)
+0: (0.0, 0.0)
+1: (4.0, 2.0)
+2: (1.5, 6.0)
+*/`} />
+
+<Practice ids={['struct-point']} />
+
+## Common mistakes
+
+<div class="mistake">
+
+- No `;` after `}` in the struct description: the compiler complains about the next line.
+- `ptr.x` on a pointer → `error: member reference type … is a pointer; did you mean to use '->'?`.
+- `*ptr.x` parses as `*(ptr.x)`: `.` binds tighter than `*`. Write `ptr->x` or `(*ptr).x`.
+- A function got the struct by value and changed it, but nothing changed in `main`: pass a pointer.
+- `Item pen;` without `typedef` is an error: in C the full type name is `struct Item`.
+
+</div>

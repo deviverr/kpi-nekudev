@@ -1,0 +1,124 @@
+---
+title: 'Пам’ять, що росте: realloc'
+idea: realloc змінює розмір уже виділеного блока, зберігаючи дані, але може перенести його на нову адресу або повернути NULL.
+order: 20
+term: realloc
+lecture: «Пам'ять, що росте, і програми Unix», лекція 11
+sources:
+  - title: cppreference — realloc
+    url: https://en.cppreference.com/w/c/memory/realloc
+  - title: cppreference — Dynamic memory management
+    url: https://en.cppreference.com/w/c/memory
+  - title: Wikipedia — Dynamic array
+    url: https://en.wikipedia.org/wiki/Dynamic_array
+---
+
+## Приклад
+
+```c
+// stdin: 10 20 30 40 50
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    size_t count = 0, cap = 2;
+    int *a = malloc(cap * sizeof *a);
+    if (a == NULL) return 1;
+
+    int x;
+    while (scanf("%d", &x) == 1) {
+        if (count == cap) {
+            size_t next = cap * 2;
+            int *tmp = realloc(a, next * sizeof *tmp);
+            if (tmp == NULL) {
+                free(a);
+                return 1;
+            }
+            a = tmp;
+            cap = next;
+            printf("grew to %zu\n", cap);
+        }
+        a[count++] = x;
+    }
+    printf("%zu numbers, capacity %zu\n", count, cap);
+    free(a);
+    return 0;
+}
+/* output:
+grew to 4
+grew to 8
+5 numbers, capacity 8
+*/
+```
+
+- `count` — скільки елементів уже заповнено; `cap` — **місткість** (capacity), на скільки виділено пам’ять. Завжди `count <= cap`.
+- Коли місця немає (`count == cap`), місткість **подвоюється**: так копіювань мало навіть для мільйона чисел.
+- `tmp = realloc(a, …)` — результат спершу в окрему змінну. Розмір задається в байтах: `next * sizeof *tmp`.
+- `if (tmp == NULL)` — невдача: старий блок `a` **не звільнено**, дані в ньому цілі; звільняємо його самі.
+- `a = tmp` лише після успіху: блок міг переїхати, стара адреса більше не дійсна.
+
+## Як поводиться realloc
+
+| Випадок | Результат |
+|---|---|
+| успіх, місце є поруч | та сама адреса, блок більший |
+| успіх, місця поруч немає | нова адреса; дані скопійовано, старий блок звільнено |
+| невдача | `NULL`; старий блок і дані без змін |
+| `realloc(NULL, size)` | те саме, що `malloc(size)` |
+
+Нова частина блока не ініціалізована. Вказівники на елементи (`&a[0]`) після успішного `realloc` недійсні — зберігайте індекси.
+
+## Як збільшити масив у функції
+
+Параметр `int *arr` — копія вказівника: нова адреса з `realloc` не повернеться до викликача. Тому функція отримує **вказівник на вказівник** `int **arr` і змінює `*arr`.
+
+## Спробуйте
+
+<Run code={`// stdin: 1 2 3 4 5 6
+#include <stdio.h>
+#include <stdlib.h>
+
+int push(int **arr, size_t *count, size_t *cap, int value) {
+    if (*count == *cap) {
+        size_t next = *cap ? *cap * 2 : 1;
+        int *tmp = realloc(*arr, next * sizeof *tmp);
+        if (tmp == NULL) return 1;
+        *arr = tmp;
+        *cap = next;
+    }
+    (*arr)[(*count)++] = value;
+    return 0;
+}
+
+int main(void) {
+    int *a = NULL;
+    size_t count = 0, cap = 0;
+    int x;
+    while (scanf("%d", &x) == 1) {
+        if (push(&a, &count, &cap, x) != 0) {
+            free(a);
+            return 1;
+        }
+    }
+    for (size_t i = count; i > 0; i--)
+        printf("%d%c", a[i - 1], i > 1 ? ' ' : '\\n');
+    printf("count %zu, cap %zu\\n", count, cap);
+    free(a);
+    return 0;
+}
+/* output:
+6 5 4 3 2 1
+count 6, cap 8
+*/`} stdin="1 2 3 4 5 6" />
+
+## Типові помилки
+
+<div class="mistake">
+
+- `a = realloc(a, …)` — у разі невдачі `NULL` затирає єдину адресу старого блока, і він назавжди втрачений (витік).
+- `realloc(a, next)` — розмір у байтах, а не в елементах; потрібно `next * sizeof *a`.
+- Після успішного `realloc` використовують старий вказівник або `&a[i]`, збережений раніше.
+- Збільшення на 1 елемент щоразу — блок переїжджає майже на кожному кроці; подвоюйте місткість.
+- Функція приймає `int *arr` і робить `arr = realloc(...)` — викликач не бачить нової адреси; потрібен `int **`.
+
+</div>

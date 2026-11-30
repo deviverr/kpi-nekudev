@@ -1,0 +1,98 @@
+---
+title: Масиви
+idea: Масив — це кілька змінних одного типу, що лежать у пам’яті підряд і мають спільне ім’я; до кожної звертаються за номером від 0 до n − 1.
+order: 8
+term: arrays
+lecture: «Цикли та масиви», «Беззнакові типи, масиви та рядки», лекції 3, 6
+sources:
+  - title: cppreference — Array declaration
+    url: https://en.cppreference.com/w/c/language/array
+  - title: cppreference — Array initialization
+    url: https://en.cppreference.com/w/c/language/array_initialization
+  - title: cppreference — sizeof operator
+    url: https://en.cppreference.com/w/c/language/sizeof
+  - title: cppreference — Undefined behavior
+    url: https://en.cppreference.com/w/c/language/behavior
+---
+
+## Приклад
+
+```c
+#include <stdio.h>
+
+double average(const int a[], int n) {
+    int sum = 0;
+    for (int i = 0; i < n; i++) {
+        sum += a[i];
+    }
+    return (double)sum / n;
+}
+
+int main(void) {
+    int scores[5] = {80, 95, 60, 75, 90};
+    int n = sizeof scores / sizeof scores[0];
+    scores[2] = 70;
+    printf("first=%d last=%d\n", scores[0], scores[n - 1]);
+    printf("avg=%.1f\n", average(scores, n));
+    return 0;
+}
+/* output:
+first=80 last=90
+avg=82.0
+*/
+```
+
+- `int scores[5] = {…};` — масив із 5 елементів (elements) типу `int`, одразу ініціалізований.
+- `sizeof scores / sizeof scores[0]` — розмір усього масиву в байтах (20), поділений на розмір одного елемента (4): кількість елементів, 5.
+- `scores[2] = 70;` — **індекс** (index) починається з 0, тож це третій елемент.
+- `scores[n - 1]` — останній елемент; `scores[n]` уже не існує.
+- `average(scores, n)` — у функцію передають масив і **окремо** його довжину: функція сама її не знає. `const` обіцяє, що функція масив не змінює.
+
+## Оголошення та ініціалізація
+
+| Запис | Вміст |
+|---|---|
+| `int a[5] = {1, 2};` | `1 2 0 0 0` — решта заповнюється нулями |
+| `int a[5] = {0};` | `0 0 0 0 0` |
+| `int a[] = {7, 8, 9};` | розмір 3 визначено за кількістю значень |
+| `int a[5];` (локальний) | «сміття»: значення не визначені |
+
+**Вихід за межі масиву** (out of bounds): `a[5]` чи `a[-1]` для `int a[5]` — невизначена поведінка (undefined behavior). C не перевіряє індекси: програма може прочитати чужу пам’ять, зіпсувати іншу змінну або аварійно завершитися.
+
+У функції параметр `int a[]` насправді є вказівником, тому `sizeof a` там дає розмір вказівника, а не масиву. Кількість елементів рахуйте там, де масив оголошено.
+
+## Спробуйте
+
+<Run code={`#include <stdio.h>
+
+int main(void) {
+    int a[5] = {1, 2};
+    int b[4] = {0};
+    int c[] = {7, 8, 9};
+    int nc = sizeof c / sizeof c[0];
+    for (int i = 0; i < 5; i++) printf("%d ", a[i]);
+    printf("\\n");
+    for (int i = 0; i < 4; i++) printf("%d ", b[i]);
+    printf("\\n");
+    printf("c has %d elements\\n", nc);
+    return 0;
+}
+/* output:
+1 2 0 0 0
+0 0 0 0
+c has 3 elements
+*/`} />
+
+<Practice ids={['array-max', 'reverse-array']} />
+
+## Типові помилки
+
+<div class="mistake">
+
+- `for (int i = 0; i <= n; i++)` — останній крок читає `a[n]`, тобто поза масивом.
+- `int a[5]; a = b;` — масиви не можна присвоювати цілком; копіюйте поелементно в циклі.
+- `sizeof a / sizeof a[0]` всередині функції — дає не довжину, а нісенітницю; передавайте `n`.
+- Забути ініціалізувати локальний масив і потім додавати до його елементів.
+- Розмір масиву — змінна, що ще не має значення: `int n; int a[n];` — невизначена поведінка.
+
+</div>

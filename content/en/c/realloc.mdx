@@ -1,0 +1,123 @@
+---
+title: 'Growing memory: realloc'
+idea: realloc changes the size of an allocated block and keeps the data, but it may move the block to a new address or return NULL.
+order: 20
+lecture: '"Growing memory and Unix programs", lecture 11'
+sources:
+  - title: cppreference — realloc
+    url: https://en.cppreference.com/w/c/memory/realloc
+  - title: cppreference — Dynamic memory management
+    url: https://en.cppreference.com/w/c/memory
+  - title: Wikipedia — Dynamic array
+    url: https://en.wikipedia.org/wiki/Dynamic_array
+---
+
+## Example
+
+```c
+// stdin: 10 20 30 40 50
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    size_t count = 0, cap = 2;
+    int *a = malloc(cap * sizeof *a);
+    if (a == NULL) return 1;
+
+    int x;
+    while (scanf("%d", &x) == 1) {
+        if (count == cap) {
+            size_t next = cap * 2;
+            int *tmp = realloc(a, next * sizeof *tmp);
+            if (tmp == NULL) {
+                free(a);
+                return 1;
+            }
+            a = tmp;
+            cap = next;
+            printf("grew to %zu\n", cap);
+        }
+        a[count++] = x;
+    }
+    printf("%zu numbers, capacity %zu\n", count, cap);
+    free(a);
+    return 0;
+}
+/* output:
+grew to 4
+grew to 8
+5 numbers, capacity 8
+*/
+```
+
+- `count` is how many elements are filled; `cap` is the **capacity**, how many are allocated. Always `count <= cap`.
+- When there is no room (`count == cap`) the capacity **doubles**: that keeps copying rare even for a million numbers.
+- `tmp = realloc(a, …)`: the result goes into a separate variable first. The size is in bytes: `next * sizeof *tmp`.
+- `if (tmp == NULL)` is failure: the old block `a` is **not freed** and its data are intact; we free it ourselves.
+- `a = tmp` only after success: the block may have moved, and the old address is no longer valid.
+
+## How realloc behaves
+
+| Case | Result |
+|---|---|
+| success, room right after the block | same address, bigger block |
+| success, no room after it | new address; data copied, old block freed |
+| failure | `NULL`; old block and data unchanged |
+| `realloc(NULL, size)` | same as `malloc(size)` |
+
+The new part of the block is uninitialised. Pointers to elements (`&a[0]`) are invalid after a successful `realloc`; keep indexes instead.
+
+## Growing an array inside a function
+
+A parameter `int *arr` is a copy of the pointer: the new address from `realloc` never reaches the caller. So the function takes a **pointer to a pointer** `int **arr` and changes `*arr`.
+
+## Try it
+
+<Run code={`// stdin: 1 2 3 4 5 6
+#include <stdio.h>
+#include <stdlib.h>
+
+int push(int **arr, size_t *count, size_t *cap, int value) {
+    if (*count == *cap) {
+        size_t next = *cap ? *cap * 2 : 1;
+        int *tmp = realloc(*arr, next * sizeof *tmp);
+        if (tmp == NULL) return 1;
+        *arr = tmp;
+        *cap = next;
+    }
+    (*arr)[(*count)++] = value;
+    return 0;
+}
+
+int main(void) {
+    int *a = NULL;
+    size_t count = 0, cap = 0;
+    int x;
+    while (scanf("%d", &x) == 1) {
+        if (push(&a, &count, &cap, x) != 0) {
+            free(a);
+            return 1;
+        }
+    }
+    for (size_t i = count; i > 0; i--)
+        printf("%d%c", a[i - 1], i > 1 ? ' ' : '\\n');
+    printf("count %zu, cap %zu\\n", count, cap);
+    free(a);
+    return 0;
+}
+/* output:
+6 5 4 3 2 1
+count 6, cap 8
+*/`} stdin="1 2 3 4 5 6" />
+
+## Common mistakes
+
+<div class="mistake">
+
+- `a = realloc(a, …)`: on failure `NULL` overwrites the only address of the old block, which is lost for good (a leak).
+- `realloc(a, next)`: the size is in bytes, not elements; you need `next * sizeof *a`.
+- Using the old pointer, or an `&a[i]` saved earlier, after a successful `realloc`.
+- Growing by 1 element each time: the block moves on almost every step; double the capacity.
+- A function takes `int *arr` and does `arr = realloc(...)`: the caller never sees the new address; you need `int **`.
+
+</div>

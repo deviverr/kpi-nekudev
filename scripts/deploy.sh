@@ -22,7 +22,7 @@ fi
 node scripts/csp.mjs dist > dist/_csp.caddy
 
 ssh "$DEPLOY_HOST" "mkdir -p $REMOTE/releases $REMOTE/data $REMOTE/data-staging $REMOTE/backups"
-rsync -az --delete deploy/ "$DEPLOY_HOST:$REMOTE/" --exclude '*.env' --exclude releases --exclude data --exclude data-staging --exclude backups
+rsync -az --delete deploy/ "$DEPLOY_HOST:$REMOTE/" --exclude '*.env' --exclude 'cloudflared/credentials.json' --exclude releases --exclude data --exclude data-staging --exclude backups
 rsync -az api/dist/server.mjs "$DEPLOY_HOST:$REMOTE/api/dist/"
 PREV=$(ssh "$DEPLOY_HOST" "readlink $REMOTE/releases/$LINK || true")
 # Reuse unchanged files from the previous release to keep uploads small.

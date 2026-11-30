@@ -1,0 +1,9 @@
+tunnel: e26931d0-09ab-4957-9854-2e4d99a8ade1
+credentials-file: /etc/cloudflared/credentials.json
+no-autoupdate: true
+ingress:
+  - hostname: kpi.nekudev.com
+    service: http://web:8080
+  - hostname: kpi-staging.nekudev.com
+    service: http://web:8080
+  - service: http_status:404

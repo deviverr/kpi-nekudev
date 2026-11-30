@@ -1,0 +1,101 @@
+---
+title: Налагодження
+idea: Налагодження — це пошук місця, де реальна поведінка програми вперше розходиться з очікуваною; повідомлення компілятора, друк у stderr, assert і налагоджувач звужують це місце.
+order: 25
+term: debugging
+sources:
+  - title: GDB documentation
+    url: https://sourceware.org/gdb/current/onlinedocs/gdb/
+  - title: cppreference — assert
+    url: https://en.cppreference.com/w/c/error/assert
+  - title: Valgrind — Quick Start Guide
+    url: https://valgrind.org/docs/manual/quick-start.html
+  - title: Clang — AddressSanitizer
+    url: https://clang.llvm.org/docs/AddressSanitizer.html
+---
+
+## Приклад
+
+```c
+// expect: compile-error
+#include <stdio.h>
+
+int main(void) {
+    int count = 0;
+    printf("%d\n", conut);
+    return 0
+}
+```
+
+```text
+main.c:6:20: error: use of undeclared identifier 'conut'
+    6 |     printf("%d\n", conut);
+      |                    ^~~~~
+main.c:7:13: error: expected ';' after return statement
+    7 |     return 0
+      |             ^
+      |             ;
+2 errors generated.
+```
+
+- `main.c:6:20` — файл, рядок 6, стовпчик 20; знак `^` під кодом показує місце.
+- `error` зупиняє збирання, `warning` — ні, але майже завжди вказує на помилку.
+- Читайте **згори вниз** і виправляйте першу помилку: наступні часто є її наслідком і зникають самі.
+- Підказка `;` під стрілкою — що компілятор очікував побачити.
+
+## Інструменти
+
+**Друк для налагодження** — найпростіший спосіб: `fprintf(stderr, "i=%d s=%d\n", i, s);`. Він іде в stderr, тож не змішується з результатом і не ламає перевірку відповіді.
+
+**`assert(умова)`** з `<assert.h>` зупиняє програму з файлом і рядком, якщо умова хибна. Так записують те, що «не може статися»: `assert(n >= 0);`. Із прапорцем `-DNDEBUG` перевірки зникають, тому всередину `assert` не пишуть дій із побічним ефектом.
+
+**Налагоджувач** (debugger) `gdb` (на macOS — `lldb`, команди майже ті самі) виконує програму покроково. Збирайте з `-g -O0`, щоб бачити рядки й змінні:
+
+| Команда | Скорочення | Що робить |
+|---|---|---|
+| `break main` / `break main.c:12` | `b` | точка зупинки (breakpoint) |
+| `run 5 7` | `r` | запустити з аргументами |
+| `next` | `n` | наступний рядок, не заходячи у функції |
+| `step` | `s` | наступний рядок, заходячи у функцію |
+| `print x` | `p` | показати значення виразу |
+| `backtrace` | `bt` | ланцюжок викликів: хто кого викликав |
+| `continue` | `c` | до наступної точки зупинки |
+
+**Помилки пам’яті**: `clang -g -fsanitize=address main.c` (ASan) або `valgrind --leak-check=full ./app` (Linux) показують вихід за межі, використання після `free` і витоки з номером рядка.
+
+## Спробуйте
+
+Програма друкує відповідь у stdout, а хід обчислень — у stderr:
+
+<Run code={`#include <stdio.h>
+#include <assert.h>
+
+int sum_to(int n) {
+    assert(n >= 0);
+    int s = 0;
+    for (int i = 1; i <= n; i++) {
+        s += i;
+        fprintf(stderr, "i=%d s=%d\\n", i, s);
+    }
+    return s;
+}
+
+int main(void) {
+    printf("%d\\n", sum_to(4));
+    return 0;
+}
+/* output:
+10
+*/`} />
+
+## Типові помилки
+
+<div class="mistake">
+
+- Виправляти останню помилку зі списку замість першої.
+- Налагоджувальний `printf` у stdout — зайві рядки ламають автоматичну перевірку відповіді.
+- `assert(scanf("%d", &n) == 1);` — з `-DNDEBUG` зникне і саме читання.
+- Налагоджувати збірку з `-O2` без `-g` — gdb не бачить змінних, рядки «стрибають».
+- Міняти код навмання, доки не запрацює, замість того щоб знайти перше місце, де значення стало неправильним.
+
+</div>

@@ -1,0 +1,107 @@
+---
+title: Pointers
+idea: A pointer is a variable that stores the address of another variable; through it you can read and change that variable, including from another function.
+order: 10
+lecture: '"Functions, pointers and files", "Unsigned types, arrays and strings", lectures 4, 6'
+sources:
+  - title: cppreference — Pointer declaration
+    url: https://en.cppreference.com/w/c/language/pointer
+  - title: cppreference — Member access operators (address-of, dereference)
+    url: https://en.cppreference.com/w/c/language/operator_member_access
+  - title: cppreference — Additive operators (pointer arithmetic)
+    url: https://en.cppreference.com/w/c/language/operator_arithmetic
+  - title: cppreference — NULL
+    url: https://en.cppreference.com/w/c/types/NULL
+---
+
+## Example
+
+```c
+#include <stdio.h>
+
+void add_bonus(int *score, int bonus) {
+    *score += bonus;
+}
+
+int main(void) {
+    int x = 10;
+    int *p = &x;
+    printf("%d %d\n", x, *p);
+    *p = 20;
+    printf("%d\n", x);
+    add_bonus(&x, 5);
+    printf("%d\n", x);
+    int *q = NULL;
+    if (q == NULL) printf("q points nowhere\n");
+    return 0;
+}
+/* output:
+10 10
+20
+25
+q points nowhere
+*/
+```
+
+- `int *p` **declares** a pointer to `int`: here the star means "this is a pointer".
+- `&x` is **address-of**: the number of the memory cell where `x` lives.
+- `*p` in an expression is a **dereference**: "the value at the address in `p`". `*p = 20` changes `x` itself.
+- `add_bonus(&x, 5)` is **pass by pointer**: the function gets the address and changes the original, not a copy.
+- `NULL` is a special "nowhere" address. Never dereference `NULL`.
+
+## Pointers and arrays
+
+| Code | Meaning (for `int a[4]`, `int *p = a;`) |
+|---|---|
+| `a` in an expression | the address of `a[0]`, i.e. `&a[0]` |
+| `p + i` | the address of `a[i]`: a shift by `i` **elements**, not bytes |
+| `*(p + i)` | the same as `p[i]` and `a[i]` |
+| `p++` | move to the next element |
+| `q - p` | how many elements lie between two pointers into one array |
+
+The **pointer type** decides how many bytes `*p` reads and how far `p + 1` moves: 4 bytes for `int *`, 1 for `char *`.
+
+`int *p` in a declaration and `*p` in an expression are different things: the first creates a pointer, the second reaches the value it points to.
+
+## Try it
+
+<Run code={`#include <stdio.h>
+
+int main(void) {
+    int a[4] = {10, 20, 30, 40};
+    int *p = a;
+    printf("%d %d\\n", *p, *(p + 2));
+    p++;
+    printf("%d\\n", *p);
+    printf("%d\\n", p[1]);
+    int sum = 0;
+    for (int *it = a; it < a + 4; it++) {
+        sum += *it;
+    }
+    printf("sum=%d\\n", sum);
+    printf("%d\\n", (int)(&a[3] - &a[0]));
+    return 0;
+}
+/* output:
+10 30
+20
+30
+sum=100
+3
+*/`} />
+
+<Practice ids={['swap']} />
+
+You can watch the arrows between variables and addresses step by step in the [Memory and pointers](/en/tools/memory/) tool.
+
+## Common mistakes
+
+<div class="mistake">
+
+- `int *p; *p = 5;`: the pointer is uninitialised and points who knows where, which is undefined behavior.
+- Dereferencing `NULL` usually crashes. Check `if (p != NULL)`.
+- `int *a, b;` declares a pointer `a` and a **plain** `int b`. The star belongs to the name.
+- `scanf("%d", p)` for `int *p = &x;` is correct without `&`: `p` is already an address. `scanf("%d", &p)` is wrong.
+- `p + 1` for an `int *` is not "the next byte" but the next `int`.
+
+</div>

@@ -1,0 +1,102 @@
+---
+title: 'Ввід і вивід: printf і scanf'
+idea: printf перетворює значення на текст за шаблоном, scanf робить навпаки — читає текст і записує числа за адресами змінних; специфікатор формату має відповідати типу.
+order: 4
+term: input and output
+lecture: «Конструкції керування», лекція 2
+sources:
+  - title: cppreference — printf, fprintf, sprintf
+    url: https://en.cppreference.com/w/c/io/fprintf
+  - title: cppreference — scanf, fscanf, sscanf
+    url: https://en.cppreference.com/w/c/io/fscanf
+  - title: Чернетка стандарту C17 (N2176), §7.21.6
+    url: https://web.archive.org/web/20181230041359if_/http://www.open-std.org/jtc1/sc22/wg14/www/abs/n2176.pdf
+---
+
+## Приклад
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    int age;
+    double height;
+    char grade;
+    int read = scanf("%d %lf %c", &age, &height, &grade);
+    if (read != 3) {
+        printf("bad input\n");
+        return 1;
+    }
+    printf("age=%d height=%.2f grade=%c\n", age, height, grade);
+    return 0;
+}
+// stdin: 18 1.756 A
+/* output:
+age=18 height=1.76 grade=A
+*/
+```
+
+- `scanf("%d %lf %c", …)` — читає ціле, дробове й символ; пропуск у шаблоні пропускає будь-які пробіли та переходи на новий рядок.
+- `&age` — **адреса** (address) змінної: scanf має знати, куди записати число.
+- `read` — scanf **повертає** кількість успішно прочитаних значень; тут очікуємо 3.
+- `%.2f` — вивести `double` з двома знаками після коми (з округленням).
+
+## Специфікатори формату
+
+| Тип | `printf` | `scanf` |
+|---|---|---|
+| `int` | `%d` | `%d` |
+| `long` | `%ld` | `%ld` |
+| `float` | `%f` | `%f` |
+| `double` | `%f` | `%lf` |
+| `char` | `%c` | `%c` або `" %c"` |
+| рядок | `%s` | `%s` |
+| знак `%` | `%%` | — |
+
+**Ширина й точність** (width, precision) у `printf`:
+
+| Формат | Значення | Результат |
+|---|---|---|
+| `%5d` | 42 | `   42` (вирівнювання праворуч) |
+| `%-5d` | 42 | `42   ` (ліворуч) |
+| `%05d` | 42 | `00042` |
+| `%8.3f` | 3.14159 | `   3.142` (8 символів, 3 після коми) |
+
+`%c` у scanf читає **будь-який** символ, навіть пробіл чи `\n`, що лишився після попереднього числа. Пробіл перед ним — `" %c"` — спершу пропускає порожні символи.
+
+## Спробуйте
+
+<Run stdin="42 x" code={`#include <stdio.h>
+
+int main(void) {
+    int n;
+    char c;
+    if (scanf("%d", &n) != 1) return 1;
+    if (scanf(" %c", &c) != 1) return 1;
+    printf("[%5d]\\n[%-5d]\\n[%05d]\\n", n, n, n);
+    printf("[%8.3f]\\n", 3.14159);
+    printf("char: %c\\n", c);
+    return 0;
+}
+// stdin: 42 x
+/* output:
+[   42]
+[42   ]
+[00042]
+[   3.142]
+char: x
+*/`} />
+
+<Practice ids={['sum-two']} />
+
+## Типові помилки
+
+<div class="mistake">
+
+- `scanf("%d", age)` без `&` — scanf пише за випадковою адресою; це невизначена поведінка (undefined behavior), часто аварія.
+- `%f` у scanf для `double` — треба `%lf`, інакше число зіпсується.
+- `%d` у printf для `double` чи `%f` для `int` — невідповідний формат, невизначена поведінка. `-Wall` про це попереджає.
+- `scanf("%c", &c)` після числа читає залишений `\n`; пишіть `" %c"`.
+- Не перевіряти результат scanf: якщо ввели літери замість числа, змінна лишиться неініціалізованою.
+
+</div>

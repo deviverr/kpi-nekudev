@@ -1,0 +1,110 @@
+---
+title: 'Умови: if, else, switch'
+idea: Умова в C — це вираз, який дає 0 (хибність) або будь-що інше (істинність); від нього if, else і switch обирають, яку гілку коду виконати.
+order: 6
+term: conditional statements
+lecture: «Конструкції керування», лекція 2
+sources:
+  - title: cppreference — if statement
+    url: https://en.cppreference.com/w/c/language/if
+  - title: cppreference — switch statement
+    url: https://en.cppreference.com/w/c/language/switch
+  - title: cppreference — Logical operators
+    url: https://en.cppreference.com/w/c/language/operator_logical
+  - title: cppreference — Comparison operators
+    url: https://en.cppreference.com/w/c/language/operator_comparison
+---
+
+## Приклад
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    int score;
+    if (scanf("%d", &score) != 1) return 1;
+    if (score < 0 || score > 100) {
+        printf("invalid\n");
+    } else if (score >= 90) {
+        printf("A\n");
+    } else if (score >= 75) {
+        printf("B\n");
+    } else if (score >= 60) {
+        printf("C\n");
+    } else {
+        printf("F\n");
+    }
+    printf("%s\n", score >= 60 ? "passed" : "failed");
+    return 0;
+}
+// stdin: 82
+/* output:
+B
+passed
+*/
+```
+
+- `score < 0 || score > 100` — **логічне «або»** (logical OR): істинне, якщо істинна хоча б одна частина.
+- `else if` — **ланцюжок** перевірок зверху вниз; виконується перша гілка з істинною умовою, решта пропускаються. Тому `score >= 75` не треба доповнювати `&& score < 90`.
+- `else` — гілка «в усіх інших випадках».
+- `умова ? a : b` — **тернарний оператор** (ternary operator): дає `a`, якщо умова істинна, інакше `b`.
+
+## Порівняння і логіка
+
+| Оператор | Значення | Приклад (x = 5) |
+|---|---|---|
+| `==`, `!=` | дорівнює, не дорівнює | `x == 5` → 1 |
+| `<`, `<=`, `>`, `>=` | менше, … | `x > 7` → 0 |
+| `&&` | і (обидві істинні) | `x > 0 && x < 10` → 1 |
+| `\|\|` | або (хоча б одна) | `x < 0 \|\| x > 3` → 1 |
+| `!` | не | `!(x == 5)` → 0 |
+
+**Скорочене обчислення** (short-circuit evaluation): якщо ліва частина `&&` хибна або ліва частина `||` істинна, права не обчислюється. Тому `x != 0 && 10 / x > 1` безпечне навіть при `x == 0`.
+
+**switch** порівнює ціле значення з константами `case`. Без `break` виконання «провалюється» (fall through) у наступний `case`; `default` спрацьовує, коли жоден `case` не підійшов.
+
+## Спробуйте
+
+<Run stdin="6" code={`#include <stdio.h>
+
+int main(void) {
+    int day;
+    if (scanf("%d", &day) != 1) return 1;
+    switch (day) {
+    case 1: case 2: case 3: case 4: case 5:
+        printf("weekday\\n");
+        break;
+    case 6:
+    case 7:
+        printf("weekend\\n");
+        break;
+    default:
+        printf("no such day\\n");
+    }
+    int x = 0;
+    if (x != 0 && 10 / x > 1) {
+        printf("big\\n");
+    } else {
+        printf("safe\\n");
+    }
+    return 0;
+}
+// stdin: 6
+/* output:
+weekend
+safe
+*/`} />
+
+<Practice ids={['even-odd', 'max-three']} />
+
+## Типові помилки
+
+<div class="mistake">
+
+- `if (x = 5)` замість `if (x == 5)` — це присвоєння, умова завжди істинна. `-Wall` попереджає.
+- `if (0 < x < 10)` — читається як `(0 < x) < 10`, тобто завжди 1. Пишіть `0 < x && x < 10`.
+- Крапка з комою після умови: `if (x > 0);` — тіло порожнє, наступний блок виконується завжди.
+- Забутий `break` у `switch` — виконуються й наступні гілки.
+- Без фігурних дужок `if` охоплює лише одну інструкцію; друга виконається завжди.
+
+</div>

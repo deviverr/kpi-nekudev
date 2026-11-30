@@ -1,0 +1,108 @@
+---
+title: Вказівники
+idea: Вказівник — це змінна, що зберігає адресу іншої змінної; через нього можна читати й змінювати ту змінну, зокрема з іншої функції.
+order: 10
+term: pointers
+lecture: «Функції, вказівники та файли», «Беззнакові типи, масиви та рядки», лекції 4, 6
+sources:
+  - title: cppreference — Pointer declaration
+    url: https://en.cppreference.com/w/c/language/pointer
+  - title: cppreference — Member access operators (address-of, dereference)
+    url: https://en.cppreference.com/w/c/language/operator_member_access
+  - title: cppreference — Additive operators (pointer arithmetic)
+    url: https://en.cppreference.com/w/c/language/operator_arithmetic
+  - title: cppreference — NULL
+    url: https://en.cppreference.com/w/c/types/NULL
+---
+
+## Приклад
+
+```c
+#include <stdio.h>
+
+void add_bonus(int *score, int bonus) {
+    *score += bonus;
+}
+
+int main(void) {
+    int x = 10;
+    int *p = &x;
+    printf("%d %d\n", x, *p);
+    *p = 20;
+    printf("%d\n", x);
+    add_bonus(&x, 5);
+    printf("%d\n", x);
+    int *q = NULL;
+    if (q == NULL) printf("q points nowhere\n");
+    return 0;
+}
+/* output:
+10 10
+20
+25
+q points nowhere
+*/
+```
+
+- `int *p` — **оголошення** вказівника (pointer) на `int`: зірочка тут означає «це вказівник».
+- `&x` — **взяття адреси** (address-of): номер комірки пам’яті, де лежить `x`.
+- `*p` у виразі — **розіменування** (dereference): «значення за адресою з `p`». `*p = 20` змінює саму `x`.
+- `add_bonus(&x, 5)` — **передача за вказівником** (pass by pointer): функція отримує адресу й змінює оригінал, а не копію.
+- `NULL` — особлива адреса «нікуди». Розіменовувати `NULL` не можна.
+
+## Вказівники й масиви
+
+| Запис | Значення (для `int a[4]`, `int *p = a;`) |
+|---|---|
+| `a` у виразі | адреса `a[0]`, тобто `&a[0]` |
+| `p + i` | адреса `a[i]` — зсув на `i` **елементів**, а не байтів |
+| `*(p + i)` | те саме, що `p[i]` і `a[i]` |
+| `p++` | перейти до наступного елемента |
+| `q - p` | скільки елементів між двома вказівниками одного масиву |
+
+**Тип вказівника** визначає, скільки байтів читає `*p` і на скільки зсуває `p + 1`: для `int *` — на 4 байти, для `char *` — на 1.
+
+`int *p` в оголошенні та `*p` у виразі — це різні речі: перше створює вказівник, друге звертається до значення, на яке він указує.
+
+## Спробуйте
+
+<Run code={`#include <stdio.h>
+
+int main(void) {
+    int a[4] = {10, 20, 30, 40};
+    int *p = a;
+    printf("%d %d\\n", *p, *(p + 2));
+    p++;
+    printf("%d\\n", *p);
+    printf("%d\\n", p[1]);
+    int sum = 0;
+    for (int *it = a; it < a + 4; it++) {
+        sum += *it;
+    }
+    printf("sum=%d\\n", sum);
+    printf("%d\\n", (int)(&a[3] - &a[0]));
+    return 0;
+}
+/* output:
+10 30
+20
+30
+sum=100
+3
+*/`} />
+
+<Practice ids={['swap']} />
+
+Стрілки між змінними й адресами можна побачити крок за кроком в інструменті [«Пам’ять і вказівники»](/tools/memory/).
+
+## Типові помилки
+
+<div class="mistake">
+
+- `int *p; *p = 5;` — вказівник не ініціалізований і вказує невідомо куди: невизначена поведінка (undefined behavior).
+- Розіменування `NULL` — зазвичай аварійне завершення. Перевіряйте `if (p != NULL)`.
+- `int *a, b;` оголошує вказівник `a` і **звичайний** `int b`. Зірочка належить до імені.
+- `scanf("%d", p)` для `int *p = &x;` — правильно, `&` не потрібен: `p` уже адреса. А `scanf("%d", &p)` — помилка.
+- `p + 1` для `int *` — це не «наступний байт», а наступний `int`.
+
+</div>

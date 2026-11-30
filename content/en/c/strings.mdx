@@ -1,0 +1,103 @@
+---
+title: Strings
+idea: A C string is a char array that ends with the null character '\0'; every function in string.h looks for exactly that end.
+order: 14
+lecture: '"Unsigned types, arrays and strings", lecture 6; "Working with arrays and more", lecture 7'
+sources:
+  - title: cppreference — Null-terminated byte strings
+    url: https://en.cppreference.com/w/c/string/byte
+  - title: cppreference — String literals
+    url: https://en.cppreference.com/w/c/language/string_literal
+  - title: cppreference — fgets
+    url: https://en.cppreference.com/w/c/io/fgets
+  - title: cppreference — strcmp
+    url: https://en.cppreference.com/w/c/string/byte/strcmp
+---
+
+## Example
+
+```c
+#include <stdio.h>
+#include <string.h>
+
+int main(void) {
+    char name[16] = "KPI";
+    char greeting[32];
+
+    strcpy(greeting, "Hello, ");
+    strcat(greeting, name);
+
+    printf("%s (%zu chars)\n", greeting, strlen(greeting));
+    printf("%d\n", strcmp(name, "KPI") == 0);
+    return 0;
+}
+/* output:
+Hello, KPI (10 chars)
+1
+*/
+```
+
+- `char name[16] = "KPI";` is a 16-byte array; four bytes are used, `'K' 'P' 'I' '\0'`, the rest are zeros.
+- `"Hello, "` is a **string literal**: a read-only char array with `'\0'` at the end.
+- `strcpy` copies a string including `'\0'`; `strcat` appends the second string to the end of the first.
+- `%s` prints characters up to the first `'\0'`; `strlen` counts them without `'\0'` and returns `size_t` (format `%zu`).
+- `strcmp` returns `0` when the strings are equal.
+
+## How a string sits in memory
+
+| Index | 0 | 1 | 2 | 3 | 4…15 |
+|---|---|---|---|---|---|
+| `name[i]` | `'K'` | `'P'` | `'I'` | `'\0'` | `'\0'` |
+
+The **null character** `'\0'` is a byte with value 0 that marks the end. A string of $n$ letters needs an array of at least $n + 1$ bytes.
+
+| Function | What it does | Danger |
+|---|---|---|
+| `strlen(s)` | length without `'\0'` | without `'\0'` it reads past the array |
+| `strcpy(d, s)` | copies `s` into `d` | never checks the size of `d` |
+| `strcat(d, s)` | appends `s` to `d` | `d` must fit both strings and `'\0'` |
+| `strcmp(a, b)` | `<0`, `0`, `>0` | `0` means "equal", not "false" |
+
+A safer way to build strings is `snprintf(d, sizeof d, "%s%s", a, b)`: it never writes more than `sizeof d` bytes.
+
+## Reading strings
+
+- `scanf("%99s", word)` for `char word[100]` reads one word up to whitespace; 99 leaves a byte for `'\0'`. No `&`: an array name is already an address.
+- `fgets(line, sizeof line, stdin)` reads a whole line including `'\n'`. To drop it: `line[strcspn(line, "\n")] = '\0';`.
+
+## Try it
+
+<Run code={`// stdin: Hello KPI
+#include <stdio.h>
+#include <string.h>
+
+int main(void) {
+    char line[100];
+    if (fgets(line, sizeof line, stdin) == NULL) return 1;
+    line[strcspn(line, "\\n")] = '\\0';
+
+    printf("[%s] length %zu\\n", line, strlen(line));
+    if (strcmp(line, "exit") == 0)
+        printf("bye\\n");
+    else
+        printf("not exit\\n");
+    return 0;
+}
+/* output:
+[Hello KPI] length 9
+not exit
+*/`} stdin="Hello KPI" />
+
+<Practice ids={['count-vowels']} />
+
+## Common mistakes
+
+<div class="mistake">
+
+- `if (s == "exit")` compares addresses, not text. For contents use `strcmp(s, "exit") == 0`.
+- `char s[3] = "KPI";` compiles, but `'\0'` does not fit, so `printf("%s", s)` reads foreign memory. Write `char s[] = "KPI";` and let the compiler count the size (4).
+- `scanf("%s", s)` without a width overflows the array on a long word. Always give a width one less than the size.
+- `s = "new";` for an array is a compile error: arrays cannot be assigned. Use `strcpy` or `snprintf`.
+- `char *p = "abc"; p[0] = 'x';` modifies a literal, which is undefined behaviour. For a modifiable string: `char p[] = "abc";`.
+
+</div>

@@ -1,0 +1,100 @@
+---
+title: Debugging
+idea: Debugging is finding the first place where the program's real behaviour departs from what you expect; compiler messages, prints to stderr, assert and a debugger narrow that place down.
+order: 25
+sources:
+  - title: GDB documentation
+    url: https://sourceware.org/gdb/current/onlinedocs/gdb/
+  - title: cppreference — assert
+    url: https://en.cppreference.com/w/c/error/assert
+  - title: Valgrind — Quick Start Guide
+    url: https://valgrind.org/docs/manual/quick-start.html
+  - title: Clang — AddressSanitizer
+    url: https://clang.llvm.org/docs/AddressSanitizer.html
+---
+
+## Example
+
+```c
+// expect: compile-error
+#include <stdio.h>
+
+int main(void) {
+    int count = 0;
+    printf("%d\n", conut);
+    return 0
+}
+```
+
+```text
+main.c:6:20: error: use of undeclared identifier 'conut'
+    6 |     printf("%d\n", conut);
+      |                    ^~~~~
+main.c:7:13: error: expected ';' after return statement
+    7 |     return 0
+      |             ^
+      |             ;
+2 errors generated.
+```
+
+- `main.c:6:20` is the file, line 6, column 20; the `^` under the code marks the spot.
+- An `error` stops the build; a `warning` does not, but almost always points to a bug.
+- Read **top-down** and fix the first error: later ones are often its consequences and vanish on their own.
+- The `;` under the arrow is what the compiler expected to see.
+
+## Tools
+
+**Debug printing** is the simplest way: `fprintf(stderr, "i=%d s=%d\n", i, s);`. It goes to stderr, so it does not mix with the result and does not break answer checking.
+
+**`assert(condition)`** from `<assert.h>` stops the program with file and line if the condition is false. Use it for things that "cannot happen": `assert(n >= 0);`. With the flag `-DNDEBUG` the checks disappear, so never put actions with side effects inside `assert`.
+
+A **debugger**, `gdb` (on macOS `lldb`, with almost the same commands), runs the program step by step. Build with `-g -O0` to see lines and variables:
+
+| Command | Short | What it does |
+|---|---|---|
+| `break main` / `break main.c:12` | `b` | set a breakpoint |
+| `run 5 7` | `r` | run with arguments |
+| `next` | `n` | next line, without entering functions |
+| `step` | `s` | next line, entering a function |
+| `print x` | `p` | show the value of an expression |
+| `backtrace` | `bt` | the call chain: who called whom |
+| `continue` | `c` | run to the next breakpoint |
+
+**Memory errors**: `clang -g -fsanitize=address main.c` (ASan) or `valgrind --leak-check=full ./app` (Linux) show out-of-bounds access, use after `free` and leaks with line numbers.
+
+## Try it
+
+The program prints the answer to stdout and the progress to stderr:
+
+<Run code={`#include <stdio.h>
+#include <assert.h>
+
+int sum_to(int n) {
+    assert(n >= 0);
+    int s = 0;
+    for (int i = 1; i <= n; i++) {
+        s += i;
+        fprintf(stderr, "i=%d s=%d\\n", i, s);
+    }
+    return s;
+}
+
+int main(void) {
+    printf("%d\\n", sum_to(4));
+    return 0;
+}
+/* output:
+10
+*/`} />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Fixing the last error in the list instead of the first.
+- A debug `printf` to stdout: extra lines break automatic answer checking.
+- `assert(scanf("%d", &n) == 1);`: with `-DNDEBUG` the reading itself disappears.
+- Debugging an `-O2` build without `-g`: gdb cannot see variables and lines "jump".
+- Changing code at random until it works, instead of finding the first place where a value went wrong.
+
+</div>

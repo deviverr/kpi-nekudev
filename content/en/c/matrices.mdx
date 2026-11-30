@@ -1,0 +1,117 @@
+---
+title: Two-dimensional arrays
+idea: A two-dimensional array is an array of rows of equal length; in memory the rows lie one after another, so an element is found by its row and column numbers.
+order: 12
+lecture: '"Retrospective and more", "Working with arrays and more", lectures 5, 7'
+sources:
+  - title: cppreference — Array declaration (multidimensional arrays)
+    url: https://en.cppreference.com/w/c/language/array
+  - title: cppreference — Array initialization
+    url: https://en.cppreference.com/w/c/language/array_initialization
+  - title: Wikipedia — Row- and column-major order
+    url: https://en.wikipedia.org/wiki/Row-_and_column-major_order
+---
+
+## Example
+
+```c
+#include <stdio.h>
+
+int total(int m[][3], int rows) {
+    int sum = 0;
+    for (int r = 0; r < rows; r++) {
+        for (int c = 0; c < 3; c++) {
+            sum += m[r][c];
+        }
+    }
+    return sum;
+}
+
+int main(void) {
+    int m[2][3] = {
+        {1, 2, 3},
+        {4, 5, 6}
+    };
+    m[1][2] = 60;
+    for (int r = 0; r < 2; r++) {
+        for (int c = 0; c < 3; c++) {
+            printf("%4d", m[r][c]);
+        }
+        printf("\n");
+    }
+    printf("total=%d\n", total(m, 2));
+    return 0;
+}
+/* output:
+   1   2   3
+   4   5  60
+total=75
+*/
+```
+
+- `int m[2][3]` is 2 rows of 3 columns, 6 `int` elements in total.
+- `{ {1, 2, 3}, {4, 5, 6} }` initialises row by row; the inner braces are the rows.
+- `m[1][2]`: row number first, then column, both from 0: the second row, the third column.
+- Two nested loops: the outer one walks the rows, the inner one the columns of a row.
+- `int m[][3]` as a parameter: the row count may be left out (it is passed separately as `rows`), but the column count is **required**.
+
+## How the array sits in memory
+
+C stores a two-dimensional array **row by row** (row-major order): all of row 0 first, then row 1.
+
+| Memory position | 0 | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|---|
+| Element | `m[0][0]` | `m[0][1]` | `m[0][2]` | `m[1][0]` | `m[1][1]` | `m[1][2]` |
+
+Element `m[r][c]` is at position `r * cols + c`. That is why the compiler needs the column count: without it, it cannot tell where the next row begins.
+
+- `sizeof m / sizeof m[0]` is the row count; `sizeof m[0] / sizeof m[0][0]` is the column count.
+- `int flat[2][3] = {1, 2, 3, 4, 5, 6};` is allowed too: the values fill the array row by row.
+
+## Try it
+
+<Run code={`#include <stdio.h>
+
+int main(void) {
+    int grades[3][4] = {
+        {90, 85, 70, 100},
+        {60, 75, 80, 95},
+        {88, 92, 79, 81}
+    };
+    int rows = sizeof grades / sizeof grades[0];
+    int cols = sizeof grades[0] / sizeof grades[0][0];
+    for (int r = 0; r < rows; r++) {
+        int sum = 0;
+        for (int c = 0; c < cols; c++) sum += grades[r][c];
+        printf("student %d: %d\\n", r + 1, sum);
+    }
+    for (int c = 0; c < cols; c++) {
+        int best = grades[0][c];
+        for (int r = 1; r < rows; r++) {
+            if (grades[r][c] > best) best = grades[r][c];
+        }
+        printf("task %d best: %d\\n", c + 1, best);
+    }
+    return 0;
+}
+/* output:
+student 1: 345
+student 2: 310
+student 3: 340
+task 1 best: 90
+task 2 best: 92
+task 3 best: 80
+task 4 best: 100
+*/`} />
+
+## Common mistakes
+
+<div class="mistake">
+
+- `m[1, 2]` instead of `m[1][2]`: the comma is an operator here, so the expression means `m[2]`, a row, not an element.
+- Swapping the indices: `m[c][r]` instead of `m[r][c]` goes out of bounds for a non-square matrix.
+- A parameter `int m[][]` is a compile error: the column count must be known.
+- The outer loop up to `cols` and the inner up to `rows`: walking the wrong dimension.
+- Assuming `int m[2][3];` inside a function is filled with zeros. Write `= {0}` for zeros.
+
+</div>

@@ -1,0 +1,114 @@
+---
+title: Functions
+idea: A function is a named piece of code with parameters and a result; arguments are passed as copies, so a function cannot change the caller's variables.
+order: 9
+lecture: '"Functions, pointers and files", lecture 4'
+sources:
+  - title: cppreference — Functions
+    url: https://en.cppreference.com/w/c/language/functions
+  - title: cppreference — Function declarations
+    url: https://en.cppreference.com/w/c/language/function_declaration
+  - title: cppreference — Function definitions
+    url: https://en.cppreference.com/w/c/language/function_definition
+  - title: cppreference — Scope
+    url: https://en.cppreference.com/w/c/language/scope
+  - title: cppreference — Storage duration
+    url: https://en.cppreference.com/w/c/language/storage_duration
+---
+
+## Example
+
+```c
+#include <stdio.h>
+
+int power(int base, int exp);
+
+int main(void) {
+    int x = 3;
+    printf("%d\n", power(x, 4));
+    printf("%d\n", power(2, 10));
+    printf("x=%d\n", x);
+    return 0;
+}
+
+int power(int base, int exp) {
+    int result = 1;
+    while (exp > 0) {
+        result *= base;
+        exp--;
+    }
+    return result;
+}
+/* output:
+81
+1024
+x=3
+*/
+```
+
+- `int power(int base, int exp);` is a **declaration**, or **prototype**: the name, parameter types and result type, no body. After it, `main` can call `power` even though the function's code comes later.
+- `int power(…) { … }` is the **definition**: the same signature plus a body.
+- `base`, `exp` are **parameters**; `x` and `4` in the call are **arguments**.
+- `return result;` returns the value and ends the function at once.
+- `exp--` changes only the local copy: arguments are passed **by value**.
+
+## Scope and lifetime
+
+| Concept | Rule |
+|---|---|
+| **Local variable** | Declared inside a block `{ … }`; visible only there |
+| **Lifetime** | A local variable is created when the block is entered and disappears when it is left; the next call gets a new one |
+| **Parameter** | Behaves like a local variable initialised with the argument |
+| `void` as the type | The function returns nothing; `return;` without a value |
+| `(void)` as parameters | The function takes no arguments |
+
+The same name in different functions means different variables. `result` in `power` and a `result` in `main` are unrelated.
+
+## Try it
+
+<Run code={`#include <stdio.h>
+
+void print_line(int n) {
+    for (int i = 0; i < n; i++) printf("-");
+    printf("\\n");
+}
+
+void try_change(int v) {
+    v = 100;
+    printf("inside: %d\\n", v);
+}
+
+int max2(int a, int b) {
+    return a > b ? a : b;
+}
+
+int main(void) {
+    int v = 5;
+    print_line(10);
+    try_change(v);
+    printf("outside: %d\\n", v);
+    printf("max: %d\\n", max2(4, 9));
+    print_line(10);
+    return 0;
+}
+/* output:
+----------
+inside: 100
+outside: 5
+max: 9
+----------
+*/`} />
+
+<Practice ids={['factorial']} />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Calling a function before it is declared gives the diagnostic `implicit declaration of function`. Add a prototype at the top.
+- A missing `return` in a function returning `int`: using that result is undefined behavior. `-Wall` warns.
+- Expecting `void inc(int x) { x++; }` to change the caller's variable: it changes a copy. You need a pointer for that.
+- Returning the address of a local variable: it no longer exists after the function returns.
+- A prototype and a definition with different parameter types: error `conflicting types`.
+
+</div>

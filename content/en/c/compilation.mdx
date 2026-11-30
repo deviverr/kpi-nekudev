@@ -1,0 +1,82 @@
+---
+title: Compiling and running
+idea: Before it can run, program text goes through three steps — preprocessor, compiler and linker — and each of them can stop the build with an error message.
+order: 2
+lecture: '"First steps with C", lecture 1'
+sources:
+  - title: cppreference — Phases of translation
+    url: https://en.cppreference.com/w/c/language/translation_phases
+  - title: GCC — Options to Request or Suppress Warnings
+    url: https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html
+  - title: GCC — Options Controlling the Kind of Output
+    url: https://gcc.gnu.org/onlinedocs/gcc/Overall-Options.html
+  - title: Clang Compiler User’s Manual
+    url: https://clang.llvm.org/docs/UsersManual.html
+---
+
+## Example
+
+```bash
+gcc -Wall -Wextra -std=c17 main.c -o main
+./main
+```
+
+- `gcc` is the **compiler**; you can write `clang` instead with the same flags.
+- `-Wall -Wextra` turn on almost all **warnings**. Beginners should always use them.
+- `-std=c17` checks the code against the C17 standard.
+- `main.c` is the file with the program text, the **source code**.
+- `-o main` names the finished **executable**. Without `-o` it is called `a.out`.
+- `./main` runs the program from the current directory.
+
+## Three build steps
+
+| Step | What it does | Typical error |
+|---|---|---|
+| **Preprocessor** | Runs the `#` lines: pastes the contents of `stdio.h` in place of `#include`, substitutes `#define` | `fatal error: stdoi.h: No such file or directory` |
+| **Compiler** | Checks syntax and types, translates C into machine code, an **object file** | `error: expected ';'` |
+| **Linker** | Joins your code with libraries (`printf`, `sqrt`) into one executable | `undefined reference to 'prinft'` |
+
+The single command `gcc main.c -o main` runs all three steps in a row.
+
+## Error or warning
+
+- An **error** means the code cannot be translated; no executable is produced.
+- A **warning** means the executable is produced, but the compiler sees something suspicious: an uninitialised variable, `=` instead of `==`, `%d` for a `double`. It is almost always a real logic bug, so fix warnings down to zero.
+
+How to read a diagnostic:
+
+```text
+main.c:4:30: error: expected ';' after expression
+    4 |     printf("Hello, world!\n")
+      |                              ^
+      |                              ;
+```
+
+- `main.c:4:30` is the file, line 4, column 30.
+- `error:` or `warning:` is the severity.
+- Then the message and the code line, where `^` marks the spot. The compiler even suggests what to insert.
+- Fix the **first** message: the rest are often its consequences.
+
+## Try it
+
+The program below does not compile. Run it, read the message, fix the line and run again.
+
+<Run code={`#include <stdio.h>
+// expect: compile-error
+
+int main(void) {
+    printf("Hello, world!\\n")
+    return 0;
+}`} />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Running the old executable after editing the code: compile again first.
+- Ignoring warnings "because it runs". Programs with warnings often give wrong results.
+- Looking for the bug only on the reported line: a missing `;` or `}` is often one line up.
+- Typing `gcc main.c` and wondering where `main` is: without `-o` the file is `a.out`.
+- `undefined reference` is not a syntax error but a linker one: the function is called but its code is not found (often a typo in its name).
+
+</div>

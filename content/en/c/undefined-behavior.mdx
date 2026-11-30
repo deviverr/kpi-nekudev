@@ -1,0 +1,97 @@
+---
+title: Undefined behaviour
+idea: When a program breaks a rule of the language, the C standard promises nothing (it may "work", crash or print garbage), so such spots must be avoided, not tested by running.
+order: 24
+sources:
+  - title: cppreference — Undefined behavior
+    url: https://en.cppreference.com/w/c/language/behavior
+  - title: Clang — AddressSanitizer
+    url: https://clang.llvm.org/docs/AddressSanitizer.html
+  - title: Clang — UndefinedBehaviorSanitizer
+    url: https://clang.llvm.org/docs/UndefinedBehaviorSanitizer.html
+  - title: GCC — Warning Options
+    url: https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html
+---
+
+## Example
+
+```c
+int a[3] = {1, 2, 3};
+int sum = 0;
+for (int i = 0; i <= 3; i++)    /* i == 3: a[3] is past the end */
+    sum += a[i];
+```
+
+- The condition `i <= 3` gives four iterations, but there are three elements; `a[3]` is foreign memory.
+- The compiler does not have to report it, and the program does not have to crash: `sum` may come out as anything.
+- **Undefined behaviour** (UB) is a situation for which the standard imposes no requirements. The optimiser assumes UB never happens and may delete "impossible" code.
+- A program that printed the right answer once proves nothing.
+
+## Common cases of UB
+
+| Case | Fragment | How to avoid |
+|---|---|---|
+| out-of-bounds access | `a[n]` for `int a[n]` | indexes `0 … n-1`, condition `i < n` |
+| uninitialised variable | `int s; s += x;` | `int s = 0;` |
+| signed integer overflow | `INT_MAX + 1` | check before the operation, wider type |
+| use after `free` | `free(p); *p = 1;` | `p = NULL` after `free` |
+| wrong `printf` format | `printf("%d", 3.5)` | `%f` for `double`, `%zu` for `size_t` |
+| modifying a string literal | `char *s = "hi"; s[0] = 'H';` | `char s[] = "hi";` |
+| division by zero | `x / 0`, `x % 0` | check the divisor |
+
+Overflow of **unsigned** types is not UB: the value is taken modulo $2^n$.
+
+## What helps to find it
+
+- Warnings: `clang -std=c17 -Wall -Wextra main.c` catches wrong formats, some uninitialised variables, returning the address of a local. A warning is almost always a bug.
+- **Sanitizers** check the program while it runs:
+
+```bash
+clang -g -fsanitize=address,undefined main.c -o app
+./app
+```
+
+`address` (ASan) reports out-of-bounds access, use after `free`, double `free`; `undefined` (UBSan) reports signed overflow, division by zero, bad shifts. The report includes file and line.
+
+## Try it
+
+Addition with a check that never lets overflow happen:
+
+<Run code={`#include <stdio.h>
+#include <limits.h>
+
+int safe_add(int a, int b, int *out) {
+    if ((b > 0 && a > INT_MAX - b) || (b < 0 && a < INT_MIN - b))
+        return 1;
+    *out = a + b;
+    return 0;
+}
+
+int main(void) {
+    int pairs[3][2] = {{2, 3}, {INT_MAX, 1}, {INT_MIN, -1}};
+    for (int i = 0; i < 3; i++) {
+        int r;
+        if (safe_add(pairs[i][0], pairs[i][1], &r) == 0)
+            printf("%d + %d = %d\\n", pairs[i][0], pairs[i][1], r);
+        else
+            printf("%d + %d: overflow\\n", pairs[i][0], pairs[i][1]);
+    }
+    return 0;
+}
+/* output:
+2 + 3 = 5
+2147483647 + 1: overflow
+-2147483648 + -1: overflow
+*/`} />
+
+## Common mistakes
+
+<div class="mistake">
+
+- "It works on my machine" as proof: with another compiler or `-O2` the same UB behaves differently.
+- Checking for overflow after the operation, as in `if (a + b < a)`: the addition itself is already UB, and the compiler may remove the check.
+- Ignoring `-Wall -Wextra` warnings because "it compiles anyway".
+- `i <= n` in a loop over an array of `n` elements.
+- Turning sanitizers on just once: run all your tests with them, because they only see code that actually ran.
+
+</div>

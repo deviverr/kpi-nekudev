@@ -1,0 +1,105 @@
+---
+title: Enumerations
+idea: An enumeration gives integers readable names, so you write SHIPPED instead of "status 2".
+order: 16
+lecture: '"Structures, enumerations and a multi-file program", lecture 8'
+sources:
+  - title: cppreference — Enumerations
+    url: https://en.cppreference.com/w/c/language/enum
+  - title: cppreference — switch statement
+    url: https://en.cppreference.com/w/c/language/switch
+  - title: C17 standard draft (N2176), §6.7.2.2
+    url: https://web.archive.org/web/20181230041359if_/http://www.open-std.org/jtc1/sc22/wg14/www/abs/n2176.pdf
+---
+
+## Example
+
+```c
+#include <stdio.h>
+
+enum Light { RED, YELLOW, GREEN };
+
+const char *light_name(enum Light l) {
+    switch (l) {
+    case RED:    return "red";
+    case YELLOW: return "yellow";
+    case GREEN:  return "green";
+    }
+    return "unknown";
+}
+
+int main(void) {
+    enum Light now = RED;
+    printf("%d %s\n", (int)now, light_name(now));
+    now = GREEN;
+    printf("%d %s\n", (int)now, light_name(now));
+    return 0;
+}
+/* output:
+0 red
+2 green
+*/
+```
+
+- `enum Light { RED, YELLOW, GREEN };` is an **enumeration** type with three **enumerators** whose values are 0, 1, 2.
+- `enum Light now` is a variable of that type; inside it is an ordinary integer.
+- A `switch` over the enum reads without a table of codes; if a `case` is missing, `-Wall` warns: `enumeration value 'GREEN' not handled in switch`.
+- `return "unknown"` after the `switch` is needed: an enum does not guarantee the variable holds only RED, YELLOW or GREEN.
+- `(int)now` prints the number with `%d`; the text "RED" does not exist in the program, you return it yourself.
+
+## Rules
+
+| Declaration | Values |
+|---|---|
+| `enum { A, B, C }` | 0, 1, 2 |
+| `enum { A = 1, B, C }` | 1, 2, 3 |
+| `enum { OK = 0, WARN = 10, FAIL }` | 0, 10, 11 |
+
+- Without `=` each enumerator equals the previous one + 1; values may have gaps.
+- An enumerator has type `int`, so it can be an array size or a `case` label.
+- A last element `…_COUNT` conveniently gives the number of values: `enum Light { RED, YELLOW, GREEN, LIGHT_COUNT };`.
+- **Check a number from input before converting it**: `enum Light l = 7;` compiles without any error.
+- An enum is often a member of a struct: `struct Order { int id; enum Status status; };`.
+
+## Try it
+
+<Run code={`// stdin: 1 0 2 2 3 7
+#include <stdio.h>
+
+typedef enum { NEW, PAID, SHIPPED, STATUS_COUNT } Status;
+
+typedef struct {
+    int id;
+    Status status;
+} Order;
+
+int main(void) {
+    const char *names[STATUS_COUNT] = {"NEW", "PAID", "SHIPPED"};
+    int id, code;
+    while (scanf("%d %d", &id, &code) == 2) {
+        if (code < 0 || code >= STATUS_COUNT) {
+            printf("order %d: bad status %d\\n", id, code);
+            continue;
+        }
+        Order o = {id, (Status)code};
+        printf("order %d: %s\\n", o.id, names[o.status]);
+    }
+    return 0;
+}
+/* output:
+order 1: NEW
+order 2: SHIPPED
+order 3: bad status 7
+*/`} stdin="1 0 2 2 3 7" />
+
+## Common mistakes
+
+<div class="mistake">
+
+- `printf("%s", now)`: an enumerator is not a string. For a name you need an array of strings or a `switch`.
+- Converting `(Status)code` without a range check: later `names[o.status]` goes past the array.
+- A `0…2` check copied for an enum with gaps (0, 10, 11): list the allowed values explicitly.
+- No `;` after `}` in the `enum` description, just like for `struct`.
+- Two enumerators with the same name in different enums is an error: enumerators of all enums in one scope share a single name space.
+
+</div>

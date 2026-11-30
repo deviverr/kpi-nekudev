@@ -1,0 +1,94 @@
+---
+title: Git basics
+idea: Git keeps the project history as a sequence of snapshots (commits), so any version can be viewed, compared or restored.
+order: 26
+sources:
+  - title: Pro Git (English)
+    url: https://git-scm.com/book/en/v2
+  - title: Pro Git (Ukrainian)
+    url: https://git-scm.com/book/uk/v2
+  - title: Git reference — gitignore
+    url: https://git-scm.com/docs/gitignore
+  - title: Git reference
+    url: https://git-scm.com/docs
+---
+
+## Example
+
+```bash
+git init lab1                 # create a repository in a new directory lab1
+cd lab1
+# ... write main.c ...
+git status                    # main.c is untracked
+git add main.c                # put the changes into the index
+git commit -m "Add input validation for n"
+git log --oneline             # a1b2c3d Add input validation for n
+git diff                      # changes not yet added to the index
+```
+
+- `git init` creates the hidden directory `.git`, which holds the whole history.
+- `git status` shows which files are modified and which git does not track yet (untracked).
+- `git add` moves changes into the **index** (staging area): the set of what goes into the next commit.
+- `git commit -m "…"` creates a **commit**: a snapshot of the files in the index plus author, date and message.
+- `git log` is the commit history; `git diff` is the difference between working files and the index (`git diff --staged`: between the index and the last commit).
+
+Once per computer, set your name and email: `git config --global user.name "…"` and `git config --global user.email "…"`.
+
+## Three places and a remote
+
+| Place | What is there | How to move on |
+|---|---|---|
+| working tree | the files you edit | `git add` |
+| index (staging area) | prepared changes | `git commit` |
+| repository (`.git`) | all commits | `git push` to a server |
+
+- `git remote add origin <URL>` connects a **remote** repository, for example on GitHub.
+- `git push -u origin main` sends commits; after that just `git push`. `git pull` fetches other people's changes.
+- A **branch** is a separate line of commits: `git switch -c fix-input` creates and switches to a branch, `git switch main` goes back, `git merge fix-input` merges it into the current one.
+- `.gitignore` lists what should not be stored: executables, `*.o`, editor settings.
+
+A good commit message is a short (up to ~50 characters) imperative line about what the change does: "Fix off-by-one in array loop", not "fix" or "update".
+
+## Try it
+
+The program prints a typical `.gitignore` for a student C project, ready to copy into a file:
+
+<Run code={`#include <stdio.h>
+
+int main(void) {
+    const char *lines[] = {
+        "# build results",
+        "app",
+        "*.o",
+        "*.exe",
+        "# editor and system files",
+        ".vscode/",
+        ".DS_Store",
+    };
+    size_t n = sizeof lines / sizeof lines[0];
+    for (size_t i = 0; i < n; i++)
+        puts(lines[i]);
+    return 0;
+}
+/* output:
+# build results
+app
+*.o
+*.exe
+# editor and system files
+.vscode/
+.DS_Store
+*/`} />
+
+## Common mistakes
+
+<div class="mistake">
+
+- `git commit` without `git add`: the commit is empty or lacks the new files, since git takes only what is in the index.
+- Committing executables and `.o` files bloats the history; add them to `.gitignore` before the first commit.
+- `.gitignore` has no effect on files that are already tracked: run `git rm --cached app` first.
+- Messages like "asdf", "fix", "final2": a week later nobody can tell what changed.
+- `git push` is `rejected` because the server has new commits: `git pull` first, then `git push`.
+- Passwords, tokens and keys in the repository stay in the history even after the file is deleted.
+
+</div>

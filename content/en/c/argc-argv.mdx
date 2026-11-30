@@ -1,0 +1,96 @@
+---
+title: Command-line arguments
+idea: The words after the program name in the launch command arrive in main as the array of strings argv, and their count arrives in argc.
+order: 22
+lecture: '"Unix programs: arguments, paths and directories", lecture 12'
+sources:
+  - title: cppreference — Main function
+    url: https://en.cppreference.com/w/c/language/main_function
+  - title: cppreference — strtol
+    url: https://en.cppreference.com/w/c/string/byte/strtol
+  - title: cppreference — atoi
+    url: https://en.cppreference.com/w/c/string/byte/atoi
+  - title: Bash Reference Manual — Quoting
+    url: https://www.gnu.org/software/bash/manual/html_node/Quoting.html
+---
+
+## Example
+
+```c
+#include <stdio.h>
+
+int main(int argc, char *argv[]) {
+    printf("argc = %d\n", argc);
+    for (int i = 0; i < argc; i++)
+        printf("argv[%d] = %s\n", i, argv[i]);
+    return 0;
+}
+```
+
+- `int argc` is the **argument count**, including the program name, so it is always at least 1.
+- `char *argv[]` is the **argument vector**, an array of strings; as a parameter it is the same as `char **argv`.
+- `argv[0]` is the name the program was started with; the real arguments start at `argv[1]`.
+- `argv[argc]` is `NULL`.
+
+## What the program receives
+
+| Command | `argc` | `argv` |
+|---|---|---|
+| `./args` | 1 | `"./args"` |
+| `./args 42` | 2 | `"./args"`, `"42"` |
+| `./args a "b c"` | 3 | `"./args"`, `"a"`, `"b c"` |
+| `./args *.txt` | depends on the files | the shell substitutes the file names |
+
+The shell splits the command into words at spaces; quotes join words into one argument and do not reach `argv` themselves.
+
+An argument is **text**. The number `"42"` has to be converted:
+
+- `atoi(s)` is simple, but for `"abc"` it returns 0 and reports no error.
+- `strtol(s, &end, 10)` returns the number and stores in `end` the address of the first unread character. If `end == s`, there were no digits; if `*end != '\0'`, there is junk after the number; `errno == ERANGE` means it does not fit in `long`.
+
+## Try it
+
+The arguments here are given by the line `// args: 7 12`. Without arguments the program prints a hint to stderr and returns 1.
+
+<Run code={`// args: 7 12
+#include <stdio.h>
+#include <stdlib.h>
+#include <errno.h>
+
+int parse_long(const char *s, long *out) {
+    char *end;
+    errno = 0;
+    long v = strtol(s, &end, 10);
+    if (end == s || *end != '\\0' || errno == ERANGE) return 1;
+    *out = v;
+    return 0;
+}
+
+int main(int argc, char *argv[]) {
+    if (argc != 3) {
+        fprintf(stderr, "usage: %s A B\\n", argv[0]);
+        return 1;
+    }
+    long a, b;
+    if (parse_long(argv[1], &a) != 0 || parse_long(argv[2], &b) != 0) {
+        fprintf(stderr, "error: arguments must be integers\\n");
+        return 1;
+    }
+    printf("%ld * %ld = %ld\\n", a, b, a * b);
+    return 0;
+}
+/* output:
+7 * 12 = 84
+*/`} />
+
+## Common mistakes
+
+<div class="mistake">
+
+- `argv[1]` without checking `argc`: with no arguments it is `NULL`, and the program crashes.
+- `atoi(argv[1])` to validate input: `"12abc"` gives 12, `"abc"` gives 0, and no error at all.
+- `if (argv[1] == "-v")` compares addresses; for text use `strcmp(argv[1], "-v") == 0`.
+- Treating `argv[0]` as the first argument: it is the program name.
+- `./app Lviv city` instead of `./app "Lviv city"`: without quotes the space splits the name into two arguments (`argc` is 3, not 2).
+
+</div>

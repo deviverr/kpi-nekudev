@@ -1,0 +1,72 @@
+---
+title: 'Cheat sheet: Calculus'
+order: 13
+idea: Remarkable limits and equivalents, differentiation rules and the derivative table, L'Hôpital's rule, function investigation, the integral table and the Newton–Leibniz formula on one sheet.
+---
+
+## Limits
+
+Indeterminate forms: $\frac00$, $\frac{\infty}{\infty}$, $0 \cdot \infty$, $\infty - \infty$, $1^\infty$, $0^0$, $\infty^0$. Remarkable limits: $\lim\limits_{x \to 0} \dfrac{\sin x}{x} = 1$; $\;\lim\limits_{x \to \infty} \left(1 + \dfrac1x\right)^x = \lim\limits_{\alpha \to 0} (1 + \alpha)^{1/\alpha} = e$; $\;\lim\limits_{x \to \infty} \left(1 + \dfrac kx\right)^x = e^k$; $\;1^\infty$: $\lim u^v = e^{\lim v(u - 1)}$.
+
+$\lim\limits_{x \to \infty} \dfrac{a_0 x^n + \ldots}{b_0 x^m + \ldots} = 0$ if $n \lt m$, $\dfrac{a_0}{b_0}$ if $n = m$, $\infty$ if $n \gt m$.
+
+| Equivalent as $\alpha \to 0$ | |
+|---|---|
+| $\sin\alpha \sim \operatorname{tg}\alpha \sim \arcsin\alpha \sim \operatorname{arctg}\alpha \sim \alpha$ | $1 - \cos\alpha \sim \frac{\alpha^2}{2}$ |
+| $\ln(1 + \alpha) \sim e^\alpha - 1 \sim \alpha$ | $a^\alpha - 1 \sim \alpha\ln a$ |
+| $(1 + \alpha)^k - 1 \sim k\alpha$ | $\log_a(1 + \alpha) \sim \frac{\alpha}{\ln a}$ |
+
+## Derivatives
+
+$(Cu)' = Cu'$, $(u \pm v)' = u' \pm v'$, $(uv)' = u'v + uv'$, $\left(\frac uv\right)' = \frac{u'v - uv'}{v^2}$, chain rule $\big(f(u(x))\big)' = f'(u)\,u'(x)$. Ukrainian notation: $\operatorname{tg} = \tan$, $\operatorname{ctg} = \cot$, $\operatorname{arctg} = \arctan$.
+
+| $f$ | $f'$ | $f$ | $f'$ |
+|---|---|---|---|
+| $x^n$ | $nx^{n-1}$ | $\sin x$ | $\cos x$ |
+| $\sqrt x$ | $\frac{1}{2\sqrt x}$ | $\cos x$ | $-\sin x$ |
+| $\frac1x$ | $-\frac{1}{x^2}$ | $\operatorname{tg} x$ | $\frac{1}{\cos^2 x}$ |
+| $a^x$ | $a^x \ln a$ | $\operatorname{ctg} x$ | $-\frac{1}{\sin^2 x}$ |
+| $e^x$ | $e^x$ | $\arcsin x$ | $\frac{1}{\sqrt{1 - x^2}}$ |
+| $\log_a x$ | $\frac{1}{x\ln a}$ | $\arccos x$ | $-\frac{1}{\sqrt{1 - x^2}}$ |
+| $\ln x$ | $\frac1x$ | $\operatorname{arctg} x$ | $\frac{1}{1 + x^2}$ |
+| $\lg x$ | $\frac{1}{x\ln 10}$ | $\operatorname{arcctg} x$ | $-\frac{1}{1 + x^2}$ |
+
+$y = u^v$: $\ln y = v\ln u$, $y' = u^v\left(v'\ln u + \frac{v u'}{u}\right)$; $(x^x)' = x^x(\ln x + 1)$.
+
+**Implicit** $F(x, y) = 0$: differentiate the equation treating $y = y(x)$, or $y' = -\frac{F'_x}{F'_y}$. **Parametric**: $y'_x = \frac{y'_t}{x'_t}$, $\;y''_{xx} = \frac{(y'_x)'_t}{x'_t} = \frac{y''_{tt}x'_t - y'_t x''_{tt}}{(x'_t)^3}$.
+
+Tangent $y = f(x_0) + f'(x_0)(x - x_0)$; normal $y - f(x_0) = -\frac{1}{f'(x_0)}(x - x_0)$. $dy = f'(x)\,dx$; $f(x_0 + \Delta x) \approx f(x_0) + f'(x_0)\Delta x$.
+
+## L'Hôpital's rule
+
+$\frac00$ or $\frac{\infty}{\infty}$: $\lim\limits_{x \to a} \dfrac{f}{g} = \lim\limits_{x \to a} \dfrac{f'}{g'}$ (numerator and denominator separately; if the last limit exists). $0 \cdot \infty$: $fg = \frac{f}{1/g}$; $\infty - \infty$: common denominator; $1^\infty$, $0^0$, $\infty^0$: $u^v = e^{v\ln u}$.
+
+## Investigating a function
+
+$f' > 0$: increases, $f' < 0$: decreases. Fermat: at an extremum $f'(x_0) = 0$ or does not exist (critical point). $f'$ changes sign from $+$ to $-$: maximum, from $-$ to $+$: minimum; or $f'(x_0) = 0$ and $f''(x_0) < 0$: maximum, $f''(x_0) > 0$: minimum. $f'' > 0$: convex (concave up) $\cup$, $f'' < 0$: concave (concave down) $\cap$; $f''$ changes sign: inflection point. On $[a; b]$: compare $f$ at the critical points and the ends.
+
+| Asymptote | Formula |
+|---|---|
+| vertical $x = a$ | $\lim\limits_{x \to a \pm 0} f(x) = \pm\infty$ on at least one side |
+| horizontal $y = b$ | $b = \lim\limits_{x \to \pm\infty} f(x)$ is finite |
+| oblique $y = kx + b$ | $k = \lim\limits_{x \to \pm\infty} \frac{f(x)}{x}$, $b = \lim\limits_{x \to \pm\infty} (f(x) - kx)$ |
+
+## Integrals
+
+| $\int$ | $=$ | $\int$ | $=$ |
+|---|---|---|---|
+| $x^n dx$, $n \ne -1$ | $\frac{x^{n+1}}{n+1} + C$ | $\sin x\,dx$ | $-\cos x + C$ |
+| $\frac{dx}{x}$ | $\ln\lvert x\rvert + C$ | $\cos x\,dx$ | $\sin x + C$ |
+| $a^x dx$ | $\frac{a^x}{\ln a} + C$ | $\frac{dx}{\cos^2 x}$ | $\operatorname{tg} x + C$ |
+| $e^x dx$ | $e^x + C$ | $\frac{dx}{\sin^2 x}$ | $-\operatorname{ctg} x + C$ |
+| $\frac{dx}{x^2 + a^2}$ | $\frac1a\operatorname{arctg}\frac xa + C$ | $\frac{dx}{\sqrt{a^2 - x^2}}$ | $\arcsin\frac xa + C$ |
+| $\frac{dx}{x^2 - a^2}$ | $\frac{1}{2a}\ln\left\lvert\frac{x - a}{x + a}\right\rvert + C$ | $\frac{dx}{\sqrt{x^2 \pm a^2}}$ | $\ln\left\lvert x + \sqrt{x^2 \pm a^2}\right\rvert + C$ |
+| $\operatorname{tg} x\,dx$ | $-\ln\lvert\cos x\rvert + C$ | $\operatorname{ctg} x\,dx$ | $\ln\lvert\sin x\rvert + C$ |
+
+$\int f(kx + b)\,dx = \frac1k F(kx + b) + C$. **Substitution**: $\int f(\varphi(x))\varphi'(x)\,dx = \int f(t)\,dt$, $t = \varphi(x)$. **By parts**: $\int u\,dv = uv - \int v\,du$; $u = P(x)$ for $P(x)e^{kx}$, $P(x)\sin kx$, $P(x)\cos kx$; $u = \ln x$, $\operatorname{arctg} x$ for $P(x)\ln x$, $P(x)\operatorname{arctg} x$. Rational functions: partial fractions.
+
+## Definite integral
+
+**Newton–Leibniz**: $\int_a^b f(x)\,dx = F(b) - F(a)$. $\int_a^b = -\int_b^a$; $\int_a^b = \int_a^c + \int_c^b$; $\int_{-a}^a f\,dx = 0$ (odd), $= 2\int_0^a f\,dx$ (even). Substitution: change the limits; by parts: $\int_a^b u\,dv = uv\Big|_a^b - \int_a^b v\,du$.
+
+Area: $S = \int_a^b \big(f_{\text{top}}(x) - f_{\text{bottom}}(x)\big)\,dx$; under a graph with $f \ge 0$: $S = \int_a^b f(x)\,dx$.

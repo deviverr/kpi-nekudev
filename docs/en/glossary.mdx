@@ -140,13 +140,19 @@ idea: Key terms from every topic on the site, in Ukrainian and English, with a o
 | non-singular matrix | невироджена матриця | a square matrix with $\det A \ne 0$ |
 | inverse matrix | обернена матриця | $A^{-1}$: $A A^{-1} = A^{-1} A = E$ |
 | adjugate | приєднана матриця | the transposed matrix of cofactors |
-| rank | ранг | the largest order of a non-zero minor |
+| rank | ранг | the largest order of a non-zero minor, $\operatorname{rank} A$ |
+| basis minor | базисний мінор | a non-zero minor of order $\operatorname{rank} A$ |
+| elementary operations | елементарні перетворення | swapping rows, multiplying a row by $\lambda \ne 0$, adding a multiple of another row |
 | system of linear equations | СЛАР | a system of linear algebraic equations $AX = B$ |
 | consistent system | сумісна система | a system with at least one solution |
+| inconsistent system | несумісна система | a system with no solutions |
 | homogeneous system | однорідна система | a system with zero right-hand side $AX = 0$ |
 | Cramer’s rule | метод Крамера | $x_i = \Delta_i / \Delta$ when $\Delta \ne 0$ |
+| matrix method | матричний метод | $X = A^{-1}B$ when $\det A \ne 0$ |
 | Gaussian elimination | метод Гаусса | reduce to echelon form, then back substitution |
-| row echelon form | східчаста матриця | each row starts with more zeros than the one above |
+| forward elimination | прямий хід | reducing the augmented matrix to echelon form |
+| back substitution | зворотний хід | finding the unknowns from the last row up |
+| echelon matrix | східчаста матриця | each row starts with more zeros than the one above |
 | Rouché–Capelli theorem | теорема Кронекера — Капеллі | a system is consistent iff rank of the matrix equals rank of the augmented matrix |
 | general solution | загальний розв’язок | all solutions expressed through free variables |
 | vector | вектор | a directed segment, given by coordinates |
@@ -154,24 +160,32 @@ idea: Key terms from every topic on the site, in Ukrainian and English, with a o
 | coplanar vectors | компланарні вектори | parallel to one plane |
 | unit vector | орт | a vector of length 1 |
 | direction cosines | напрямні косинуси | cosines of the angles between a vector and the axes |
-| dot product | скалярний добуток | $\vec a \cdot \vec b = \|\vec a\| \|\vec b\| \cos\varphi$, a number |
+| dot product | скалярний добуток | $(\vec a, \vec b) = \lvert\vec a\rvert \lvert\vec b\rvert \cos\varphi$, a number |
+| projection | проєкція вектора | $\operatorname{proj}_{\vec a}\vec b = (\vec a, \vec b) / \lvert\vec a\rvert$, a number |
 | cross product | векторний добуток | a vector perpendicular to both; its length is the parallelogram area |
 | scalar triple product | мішаний добуток | $(\vec a \times \vec b) \cdot \vec c$; its absolute value is the parallelepiped volume |
-| vector space | лінійний простір | a set with addition and scalar multiplication satisfying 8 axioms |
+| vector (linear) space | лінійний простір | a set with addition and scalar multiplication satisfying 8 axioms |
 | linear combination | лінійна комбінація | $\lambda_1 \vec a_1 + \dots + \lambda_k \vec a_k$ |
 | linearly independent vectors | лінійно незалежні вектори | only the trivial combination gives zero |
 | basis | базис | an independent set that spans the space |
 | dimension | розмірність | the number of vectors in a basis |
 | subspace | підпростір | a subset closed under the linear operations |
 | Euclidean space | евклідів простір | a vector space with an inner product |
+| inner product | скалярний добуток (в евклідовому просторі) | a number $(x, y)$: symmetric, linear, $(x, x) \gt 0$ for $x \ne \theta$ |
+| Cauchy–Schwarz inequality | нерівність Коші — Буняковського | $\lvert (x, y) \rvert \le \lVert x \rVert \lVert y \rVert$ |
+| Gram–Schmidt process | процес Грама — Шмідта | builds an orthogonal basis from linearly independent vectors |
 | norm | норма | the length of a vector: $\lVert x \rVert = \sqrt{(x, x)}$ |
 | orthogonal vectors | ортогональні вектори | vectors whose inner product is 0 |
 | linear operator | лінійний оператор | a map with $A(\alpha x + \beta y) = \alpha Ax + \beta Ay$ |
 | eigenvalue | власне число | $\lambda$ such that $Ax = \lambda x$ for some $x \ne 0$ |
 | eigenvector | власний вектор | a non-zero $x$ with $Ax = \lambda x$ |
 | characteristic equation | характеристичне рівняння | $\det(A - \lambda E) = 0$ |
+| normal vector | нормальний вектор | a vector perpendicular to a line (plane): $\vec n = (A, B)$ |
+| direction vector | напрямний вектор | a vector $\vec s$ parallel to a line |
+| slope | кутовий коефіцієнт | $k = \tan\alpha$ in $y = kx + b$ |
 | conic sections | криві другого порядку | ellipse, hyperbola, parabola |
 | eccentricity | ексцентриситет | $\varepsilon = c / a$: how stretched a conic is |
+| quadric surfaces | поверхні другого порядку | ellipsoid, hyperboloids, cone, paraboloids, cylinders |
 
 ## Calculus
 
@@ -179,14 +193,16 @@ idea: Key terms from every topic on the site, in Ukrainian and English, with a o
 |---|---|---|
 | domain | область визначення | the set of arguments for which the function is defined |
 | range | множина значень | all values the function takes |
-| bounded function | обмежена функція | $\|f(x)\| \le M$ for all $x$ |
+| bounded function | обмежена функція | $\lvert f(x) \rvert \le M$ for all $x$ |
 | inverse function | обернена функція | $f^{-1}$: $f^{-1}(f(x)) = x$ |
 | supremum | точна верхня межа | the least upper bound of a set |
+| infimum | точна нижня межа | the greatest lower bound of a set |
 | sequence | послідовність | a function of a natural argument $a_n$ |
 | convergent sequence | збіжна послідовність | has a finite limit |
+| divergent sequence | розбіжна послідовність | has no finite limit |
 | limit | границя | the number the function values approach |
-| neighbourhood | окіл | an interval $(a - \delta, a + \delta)$ around a point |
-| one-sided limits | однобічні границі | limits as $x \to a^-$ and $x \to a^+$ |
+| neighbourhood | окіл | an interval $(a - \varepsilon;\, a + \varepsilon)$ around a point |
+| one-sided limits | однобічні границі | limits as $x \to a - 0$ and $x \to a + 0$ |
 | infinitesimal | нескінченно мала | a function whose limit is 0 |
 | equivalent infinitesimals | еквівалентні нескінченно малі | $\lim \alpha / \beta = 1$, e.g. $\sin x \sim x$ |
 | indeterminate form | невизначеність | forms like $\frac{0}{0}$, $\frac{\infty}{\infty}$, $1^\infty$ |
@@ -194,13 +210,18 @@ idea: Key terms from every topic on the site, in Ukrainian and English, with a o
 | continuity | неперервність | $\lim_{x \to a} f(x) = f(a)$ |
 | point of discontinuity | точка розриву | a point where continuity fails |
 | removable discontinuity | усувний розрив | the limit exists but differs from $f(a)$ or $f(a)$ is undefined |
+| discontinuity of the first kind | розрив I роду | one-sided limits are finite but different (a jump) |
+| discontinuity of the second kind | розрив II роду | at least one one-sided limit is infinite or does not exist |
+| Weierstrass theorem | теорема Вейєрштрасса | a function continuous on a closed interval attains its largest and smallest values there |
 | derivative | похідна | $f'(x) = \lim_{\Delta x \to 0} \frac{\Delta y}{\Delta x}$ |
-| tangent line | дотична | $y = f(x_0) + f'(x_0)(x - x_0)$ |
-| normal line | нормаль | the line perpendicular to the tangent at the point |
+| tangent | дотична | $y = f(x_0) + f'(x_0)(x - x_0)$ |
+| normal | нормаль | the line perpendicular to the tangent at the point |
 | differentiable function | диференційовна функція | has a finite derivative at the point |
 | differential | диференціал | $dy = f'(x)\,dx$, the linear part of the increment |
 | higher-order derivative | похідна вищого порядку | the derivative of a derivative: $f''$, $f^{(n)}$ |
+| chain rule | похідна складеної функції | $\big(f(u(x))\big)' = f'(u)\,u'(x)$ |
 | implicit function | неявна функція | given by an equation $F(x, y) = 0$ |
+| parametric function | параметрично задана функція | $x = x(t)$, $y = y(t)$; $y'_x = y'_t / x'_t$ |
 | logarithmic differentiation | логарифмічне диференціювання | take the logarithm first, then differentiate |
 | L’Hôpital’s rule | правило Лопіталя | $\lim \frac{f}{g} = \lim \frac{f'}{g'}$ for $\frac00$ and $\frac{\infty}{\infty}$ |
 | critical point | критична точка | a point where $f' = 0$ or does not exist |
@@ -211,11 +232,12 @@ idea: Key terms from every topic on the site, in Ukrainian and English, with a o
 | asymptote | асимптота | a line the graph approaches without bound |
 | antiderivative | первісна | $F$ with $F'(x) = f(x)$ |
 | indefinite integral | невизначений інтеграл | the set of all antiderivatives $F(x) + C$ |
-| substitution | заміна змінної | $\int f(g(x)) g'(x)\,dx = \int f(t)\,dt$ |
+| substitution | заміна змінної | $\int f(\varphi(x))\,\varphi'(x)\,dx = \int f(t)\,dt$, $t = \varphi(x)$ |
 | integration by parts | інтегрування частинами | $\int u\,dv = uv - \int v\,du$ |
 | Riemann sum | інтегральна сума | $\sum f(\xi_i) \Delta x_i$ |
 | definite integral | визначений інтеграл | the limit of Riemann sums on $[a, b]$ |
-| fundamental theorem of calculus | формула Ньютона — Лейбніца | $\int_a^b f(x)\,dx = F(b) - F(a)$ |
+| Newton–Leibniz formula | формула Ньютона — Лейбніца | $\int_a^b f(x)\,dx = F(b) - F(a)$ |
+| area between curves | площа між кривими | $S = \int_a^b (f_{\text{top}} - f_{\text{bottom}})\,dx$ |
 
 ## Discrete mathematics
 
@@ -306,3 +328,23 @@ idea: Key terms from every topic on the site, in Ukrainian and English, with a o
 | self-plagiarism | самоплагіат | reusing your own earlier work without saying so |
 | fabrication | фабрикація | inventing data that do not exist |
 | falsification | фальсифікація | altering real data |
+
+## Ukrainian language
+
+| English | Українською | Definition |
+|---|---|---|
+| standard language | літературна мова | the normalised form of the national language |
+| language norm | мовна норма | an accepted rule of pronunciation, stress, word choice, grammar and spelling |
+| codification | кодифікація | fixing norms in the orthography, dictionaries and grammars |
+| apostrophe | апостроф | marks separate pronunciation of [й] with a vowel: *п’ять*, *з’їзд* |
+| soft sign | м’який знак | marks a soft consonant: *мідь*, *сьогодні* |
+| simplification | спрощення | a consonant drops out of *-ждн-, -здн-, -стн-, -стл-*: *чесний* |
+| doubling | подвоєння | two identical letters at a morpheme boundary or from lengthening: *відділ*, *знання* |
+| vocative case | кличний відмінок | the form of address: *пане професоре*, *Олено Петрівно* |
+| collective numerals | збірні числівники | *двоє, троє, четверо*: with nouns for male persons and plural-only nouns |
+| calque | калька | a phrase translated word for word from another language: *приймати участь* |
+| surzhyk | суржик | a mix of two languages in speech: *слідуючий*, *учбовий* |
+| official business style | офіційно-діловий стиль | the style of documents: precise, standardised, impersonal |
+| document element | реквізит | a required part of a document: addressee, date, signature |
+| addressee | адресат | whom the document is for; position and name in the dative |
+| term | термін | a word or phrase that names a special concept and has a definition |

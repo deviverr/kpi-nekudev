@@ -1,0 +1,552 @@
+/**
+ * Limits with steps: substitution, indeterminate forms, L'Hôpital (≤ 4 times),
+ * equivalent infinitesimals (first/second remarkable limits), 1^∞ → e^{lim v(u−1)},
+ * highest-power method at ±∞. Every answer is checked numerically.
+ * When the engine cannot finish symbolically it says so and gives only the numeric estimate.
+ */
+import { type E, num, neg, add, sub, mul, div, pow, fn, E_, hasVar, simp, tidy, toTex, evaluate, poly, polyE, isNum, same } from './ast';
+import { derivative } from './diff';
+
+export type Form = '0/0' | '∞/∞' | '0·∞' | '∞−∞' | '1^∞' | '0^0' | '∞^0';
+export type LV = { t: 'fin'; v: number; z: -1 | 0 | 1 } | { t: 'inf'; s: -1 | 0 | 1 } | { t: 'ind'; form: Form } | { t: 'und' };
+export interface LStep { text?: string; tex?: string }
+export interface NumEst { kind: 'fin' | 'inf' | 'none'; v?: number; s?: -1 | 0 | 1; rows: [number, number][]; left?: number; right?: number }
+export interface LimitResult { steps: LStep[]; value: LV | null; numeric: NumEst; agree: boolean | null; answerTex: string }
+
+const STR = {
+  uk: {
+    subst: 'Підставляємо граничне значення:',
+    ind: (f: string) => `Невизначеність виду ${f}.`,
+    lh: (k: number) => `Правило Лопіталя${k > 1 ? ` (${k}-й раз)` : ''}: границя відношення функцій дорівнює границі відношення їхніх похідних.`,
+    lhMax: 'Правило Лопіталя застосовано 4 рази — далі рушій не продовжує.',
+    eq: 'Замінюємо нескінченно малі еквівалентними:',
+    first: 'перша чудова границя',
+    second: 'друга чудова границя (та її наслідки)',
+    oneInf: 'Невизначеність 1^∞ розкриваємо за допомогою другої чудової границі: lim (1 + α)^(1/α) = e, тому lim u^v = e^(lim v·(u − 1)).',
+    expLn: 'Записуємо u^v = e^(v·ln u) і шукаємо границю показника:',
+    zeroInf: 'Невизначеність 0·∞ зводимо до частки:',
+    infInf: 'Невизначеність ∞ − ∞: зводимо до спільного знаменника.',
+    conj: 'Невизначеність ∞ − ∞: множимо й ділимо на спряжений вираз.',
+    hp: (k: string) => `Ділимо чисельник і знаменник на ${k} — найвищий степінь x; доданки нижчих степенів після ділення прямують до 0. Залишаються головні члени:`,
+    parts: 'Шукаємо границі складових окремо:',
+    factor: (f: string) => `Розкладаємо чисельник і знаменник на множники та скорочуємо на (${f}) ≠ 0:`,
+    fail: 'Рушій не зміг знайти цю границю символьно. Нижче — лише числова оцінка.',
+    und: 'Підстановка не дає визначеного значення (функція не визначена або коливається) — рушій не може довести, чи існує границя.',
+    two: 'Однобічні границі мають різні знаки: при x → a − 0 і x → a + 0 функція прямує до −∞ і +∞.',
+    num: 'Числова перевірка:',
+    agree: 'Числова оцінка збігається з відповіддю.',
+    disagree: 'Увага: числова оцінка не збігається з символьною відповіддю — довіряйте числам і перевірте кроки.',
+    numNone: 'Числова оцінка не збігається до одного значення — границя, імовірно, не існує.',
+    numSides: (l: string, r: string) => `Зліва ≈ ${l}, справа ≈ ${r}: однобічні границі різні, границі не існує.`,
+    answer: 'Відповідь:',
+  },
+  en: {
+    subst: 'Substitute the limit point:',
+    ind: (f: string) => `Indeterminate form ${f}.`,
+    lh: (k: number) => `L’Hôpital’s rule${k > 1 ? ` (time ${k})` : ''}: the limit of a ratio equals the limit of the ratio of derivatives.`,
+    lhMax: 'L’Hôpital’s rule was applied 4 times; the engine stops here.',
+    eq: 'Replace infinitesimals with equivalent ones:',
+    first: 'first remarkable limit',
+    second: 'second remarkable limit (and its corollaries)',
+    oneInf: 'The 1^∞ form is resolved with the second remarkable limit: lim (1 + α)^(1/α) = e, so lim u^v = e^(lim v·(u − 1)).',
+    expLn: 'Write u^v = e^(v·ln u) and find the limit of the exponent:',
+    zeroInf: 'Turn the 0·∞ form into a ratio:',
+    infInf: 'The ∞ − ∞ form: bring to a common denominator.',
+    conj: 'The ∞ − ∞ form: multiply and divide by the conjugate.',
+    hp: (k: string) => `Divide numerator and denominator by ${k}, the highest power of x; lower-order terms tend to 0. The leading terms remain:`,
+    parts: 'Find the limits of the parts separately:',
+    factor: (f: string) => `Factor numerator and denominator and cancel (${f}) ≠ 0:`,
+    fail: 'The engine could not find this limit symbolically. Below is only the numeric estimate.',
+    und: 'Substitution gives no definite value (the function is undefined or oscillates); the engine cannot prove whether the limit exists.',
+    two: 'The one-sided limits have different signs: −∞ and +∞ as x → a − 0 and x → a + 0.',
+    num: 'Numeric check:',
+    agree: 'The numeric estimate agrees with the answer.',
+    disagree: 'Warning: the numeric estimate disagrees with the symbolic answer; trust the numbers and check the steps.',
+    numNone: 'The numeric values do not settle on one value; the limit probably does not exist.',
+    numSides: (l: string, r: string) => `From the left ≈ ${l}, from the right ≈ ${r}: the one-sided limits differ, no limit.`,
+    answer: 'Answer:',
+  },
+};
+
+const EPS = 1e-10;
+
+/** Divide polynomial (coefficients, low → high) by (x − a); remainder dropped. */
+function synth(c: number[], a: number): number[] {
+  const n = c.length - 1, q = Array<number>(n).fill(0);
+  let acc = 0;
+  for (let i = n; i >= 1; i--) { acc = acc * a + c[i]!; q[i - 1] = acc; }
+  return q.map((x) => (Math.abs(x - Math.round(x)) < 1e-9 ? Math.round(x) : x));
+}
+const sgn = (x: number): -1 | 0 | 1 => (x > 0 ? 1 : x < 0 ? -1 : 0);
+const fin = (v: number, z: -1 | 0 | 1 = 0): LV => (Math.abs(v) < EPS ? { t: 'fin', v: 0, z } : { t: 'fin', v, z: 0 });
+const inf = (s: -1 | 0 | 1): LV => ({ t: 'inf', s });
+const ind = (form: Form): LV => ({ t: 'ind', form });
+const UND: LV = { t: 'und' };
+const isZero = (l: LV) => l.t === 'fin' && l.v === 0;
+const det = (l: LV) => l.t === 'fin' || l.t === 'inf';
+
+const FORM_TEX: Record<Form, string> = { '0/0': '\\frac{0}{0}', '∞/∞': '\\frac{\\infty}{\\infty}', '0·∞': '0 \\cdot \\infty', '∞−∞': '\\infty - \\infty', '1^∞': '1^{\\infty}', '0^0': '0^{0}', '∞^0': '\\infty^{0}' };
+
+// ---------- extended arithmetic ----------
+function addLV(A: LV, B: LV): LV {
+  if (A.t === 'und' || B.t === 'und') return UND;
+  if (A.t === 'ind') return A;
+  if (B.t === 'ind') return B;
+  if (A.t === 'fin' && B.t === 'fin') {
+    const v = A.v + B.v;
+    return fin(v, A.v === 0 && B.v === 0 ? (A.z === B.z ? A.z : 0) : 0);
+  }
+  if (A.t === 'inf' && B.t === 'inf') return A.s !== 0 && A.s === B.s ? A : ind('∞−∞');
+  return A.t === 'inf' ? A : B;
+}
+function negLV(A: LV): LV {
+  if (A.t === 'fin') return { t: 'fin', v: A.v === 0 ? 0 : -A.v, z: (-A.z || 0) as -1 | 0 | 1 };
+  if (A.t === 'inf') return inf((-A.s || 0) as -1 | 0 | 1);
+  return A;
+}
+function mulLV(A: LV, B: LV): LV {
+  if (A.t === 'und' || B.t === 'und') return UND;
+  if (A.t === 'ind') return A;
+  if (B.t === 'ind') return B;
+  if (A.t === 'fin' && B.t === 'fin') {
+    const v = A.v * B.v;
+    const z = A.v === 0 && B.v === 0 ? A.z * B.z : A.v === 0 ? A.z * sgn(B.v) : B.v === 0 ? B.z * sgn(A.v) : 0;
+    return fin(v, z as -1 | 0 | 1);
+  }
+  if (A.t === 'inf' && B.t === 'inf') return inf((A.s * B.s) as -1 | 0 | 1);
+  const [I, Fv] = A.t === 'inf' ? [A, B as { t: 'fin'; v: number; z: -1 | 0 | 1 }] : [B as { t: 'inf'; s: -1 | 0 | 1 }, A as { t: 'fin'; v: number; z: -1 | 0 | 1 }];
+  if (Fv.v === 0) return ind('0·∞');
+  return inf((I.s * sgn(Fv.v)) as -1 | 0 | 1);
+}
+function divLV(A: LV, B: LV): LV {
+  if (A.t === 'und' || B.t === 'und') return UND;
+  if (A.t === 'ind') return A;
+  if (B.t === 'ind') return B;
+  if (B.t === 'fin' && B.v !== 0) {
+    if (A.t === 'fin') return fin(A.v / B.v, (A.z * sgn(B.v)) as -1 | 0 | 1);
+    return inf((A.s * sgn(B.v)) as -1 | 0 | 1);
+  }
+  if (B.t === 'fin') { // → 0
+    if (A.t === 'fin') return A.v === 0 ? ind('0/0') : inf((sgn(A.v) * B.z) as -1 | 0 | 1);
+    return inf((A.s * B.z) as -1 | 0 | 1);
+  }
+  if (A.t === 'fin') return fin(0, (sgn(A.v) * B.s) as -1 | 0 | 1);
+  return ind('∞/∞');
+}
+const isOddInt = (p: number) => Number.isInteger(p) && Math.abs(p) % 2 === 1;
+const isEvenInt = (p: number) => Number.isInteger(p) && p % 2 === 0;
+function powLV(A: LV, B: LV, baseConst: boolean, expConst: boolean): LV {
+  if (A.t === 'und' || B.t === 'und') return UND;
+  if (A.t === 'ind') return A;
+  if (B.t === 'ind') return B;
+  if (A.t === 'fin' && B.t === 'fin') {
+    const b = A.v, p = B.v;
+    if (b === 0) {
+      if (p === 0) return expConst || baseConst ? fin(1) : ind('0^0');
+      const zs: -1 | 0 | 1 = isEvenInt(p) ? 1 : isOddInt(p) ? A.z : 1;
+      return p > 0 ? fin(0, zs) : inf(zs);
+    }
+    let v = Math.pow(b, p);
+    if (b < 0 && !Number.isInteger(p)) { const q = 1 / p; if (Math.abs(q - Math.round(q)) < 1e-9 && Math.round(q) % 2) v = -Math.pow(-b, p); }
+    return Number.isFinite(v) ? fin(v) : UND;
+  }
+  if (A.t === 'fin' && B.t === 'inf') {
+    const b = A.v;
+    if (Math.abs(b - 1) < EPS) return baseConst ? fin(1) : ind('1^∞');
+    if (b < 0) return UND;
+    if (B.s === 0) return UND;
+    const big = b > 1;
+    return (B.s > 0) === big ? inf(1) : fin(0, 1);
+  }
+  if (A.t === 'inf' && B.t === 'fin') {
+    const p = B.v;
+    if (p === 0) return expConst ? fin(1) : ind('∞^0');
+    if (p < 0) return fin(0, A.s > 0 ? 1 : 0);
+    if (A.s > 0) return inf(1);
+    if (A.s < 0) return isEvenInt(p) ? inf(1) : isOddInt(p) ? inf(-1) : UND;
+    return isEvenInt(p) ? inf(1) : inf(0);
+  }
+  // inf ^ inf
+  if (A.t === 'inf' && B.t === 'inf') { if (A.s > 0) return B.s > 0 ? inf(1) : B.s < 0 ? fin(0, 1) : UND; return UND; }
+  return UND;
+}
+function fnLV(f: string, A: LV): LV {
+  if (A.t !== 'fin' && A.t !== 'inf') return A;
+  if (A.t === 'inf') {
+    switch (f) {
+      case 'atan': return A.s ? fin((A.s * Math.PI) / 2) : UND;
+      case 'acot': return A.s > 0 ? fin(0, 1) : A.s < 0 ? fin(Math.PI) : UND;
+      case 'ln': return A.s > 0 ? inf(1) : UND;
+      case 'sqrt': return A.s > 0 ? inf(1) : UND;
+      case 'abs': return inf(1);
+      case 'sinh': return inf(A.s);
+      case 'cosh': return inf(1);
+      default: return UND;
+    }
+  }
+  const v = A.v;
+  switch (f) {
+    case 'ln': if (v === 0) return A.z < 0 ? UND : inf(-1); if (v < 0) return UND; return fin(Math.log(v));
+    case 'sqrt': if (v < 0) return UND; return fin(Math.sqrt(v), 1);
+    case 'abs': return fin(Math.abs(v), 1);
+    case 'asin': case 'acos': if (Math.abs(v) > 1 + EPS) return UND; break;
+    case 'tan': if (Math.abs(Math.cos(v)) < 1e-12) return inf(0); break;
+    case 'cot': if (Math.abs(Math.sin(v)) < 1e-12) return inf(v === 0 ? A.z : 0); break;
+  }
+  const r = evaluate(fn(f as never, num(v)), 0);
+  if (!Number.isFinite(r)) return UND;
+  const keep = f === 'sin' || f === 'tan' || f === 'asin' || f === 'atan' || f === 'sinh';
+  return fin(r, v === 0 && keep ? A.z : 0);
+}
+
+// ---------- asymptotics at ±∞: e ~ c·x^d ----------
+type Asym = { c: number; d: number } | null;
+function asym(e: E, dir: 1 | -1): Asym {
+  if (!hasVar(e)) { const c = evaluate(e, 0); return Number.isFinite(c) && c !== 0 ? { c, d: 0 } : null; }
+  const p = poly(e);
+  if (p) { const d = p.length - 1; return { c: p[d]! * (dir < 0 && d % 2 ? -1 : 1), d }; }
+  switch (e.k) {
+    case 'sym': return { c: dir, d: 1 };
+    case 'neg': { const a = asym(e.a, dir); return a && { c: -a.c, d: a.d }; }
+    case 'mul': { const a = asym(e.a, dir), b = asym(e.b, dir); return a && b && { c: a.c * b.c, d: a.d + b.d }; }
+    case 'div': { const a = asym(e.a, dir), b = asym(e.b, dir); return a && b && { c: a.c / b.c, d: a.d - b.d }; }
+    case 'add': case 'sub': {
+      const a = asym(e.a, dir), b0 = asym(e.b, dir);
+      if (!a || !b0) return null;
+      const b = e.k === 'sub' ? { c: -b0.c, d: b0.d } : b0;
+      if (Math.abs(a.d - b.d) > 1e-12) return a.d > b.d ? a : b;
+      const c = a.c + b.c;
+      return Math.abs(c) > 1e-12 ? { c, d: a.d } : null;
+    }
+    case 'pow': {
+      if (hasVar(e.b)) return null;
+      const n = evaluate(e.b, 0), a = asym(e.a, dir);
+      if (!a || a.c < 0 && !Number.isInteger(n)) return null;
+      return { c: Math.sign(a.c) ** (Number.isInteger(n) ? n : 1) * Math.abs(a.c) ** n, d: a.d * n };
+    }
+    case 'fn': {
+      if (e.f !== 'sqrt' && e.f !== 'abs') return null;
+      const a = asym(e.a, dir);
+      if (!a) return null;
+      if (e.f === 'abs') return { c: Math.abs(a.c), d: a.d };
+      return a.c > 0 ? { c: Math.sqrt(a.c), d: a.d / 2 } : null;
+    }
+    default: return null;
+  }
+}
+
+// ---------- nice number recognition ----------
+export function niceTex(v: number): string {
+  if (!Number.isFinite(v)) return v > 0 ? '+\\infty' : '-\\infty';
+  const close = (a: number, b: number) => Math.abs(a - b) < 1e-9 * Math.max(1, Math.abs(b));
+  const frac = (p: number, q: number, tail = '') => {
+    const s = p < 0 ? '-' : '';
+    const P = Math.abs(p);
+    if (q === 1) return `${s}${P === 1 && tail ? '' : P}${tail}`;
+    return `${s}\\frac{${P === 1 && tail ? '' : P}${tail}}{${q}}`;
+  };
+  for (let q = 1; q <= 60; q++) { const p = Math.round(v * q); if (close(p / q, v)) return frac(p, q); }
+  for (let q = 1; q <= 12; q++) { const p = Math.round((v * q) / Math.PI); if (p && close((p * Math.PI) / q, v)) return frac(p, q, '\\pi'); }
+  for (let q = 1; q <= 12; q++) for (let p = -12; p <= 12; p++) if (p && close(Math.exp(p / q), v)) return p === q ? 'e' : `e^{${frac(p, q)}}`;
+  for (let k = 2; k <= 50; k++) { if (Number.isInteger(Math.sqrt(k))) continue; for (let q = 1; q <= 12; q++) { const p = Math.round((v * q) / Math.sqrt(k)); if (p && close((p * Math.sqrt(k)) / q, v)) return frac(p, q, `\\sqrt{${k}}`); } }
+  for (let k = 2; k <= 20; k++) for (let q = 1; q <= 6; q++) { const p = Math.round((v * q) / Math.log(k)); if (p && close((p * Math.log(k)) / q, v)) return frac(p, q, `\\ln ${k}`); }
+  return `${+v.toPrecision(8)}`;
+}
+export function lvTex(l: LV | null): string {
+  if (!l) return '?';
+  if (l.t === 'fin') return niceTex(l.v);
+  if (l.t === 'inf') return l.s > 0 ? '+\\infty' : l.s < 0 ? '-\\infty' : '\\infty';
+  if (l.t === 'ind') return `\\left[${FORM_TEX[l.form]}\\right]`;
+  return '\\nexists';
+}
+
+// ---------- the solver ----------
+export function parsePoint(s: string, ev: (t: string) => number): number {
+  const t = s.trim().replace(/\s+/g, '').replace(/−/g, '-').toLowerCase();
+  if (/^(\+?(inf|infinity|∞)|\+∞)$/.test(t)) return Infinity;
+  if (/^-(inf|infinity|∞)$/.test(t)) return -Infinity;
+  const v = ev(s);
+  if (Number.isNaN(v)) throw new SyntaxError('point');
+  return v;
+}
+
+export function pointTex(a: number): string { return a === Infinity ? '+\\infty' : a === -Infinity ? '-\\infty' : niceTex(a); }
+
+export function limit(e0: E, a: number, lang: 'uk' | 'en'): LimitResult {
+  const L = STR[lang];
+  const steps: LStep[] = [];
+  const at = `\\lim_{x \\to ${pointTex(a)}}`;
+  const infPt = !Number.isFinite(a);
+  let lh = 0;
+
+  const lim0 = (e: E): LV => {
+    if (!hasVar(e)) { const v = evaluate(e, 0); return Number.isFinite(v) ? fin(v) : v === Infinity ? inf(1) : v === -Infinity ? inf(-1) : UND; }
+    if (infPt && (e.k === 'add' || e.k === 'sub')) {
+      const p = poly(e);
+      if (p) { const d = p.length - 1; return d === 0 ? fin(p[0]!) : inf((sgn(p[d]!) * (a < 0 && d % 2 ? -1 : 1)) as -1 | 1); }
+      const s = asym(e, a > 0 ? 1 : -1);
+      if (s && s.d > 0) return inf(sgn(s.c));
+      if (s && s.d < 0) return fin(0);
+    }
+    switch (e.k) {
+      case 'num': return fin(e.v);
+      case 'sym': return e.n === 'x' ? (infPt ? inf(a > 0 ? 1 : -1) : fin(a, 0)) : fin(evaluate(e, 0));
+      case 'neg': return negLV(lim0(e.a));
+      case 'add': return addLV(lim0(e.a), lim0(e.b));
+      case 'sub': return addLV(lim0(e.a), negLV(lim0(e.b)));
+      case 'mul': return mulLV(lim0(e.a), lim0(e.b));
+      case 'div': return divLV(lim0(e.a), lim0(e.b));
+      case 'pow': return powLV(lim0(e.a), lim0(e.b), !hasVar(e.a), !hasVar(e.b));
+      case 'fn': return fnLV(e.f, lim0(e.a));
+      case 'log': return divLV(fnLV('ln', lim0(e.a)), fnLV('ln', lim0(e.base)));
+    }
+  };
+
+  const T = (e: E) => toTex(e);
+  const limTex = (e: E) => (hasVar(e) ? `${at} ${e.k === 'add' || e.k === 'sub' ? `\\left(${T(e)}\\right)` : T(e)}` : T(e));
+
+  /** Equivalent infinitesimals; returns the replaced expression and used families. */
+  const equiv = (e: E, used: Set<'first' | 'second'>): E => {
+    const to0 = (u: E) => isZero(lim0(u));
+    const to1 = (u: E) => { const l = lim0(u); return l.t === 'fin' && Math.abs(l.v - 1) < EPS; };
+    switch (e.k) {
+      case 'mul': return mul(equiv(e.a, used), equiv(e.b, used));
+      case 'neg': return neg(equiv(e.a, used));
+      case 'pow': return !hasVar(e.b) && hasVar(e.a) ? pow(equiv(e.a, used), e.b) : e;
+      case 'fn':
+        if ((e.f === 'sin' || e.f === 'tan' || e.f === 'asin' || e.f === 'atan' || e.f === 'sinh') && to0(e.a)) { used.add('first'); return e.a; }
+        if (e.f === 'ln' && to1(e.a) && hasVar(e.a)) { used.add('second'); return simp(sub(e.a, num(1))); }
+        return e;
+      case 'sub':
+        if (isNum(e.b, 1) && e.a.k === 'pow' && !hasVar(e.a.a) && to0(e.a.b)) { used.add('second'); return e.a.a.k === 'sym' && e.a.a.n === 'e' ? e.a.b : mul(e.a.b, fn('ln', e.a.a)); }
+        if (isNum(e.b, 1) && e.a.k === 'pow' && !hasVar(e.a.b) && !Number.isInteger(evaluate(e.a.b, 0)) && to1(e.a.a)) { used.add('second'); return mul(e.a.b, simp(sub(e.a.a, num(1)))); }
+        if (isNum(e.a, 1) && e.b.k === 'fn' && e.b.f === 'cos' && to0(e.b.a)) { used.add('first'); return div(pow(e.b.a, num(2)), num(2)); }
+        return e;
+      default: return e;
+    }
+  };
+
+  const solve = (e: E, depth: number): LV | null => {
+    if (depth > 14) return null;
+    const v = lim0(e);
+    if (det(v)) { if (depth > 0 && hasVar(e)) steps.push({ tex: `${limTex(e)} = ${lvTex(v)}` }); return v; }
+    if (v.t === 'und') {
+      // maybe the parts resolve (e.g. sin(x)/x pieces) — only for structural nodes
+      if (e.k !== 'div' && e.k !== 'mul') { steps.push({ text: L.und }); return null; }
+    }
+    if (v.t === 'ind') steps.push(depth === 0 ? { text: L.ind(v.form) } : { text: L.ind(v.form), tex: `${limTex(e)} = ${lvTex(v)}` });
+    switch (e.k) {
+      case 'neg': { const r = solve(e.a, depth + 1); return r && negLV(r); }
+      case 'fn': { const r = solve(e.a, depth + 1); return r && fnLV(e.f, r); }
+      case 'div': return quotient(e.a, e.b, depth);
+      case 'mul': {
+        const la = lim0(e.a), lb = lim0(e.b);
+        if (det(la) && det(lb)) {
+          // 0·∞ → ratio; keep logarithms/inverse trig in the numerator
+          const [zero, big] = isZero(la) ? [e.a, e.b] : [e.b, e.a];
+          const keepTop = (t: E) => t.k === 'fn' && (t.f === 'ln' || t.f === 'atan' || t.f === 'acot') || t.k === 'log';
+          const q = keepTop(big) ? div(big, simp(div(num(1), zero))) : div(zero, simp(div(num(1), big)));
+          steps.push({ text: L.zeroInf, tex: `${limTex(e)} = ${limTex(q)}` });
+          return solve(q, depth + 1);
+        }
+        steps.push({ text: L.parts });
+        const ra = solve(e.a, depth + 1), rb = solve(e.b, depth + 1);
+        if (!ra || !rb) return null;
+        const r = mulLV(ra, rb);
+        return det(r) ? r : null;
+      }
+      case 'add': case 'sub': {
+        const la = lim0(e.a), lb = lim0(e.b);
+        if (det(la) && det(lb)) {
+          // ∞ − ∞
+          const A = e.a, B = e.k === 'sub' ? e.b : neg(e.b);
+          const sq = (t: E) => t.k === 'fn' && t.f === 'sqrt';
+          if (sq(A) || sq(B)) {
+            const q2 = div(tidy(simp(sub(pow(A, num(2)), pow(B, num(2))))), add(A, B));
+            steps.push({ text: L.conj, tex: `${limTex(e)} = ${at} \\frac{\\left(${T(A)}\\right)^{2} - \\left(${T(B)}\\right)^{2}}{${T(add(A, B))}} = ${limTex(q2)}` });
+            return solve(q2, depth + 1);
+          }
+          const nd = (t: E): [E, E] => (t.k === 'div' ? [t.a, t.b] : t.k === 'neg' && t.a.k === 'div' ? [neg(t.a.a), t.a.b] : [t, num(1)]);
+          const [p, q] = nd(A), [r, s] = nd(B);
+          if (!isNum(q, 1) || !isNum(s, 1)) {
+            const common = same(q, s) ? div(tidy(simp(sub(p, r))), q) : div(tidy(simp(sub(mul(p, s), mul(r, q)))), simp(mul(q, s)));
+            steps.push({ text: L.infInf, tex: `${limTex(e)} = ${limTex(common)}` });
+            return solve(common, depth + 1);
+          }
+          return null;
+        }
+        steps.push({ text: L.parts });
+        const ra = solve(e.a, depth + 1), rb = solve(e.b, depth + 1);
+        if (!ra || !rb) return null;
+        const r = addLV(ra, e.k === 'sub' ? negLV(rb) : rb);
+        return det(r) ? r : null;
+      }
+      case 'pow': {
+        if (v.t === 'ind' && v.form === '1^∞') {
+          const raw = mul(e.b, sub(e.a, num(1)));
+          const ex = tidy(simp(raw));
+          const rawT = `e^{${at} ${T(raw)}}`, exT = `e^{${limTex(ex)}}`;
+          steps.push({ text: L.oneInf, tex: `${limTex(e)} = ${rawT}${rawT === exT ? '' : ` = ${exT}`}` });
+          const r = solve(ex, depth + 1);
+          return r && expLV(r);
+        }
+        if (v.t === 'ind' && (v.form === '0^0' || v.form === '∞^0')) {
+          const ex = simp(mul(e.b, fn('ln', e.a)));
+          steps.push({ text: L.expLn, tex: `${limTex(e)} = e^{${limTex(ex)}}` });
+          const r = solve(ex, depth + 1);
+          return r && expLV(r);
+        }
+        const ra = solve(e.a, depth + 1), rb = solve(e.b, depth + 1);
+        if (!ra || !rb) return null;
+        const r = powLV(ra, rb, !hasVar(e.a), !hasVar(e.b));
+        return det(r) ? r : null;
+      }
+      default: return null;
+    }
+  };
+
+  const expLV = (r: LV): LV | null => (r.t === 'fin' ? fin(Math.exp(r.v)) : r.t === 'inf' ? (r.s > 0 ? inf(1) : r.s < 0 ? fin(0, 1) : null) : null);
+
+  const quotient = (n: E, d: E, depth: number): LV | null => {
+    let ln = lim0(n), ld = lim0(d);
+    if (!det(ln) || !det(ld)) {
+      const rn = det(ln) ? ln : solve(n, depth + 1), rd = det(ld) ? ld : solve(d, depth + 1);
+      if (!rn || !rd) return null;
+      ln = rn; ld = rd;
+      const r = divLV(ln, ld);
+      if (det(r)) return r;
+    }
+    const q = div(n, d);
+    const r0 = divLV(ln, ld);
+    if (r0.t !== 'ind') return det(r0) ? r0 : null;
+    // rational function at a finite point: cancel (x − a)
+    if (!infPt && r0.form === '0/0') {
+      const pn = poly(n), pd = poly(d);
+      if (pn && pd && pn.length > 1 && pd.length > 1) {
+        let A = pn, B = pd, k = 0;
+        const at0 = (c: number[]) => Math.abs(c.reduceRight((s, x) => s * a + x, 0)) < 1e-9;
+        while (A.length > 1 && B.length > 1 && at0(A) && at0(B) && k < 10) { A = synth(A, a); B = synth(B, a); k++; }
+        if (k > 0) {
+          const xa = a === 0 ? 'x' : `x ${a < 0 ? '+' : '-'} ${niceTex(Math.abs(a))}`;
+          const fac = a === 0 ? (k === 1 ? 'x' : `x^{${k}}`) : k === 1 ? `\\left(${xa}\\right)` : `\\left(${xa}\\right)^{${k}}`;
+          const NA = polyE(A), NB = polyE(B);
+          const wrapP = (t: E) => (isNum(t, 1) ? '' : t.k === 'add' || t.k === 'sub' ? ` \\left(${T(t)}\\right)` : ` ${T(t)}`);
+          const q2 = simp(div(NA, NB));
+          steps.push({ text: L.factor(xa), tex: `${limTex(q)} = ${at} \\frac{${fac}${wrapP(NA)}}{${fac}${wrapP(NB)}} = ${limTex(q2)}` });
+          return solve(q2, depth + 1);
+        }
+      }
+    }
+    // highest-power method at ±∞
+    if (infPt) {
+      const dir = a > 0 ? 1 : -1;
+      const sn = asym(n, dir), sd = asym(d, dir);
+      if (sn && sd) {
+        const k = Math.max(sn.d, sd.d);
+        const xk = k === 1 ? 'x' : `x^{${niceTex(k)}}`;
+        const lead = (s: { c: number; d: number }) => {
+          const c = s.c * (dir < 0 && Number.isInteger(s.d) && s.d % 2 ? -1 : 1);
+          const xp = s.d === 0 ? '' : s.d === 1 ? 'x' : `x^{${niceTex(s.d)}}`;
+          return xp ? (c === 1 ? xp : c === -1 ? `-${xp}` : `${niceTex(c)}${xp}`) : niceTex(c);
+        };
+        const res: LV = sn.d > sd.d + 1e-12 ? inf(sgn(sn.c / sd.c)) : sn.d < sd.d - 1e-12 ? fin(0) : fin(sn.c / sd.c);
+        steps.push({ text: L.hp(xk), tex: `${limTex(q)} = ${at} \\frac{${lead(sn)}}{${lead(sd)}} = ${lvTex(res)}` });
+        return res;
+      }
+    }
+    // equivalent infinitesimals (0/0)
+    if (r0.form === '0/0') {
+      const used = new Set<'first' | 'second'>();
+      const n2 = equiv(n, used), d2 = equiv(d, used);
+      if (used.size) {
+        const q2 = simp(div(n2, d2));
+        const fam = [...used].map((u) => (u === 'first' ? L.first : L.second)).join('; ');
+        const eqTex = [
+          used.has('first') ? '\\sin u \\sim u,\\; \\operatorname{tg} u \\sim u,\\; \\arcsin u \\sim u,\\; \\operatorname{arctg} u \\sim u,\\; 1 - \\cos u \\sim \\frac{u^{2}}{2}' : '',
+          used.has('second') ? '\\ln(1 + u) \\sim u,\\; e^{u} - 1 \\sim u,\\; a^{u} - 1 \\sim u \\ln a,\\; (1+u)^{\\alpha} - 1 \\sim \\alpha u' : '',
+        ].filter(Boolean).join(',\\; ');
+        steps.push({ text: `${L.eq} (${fam}, u → 0)`, tex: eqTex });
+        steps.push({ tex: `${limTex(q)} = ${at} \\frac{${T(n2)}}{${T(d2)}} = ${limTex(q2)}` });
+        return solve(q2, depth + 1);
+      }
+    }
+    if (lh >= 4) { steps.push({ text: L.lhMax }); return null; }
+    lh++;
+    const dn = derivative(n).result, dd = derivative(d).result;
+    const q2 = simp(div(dn, dd));
+    steps.push({ text: L.lh(lh), tex: `${limTex(q)} = ${at} \\frac{\\left(${T(n)}\\right)'}{\\left(${T(d)}\\right)'} = ${at} \\frac{${T(dn)}}{${T(dd)}}${same(q2, div(dn, dd)) ? '' : ` = ${limTex(q2)}`}` });
+    return solve(q2, depth + 1);
+  };
+
+  // run
+  const e = simp(e0);
+  steps.push({ text: L.subst, tex: `${limTex(e0)} = ${lvTex(lim0(e))}` });
+  let value = det(lim0(e)) ? lim0(e) : solve(e, 0);
+  if (value && value.t === 'inf' && value.s === 0) steps.push({ text: L.two });
+  if (value && !det(value)) value = null;
+  if (!value) steps.push({ text: L.fail });
+
+  const numeric = numericLimit(e0, a);
+  let agree: boolean | null = null;
+  if (value) {
+    if (value.t === 'fin' && numeric.kind === 'fin') agree = Math.abs(value.v - numeric.v!) <= 2e-3 * Math.max(1, Math.abs(value.v));
+    else if (value.t === 'inf' && numeric.kind === 'inf') agree = value.s === numeric.s || value.s === 0 || numeric.s === 0;
+    else if (value.t === 'inf' && value.s === 0 && numeric.kind === 'none') agree = true;
+    else agree = false;
+  }
+  const answerTex = value ? `${limTex(e0)} = ${lvTex(value)}` : numeric.kind === 'fin' ? `${limTex(e0)} \\approx ${+numeric.v!.toPrecision(6)}` : numeric.kind === 'inf' ? `${limTex(e0)} = ${numeric.s! > 0 ? '+\\infty' : numeric.s! < 0 ? '-\\infty' : '\\infty'}\\;(?)` : '';
+  return { steps, value, numeric, agree, answerTex };
+}
+
+/** Sample f approaching a and estimate the limit. */
+export function numericLimit(e: E, a: number): NumEst {
+  const f = (x: number) => evaluate(e, x);
+  const rows: [number, number][] = [];
+  const seq = (pts: number[]) => pts.map((x) => { const y = f(x); rows.push([x, y]); return y; });
+  const judge = (ys: number[]): { kind: 'fin' | 'inf' | 'none'; v?: number; s?: -1 | 0 | 1 } => {
+    const ok = ys.filter((y) => !Number.isNaN(y));
+    if (ok.length < 3) return { kind: 'none' };
+    const [y3, y4, y5] = ys.slice(-3) as [number, number, number];
+    if ([y3, y4, y5].some((y) => !Number.isFinite(y))) {
+      const last = ys.filter(Number.isFinite).pop();
+      if (Math.abs(y5) === Infinity) return { kind: 'inf', s: sgn(y5) };
+      return last === undefined ? { kind: 'none' } : { kind: 'none' };
+    }
+    if (Math.abs(y5) > 1e3 && Math.abs(y5) > 3 * Math.abs(y3) && sgn(y5) === sgn(y4)) return { kind: 'inf', s: sgn(y5) };
+    if (Math.abs(y5 - y4) <= 1e-3 * Math.max(1, Math.abs(y5))) return { kind: 'fin', v: y5 };
+    return { kind: 'none' };
+  };
+  /** Slow (logarithmic) divergence: keep going far beyond the table. */
+  const creep = (pts: number[], base: number): -1 | 1 | 0 => {
+    const ys = pts.map(f);
+    if (ys.some((y) => !Number.isFinite(y))) return 0;
+    const [y1, y2] = ys as [number, number];
+    const ok = Math.abs(y2) > 10 && Math.abs(y1) > 1.2 * Math.abs(base) && Math.abs(y2) > 1.2 * Math.abs(y1) && sgn(y1) === sgn(y2) && sgn(y1) === sgn(base);
+    return ok ? (sgn(y2) as -1 | 1) : 0;
+  };
+  if (!Number.isFinite(a)) {
+    const s = a > 0 ? 1 : -1;
+    const ys = seq([1e2, 1e3, 1e4, 1e5, 1e6].map((x) => s * x));
+    const j = judge(ys);
+    if (j.kind === 'none') { const c = creep([s * 1e9, s * 1e12], ys[4]!); if (c) return { kind: 'inf', s: c, rows }; }
+    return { ...j, rows };
+  }
+  const hs = [1e-1, 1e-2, 1e-3, 1e-4, 1e-5];
+  const left = seq(hs.map((h) => a - h)), right = seq(hs.map((h) => a + h));
+  rows.sort((p, q) => p[0] - q[0]);
+  let jl = judge(left), jr = judge(right);
+  if (jl.kind === 'none' && Number.isFinite(left[4]!)) { const c = creep([a - 1e-8, a - 1e-12], left[4]!); if (c) jl = { kind: 'inf', s: c }; }
+  if (jr.kind === 'none' && Number.isFinite(right[4]!)) { const c = creep([a + 1e-8, a + 1e-12], right[4]!); if (c) jr = { kind: 'inf', s: c }; }
+  const lv = left[left.length - 1], rv = right[right.length - 1];
+  if (jl.kind === 'none' && left.every((y) => Number.isNaN(y))) return { ...jr, rows, right: rv };
+  if (jr.kind === 'none' && right.every((y) => Number.isNaN(y))) return { ...jl, rows, left: lv };
+  if (jl.kind === 'fin' && jr.kind === 'fin') {
+    if (Math.abs(jl.v! - jr.v!) <= 2e-3 * Math.max(1, Math.abs(jl.v!))) return { kind: 'fin', v: (jl.v! + jr.v!) / 2, rows, left: lv, right: rv };
+    return { kind: 'none', rows, left: lv, right: rv };
+  }
+  if (jl.kind === 'inf' && jr.kind === 'inf') return { kind: 'inf', s: jl.s === jr.s ? jl.s : 0, rows, left: lv, right: rv };
+  return { kind: 'none', rows, left: lv, right: rv };
+}
+
+export { STR as LIMIT_STRINGS };
+export const _internal = { E_ };

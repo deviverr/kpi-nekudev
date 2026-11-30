@@ -1,0 +1,82 @@
+---
+title: "Minimum spanning tree: Prim and Kruskal"
+idea: A minimum spanning tree connects all vertices of a connected weighted graph with V − 1 edges of the smallest total weight; Kruskal and Prim build it greedily, always taking the lightest allowed edge.
+order: 18
+sources:
+  - title: Wikipedia — Minimum spanning tree
+    url: https://en.wikipedia.org/wiki/Minimum_spanning_tree
+  - title: Wikipedia — Kruskal's algorithm
+    url: https://en.wikipedia.org/wiki/Kruskal%27s_algorithm
+  - title: Wikipedia — Prim's algorithm
+    url: https://en.wikipedia.org/wiki/Prim%27s_algorithm
+  - title: VisuAlgo — Minimum spanning tree
+    url: https://visualgo.net/en/mst
+---
+
+## Example
+
+A graph with 6 vertices: 1–2 (4), 1–3 (1), 2–3 (2), 2–4 (5), 3–4 (8), 3–5 (6), 4–5 (3), 4–6 (7), 5–6 (9).
+
+**Kruskal**: sort the edges by weight and take each one unless it forms a cycle with those already taken.
+
+| Edge | Weight | Decision | Vertex sets after the step |
+|---|---|---|---|
+| 1–3 | 1 | take | \{1, 3\} \{2\} \{4\} \{5\} \{6\} |
+| 2–3 | 2 | take | \{1, 2, 3\} \{4\} \{5\} \{6\} |
+| 4–5 | 3 | take | \{1, 2, 3\} \{4, 5\} \{6\} |
+| 1–2 | 4 | cycle 1–2–3, skip | unchanged |
+| 2–4 | 5 | take | \{1, 2, 3, 4, 5\} \{6\} |
+| 3–5 | 6 | 3 and 5 already in one set, skip | unchanged |
+| 4–6 | 7 | take | \{1, 2, 3, 4, 5, 6\} |
+
+- 5 edges $= V - 1$ are taken, so we can stop; edges 3–4 and 5–6 are not even considered.
+- Tree weight: $1 + 2 + 3 + 5 + 7 = 18$.
+
+**Prim** from vertex 1: the tree grows from one vertex, each time adding the lightest edge between the tree and the rest: 1–3 (1), 3–2 (2), 2–4 (5), 4–5 (3), 4–6 (7). A different order, the same edges and the same weight 18.
+
+## Definitions and two approaches
+
+- A **spanning tree** of a connected graph is a subgraph that contains all $V$ vertices, is connected and has no cycles; it has exactly $V - 1$ edges.
+- A **minimum spanning tree** (MST) is a spanning tree with the smallest sum of weights. If all weights are distinct, it is unique.
+- Uses: the cheapest network of cables or roads between places, clustering.
+
+| | Kruskal | Prim |
+|---|---|---|
+| idea | edges by increasing weight, no cycles | grow one tree by its lightest outgoing edge |
+| helper structure | disjoint set union | array of distances to the tree, or a heap |
+| complexity | $O(E \log E)$ for sorting | $O(V^2)$ with an array, $O(E \log V)$ with a heap |
+| better for | sparse graphs | dense graphs |
+
+A **disjoint set union** (DSU, union-find) answers whether two vertices are in the same component:
+
+```c
+int parent[MAXV + 1];                     // initially parent[v] = v
+
+int find(int v) {                         // representative of the set
+    while (parent[v] != v) v = parent[v] = parent[parent[v]];
+    return v;
+}
+
+int unite(int a, int b) {                 // 0: already together (the edge makes a cycle)
+    a = find(a); b = find(b);
+    if (a == b) return 0;
+    parent[a] = b;
+    return 1;
+}
+```
+
+## Try it
+
+<Tool id="graph" preset="mst" algo="kruskal" />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Confusing an MST with shortest paths: the tree minimises the sum of **all** edges, and the path between two vertices in it is not necessarily the shortest.
+- In Kruskal, checking for a cycle by looking only at edges of neighbouring vertices: a cycle can be long. Use a disjoint set union or a graph traversal.
+- In Prim, taking the lightest edge of the whole graph instead of the lightest one leaving **the tree**.
+- Running the algorithm on a disconnected graph and expecting $V - 1$ edges: you get a spanning forest, one tree per component.
+- Thinking Prim from different start vertices gives different weights: the order of edges differs, the minimum weight is the same.
+
+</div>

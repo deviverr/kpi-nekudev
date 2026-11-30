@@ -1,0 +1,105 @@
+---
+title: Algorithm complexity and Big O
+idea: Complexity describes how fast the number of operations of an algorithm grows as the input size n grows.
+order: 1
+sources:
+  - title: Khan Academy — Asymptotic notation
+    url: https://www.khanacademy.org/computing/computer-science/algorithms/asymptotic-notation/a/asymptotic-notation
+  - title: Wikipedia — Big O notation
+    url: https://en.wikipedia.org/wiki/Big_O_notation
+  - title: Wikipedia — Time complexity
+    url: https://en.wikipedia.org/wiki/Time_complexity
+  - title: MIT OCW 6.006 Introduction to Algorithms
+    url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/
+---
+
+## Example
+
+How many times does `count++` run if we compare every pair of array elements?
+
+```c
+long long count = 0;
+for (int i = 0; i < n; i++)          // outer loop: n times
+    for (int j = i + 1; j < n; j++)  // inner loop: n − 1 − i times
+        count++;                     // one "operation": compare pair (i, j)
+```
+
+- For $i = 0$ the inner loop makes $n-1$ steps, for $i = 1$ it makes $n-2$, …, for $i = n-1$ none.
+- In total: $(n-1) + (n-2) + \dots + 1 + 0 = \dfrac{n(n-1)}{2}$.
+- For $n = 1000$ that is $499\,500$ operations. The leading term is $\frac{n^2}{2}$, so the complexity is $O(n^2)$.
+
+**Time complexity** is the number of elementary operations as a function of the input size $n$. We do not count seconds: they depend on the computer, the operation count does not.
+
+## O, Ω, Θ and common classes
+
+- $O(f(n))$ is an **upper bound**: the algorithm grows no faster than $f(n)$ (up to a constant factor).
+- $\Omega(f(n))$ is a **lower bound**: no slower than $f(n)$.
+- $\Theta(f(n))$ is a **tight bound**: both $O$ and $\Omega$.
+- Constants and lower-order terms are dropped: $3n^2 + 5n + 2 = \Theta(n^2)$.
+
+| Class | Name | $n = 10$ | $n = 1000$ | $n = 10^6$ |
+|---|---|---|---|---|
+| $O(1)$ | constant | 1 | 1 | 1 |
+| $O(\log n)$ | logarithmic | ≈ 3 | ≈ 10 | ≈ 20 |
+| $O(n)$ | linear | 10 | 1000 | $10^6$ |
+| $O(n \log n)$ | linearithmic | ≈ 33 | ≈ $10^4$ | ≈ $2 \cdot 10^7$ |
+| $O(n^2)$ | quadratic | 100 | $10^6$ | $10^{12}$ |
+| $O(2^n)$ | exponential | 1024 | ≈ $10^{301}$ | — |
+
+Logarithms here are base 2. A computer does roughly $10^8$–$10^9$ simple operations per second, so $10^{12}$ already means minutes or hours.
+
+| Code | Complexity |
+|---|---|
+| two loops over `n` one after another | $O(n) + O(n) = O(n)$ |
+| a loop over `n` inside a loop over `n` | $O(n \cdot n) = O(n^2)$ |
+| `for (i = 1; i < n; i *= 2)` | $O(\log n)$ |
+| an `i *= 2` loop inside a loop over `n` | $O(n \log n)$ |
+
+**Best, average and worst case.** Linear search in an array of $n$ elements: best case 1 comparison (the target is first), worst case $n$ (it is last or missing), on average about $n/2$. When people just say "complexity", they usually mean the worst case.
+
+## Try it
+
+The program counts the operations of two loops. Change the sizes in `sizes` and watch the counters grow.
+
+<Run code={`#include <stdio.h>
+
+long long pairs(int n) {
+    long long count = 0;
+    for (int i = 0; i < n; i++)
+        for (int j = i + 1; j < n; j++)
+            count++;
+    return count;
+}
+
+int halvings(int n) {
+    int count = 0;
+    for (int i = 1; i < n; i *= 2)
+        count++;
+    return count;
+}
+
+int main(void) {
+    int sizes[] = {10, 100, 1000};
+    for (int k = 0; k < 3; k++) {
+        int n = sizes[k];
+        printf("n = %4d: pairs = %6lld, halvings = %2d\\n", n, pairs(n), halvings(n));
+    }
+    return 0;
+}
+/* output:
+n =   10: pairs =     45, halvings =  4
+n =  100: pairs =   4950, halvings =  7
+n = 1000: pairs = 499500, halvings = 10
+*/`} />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Writing $O(2n)$ or $O(n^2 + n)$: constants and lower-order terms are dropped, so it is $O(n)$ and $O(n^2)$.
+- Assuming two nested loops are always $O(n^2)$. If the inner loop doubles `i`, you get $O(n \log n)$.
+- Comparing algorithms by one run on small data: the gap between $O(n)$ and $O(n^2)$ shows only for large $n$.
+- Missing a hidden loop: `for (i = 0; i < strlen(s); i++)` calls `strlen` (which is $O(n)$) on every step, $O(n^2)$ in total.
+- Confusing $O$ with the worst case: $O$ is a kind of bound (upper), while the case (best, worst) is about which input you feed in.
+
+</div>

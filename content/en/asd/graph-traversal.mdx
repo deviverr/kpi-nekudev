@@ -1,0 +1,99 @@
+---
+title: "Graph traversal: BFS and DFS"
+idea: Breadth-first search walks the graph in layers using a queue and finds shortest paths by edge count; depth-first search goes as far as possible using a stack or recursion.
+order: 16
+sources:
+  - title: Khan Academy — Breadth-first search
+    url: https://www.khanacademy.org/computing/computer-science/algorithms/breadth-first-search/a/breadth-first-search-and-its-uses
+  - title: Wikipedia — Breadth-first search
+    url: https://en.wikipedia.org/wiki/Breadth-first_search
+  - title: Wikipedia — Depth-first search
+    url: https://en.wikipedia.org/wiki/Depth-first_search
+  - title: VisuAlgo — DFS and BFS
+    url: https://visualgo.net/en/dfsbfs
+---
+
+## Example
+
+A graph with 8 vertices and edges 1–2, 1–3, 2–4, 2–5, 3–6, 3–7, 5–8, 6–8. Neighbours are visited in increasing order.
+
+```c
+#include <stdio.h>
+#define N 8
+
+int adj[N + 1][N + 1], seen[N + 1];
+
+void dfs(int u) {
+    seen[u] = 1;
+    printf(" %d", u);
+    for (int v = 1; v <= N; v++)
+        if (adj[u][v] && !seen[v]) dfs(v);     // go deeper while possible
+}
+
+int main(void) {
+    int edges[][2] = {{1, 2}, {1, 3}, {2, 4}, {2, 5}, {3, 6}, {3, 7}, {5, 8}, {6, 8}};
+    for (int i = 0; i < 8; i++) adj[edges[i][0]][edges[i][1]] = adj[edges[i][1]][edges[i][0]] = 1;
+
+    int queue[N], head = 0, tail = 0, dist[N + 1];
+    for (int v = 1; v <= N; v++) dist[v] = -1;  // -1: not discovered yet
+    dist[1] = 0;
+    queue[tail++] = 1;
+    printf("bfs:");
+    while (head < tail) {
+        int u = queue[head++];
+        printf(" %d", u);
+        for (int v = 1; v <= N; v++)
+            if (adj[u][v] && dist[v] == -1) {   // mark when adding to the queue
+                dist[v] = dist[u] + 1;
+                queue[tail++] = v;
+            }
+    }
+    printf("\ndist:");
+    for (int v = 1; v <= N; v++) printf(" %d", dist[v]);
+    printf("\ndfs:");
+    dfs(1);
+    printf("\n");
+    return 0;
+}
+/* output:
+bfs: 1 2 3 4 5 6 7 8
+dist: 0 1 1 2 2 2 2 3
+dfs: 1 2 4 5 8 6 3 7
+*/
+```
+
+- **BFS**: 1 leaves the queue and adds 2, 3; then 2 adds 4, 5; 3 adds 6, 7; 5 adds 8. Vertices are processed in layers: distance 0, 1, 2, 3.
+- `dist[v]` is the smallest number of edges from 1 to `v`. There are two paths of length 3 to 8 (via 5 and via 6); BFS finds that length.
+- **DFS**: 1 → 2 → 4 (dead end, back) → 5 → 8 → 6 → 3 → 7. Recursion is an implicit stack.
+
+## BFS and DFS side by side
+
+**Breadth-first search** (BFS) and **depth-first search** (DFS) visit every reachable vertex exactly once.
+
+| | BFS | DFS |
+|---|---|---|
+| structure | queue (FIFO) | stack (LIFO) or recursion |
+| order | in layers from the start | as deep as possible, then back |
+| shortest path by edge count | yes | no |
+| complexity, adjacency lists | $O(V + E)$ | $O(V + E)$ |
+| complexity, adjacency matrix | $O(V^2)$ | $O(V^2)$ |
+| typical tasks | distances, wave algorithm in a maze | connected components, cycles, topological sort |
+
+- **Connected components**: start a traversal from every vertex not yet visited; the number of starts is the number of components.
+- A path is restored with an array `parent[v]`, the vertex from which `v` was discovered.
+
+## Try it
+
+<Tool id="graph" preset="bfs" algo="bfs" />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Marking a vertex visited only when it leaves the queue: the same vertex enters the queue several times and the queue overflows.
+- Traversing only from vertex 1 in a disconnected graph: vertices of other components stay unvisited.
+- Using BFS on weighted graphs: it counts edges, not the sum of weights. Weights need Dijkstra's algorithm.
+- Recursive DFS on a chain-shaped graph with $10^5$–$10^6$ vertices: stack overflow. An explicit stack helps.
+- A queue smaller than $V$: in the worst case almost all vertices are in it at once.
+
+</div>

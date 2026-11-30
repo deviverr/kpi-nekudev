@@ -1,0 +1,98 @@
+---
+title: Черга
+idea: Черга — структура «першим прийшов, першим вийшов» (FIFO); на масиві її роблять кільцевим буфером, щоб обидві операції працювали за O(1).
+order: 10
+term: queue
+sources:
+  - title: Wikipedia — Queue (abstract data type)
+    url: https://en.wikipedia.org/wiki/Queue_(abstract_data_type)
+  - title: Wikipedia — Circular buffer
+    url: https://en.wikipedia.org/wiki/Circular_buffer
+  - title: VisuAlgo — Linked list, stack, queue
+    url: https://visualgo.net/en/list
+  - title: Wikipedia — Breadth-first search
+    url: https://en.wikipedia.org/wiki/Breadth-first_search
+---
+
+## Приклад
+
+```c
+#include <stdio.h>
+#define CAP 4
+
+int data[CAP];
+int head = 0, tail = 0, count = 0;   // head — звідки беремо, tail — куди кладемо
+
+int enqueue(int x) {
+    if (count == CAP) return 0;      // черга повна
+    data[tail] = x;
+    tail = (tail + 1) % CAP;         // після останньої клітинки — знову нульова
+    count++;
+    return 1;
+}
+
+int dequeue(int *x) {
+    if (count == 0) return 0;        // черга порожня
+    *x = data[head];
+    head = (head + 1) % CAP;
+    count--;
+    return 1;
+}
+
+int main(void) {
+    int x;
+    for (int i = 1; i <= 4; i++) enqueue(i * 10);
+    printf("full: %s\n", enqueue(50) ? "no" : "yes");
+    dequeue(&x); printf("out %d\n", x);
+    dequeue(&x); printf("out %d\n", x);
+    enqueue(50); enqueue(60);        // tail перейшов через кінець масиву
+    while (dequeue(&x)) printf("out %d\n", x);
+    printf("head=%d tail=%d\n", head, tail);
+    return 0;
+}
+/* output:
+full: yes
+out 10
+out 20
+out 30
+out 40
+out 50
+out 60
+head=2 tail=2
+*/
+```
+
+- Після чотирьох `enqueue` масив заповнений, `tail` повернувся на 0, тож п'ятий елемент не влазить.
+- Два `dequeue` звільняють клітинки 0 і 1; `50` і `60` лягають туди, хоча логічно стоять у кінці черги.
+- Елементи виходять у тому самому порядку, у якому прийшли: 10, 20, 30, 40, 50, 60.
+
+## Чому кільцевий буфер
+
+**Черга** (queue) працює за принципом **FIFO** (first in, first out), як черга в касу: додають у **хвіст** (tail), забирають з **голови** (head).
+
+| Реалізація | `enqueue` | `dequeue` | Недолік |
+|---|---|---|---|
+| масив зі зсувом усіх елементів | $O(1)$ | $O(n)$ | кожне вилучення зсуває масив |
+| масив, `head` лише росте | $O(1)$ | $O(1)$ | місце на початку пропадає |
+| **кільцевий буфер** (circular buffer) | $O(1)$ | $O(1)$ | фіксована місткість |
+| однозв'язний список із вказівником на хвіст | $O(1)$ | $O(1)$ | `malloc` на кожен елемент |
+
+- Індекси «загортаються» операцією `% CAP`: після `CAP - 1` іде 0.
+- І для порожньої, і для повної черги `head == tail`. Розрізнити їх допомагає лічильник `count` (або одна завжди порожня клітинка).
+
+**Черга в пошуку в ширину** (BFS): стартову вершину кладуть у чергу; доки черга не порожня, беруть вершину з голови й додають у хвіст усіх її ще не відвіданих сусідів. Так вершини обробляються шарами за відстанню від старту.
+
+## Спробуйте
+
+<Tool id="structures-vis" structure="queue" values="10 20 30" />
+
+## Типові помилки
+
+<div class="mistake">
+
+- `tail++` без `% CAP`: індекс виходить за межі масиву, хоча на початку є вільне місце.
+- Перевірка «порожня» як `head == tail` без лічильника: повна черга теж має `head == tail` і вважається порожньою.
+- Виведення черги циклом `for (i = head; i < tail; i++)`: не працює, коли `tail` «загорнувся» і став меншим за `head`. Правильно: `count` кроків від `head` з `% CAP`.
+- Плутати чергу зі стеком: якщо забирати з того ж кінця, куди кладете, виходить LIFO, і BFS перетворюється на щось інше.
+
+</div>

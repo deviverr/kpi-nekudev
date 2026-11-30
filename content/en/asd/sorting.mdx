@@ -1,0 +1,79 @@
+---
+title: "Simple sorts: bubble, selection, insertion"
+idea: Simple sorts put one element in place or grow the sorted part by one on each pass, so they take on the order of n² operations.
+order: 5
+lecture: '"Sorting I", practice class'
+sources:
+  - title: Wikipedia — Bubble sort
+    url: https://en.wikipedia.org/wiki/Bubble_sort
+  - title: Wikipedia — Selection sort
+    url: https://en.wikipedia.org/wiki/Selection_sort
+  - title: Wikipedia — Insertion sort
+    url: https://en.wikipedia.org/wiki/Insertion_sort
+  - title: VisuAlgo — Sorting
+    url: https://visualgo.net/en/sorting
+---
+
+## Example
+
+Bubble sort on `5 1 4 2 8`: compare neighbours and swap if the left one is larger.
+
+```c
+for (int i = 0; i < n - 1; i++) {
+    int swapped = 0;
+    for (int j = 0; j < n - 1 - i; j++)
+        if (a[j] > a[j + 1]) {
+            int t = a[j]; a[j] = a[j + 1]; a[j + 1] = t;
+            swapped = 1;
+        }
+    if (!swapped) break;        // no swaps: the array is already sorted
+}
+```
+
+| Pass | Swaps | After the pass |
+|---|---|---|
+| 1 | 5↔1, 5↔4, 5↔2 | `1 4 2 5 8` |
+| 2 | 4↔2 | `1 2 4 5 8` |
+| 3 | none → `break` | `1 2 4 5 8` |
+
+- After pass `i` the largest unsorted element "bubbles up" to the end, so the inner loop goes only to `n - 1 - i`.
+- The `swapped` flag gives $O(n)$ on an already sorted array.
+
+## The three side by side
+
+- **Selection sort**: find the minimum of `a[i..n-1]` and swap it with `a[i]`.
+- **Insertion sort**: take `a[i]` and shift larger elements of the sorted part to the right until its place is found.
+- An **invariant** is a statement that is true before every loop iteration; it is what proves the algorithm correct.
+
+| | Bubble | Selection | Insertion |
+|---|---|---|---|
+| Invariant after `i` passes | the last `i` elements are the largest, in their final places | the first `i` elements are the smallest, in their final places | the first `i + 1` elements are sorted among themselves |
+| Best case | $O(n)$ (with the flag) | $O(n^2)$ | $O(n)$ |
+| Average and worst | $O(n^2)$ | $O(n^2)$ | $O(n^2)$ |
+| Swaps in the worst case | $\frac{n(n-1)}{2}$ | $n - 1$ | shifts $\frac{n(n-1)}{2}$ |
+| Stable | yes | no | yes |
+| In place | yes | yes | yes |
+
+A **stable** sort keeps equal elements in their original relative order. Selection sort is not stable: in $2_a, 2_b, 1$ the minimum 1 is swapped with $2_a$, giving $1, 2_b, 2_a$.
+
+**In place** means only $O(1)$ extra memory is needed.
+
+Insertion sort is the best of the three on nearly sorted data: each element moves only a few positions.
+
+## Try it
+
+<Tool id="sort-vis" algo="bubble" input="5 1 4 2 8" />
+
+<Practice ids={['bubble-sort']} />
+
+## Common mistakes
+
+<div class="mistake">
+
+- An inner loop to `j < n` instead of `j < n - 1`: accessing `a[j + 1]` goes out of bounds.
+- A swap without a temporary: `a[j] = a[j + 1]; a[j + 1] = a[j];` writes the same number twice.
+- The condition `a[j] >= a[j + 1]` in bubble sort: equal elements get swapped and the sort is no longer stable.
+- In insertion sort, a missing `j >= 0` check in `while (j >= 0 && a[j] > key)`: reading `a[-1]`.
+- Thinking the `swapped` flag makes bubble sort fast: on average it is still $O(n^2)$.
+
+</div>

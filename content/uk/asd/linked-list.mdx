@@ -1,0 +1,106 @@
+---
+title: Однозв'язний список
+idea: Однозв'язний список — ланцюжок вузлів у динамічній пам'яті, де кожен вузол зберігає значення і вказівник на наступний; вставка біля відомого вузла O(1), доступ за індексом O(n).
+order: 11
+term: singly linked list
+sources:
+  - title: Wikipedia — Linked list
+    url: https://en.wikipedia.org/wiki/Linked_list
+  - title: cppreference — malloc
+    url: https://en.cppreference.com/w/c/memory/malloc
+  - title: cppreference — free
+    url: https://en.cppreference.com/w/c/memory/free
+  - title: VisuAlgo — Linked list
+    url: https://visualgo.net/en/list
+---
+
+## Приклад
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+struct node {
+    int value;
+    struct node *next;           // NULL у останнього вузла
+};
+
+struct node *push_front(struct node *head, int x) {
+    struct node *n = malloc(sizeof *n);
+    if (n == NULL) return head;  // пам'яті немає — список не змінюється
+    n->value = x;
+    n->next = head;              // новий вузол указує на колишню голову
+    return n;                    // і сам стає головою
+}
+
+struct node *remove_value(struct node *head, int x) {
+    struct node *prev = NULL, *cur = head;
+    while (cur != NULL && cur->value != x) { prev = cur; cur = cur->next; }
+    if (cur == NULL) return head;            // не знайшли
+    if (prev == NULL) head = cur->next;      // видаляємо голову
+    else prev->next = cur->next;             // «перекидаємо» зв'язок через cur
+    free(cur);
+    return head;
+}
+
+void print(const struct node *head) {
+    for (const struct node *p = head; p != NULL; p = p->next) printf("%d -> ", p->value);
+    printf("NULL\n");
+}
+
+void free_list(struct node *head) {
+    while (head != NULL) {
+        struct node *next = head->next;      // запам'ятати до free
+        free(head);
+        head = next;
+    }
+}
+
+int main(void) {
+    struct node *head = NULL;                // порожній список
+    for (int i = 1; i <= 4; i++) head = push_front(head, i * 10);
+    print(head);
+    head = remove_value(head, 30);
+    head = remove_value(head, 40);
+    print(head);
+    free_list(head);
+    return 0;
+}
+/* output:
+40 -> 30 -> 20 -> 10 -> NULL
+20 -> 10 -> NULL
+*/
+```
+
+- **Вузол** (node) — структура зі значенням і вказівником `next`. **Голова** (head) — вказівник на перший вузол; порожній список — `head == NULL`.
+- `push_front` додає на початок, тому порядок обернений: 40, 30, 20, 10.
+- Видалення не зсуває елементів: попередній вузол просто починає вказувати на наступний після видаленого.
+- Кожен `malloc` має свій `free`; `free_list` звільняє вузли по одному.
+
+## Список чи масив
+
+| Операція | Масив | Однозв'язний список |
+|---|---|---|
+| доступ до `i`-го елемента | $O(1)$ | $O(n)$ — іти від голови |
+| вставка / видалення на початку | $O(n)$ — зсув | $O(1)$ |
+| вставка після відомого вузла | $O(n)$ | $O(1)$ |
+| пошук значення | $O(n)$ | $O(n)$ |
+| пам'ять | суцільний блок | окремі блоки + вказівник на кожен вузол |
+
+Список зручний, коли часто вставляють і видаляють усередині й заздалегідь не відомо, скільки буде елементів. Масив кращий для доступу за індексом і проходу підряд: дані лежать поруч у пам'яті.
+
+## Спробуйте
+
+<Tool id="structures-vis" structure="list" values="10 20 30" />
+
+## Типові помилки
+
+<div class="mistake">
+
+- `p = p->next` після `free(p)`: звертання до звільненої пам'яті. Збережіть `next` до `free`.
+- Видалення голови без повернення нового `head` з функції: у `main` лишається вказівник на звільнений вузол.
+- Розіменування `NULL`: `cur->value` без перевірки `cur != NULL` в умові циклу.
+- Втрачений хвіст: `n->next = head` після `head = n` замикає вузол сам на себе, а решта списку губиться.
+- Немає `free_list` у кінці: витік пам'яті (memory leak) — кожен вузол лишається виділеним.
+
+</div>

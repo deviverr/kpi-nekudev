@@ -1,0 +1,83 @@
+---
+title: Counting sort and stability
+idea: If the values are integers from a small range, you can skip comparisons, count how many times each value occurs and place them in O(n + k).
+order: 7
+sources:
+  - title: Wikipedia — Counting sort
+    url: https://en.wikipedia.org/wiki/Counting_sort
+  - title: Wikipedia — Sorting algorithm (stability)
+    url: https://en.wikipedia.org/wiki/Sorting_algorithm#Stability
+  - title: VisuAlgo — Sorting (counting sort)
+    url: https://visualgo.net/en/sorting
+  - title: MIT OCW 6.006 Introduction to Algorithms
+    url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/
+---
+
+## Example
+
+Sort `4 2 2 8 3 3 1`. The values lie from 1 to 8, so the range is $k = 8$.
+
+| Value `v` | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|
+| `count[v]` | 1 | 2 | 2 | 1 | 0 | 0 | 0 | 1 |
+
+- Step 1: one pass over the array, `count[a[i]]++`.
+- Step 2: go through `v` from 1 to 8 and write each value `count[v]` times: `1 2 2 3 3 4 8`.
+- No element is compared with another: $O(n)$ for counting and $O(k)$ for the pass over `count`, $O(n + k)$ in total.
+
+## The stable version
+
+The simple version works for bare numbers. When you sort **records by a key** (say, students by grade), you must move whole records and keep equal ones in order, that is, make the sort **stable**.
+
+1. Count `count[v]` as before.
+2. Turn `count` into prefix sums: now `count[v]` is the number of keys not greater than `v`, which is the position **after** the last record with key `v`.
+3. Walk the input **right to left** and put each record at `out[--count[key]]`.
+
+For the example above the prefix sums are `count[1..8] = 1 3 5 6 6 6 6 7`. The last 2 (index 2 of the input) goes to `out[2]`, the first one to `out[1]`, so their order is kept.
+
+```c
+#include <stdio.h>
+
+struct rec { int key; char name; };
+
+int main(void) {
+    struct rec a[] = {{3, 'A'}, {1, 'B'}, {3, 'C'}, {2, 'D'}, {1, 'E'}};
+    int n = 5, count[4] = {0};           // keys from 0 to 3
+    struct rec out[5];
+    for (int i = 0; i < n; i++) count[a[i].key]++;
+    for (int v = 1; v < 4; v++) count[v] += count[v - 1];
+    for (int i = n - 1; i >= 0; i--) out[--count[a[i].key]] = a[i];
+    for (int i = 0; i < n; i++) printf("%d%c ", out[i].key, out[i].name);
+    printf("\n");
+    return 0;
+}
+/* output:
+1B 1E 2D 3A 3C
+*/
+```
+
+- `B` came before `E`, and `A` before `C`; after sorting it stays that way.
+- Memory: $O(k)$ for `count` and $O(n)$ for `out`.
+
+| Good fit | Bad fit |
+|---|---|
+| integer keys from a small range: grades 0–100, age, digits | a range much larger than $n$: numbers up to $10^9$ |
+| you need stability and $O(n + k)$ | fractions, strings without turning them into keys |
+
+Stability lets you sort by several keys: first by the secondary key, then by the main key with a stable sort.
+
+## Try it
+
+<Tool id="sort-vis" algo="counting" input="4 2 2 8 3 3 1" />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Negative values as an index: `count[a[i]]` with `a[i] = -3` goes out of bounds. Shift the keys: `count[a[i] - min]`.
+- A `count` array of `max` elements instead of `max + 1`: the value `max` does not fit.
+- Walking left to right in the stable version with `--count[...]`: equal records end up in reverse order.
+- Counting over a range of $k = 10^9$: `count` will not fit in memory, and $O(n + k)$ is worse than $O(n \log n)$.
+- Not zeroing `count` first: a local array in C without initialisation holds garbage.
+
+</div>

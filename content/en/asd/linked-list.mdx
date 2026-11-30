@@ -1,0 +1,105 @@
+---
+title: Singly linked list
+idea: A singly linked list is a chain of nodes in dynamic memory, each holding a value and a pointer to the next; inserting next to a known node is O(1), access by index is O(n).
+order: 11
+sources:
+  - title: Wikipedia — Linked list
+    url: https://en.wikipedia.org/wiki/Linked_list
+  - title: cppreference — malloc
+    url: https://en.cppreference.com/w/c/memory/malloc
+  - title: cppreference — free
+    url: https://en.cppreference.com/w/c/memory/free
+  - title: VisuAlgo — Linked list
+    url: https://visualgo.net/en/list
+---
+
+## Example
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+struct node {
+    int value;
+    struct node *next;           // NULL in the last node
+};
+
+struct node *push_front(struct node *head, int x) {
+    struct node *n = malloc(sizeof *n);
+    if (n == NULL) return head;  // out of memory: list unchanged
+    n->value = x;
+    n->next = head;              // the new node points to the old head
+    return n;                    // and becomes the head itself
+}
+
+struct node *remove_value(struct node *head, int x) {
+    struct node *prev = NULL, *cur = head;
+    while (cur != NULL && cur->value != x) { prev = cur; cur = cur->next; }
+    if (cur == NULL) return head;            // not found
+    if (prev == NULL) head = cur->next;      // removing the head
+    else prev->next = cur->next;             // link around cur
+    free(cur);
+    return head;
+}
+
+void print(const struct node *head) {
+    for (const struct node *p = head; p != NULL; p = p->next) printf("%d -> ", p->value);
+    printf("NULL\n");
+}
+
+void free_list(struct node *head) {
+    while (head != NULL) {
+        struct node *next = head->next;      // remember before free
+        free(head);
+        head = next;
+    }
+}
+
+int main(void) {
+    struct node *head = NULL;                // empty list
+    for (int i = 1; i <= 4; i++) head = push_front(head, i * 10);
+    print(head);
+    head = remove_value(head, 30);
+    head = remove_value(head, 40);
+    print(head);
+    free_list(head);
+    return 0;
+}
+/* output:
+40 -> 30 -> 20 -> 10 -> NULL
+20 -> 10 -> NULL
+*/
+```
+
+- A **node** is a struct with a value and a `next` pointer. The **head** is a pointer to the first node; an empty list is `head == NULL`.
+- `push_front` adds at the start, so the order is reversed: 40, 30, 20, 10.
+- Removing shifts nothing: the previous node simply starts pointing to the node after the removed one.
+- Every `malloc` has its `free`; `free_list` releases the nodes one by one.
+
+## List or array
+
+| Operation | Array | Singly linked list |
+|---|---|---|
+| access the `i`-th element | $O(1)$ | $O(n)$: walk from the head |
+| insert / delete at the start | $O(n)$: shifting | $O(1)$ |
+| insert after a known node | $O(n)$ | $O(1)$ |
+| search for a value | $O(n)$ | $O(n)$ |
+| memory | one contiguous block | separate blocks + a pointer per node |
+
+A list suits frequent insertions and deletions in the middle when the number of elements is not known in advance. An array is better for index access and sequential passes: the data sits together in memory.
+
+## Try it
+
+<Tool id="structures-vis" structure="list" values="10 20 30" />
+
+## Common mistakes
+
+<div class="mistake">
+
+- `p = p->next` after `free(p)`: accessing freed memory. Save `next` before `free`.
+- Removing the head without returning the new `head`: `main` keeps a pointer to a freed node.
+- Dereferencing `NULL`: `cur->value` without the `cur != NULL` check in the loop condition.
+- A lost tail: `n->next = head` after `head = n` makes the node point to itself and the rest of the list is lost.
+- No `free_list` at the end: a memory leak, every node stays allocated.
+
+</div>

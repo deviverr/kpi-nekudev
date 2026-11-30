@@ -1,0 +1,84 @@
+---
+title: Trees and the binary search tree
+idea: In a binary search tree all keys in the left subtree are smaller than the node and all in the right subtree are larger, so a search follows one branch and takes O(height).
+order: 12
+sources:
+  - title: Wikipedia — Binary search tree
+    url: https://en.wikipedia.org/wiki/Binary_search_tree
+  - title: Wikipedia — Tree traversal
+    url: https://en.wikipedia.org/wiki/Tree_traversal
+  - title: VisuAlgo — Binary search tree
+    url: https://visualgo.net/en/bst
+  - title: MIT OCW 6.006 Introduction to Algorithms
+    url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/
+---
+
+## Example
+
+Insert `50 30 70 20 40 60 80` one by one:
+
+```text
+          50
+        /    \
+      30      70
+     /  \    /  \
+   20   40  60   80
+```
+
+```c
+struct tnode { int key; struct tnode *left, *right; };
+
+struct tnode *insert(struct tnode *t, int key) {
+    if (t == NULL) {                         // found an empty spot
+        t = malloc(sizeof *t);
+        t->key = key; t->left = t->right = NULL;
+    } else if (key < t->key) t->left = insert(t->left, key);
+    else if (key > t->key) t->right = insert(t->right, key);
+    return t;                                // equal keys are not added
+}
+
+struct tnode *search(struct tnode *t, int key) {
+    while (t != NULL && t->key != key)
+        t = key < t->key ? t->left : t->right;
+    return t;                                // NULL means absent
+}
+```
+
+- 30 is less than 50, so it goes left; 70 is greater, so right; 40 goes left of 50, then right of 30.
+- Searching for 60: $60 > 50$ → right, $60 < 70$ → left, found in 3 comparisons.
+
+## Terms, traversals, deletion
+
+- The **root** is the top node (50). A **leaf** is a node with no children (20, 40, 60, 80).
+- The **height** is the number of edges on the longest path from the root to a leaf; here it is 2.
+- **BST property**: for every node, keys in the left subtree are smaller, keys in the right subtree are larger.
+
+| Traversal | Order | Result |
+|---|---|---|
+| in-order | left, node, right | `20 30 40 50 60 70 80`, always ascending |
+| pre-order | node, left, right | `50 30 20 40 70 60 80` |
+| post-order | left, right, node | `20 40 30 60 80 70 50` |
+
+**Deleting** a node has three cases:
+
+1. A leaf: just remove it.
+2. One child: hang the child in the node's place.
+3. Two children: replace the key with the smallest key of the right subtree (the **successor**) and delete that successor (it has no left child, so it is case 1 or 2).
+
+**Balance matters.** Search, insert and delete take $O(h)$, where $h$ is the height. If keys arrive sorted (`1 2 3 4 5 6 7`), each new one goes right, the tree degenerates into a chain of height 6, and operations become $O(n)$. A balanced tree of 7 nodes has height only 2; in general $h \approx \log_2 n$. Self-balancing trees (AVL, red-black) keep $O(\log n)$ always.
+
+## Try it
+
+<Tool id="structures-vis" structure="bst" values="50 30 70 20 40 60 80" />
+
+## Common mistakes
+
+<div class="mistake">
+
+- `insert(t->left, key)` without assigning `t->left = ...`: a node is created but never attached to the tree.
+- Expecting $O(\log n)$ from a plain BST: on sorted data it is $O(n)$.
+- When deleting a node with two children, taking the largest key of the right subtree: the BST property breaks. Use the smallest on the right (or the largest on the left).
+- A recursive traversal without a `t == NULL` check at the start: dereferencing a null pointer at a leaf.
+- Mixing height in edges and in nodes: agree whether a one-node tree has height 0 or 1.
+
+</div>

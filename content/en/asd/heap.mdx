@@ -1,0 +1,88 @@
+---
+title: Heap and priority queue
+idea: A binary heap is a complete binary tree stored in an array where every parent is no larger than its children (min-heap); the minimum is always at the root, and insert and extract take O(log n).
+order: 13
+sources:
+  - title: Wikipedia — Binary heap
+    url: https://en.wikipedia.org/wiki/Binary_heap
+  - title: Wikipedia — Priority queue
+    url: https://en.wikipedia.org/wiki/Priority_queue
+  - title: VisuAlgo — Binary heap
+    url: https://visualgo.net/en/heap
+  - title: Wikipedia — Heapsort
+    url: https://en.wikipedia.org/wiki/Heapsort
+---
+
+## Example
+
+Insert `5 3 8 1 4` into a min-heap. A new element goes to the end of the array and "bubbles up" while it is smaller than its parent.
+
+| Insert | What happens | Array |
+|---|---|---|
+| 5 | first one is the root | `5` |
+| 3 | $3 < 5$ → swap | `3 5` |
+| 8 | $8 > 3$ → stays | `3 5 8` |
+| 1 | $1 < 5$ → swap, $1 < 3$ → swap | `1 3 8 5` |
+| 4 | $4 > 3$ → stays | `1 3 8 5 4` |
+
+```text
+        1
+      /   \
+     3     8
+    / \
+   5   4
+```
+
+**Extract the minimum** (`extract_min`): take the root 1, move the last element 4 into its place and "sink" it: the smaller child 3 is less than 4 → swap; at position 1 the remaining child is 5, $5 > 4$ → stop. Result: `3 4 8 5`.
+
+## An array instead of pointers
+
+A **binary heap** is a **complete** binary tree: all levels are full except maybe the last, which fills from left to right. So the nodes can be stored in an array level by level with no gaps.
+
+| For the node at index `i` (from 0) | Index |
+|---|---|
+| parent | `(i - 1) / 2` |
+| left child | `2 * i + 1` |
+| right child | `2 * i + 2` |
+
+- **Min-heap property**: `a[parent(i)] <= a[i]`. In a max-heap it is the other way round.
+- **Sift-up** after insertion and **sift-down** after extraction walk one path between the root and a leaf: $O(\log n)$.
+
+```c
+void sift_down(int a[], int n, int i) {
+    for (;;) {
+        int m = i, l = 2 * i + 1, r = 2 * i + 2;
+        if (l < n && a[l] < a[m]) m = l;
+        if (r < n && a[r] < a[m]) m = r;
+        if (m == i) return;                  // both children are not smaller
+        int t = a[i]; a[i] = a[m]; a[m] = t;
+        i = m;
+    }
+}
+```
+
+| Operation | Complexity |
+|---|---|
+| peek at the minimum | $O(1)$ |
+| insert, extract the minimum | $O(\log n)$ |
+| build a heap from an array (sift-down from `n/2 - 1` to 0) | $O(n)$ |
+
+A **priority queue** is a queue where the element with the highest priority leaves first, not the one that came first. A heap is its usual implementation: task schedulers, Dijkstra's algorithm, merging $k$ sorted lists.
+
+**Link to heapsort**: build a max-heap, then $n - 1$ times swap the root with the last element of the unfinished part and sift the new root down. $O(n \log n)$, in place, not stable.
+
+## Try it
+
+<Tool id="structures-vis" structure="heap" values="5 3 8 1 4" />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Using 1-based formulas (`2i`, `2i + 1`, `i / 2`) in a 0-based array: children and parents come out wrong.
+- In sift-down, swapping with any smaller child instead of **the smaller of the two**: the heap property breaks in the sibling subtree.
+- A missing `l < n`, `r < n` check: comparing with garbage outside the heap.
+- Treating a heap as a sorted array: `1 3 8 5 4` is a valid heap but not sorted; only parents and children are ordered.
+- Expecting to find an arbitrary element in $O(\log n)$: searching for a value in a heap is $O(n)$.
+
+</div>

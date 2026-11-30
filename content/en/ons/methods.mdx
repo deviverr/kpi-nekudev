@@ -1,0 +1,67 @@
+---
+title: Research methods
+idea: Empirical methods gather facts (observation, measurement, experiment), while theoretical methods make sense of them (analysis, synthesis, induction, deduction, modelling).
+order: 6
+sources:
+  - title: Wikipedia — Scientific method
+    url: https://en.wikipedia.org/wiki/Scientific_method
+  - title: Wikipedia — Empirical research
+    url: https://en.wikipedia.org/wiki/Empirical_research
+  - title: Wikipedia — Inductive reasoning
+    url: https://en.wikipedia.org/wiki/Inductive_reasoning
+  - title: Wikipedia — Deductive reasoning
+    url: https://en.wikipedia.org/wiki/Deductive_reasoning
+---
+
+## Example
+
+Question: is insertion sort faster on nearly sorted arrays?
+
+| Step | What we do | Method |
+|---|---|---|
+| 1 | notice that the program runs fast on "almost ready" data | observation |
+| 2 | after several such cases, guess a general rule | induction |
+| 3 | break the algorithm into steps: what happens to each element | analysis |
+| 4 | from the rule "each element moves only a little" derive: time should grow almost linearly | deduction |
+| 5 | build a formula for the number of comparisons depending on array size | modelling |
+| 6 | prepare arrays where every element is at most 10 positions from its place and run the program | experiment |
+| 7 | measure the time 10 times for each size | measurement |
+| 8 | combine the model and the measurements into one conclusion | synthesis |
+
+- A hypothesis obtained by induction is tested by experiment.
+- The model gives a prediction, measurement gives a fact; agreement between them supports the conclusion.
+
+## Empirical methods
+
+**Empirical** methods rely on experience and data.
+
+- **Observation** — recording a phenomenon without interfering with it.
+- **Measurement** — comparing a quantity with a unit: time in milliseconds, mass in grams.
+- **Experiment** — the researcher deliberately changes conditions and controls factors.
+- **Survey** — collecting people's answers.
+
+## Theoretical methods
+
+**Theoretical** methods work with concepts and models.
+
+- **Analysis** — splitting a whole into parts.
+- **Synthesis** — combining parts into a whole.
+- **Induction** — from particular facts to a general conclusion; the conclusion is probable.
+- **Deduction** — from general premises to a particular conclusion; true premises give a true conclusion.
+- **Modelling** — studying an object through a simplified copy: a formula, a program, a mock-up.
+- **Abstraction** and **formalisation** — dropping what is not essential and writing it in symbols.
+
+## Try it
+
+<Tool id="cards" deck="ons-basics" />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Treating an inductive conclusion as proven: a few examples do not guarantee a rule.
+- Calling plain observation without changing conditions an experiment.
+- Taking one measurement instead of a series of repeats.
+- Confusing analysis (take apart) with synthesis (put together).
+
+</div>

@@ -67,7 +67,7 @@ const zszh: Card[] = [
   c('bmi-adult', 'Які значення ІМТ у дорослих ВООЗ вважає надмірною вагою та ожирінням?', 'Which adult BMI values does WHO class as overweight and obesity?',
     'Надмірна вага — ІМТ ≥ 25, ожиріння — ІМТ ≥ 30.', 'Overweight: BMI ≥ 25; obesity: BMI ≥ 30.', WHO_OB),
   c('tobacco-deaths', 'Скільки людей щороку вбиває тютюн (ВООЗ)?', 'How many people does tobacco kill each year (WHO)?',
-    'Понад 7 мільйонів, зокрема понад 1,6 млн некурців через пасивне куріння.', 'More than 7 million, including over 1.6 million non-smokers exposed to second-hand smoke.', WHO_TOB),
+    'Понад 8 мільйонів, зокрема близько 1,3 млн некурців через пасивне куріння.', 'More than 8 million, including around 1.3 million non-smokers exposed to second-hand smoke.', WHO_TOB),
   c('second-hand', 'Чи є безпечний рівень пасивного куріння?', 'Is there a safe level of second-hand smoke exposure?',
     'Ні, безпечного рівня впливу вторинного тютюнового диму немає.', 'No, there is no safe level of exposure to second-hand tobacco smoke.', WHO_TOB),
   c('alcohol-safe', 'Чи існує безпечна для здоров’я кількість алкоголю (позиція ВООЗ)?', 'Is there an amount of alcohol that is safe for health (WHO position)?',

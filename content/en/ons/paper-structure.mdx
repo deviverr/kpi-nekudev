@@ -1,0 +1,59 @@
+---
+title: Structure of a research paper
+idea: Most research papers follow IMRaD — Introduction, Methods, Results and Discussion — while the abstract and keywords help readers and search engines find the paper.
+order: 3
+sources:
+  - title: Wikipedia — IMRAD
+    url: https://en.wikipedia.org/wiki/IMRAD
+  - title: Wikipedia — Abstract (summary)
+    url: https://en.wikipedia.org/wiki/Abstract_(summary)
+  - title: Wikipedia — Index term
+    url: https://en.wikipedia.org/wiki/Index_term
+---
+
+## Example
+
+Skeleton of a paper "Insertion sort on nearly sorted arrays":
+
+| Part | Content |
+|---|---|
+| title | short and specific, with the key concepts |
+| abstract | 4–6 sentences: problem, method, result, conclusion |
+| keywords | insertion sort; time complexity; experiment |
+| introduction | why it matters, what is known, the aim |
+| methods | language, compiler, array sizes, how time was measured, how many runs |
+| results | a table and a graph of times, without interpretation |
+| discussion | why it turned out this way, comparison with other work, limitations |
+| conclusions | short answers to the aim |
+| references | every work cited in the text |
+
+An abstract for this skeleton: "We studied the running time of insertion sort on nearly sorted arrays. Arrays of $10^3$ to $10^6$ elements were sorted by a C program, and each measurement was repeated 10 times. When every element was at most 10 positions away from its place, time grew almost linearly. For such data insertion sort is a reasonable choice despite its quadratic worst case."
+
+## What IMRaD is
+
+**IMRaD** stands for Introduction, Methods, Results, and Discussion.
+
+- **Introduction** — the problem, what is already known, the aim.
+- **Methods** — how exactly the study was done, so that it can be reproduced.
+- **Results** — what was found: numbers, tables, graphs.
+- **Discussion** — interpretation, comparison with other work, limitations.
+
+## Abstract and keywords
+
+- **Abstract** — a brief summary of the paper's content. It is read first, so it must stand alone: no citations and no unexplained abbreviations.
+- **Keywords** — words and phrases used to find the paper in databases. The journal sets how many and in which language; Ukrainian journals often ask for the abstract and keywords in two languages.
+
+## Try it
+
+<Tool id="cards" deck="ons-basics" />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Interpreting data in Results and then repeating the numbers in Discussion.
+- Describing methods so briefly that the experiment cannot be reproduced.
+- Writing vague phrases in the abstract such as "the paper considers some issues" instead of the result.
+- Choosing keywords that are too general: "programming", "research".
+
+</div>

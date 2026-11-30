@@ -12,11 +12,15 @@
 
   let { lang, q = '' }: { lang: 'uk' | 'en'; q?: string } = $props();
 
+  const plural = (n: number, one: string, few: string, many: string) => {
+    const a = n % 10, b = n % 100;
+    return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many;
+  };
   const T = {
     uk: {
       label: 'Слово або вислів', ph: 'напр. каталог, проект, приймати участь', none: 'У словнику цього слова немає. Перевірте за орфографічним словником.',
       stress: 'наголос', youTyped: 'ви ввели', wrongForm: 'помилкове написання', correct: 'Правильно', instead: 'замість',
-      typo: 'схоже', count: (w: number, e: number) => `У словнику ${w} слів і ${e} типових помилок.`,
+      typo: 'схоже', count: (w: number, e: number) => `У словнику ${w} ${plural(w, 'слово', 'слова', 'слів')} і ${e} ${plural(e, 'типова помилка', 'типові помилки', 'типових помилок')}.`,
     },
     en: {
       label: 'Word or phrase', ph: 'e.g. каталог, проект, приймати участь', none: 'Not in the list. Check a spelling dictionary.',

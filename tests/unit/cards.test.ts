@@ -1,0 +1,86 @@
+import { describe, it, expect } from 'vitest';
+import { DECKS, deckById } from '../../src/tools/cards/decks';
+import { grade, pickNext, boxCounts, dueCount, sanitizeStore, makeQuiz, INTERVAL_DAYS, BOXES } from '../../src/tools/cards/leitner';
+
+const DAY = 86_400_000;
+const seeded = (s: number) => () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
+
+describe('decks integrity', () => {
+  it('has the starter decks with 30+ cards each', () => {
+    for (const id of ['zszh-basics', 'ons-basics']) expect(deckById(id)!.cards.length, id).toBeGreaterThanOrEqual(30);
+  });
+  it('unique deck and card ids', () => {
+    expect(new Set(DECKS.map((d) => d.id)).size).toBe(DECKS.length);
+    for (const d of DECKS) expect(new Set(d.cards.map((c) => c.id)).size, d.id).toBe(d.cards.length);
+  });
+  it('both languages filled and sources are https URLs', () => {
+    for (const d of DECKS) {
+      expect(d.title.uk && d.title.en).toBeTruthy();
+      for (const c of d.cards) {
+        for (const s of [c.q.uk, c.q.en, c.a.uk, c.a.en]) expect(s.trim().length, `${d.id}/${c.id}`).toBeGreaterThan(1);
+        expect(() => new URL(c.source)).not.toThrow();
+        expect(new URL(c.source).protocol, c.id).toBe('https:');
+      }
+    }
+  });
+  it('no duplicate questions inside a deck', () => {
+    for (const d of DECKS) { const q = d.cards.map((c) => c.q.uk); expect(new Set(q).size, d.id).toBe(q.length); }
+  });
+});
+
+describe('Leitner boxes', () => {
+  const now = 1_000_000_000_000;
+  it('«знаю» moves a card up one box with the right interval', () => {
+    let s = grade(undefined, true, now);
+    expect(s).toEqual({ b: 2, d: now + INTERVAL_DAYS[1] * DAY });
+    s = grade(s, true, now);
+    expect(s).toEqual({ b: 3, d: now + 3 * DAY });
+    s = grade(grade(s, true, now), true, now);
+    expect(s.b).toBe(5);
+    expect(s.d).toBe(now + 14 * DAY);
+    expect(grade(s, true, now).b).toBe(BOXES); // capped at 5
+  });
+  it('«не знаю» sends a card back to box 1, due now', () => {
+    expect(grade({ b: 4, d: now + 7 * DAY }, false, now)).toEqual({ b: 1, d: now });
+  });
+  it('picks due cards, lowest box first, skipping the card just shown', () => {
+    const ids = ['a', 'b', 'c', 'd'];
+    const st = { a: { b: 3, d: now - 1 }, b: { b: 2, d: now - 5 }, c: { b: 4, d: now + DAY } };
+    expect(pickNext(ids, st, now)).toBe('d');          // new card = box 1
+    expect(pickNext(ids, st, now, 'd')).toBe('b');     // then box 2
+    expect(pickNext(['c'], st, now)).toBeNull();       // not due yet
+    expect(pickNext(['c'], st, now + DAY)).toBe('c');
+    expect(pickNext(['a'], st, now, 'a')).toBe('a');   // only one due: shown again
+  });
+  it('counts boxes and due cards', () => {
+    const ids = ['a', 'b', 'c', 'd'];
+    const st = { a: { b: 3, d: now - 1 }, b: { b: 2, d: now - 5 }, c: { b: 4, d: now + DAY } };
+    expect(boxCounts(ids, st)).toEqual([1, 1, 1, 1, 0]);
+    expect(dueCount(ids, st, now)).toBe(3);
+  });
+  it('sanitizes stored data', () => {
+    expect(sanitizeStore(null)).toEqual({ v: 1, decks: {} });
+    expect(sanitizeStore({ decks: { x: { a: { b: 2, d: 5 }, bad: { b: 9, d: 1 }, s: 'x' } } })).toEqual({ v: 1, decks: { x: { a: { b: 2, d: 5 } } } });
+  });
+});
+
+describe('quiz', () => {
+  const cards = DECKS[0]!.cards.map((c) => ({ id: c.id, q: c.q.uk, a: c.a.uk }));
+  it('makes questions with 4 distinct options and exactly one right answer', () => {
+    const qs = makeQuiz(cards, 10, seeded(3));
+    expect(qs.length).toBe(10);
+    expect(new Set(qs.map((q) => q.id)).size).toBe(10);
+    for (const q of qs) {
+      expect(q.options.length).toBe(4);
+      expect(new Set(q.options).size).toBe(4);
+      const right = cards.find((c) => c.id === q.id)!.a;
+      expect(q.options[q.answer]).toBe(right);
+      expect(q.options.filter((o) => o === right).length).toBe(1);
+    }
+  });
+  it('works with tiny decks', () => {
+    const qs = makeQuiz([{ id: '1', q: 'a', a: 'x' }, { id: '2', q: 'b', a: 'y' }], 5, seeded(1));
+    expect(qs.length).toBe(2);
+    for (const q of qs) expect(q.options.length).toBe(2);
+  });
+});

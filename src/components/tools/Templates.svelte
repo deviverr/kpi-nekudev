@@ -68,7 +68,13 @@
     try { await navigator.clipboard.writeText(toText(bs)); status = T.copied; mark(); }
     catch { status = T.failed; }
   }
-  function print() { mark(); window.print(); }
+  function print() {
+    mark();
+    // Only the "Print" button prints the sheet alone; Ctrl+P keeps the whole page.
+    document.documentElement.classList.add('print-sheet');
+    addEventListener('afterprint', () => document.documentElement.classList.remove('print-sheet'), { once: true });
+    window.print();
+  }
 </script>
 
 <div class="tpl">
@@ -155,10 +161,10 @@
   .sheet :global(.ph) { color: var(--bad); }
 
   @media print {
-    :global(body *) { visibility: hidden !important; }
+    :global(html.print-sheet body *) { visibility: hidden !important; }
     .sheet, .sheet :global(*) { visibility: visible !important; }
     .paper-wrap { container-type: normal; }
-    .sheet {
+    :global(html.print-sheet) .sheet {
       position: absolute; left: 0; top: 0; width: 100%; min-height: 0; padding: 0; border: 0;
       font-size: 14pt; background: #fff; color: #000;
     }

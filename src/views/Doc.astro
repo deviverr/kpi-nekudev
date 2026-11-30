@@ -19,13 +19,15 @@ const pdf = slug.startsWith('cheat-') ? `/pdf/${lang}-${slug}.pdf` : null;
   .crumb { margin: 0.8rem 0 0; font-size: 0.85rem; color: var(--muted); }
   .crumb a { color: var(--muted); }
   @media print {
-    .cheat { columns: 2; column-gap: 1.2rem; font-size: 9pt; line-height: 1.35; }
+    .cheat { columns: 2; column-gap: 5mm; font-size: 8.5pt; line-height: 1.28; }
     .cheat :global(h2) { font-size: 10.5pt; margin: 0.4rem 0 0.2rem; break-after: avoid; }
-    .cheat :global(pre), .cheat :global(table) { break-inside: avoid; font-size: 8pt; }
+    .cheat :global(pre), .cheat :global(table) { break-inside: avoid; font-size: 7.5pt; }
+    .cheat :global(.katex) { font-size: 1em; }
+    .cheat :global(.katex-display) { margin: 2px 0; }
     .cheat :global(pre) { padding: 2px 4px; line-height: 1.25; margin: 2px 0; }
     .cheat :global(td), .cheat :global(th) { padding: 1px 3px; }
     .cheat :global(p), .cheat :global(ul), .cheat :global(ol), .cheat :global(table) { margin: 2px 0; }
     :global(h1) { font-size: 14pt; margin: 0 0 0.3rem; }
-    @page { size: A4; margin: 10mm; }
+    @page { size: A4; margin: 8mm; }
   }
 </style>

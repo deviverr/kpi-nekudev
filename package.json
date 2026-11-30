@@ -32,7 +32,7 @@
     "astro": "^7.4.13",
     "codemirror": "^6.0.2",
     "hono": "^4.13.23",
-    "katex": "^0.19.1",
+    "katex": "0.16.47",
     "mathjs": "^15.3.0",
     "mathlive": "^0.111.4",
     "rehype-katex": "^7.0.1",
@@ -55,5 +55,10 @@
     "typescript-eslint": "^8.74.0",
     "vitest": "^5.1.2",
     "workbox-build": "^7.4.1"
+  },
+  "pnpm": {
+    "overrides": {
+      "katex": "0.16.47"
+    }
   }
 }

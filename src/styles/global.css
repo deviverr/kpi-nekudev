@@ -95,7 +95,7 @@ textarea { font-family: var(--mono); font-size: 14px; }
 @media (max-width: 600px) { body { font-size: 16px; } h1 { font-size: 1.45rem; } pre { font-size: 13px; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 @media print {
-  header.top, .cat, .pager, .noprint { display: none !important; }
+  header.top, .cat, .pager, .noprint, .foot, .skip, dialog { display: none !important; }
   body { background: #fff; color: #000; font-size: 11pt; }
   a { color: #000; }
   main { max-width: none; padding: 0; }

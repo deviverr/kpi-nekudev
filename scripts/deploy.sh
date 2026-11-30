@@ -19,6 +19,10 @@ if [ "${SKIP_BUILD:-0}" != 1 ]; then
   pnpm build
   pnpm api:build
 fi
+python3 -m http.server 4329 -d dist >/dev/null 2>&1 & SRV=$!
+sleep 1
+node scripts/pdf.mjs http://localhost:4329
+kill $SRV
 node scripts/csp.mjs dist > dist/_csp.caddy
 node scripts/precompress.mjs dist
 

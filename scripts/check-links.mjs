@@ -5,7 +5,7 @@ import { join } from 'node:path';
 const internalOnly = process.argv.includes('--internal');
 const root = 'dist';
 const pages = [];
-const walk = (d) => readdirSync(d).forEach((f) => { const p = join(d, f); statSync(p).isDirectory() ? walk(p) : p.endsWith('.html') && pages.push(p); });
+const walk = (d) => readdirSync(d).forEach((f) => { const p = join(d, f); if (statSync(p).isDirectory()) walk(p); else if (p.endsWith('.html')) pages.push(p); });
 walk(root);
 const internal = new Map(), external = new Map();
 for (const p of pages) {

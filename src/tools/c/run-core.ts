@@ -27,7 +27,7 @@ export async function runWasm(wasm: BufferSource | WebAssembly.Module, input: Ru
   const wasi = new WASI(['main', ...(input.args ?? [])], [], fds);
   const mod = wasm instanceof WebAssembly.Module ? wasm : await WebAssembly.compile(wasm);
   const inst = await WebAssembly.instantiate(mod, { wasi_snapshot_preview1: wasi.wasiImport });
-  let exit = 0, trap: string | undefined;
+  let exit: number, trap: string | undefined;
   try {
     exit = wasi.start(inst as unknown as { exports: { memory: WebAssembly.Memory; _start: () => unknown } });
   } catch (e) {

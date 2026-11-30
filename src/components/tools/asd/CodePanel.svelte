@@ -1,5 +1,6 @@
 <!-- Read-only C code with line numbers and the current line highlighted (shared by SortVis and StructVis). -->
 <script lang="ts">
+  const NL = '\n';
   import { highlight } from '../../../tools/asd/ccode';
 
   let { code, line = 0, label }: { code: string; line?: number; label: string } = $props();
@@ -17,7 +18,7 @@
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-<pre class="code" bind:this={box} aria-label={label} tabindex="0"><code>{#each rows as toks, i}<span class="ln" class:cur={i + 1 === line} data-ln={i + 1} aria-current={i + 1 === line ? 'step' : undefined}><span class="no" aria-hidden="true">{i + 1}</span>{#each toks as t}{#if t.t === 'p'}{t.s}{:else}<span class={t.t}>{t.s}</span>{/if}{/each}{'\n'}</span>{/each}</code></pre>
+<pre class="code" bind:this={box} aria-label={label} tabindex="0"><code>{#each rows as toks, i}<span class="ln" class:cur={i + 1 === line} data-ln={i + 1} aria-current={i + 1 === line ? 'step' : undefined}><span class="no" aria-hidden="true">{i + 1}</span>{#each toks as t}{#if t.t === 'p'}{t.s}{:else}<span class={t.t}>{t.s}</span>{/if}{/each}{NL}</span>{/each}</code></pre>
 
 <style>
   .code { position: relative; margin: 0; max-height: 26rem; overflow: auto; padding: 0.5rem 0; font-size: 13px; line-height: 1.45; }

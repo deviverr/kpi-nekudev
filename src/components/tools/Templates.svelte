@@ -57,7 +57,7 @@
       document.body.appendChild(div);
       const r = document.createRange(); r.selectNodeContents(div);
       const s = getSelection(); s?.removeAllRanges(); s?.addRange(r);
-      let ok = false;
+      let ok: boolean;
       try { ok = document.execCommand('copy'); } catch { ok = false; }
       s?.removeAllRanges(); div.remove();
       status = ok ? T.copied : T.failed;

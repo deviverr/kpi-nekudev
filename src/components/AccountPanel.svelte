@@ -50,6 +50,7 @@
     s.dataset.onauth = 'onTelegramAuth(user)';
     s.dataset.requestAccess = '';
     s.dataset.lang = lang === 'uk' ? 'uk' : 'en';
+    // eslint-disable-next-line svelte/no-dom-manipulating -- the Telegram widget script must be injected
     tg?.append(s);
   }
 
@@ -61,7 +62,7 @@
   }
   function toggleCat() {
     catHidden = !catHidden;
-    try { catHidden ? localStorage.setItem('cat-hidden', '1') : localStorage.removeItem('cat-hidden'); } catch { /* ignore */ }
+    try { if (catHidden) localStorage.setItem('cat-hidden', '1'); else localStorage.removeItem('cat-hidden'); } catch { /* ignore */ }
     dispatchEvent(new CustomEvent('kpi:cat', { detail: catHidden }));
   }
   function exportLocal() {

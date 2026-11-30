@@ -6,7 +6,7 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 let busy = false;
 
 export const signedIn = () => { try { return localStorage.getItem('kpi-auth') === '1'; } catch { return false; } };
-export const setSignedIn = (v: boolean) => { try { v ? localStorage.setItem('kpi-auth', '1') : localStorage.removeItem('kpi-auth'); } catch { /* ignore */ } };
+export const setSignedIn = (v: boolean) => { try { if (v) localStorage.setItem('kpi-auth', '1'); else localStorage.removeItem('kpi-auth'); } catch { /* ignore */ } };
 
 /** Push local progress, receive the merged account progress, store it locally. */
 export async function syncNow(): Promise<boolean> {

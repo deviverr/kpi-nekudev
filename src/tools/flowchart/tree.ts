@@ -165,13 +165,13 @@ function stmt(c: Cursor, prog: Program, trailing: Map<number, string>, out: Node
         out.push(withComment({ k: 'ret', id: pid(), code }, trailing, c.line(c.toks[c.i - 1]))); return;
       }
       case 'break': case 'continue':
-        c.fail(`${t.v} не можна показати структурованою блок-схемою; перепишіть умову циклу`, `${t.v} cannot be shown in a structured flowchart; rewrite the loop condition`);
+        return c.fail(`${t.v} не можна показати структурованою блок-схемою; перепишіть умову циклу`, `${t.v} cannot be shown in a structured flowchart; rewrite the loop condition`);
       case 'switch': case 'case': case 'default':
-        c.fail('switch не підтримується; використайте if / else if', 'switch is not supported; use if / else if');
-      case 'goto': c.fail('goto не підтримується', 'goto is not supported');
-      case 'else': c.fail('else без відповідного if', 'else without a matching if');
+        return c.fail('switch не підтримується; використайте if / else if', 'switch is not supported; use if / else if');
+      case 'goto': return c.fail('goto не підтримується', 'goto is not supported');
+      case 'else': return c.fail('else без відповідного if', 'else without a matching if');
       case 'typedef': case 'struct': case 'union': case 'enum':
-        c.fail('Структури й typedef усередині main не підтримуються', 'Structs and typedef inside main are not supported');
+        return c.fail('Структури й typedef усередині main не підтримуються', 'Structs and typedef inside main are not supported');
       default: break;
     }
   }

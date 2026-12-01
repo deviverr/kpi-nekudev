@@ -14,7 +14,9 @@
   let {
     lang, code = '', stdin = '', id = '', tests = [] as Test[], sample = 0, files = {} as Record<string, string>,
     hints = [] as string[], solution = '', compact = false, args = [] as string[], must = [] as Rule[], mustNot = [] as Rule[],
+    testsUrl = '', testCount = 0,
   }: {
+    testsUrl?: string; testCount?: number;
     lang: 'uk' | 'en'; code?: string; stdin?: string; id?: string; tests?: Test[]; sample?: number; files?: Record<string, string>;
     hints?: string[]; solution?: string; compact?: boolean; args?: string[]; must?: Rule[]; mustNot?: Rule[];
   } = $props();
@@ -102,14 +104,16 @@
       if (rule) { ruleMsg = rule; fails++; markFailed(); return; }
       const res = await build();
       if (!res.ok || !res.wasm) { status = T['runner.compileError']; fails++; markFailed(); return; }
-      for (let i = 0; i < tests.length; i++) {
-        const tc = tests[i]!;
+      let all: Test[] = tests;
+      if (testsUrl) all = await fetch(testsUrl).then((r) => r.json());
+      for (let i = 0; i < all.length; i++) {
+        const tc = all[i]!;
         const hidden = i >= sample;
         const o = await exec(res.wasm, tc.in, { ...files, ...(tc.files ?? {}) });
         const fail = (got: string) => {
           const a = normalize(tc.out).split('\n'), b = normalize(got).split('\n');
           let k = 0; while (k < Math.max(a.length, b.length) && a[k] === b[k]) k++;
-          verdict = { pass: false, idx: i, hidden, input: tc.in, expected: tc.out, got, total: tests.length, diffAt: k + 1 };
+          verdict = { pass: false, idx: i, hidden, input: tc.in, expected: tc.out, got, total: all.length, diffAt: k + 1 };
           fails++; markFailed();
         };
         if (!o) { fail(''); return; }
@@ -118,7 +122,7 @@
           status = ''; fail(o.stdout); return;
         }
       }
-      verdict = { pass: true, idx: tests.length, hidden: false, input: '', expected: '', got: '', total: tests.length, diffAt: 0 };
+      verdict = { pass: true, idx: all.length, hidden: false, input: '', expected: '', got: '', total: all.length, diffAt: 0 };
       status = '';
       if (id) markSolved(id);
     } catch (e) { status = String(e); }
@@ -142,13 +146,13 @@
 
 <div class="runner" class:compact>
   <div class="ed" bind:this={host}></div>
-  {#if !tests.length && (!compact || /scanf|getchar|fgets|getline|stdin/.test(src))}
+  {#if !tests.length && !testsUrl && (!compact || /scanf|getchar|fgets|getline|stdin/.test(src))}
     <label class="lbl">{T['runner.stdin']}
       <textarea rows="2" bind:value={input} spellcheck="false"></textarea>
     </label>
   {/if}
   <div class="row bar">
-    {#if tests.length}
+    {#if tests.length || testsUrl}
       <button class="primary" onclick={onCheck} disabled={busy}>{T['runner.check']}</button>
       <button onclick={onRun} disabled={busy}>{T['runner.run']}</button>
     {:else}

@@ -1,0 +1,111 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**BFS** (пошук ушир) обходить граф шарами: спершу всі сусіди старту, потім сусіди сусідів. Структура — **черга** (FIFO).\n\nBFS дає найкоротші шляхи за **кількістю ребер**. Вершину позначають відвіданою, коли **додають** у чергу, щоб не додати її двічі.",
+        "en": "**BFS** (breadth-first search) visits the graph in layers: first all neighbours of the start, then their neighbours. Its structure is a **queue** (FIFO).\n\nBFS gives shortest paths by **number of edges**. A vertex is marked visited when it is **added** to the queue, so it is never added twice."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "bfs-dist",
+      "q": {
+        "uk": "Ребра: $1\\text{–}2$, $1\\text{–}3$, $2\\text{–}4$, $2\\text{–}5$, $3\\text{–}6$, $3\\text{–}7$, $5\\text{–}8$, $6\\text{–}8$. BFS з 1: відстань до вершини 8 у ребрах дорівнює ___",
+        "en": "Edges: $1\\text{–}2$, $1\\text{–}3$, $2\\text{–}4$, $2\\text{–}5$, $3\\text{–}6$, $3\\text{–}7$, $5\\text{–}8$, $6\\text{–}8$. BFS from 1: the distance to vertex 8 in edges is ___"
+      },
+      "answers": { "uk": ["3"], "en": ["3"] },
+      "why": {
+        "uk": "Шари: $\\{1\\}$, $\\{2, 3\\}$, $\\{4, 5, 6, 7\\}$, $\\{8\\}$. Наприклад, $1 \\to 2 \\to 5 \\to 8$.",
+        "en": "Layers: $\\{1\\}$, $\\{2, 3\\}$, $\\{4, 5, 6, 7\\}$, $\\{8\\}$. For example, $1 \\to 2 \\to 5 \\to 8$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**DFS** (пошук углиб) іде вперед, доки можна, а потім повертається. Структура — **стек** (LIFO) або рекурсія. DFS знаходить компоненти, цикли, топологічне сортування.\n\nОбидва обходи працюють за $O(V + E)$.",
+        "en": "**DFS** (depth-first search) goes forward as far as it can, then backtracks. Its structure is a **stack** (LIFO) or recursion. DFS finds components, cycles, topological orders.\n\nBoth traversals run in $O(V + E)$."
+      }
+    },
+    {
+      "t": "order",
+      "id": "dfs-order",
+      "q": {
+        "uk": "Той самий граф, DFS з 1, сусідів беремо за зростанням номера. Розставте вершини в порядку відвідування.",
+        "en": "Same graph, DFS from 1, neighbours taken in increasing order. Put the vertices in visiting order."
+      },
+      "items": {
+        "uk": ["1", "2", "4", "5", "8", "6", "3", "7"],
+        "en": ["1", "2", "4", "5", "8", "6", "3", "7"]
+      },
+      "why": {
+        "uk": "З 4 тупик — повертаємося до 2 і йдемо в 5, далі 8; з 8 ідемо до 6, а з 6 — до 3, тож 3 відвідуємо пізно; останньою — 7.",
+        "en": "4 is a dead end, so back to 2 and on to 5, then 8; from 8 to 6, and from 6 to 3, so 3 comes late; 7 is last."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "structures",
+      "q": {
+        "uk": "Яка структура даних лежить в основі BFS?",
+        "en": "Which data structure underlies BFS?"
+      },
+      "options": {
+        "uk": ["черга", "стек", "купа мінімумів", "хеш-таблиця"],
+        "en": ["a queue", "a stack", "a min-heap", "a hash table"]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "BFS бере вершину з початку черги — так зберігається порядок шарів. Стек дає DFS, а купу використовує Дейкстра.",
+        "en": "BFS takes the vertex from the front of the queue, which keeps the layer order. A stack gives DFS, and Dijkstra uses a heap."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Дейкстра** шукає найкоротші шляхи за **вагою** при вагах $\\ge 0$. Щокроку обираємо вершину з найменшою **тимчасовою** міткою, робимо її мітку **постійною** й оновлюємо сусідів: $d(v) = \\min(d(v),\\ d(u) + w(u, v))$.\n\nЗ від’ємними вагами постійна мітка може виявитися неправильною.",
+        "en": "**Dijkstra** finds shortest paths by **weight** when weights are $\\ge 0$. Each step picks the vertex with the smallest **tentative** label, makes it **permanent** and updates the neighbours: $d(v) = \\min(d(v),\\ d(u) + w(u, v))$.\n\nWith negative weights a permanent label may turn out wrong."
+      }
+    },
+    {
+      "t": "tool",
+      "tool": "graph",
+      "props": { "edges": "1 2 7\n1 3 9\n1 6 14\n2 3 10\n2 4 15\n3 4 11\n3 6 2\n4 5 6\n5 6 9", "algo": "dijkstra", "start": 1 },
+      "task": {
+        "uk": "Запустіть Дейкстру з 1 покроково. Простежте, як мітка вершини 6 падає з $14$ до $9 + 2 = 11$ після вибору вершини 3.",
+        "en": "Run Dijkstra from 1 step by step. Watch the label of vertex 6 drop from $14$ to $9 + 2 = 11$ after vertex 3 is chosen."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "dijkstra-4",
+      "q": {
+        "uk": "У цьому графі найкоротша відстань від 1 до 4 дорівнює ___",
+        "en": "In this graph the shortest distance from 1 to 4 is ___"
+      },
+      "answers": { "uk": ["20"], "en": ["20"] },
+      "why": {
+        "uk": "Через 2 виходить $7 + 15 = 22$, а через 3 — $9 + 11 = 20$. Шлях через 6 і 5 дає $11 + 9 + 6 = 26$.",
+        "en": "Via 2 it is $7 + 15 = 22$, via 3 it is $9 + 11 = 20$. The route via 6 and 5 gives $11 + 9 + 6 = 26$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "path-5",
+      "q": {
+        "uk": "Який найкоротший шлях від 1 до 5 (довжина 20)?",
+        "en": "Which is the shortest path from 1 to 5 (length 20)?"
+      },
+      "options": {
+        "uk": ["$1 \\to 3 \\to 6 \\to 5$", "$1 \\to 6 \\to 5$", "$1 \\to 3 \\to 4 \\to 5$", "$1 \\to 2 \\to 4 \\to 5$"],
+        "en": ["$1 \\to 3 \\to 6 \\to 5$", "$1 \\to 6 \\to 5$", "$1 \\to 3 \\to 4 \\to 5$", "$1 \\to 2 \\to 4 \\to 5$"]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "$9 + 2 + 9 = 20$. Пряме $1 \\to 6 \\to 5$ дає $14 + 9 = 23$, через 4 — $26$ і $28$. Менше ребер не означає коротше за вагою.",
+        "en": "$9 + 2 + 9 = 20$. The direct $1 \\to 6 \\to 5$ gives $14 + 9 = 23$, via 4 it is $26$ and $28$. Fewer edges does not mean shorter by weight."
+      }
+    }
+  ]
+}

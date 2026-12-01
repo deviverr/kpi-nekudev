@@ -1,0 +1,110 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Поліном Жегалкіна** — запис функції через $\\oplus$ (сума за модулем 2), $\\land$ і константу 1, без заперечень: $\\neg a = 1 \\oplus a$, $a \\lor b = a \\oplus b \\oplus ab$.\n\nКожен одночлен відповідає набору: $00 \\to 1$, $01 \\to b$, $10 \\to a$, $11 \\to ab$ (беремо змінні, що дорівнюють 1).",
+        "en": "A **Zhegalkin polynomial** writes a function with $\\oplus$ (sum mod 2), $\\land$ and the constant 1, without negations: $\\neg a = 1 \\oplus a$, $a \\lor b = a \\oplus b \\oplus ab$.\n\nEach monomial matches an assignment: $00 \\to 1$, $01 \\to b$, $10 \\to a$, $11 \\to ab$ (take the variables equal to 1)."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Метод трикутника**: перший рядок — вектор значень, кожен наступний — суми за модулем 2 сусідніх чисел. Коефіцієнти — **лівий стовпець**.\n\n```\n00   1  1  0  1\n01   0  1  1\n10   1  0\n11   1\n```\nДля $a \\to b$ лівий стовпець $1, 0, 1, 1$, тому $a \\to b = 1 \\oplus a \\oplus ab$.",
+        "en": "**Triangle method**: the first row is the value vector, each next row holds the sums mod 2 of neighbouring numbers. The coefficients are the **left column**.\n\n```\n00   1  1  0  1\n01   0  1  1\n10   1  0\n11   1\n```\nFor $a \\to b$ the left column is $1, 0, 1, 1$, so $a \\to b = 1 \\oplus a \\oplus ab$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "nor-poly",
+      "q": {
+        "uk": "Вектор значень $f(a, b) = (1, 0, 0, 0)$ (це $a \\downarrow b$). Який його поліном Жегалкіна?",
+        "en": "The value vector is $f(a, b) = (1, 0, 0, 0)$ (that is $a \\downarrow b$). What is its Zhegalkin polynomial?"
+      },
+      "options": {
+        "uk": ["$1 \\oplus a \\oplus b \\oplus ab$", "$1 \\oplus a \\oplus b$", "$1 \\oplus ab$", "$a \\oplus b \\oplus ab$"],
+        "en": ["$1 \\oplus a \\oplus b \\oplus ab$", "$1 \\oplus a \\oplus b$", "$1 \\oplus ab$", "$a \\oplus b \\oplus ab$"]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Трикутник: $1\\,0\\,0\\,0$; $1\\,0\\,0$; $1\\,0$; $1$. Лівий стовпець $1, 1, 1, 1$ — усі чотири одночлени. Перевірка на $11$: $1 \\oplus 1 \\oplus 1 \\oplus 1 = 0$.",
+        "en": "Triangle: $1\\,0\\,0\\,0$; $1\\,0\\,0$; $1\\,0$; $1$. The left column is $1, 1, 1, 1$: all four monomials. Check at $11$: $1 \\oplus 1 \\oplus 1 \\oplus 1 = 0$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "eval-poly",
+      "q": {
+        "uk": "Обчисліть $1 \\oplus a \\oplus ab$ при $a = 1$, $b = 1$: ___",
+        "en": "Evaluate $1 \\oplus a \\oplus ab$ at $a = 1$, $b = 1$: ___"
+      },
+      "answers": { "uk": ["1"], "en": ["1"] },
+      "why": {
+        "uk": "$1 \\oplus 1 \\oplus 1 = 1$ — збігається з $1 \\to 1 = 1$.",
+        "en": "$1 \\oplus 1 \\oplus 1 = 1$, which matches $1 \\to 1 = 1$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "П’ять **класів Поста**:\n\n- $T_0$: $f(0, \\dots, 0) = 0$; $T_1$: $f(1, \\dots, 1) = 1$;\n- $S$ (самодвоїсті): $i$-те значення вектора з початку і $i$-те з кінця різні;\n- $M$ (монотонні): більшому набору не відповідає менше значення;\n- $L$ (лінійні): у поліномі Жегалкіна немає добутків.",
+        "en": "The five **Post classes**:\n\n- $T_0$: $f(0, \\dots, 0) = 0$; $T_1$: $f(1, \\dots, 1) = 1$;\n- $S$ (self-dual): the $i$-th value from the start and the $i$-th from the end differ;\n- $M$ (monotone): a larger assignment never gets a smaller value;\n- $L$ (linear): the Zhegalkin polynomial has no products."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "and-classes",
+      "q": {
+        "uk": "Скільком із п’яти класів Поста належить $a \\land b$? ___",
+        "en": "How many of the five Post classes contain $a \\land b$? ___"
+      },
+      "answers": { "uk": ["3"], "en": ["3"] },
+      "why": {
+        "uk": "Вектор $0001$: $T_0$ (перше 0), $T_1$ (останнє 1), $M$ — так. $S$ — ні (друге й третє значення обидва 0), $L$ — ні (поліном $ab$).",
+        "en": "Vector $0001$: $T_0$ (first is 0), $T_1$ (last is 1), $M$: yes. $S$: no (the 2nd and 3rd values are both 0), $L$: no (polynomial $ab$)."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Теорема Поста**: система функцій **функціонально повна** (виражає будь-яку булеву функцію) тоді й лише тоді, коли для **кожного** з п’яти класів у ній є функція поза цим класом.\n\n$\\{\\neg, \\land\\}$ повна: $\\neg \\notin T_0, T_1, M$, а $\\land \\notin S, L$.",
+        "en": "**Post's theorem**: a system of functions is **functionally complete** (expresses every Boolean function) if and only if for **each** of the five classes it contains a function outside that class.\n\n$\\{\\neg, \\land\\}$ is complete: $\\neg \\notin T_0, T_1, M$, and $\\land \\notin S, L$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "not-complete",
+      "q": {
+        "uk": "Яка система **не** є функціонально повною?",
+        "en": "Which system is **not** functionally complete?"
+      },
+      "options": {
+        "uk": ["$\\{\\land, \\lor\\}$", "$\\{\\mid\\}$", "$\\{\\to, 0\\}$", "$\\{\\neg, \\lor\\}$"],
+        "en": ["$\\{\\land, \\lor\\}$", "$\\{\\mid\\}$", "$\\{\\to, 0\\}$", "$\\{\\neg, \\lor\\}$"]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "І $\\land$, і $\\lor$ лежать у $T_0$ (і в $M$), тож $\\neg a$ через них не виразити. Штрих Шеффера лежить поза всіма класами, а $\\{\\to, 0\\}$ покриває їх разом.",
+        "en": "Both $\\land$ and $\\lor$ lie in $T_0$ (and in $M$), so $\\neg a$ cannot be expressed. The Sheffer stroke lies outside every class, and $\\{\\to, 0\\}$ covers them together."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "xor-classes",
+      "q": {
+        "uk": "Яким класам Поста належить $a \\oplus b$?",
+        "en": "Which Post classes contain $a \\oplus b$?"
+      },
+      "options": {
+        "uk": ["$T_0$ і $L$", "$T_0$, $T_1$ і $L$", "лише $L$", "$T_0$, $M$ і $L$"],
+        "en": ["$T_0$ and $L$", "$T_0$, $T_1$ and $L$", "only $L$", "$T_0$, $M$ and $L$"]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Вектор $0110$: $f(00) = 0$ — так, $f(11) = 0$ — не $T_1$; перше й останнє значення однакові — не $S$; $01 \\le 11$, але $1 > 0$ — не $M$; поліном $a \\oplus b$ лінійний.",
+        "en": "Vector $0110$: $f(00) = 0$, yes; $f(11) = 0$, not $T_1$; the first and last values are equal, not $S$; $01 \\le 11$ but $1 > 0$, not $M$; the polynomial $a \\oplus b$ is linear."
+      }
+    }
+  ]
+}

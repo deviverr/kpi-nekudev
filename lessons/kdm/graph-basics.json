@@ -1,0 +1,109 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Граф** $G = (V, E)$ — множина **вершин** $V$ і **ребер** $E$ (пар вершин). Вершини одного ребра **суміжні** (adjacent), а ребро **інцидентне** (incident) своїм кінцям.\n\n**Простий граф** не має **петель** (ребро з вершини в неї саму) і **кратних ребер**.",
+        "en": "A **graph** $G = (V, E)$ is a set of **vertices** $V$ and **edges** $E$ (pairs of vertices). The two ends of an edge are **adjacent**, and the edge is **incident** to its ends.\n\nA **simple graph** has no **loops** (an edge from a vertex to itself) and no **multiple edges**."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Степінь** $\\deg v$ — кількість ребер, інцидентних $v$ (петля додає 2).\n\n**Лема про рукостискання**: $\\sum_{v \\in V} \\deg v = 2|E|$ — кожне ребро рахується двома кінцями. Наслідок: вершин непарного степеня завжди парна кількість.",
+        "en": "The **degree** $\\deg v$ is the number of edges incident to $v$ (a loop adds 2).\n\n**Handshaking lemma**: $\\sum_{v \\in V} \\deg v = 2|E|$, since every edge is counted at both ends. Consequence: the number of odd-degree vertices is always even."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "handshake",
+      "q": {
+        "uk": "Степені вершин графа: $3, 3, 2, 2, 2$. Скільки в ньому ребер? ___",
+        "en": "The vertex degrees of a graph are $3, 3, 2, 2, 2$. How many edges does it have? ___"
+      },
+      "answers": { "uk": ["6"], "en": ["6"] },
+      "why": {
+        "uk": "$\\sum \\deg v = 12 = 2|E|$, отже $|E| = 6$. Відповідь $12$ — типова помилка: кожне ребро пораховано двічі.",
+        "en": "$\\sum \\deg v = 12 = 2|E|$, so $|E| = 6$. The answer $12$ is the typical mistake: every edge is counted twice."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "odd-degrees",
+      "q": {
+        "uk": "Чи існує граф зі степенями вершин $3, 3, 2, 2, 1$?",
+        "en": "Is there a graph with vertex degrees $3, 3, 2, 2, 1$?"
+      },
+      "options": {
+        "uk": ["ні: вершин непарного степеня непарна кількість", "так, у ньому 11 ребер", "так, у ньому 5 ребер", "так, якщо додати петлю"],
+        "en": ["no: the number of odd-degree vertices is odd", "yes, it has 11 edges", "yes, it has 5 edges", "yes, if a loop is added"]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Сума степенів $11$ непарна, а має дорівнювати $2|E|$. Непарні степені $3, 3, 1$ — їх три, а за лемою їх кількість парна. Петля додає 2 і парності не змінить.",
+        "en": "The degree sum $11$ is odd, but it must equal $2|E|$. The odd degrees $3, 3, 1$ are three of them, while the lemma says their count is even. A loop adds 2 and does not change parity."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Повний граф** $K_n$: кожна пара вершин з’єднана, тому\n$$|E| = C_n^2 = \\frac{n(n-1)}{2}.$$",
+        "en": "In the **complete graph** $K_n$ every pair of vertices is joined, so\n$$|E| = C_n^2 = \\frac{n(n-1)}{2}.$$"
+      }
+    },
+    {
+      "t": "gap",
+      "id": "k6",
+      "q": {
+        "uk": "Скільки ребер у $K_6$? ___",
+        "en": "How many edges does $K_6$ have? ___"
+      },
+      "answers": { "uk": ["15"], "en": ["15"] },
+      "why": {
+        "uk": "$\\frac{6 \\cdot 5}{2} = 15$; кожна вершина має степінь $5$, сума $30 = 2 \\cdot 15$.",
+        "en": "$\\frac{6 \\cdot 5}{2} = 15$; every vertex has degree $5$, and the sum $30 = 2 \\cdot 15$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Матриця суміжності** $A$: $a_{uv} = 1$, якщо $u$ і $v$ з’єднані; у неорієнтованого графа вона симетрична, сума рядка — степінь.\n\n**Матриця інцидентності** $B$: рядки — вершини, **стовпці — ребра**; у кожному стовпці рівно дві одиниці (кінці ребра).",
+        "en": "**Adjacency matrix** $A$: $a_{uv} = 1$ if $u$ and $v$ are joined; for an undirected graph it is symmetric, and a row sum is the degree.\n\n**Incidence matrix** $B$: rows are vertices, **columns are edges**; every column has exactly two ones (the edge's ends)."
+      }
+    },
+    {
+      "t": "tool",
+      "tool": "graph",
+      "props": { "edges": "1 2\n1 3\n2 3\n3 4\n4 5", "algo": "bfs" },
+      "task": {
+        "uk": "Відкрийте «Матриці та властивості»: степені $2, 2, 3, 2, 1$, сума $10 = 2 \\cdot 5$. Додайте ребро (клік по двох вершинах) і перевірте, що сума зросла на 2.",
+        "en": "Open \"Matrices and properties\": degrees $2, 2, 3, 2, 1$, sum $10 = 2 \\cdot 5$. Add an edge (click two vertices) and check that the sum grew by 2."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "В **орграфі** ребра — **дуги** $u \\to v$. Напівстепінь виходу $\\deg^+ v$ — дуги з $v$, входу $\\deg^- v$ — дуги в $v$; $\\sum \\deg^+ v = \\sum \\deg^- v = |E|$. Матриця суміжності орграфа зазвичай несиметрична.",
+        "en": "In a **directed graph** the edges are **arcs** $u \\to v$. The out-degree $\\deg^+ v$ counts arcs leaving $v$, the in-degree $\\deg^- v$ arcs entering it; $\\sum \\deg^+ v = \\sum \\deg^- v = |E|$. A digraph's adjacency matrix is usually not symmetric."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "incidence",
+      "q": {
+        "uk": "Що позначають стовпці матриці інцидентності неорієнтованого графа?",
+        "en": "What do the columns of an undirected graph's incidence matrix stand for?"
+      },
+      "options": {
+        "uk": ["ребра; у кожному стовпці дві одиниці", "вершини; матриця симетрична", "вершини; сума стовпця — степінь", "дуги; у стовпці одна одиниця"],
+        "en": ["edges; every column has two ones", "vertices; the matrix is symmetric", "vertices; a column sum is the degree", "arcs; a column has a single one"]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Інцидентність пов’язує вершину з ребром: рядки — вершини, стовпці — ребра, по одиниці на кожен кінець. Симетрична матриця з вершинами в обох вимірах — це суміжність.",
+        "en": "Incidence links a vertex to an edge: rows are vertices, columns are edges, with a one for each end. A symmetric matrix with vertices on both axes is adjacency."
+      }
+    }
+  ]
+}

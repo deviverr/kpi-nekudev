@@ -1,0 +1,116 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Карта Карно** — таблиця значень функції, де сусідні клітинки відрізняються **однією** змінною. Тому рядки й стовпці йдуть у **коді Грея**: $00, 01, 11, 10$.\n\nДві сусідні одиниці склеюються за законом $x A \\lor \\neg x A = A$: змінна, що змінюється, зникає.",
+        "en": "A **Karnaugh map** is a table of function values where neighbouring cells differ in **one** variable. So rows and columns follow **Gray code**: $00, 01, 11, 10$.\n\nTwo neighbouring ones merge by the law $x A \\lor \\neg x A = A$: the variable that changes disappears."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "gray",
+      "q": {
+        "uk": "У якому порядку підписують стовпці $x_2 x_3$ карти Карно?",
+        "en": "In what order are the $x_2 x_3$ columns of a Karnaugh map labelled?"
+      },
+      "options": {
+        "uk": ["$00, 01, 11, 10$", "$00, 01, 10, 11$", "$00, 10, 01, 11$", "$11, 10, 01, 00$"],
+        "en": ["$00, 01, 11, 10$", "$00, 01, 10, 11$", "$00, 10, 01, 11$", "$11, 10, 01, 00$"]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "У коді Грея сусіди відрізняються одним бітом. У звичайному порядку $01$ і $10$ стоять поруч, але відрізняються двома змінними — склеювання буде неправильним.",
+        "en": "In Gray code neighbours differ in one bit. In plain order $01$ and $10$ are adjacent but differ in two variables, so merging would be wrong."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Правила групування:\n\n- група — прямокутник з $1, 2, 4, 8, \\dots$ клітинок; група з $2^k$ клітинок прибирає $k$ змінних;\n- карта згорнута: лівий край сусідній з правим, верхній — з нижнім;\n- групи можуть перетинатися, кожна одиниця покрита хоча б раз;\n- беремо якомога більші й якомога менше груп.",
+        "en": "Grouping rules:\n\n- a group is a rectangle of $1, 2, 4, 8, \\dots$ cells; a group of $2^k$ cells removes $k$ variables;\n- the map wraps around: the left edge touches the right, the top touches the bottom;\n- groups may overlap; every one is covered at least once;\n- take groups as large and as few as possible."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "literals",
+      "q": {
+        "uk": "Функція 4 змінних, група з 4 клітинок. Скільки літералів у її кон’юнкції? ___",
+        "en": "A 4-variable function, a group of 4 cells. How many literals are in its conjunction? ___"
+      },
+      "answers": { "uk": ["2"], "en": ["2"] },
+      "why": {
+        "uk": "$4 = 2^2$, тож зникають 2 змінні з 4, лишаються $4 - 2 = 2$ літерали.",
+        "en": "$4 = 2^2$, so 2 of the 4 variables vanish, leaving $4 - 2 = 2$ literals."
+      }
+    },
+    {
+      "t": "tool",
+      "tool": "karnaugh",
+      "props": { "n": 3, "minterms": "1 3 4 5 7" },
+      "task": {
+        "uk": "Для $f = \\lor(1, 3, 4, 5, 7)$ знайдіть групу №1, 3, 5, 7 ($x_3$) і пару №4, 5 ($x_1 \\neg x_2$): МДНФ $f = x_3 \\lor x_1 \\neg x_2$. Перемкніть режим на МКНФ і подивіться на групи нулів.",
+        "en": "For $f = \\lor(1, 3, 4, 5, 7)$ find the group of cells 1, 3, 5, 7 ($x_3$) and the pair 4, 5 ($x_1 \\neg x_2$): minimal DNF $f = x_3 \\lor x_1 \\neg x_2$. Switch to minimal CNF and look at the groups of zeros."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "wrap",
+      "q": {
+        "uk": "Мінімізуйте $f(x_1, x_2, x_3) = \\lor(0, 2, 4, 6)$.",
+        "en": "Minimise $f(x_1, x_2, x_3) = \\lor(0, 2, 4, 6)$."
+      },
+      "options": {
+        "uk": ["$\\neg x_3$", "$\\neg x_1 \\neg x_3 \\lor x_1 \\neg x_3$", "$\\neg x_2 \\neg x_3$", "$\\neg x_1$"],
+        "en": ["$\\neg x_3$", "$\\neg x_1 \\neg x_3 \\lor x_1 \\neg x_3$", "$\\neg x_2 \\neg x_3$", "$\\neg x_1$"]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Набори $000, 010, 100, 110$ — усі з $x_3 = 0$. На карті це стовпці $00$ і $10$, сусідні через край: одна група з 4 клітинок. Дві пари — правильно, але не мінімально.",
+        "en": "Assignments $000, 010, 100, 110$ all have $x_3 = 0$. On the map these are columns $00$ and $10$, adjacent across the edge: one group of 4 cells. Two pairs are correct but not minimal."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Проста імпліканта** — максимальна група (з неї не викинеш жодного літерала). **Ядрова** (essential) — єдина, що покриває якусь одиницю; вона входить у кожну МДНФ.\n\n**Байдужі значення** ($\\times$, don’t-care) можна включати в групи, якщо це їх збільшує.",
+        "en": "A **prime implicant** is a maximal group (no literal can be dropped). An **essential** one is the only one covering some one; it is in every minimal DNF.\n\n**Don't-care** values ($\\times$) may be included in groups when that makes them bigger."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "dont-care",
+      "q": {
+        "uk": "$f = \\lor(1, 3)$ від трьох змінних, набори 5 і 7 байдужі. Яка МДНФ?",
+        "en": "$f = \\lor(1, 3)$ in three variables, assignments 5 and 7 are don't-cares. What is the minimal DNF?"
+      },
+      "options": {
+        "uk": ["$x_3$", "$\\neg x_1 x_3$", "$\\neg x_1 \\neg x_2 x_3 \\lor \\neg x_1 x_2 x_3$", "$x_1 x_3$"],
+        "en": ["$x_3$", "$\\neg x_1 x_3$", "$\\neg x_1 \\neg x_2 x_3 \\lor \\neg x_1 x_2 x_3$", "$x_1 x_3$"]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Разом з байдужими 5 і 7 одиниці №1, 3 входять у групу з 4 клітинок, де стале лише $x_3 = 1$. Без байдужих було б $\\neg x_1 x_3$.",
+        "en": "Together with don't-cares 5 and 7, ones 1 and 3 fit a group of 4 cells where only $x_3 = 1$ is constant. Without don't-cares it would be $\\neg x_1 x_3$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "mcnf",
+      "q": {
+        "uk": "Нулі №2 ($010$) і №6 ($110$) утворюють групу. Яку диз’юнкцію вона дає в МКНФ?",
+        "en": "Zeros 2 ($010$) and 6 ($110$) form a group. Which disjunction does it give in the minimal CNF?"
+      },
+      "options": {
+        "uk": ["$\\neg x_2 \\lor x_3$", "$x_2 \\lor \\neg x_3$", "$x_2 \\neg x_3$", "$x_1 \\lor x_3$"],
+        "en": ["$\\neg x_2 \\lor x_3$", "$x_2 \\lor \\neg x_3$", "$x_2 \\neg x_3$", "$x_1 \\lor x_3$"]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Стале $x_2 = 1$ і $x_3 = 0$. У МКНФ змінна, що дорівнює 1, береться із запереченням, 0 — як є: $\\neg x_2 \\lor x_3$. Знаки як у МДНФ — типова помилка.",
+        "en": "Constant are $x_2 = 1$ and $x_3 = 0$. In a minimal CNF a variable equal to 1 is negated and one equal to 0 is plain: $\\neg x_2 \\lor x_3$. Using DNF signs is the typical mistake."
+      }
+    }
+  ]
+}

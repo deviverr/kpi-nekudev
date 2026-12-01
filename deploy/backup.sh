@@ -1,6 +1,7 @@
 #!/bin/sh
 # Nightly SQLite backup (consistent snapshot via VACUUM INTO), keeps 14 days. Cron: 17 3 * * *
 set -eu
+umask 077
 cd "$(dirname "$0")"
 mkdir -p backups
 STAMP=$(date +%Y%m%d)

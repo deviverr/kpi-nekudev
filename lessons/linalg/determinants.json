@@ -1,0 +1,135 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Визначник** (determinant) — одне число, яке обчислюють лише для **квадратної** матриці. Для порядку 2:\n\n$$\\begin{vmatrix} a & b \\\\ c & d \\end{vmatrix} = ad - bc,\\qquad \\begin{vmatrix} 3 & 1 \\\\ 2 & 4 \\end{vmatrix} = 12 - 2 = 10.$$",
+        "en": "A **determinant** is a single number computed only for a **square** matrix. For order 2:\n\n$$\\begin{vmatrix} a & b \\\\ c & d \\end{vmatrix} = ad - bc,\\qquad \\begin{vmatrix} 3 & 1 \\\\ 2 & 4 \\end{vmatrix} = 12 - 2 = 10.$$"
+      }
+    },
+    {
+      "t": "gap",
+      "id": "det2",
+      "q": {
+        "uk": "$\\begin{vmatrix} 2 & -3 \\\\ 1 & 4 \\end{vmatrix} =$ ___",
+        "en": "$\\begin{vmatrix} 2 & -3 \\\\ 1 & 4 \\end{vmatrix} =$ ___"
+      },
+      "answers": {
+        "uk": [
+          "11"
+        ],
+        "en": [
+          "11"
+        ]
+      },
+      "why": {
+        "uk": "$2\\cdot4 - (-3)\\cdot1 = 8 + 3 = 11$. Головна помилка — загубити «мінус» перед $(-3)$.",
+        "en": "$2\\cdot4 - (-3)\\cdot1 = 8 + 3 = 11$. The usual mistake is losing the minus in front of $(-3)$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Мінор** $M_{ij}$ — визначник, що лишається після викреслення рядка $i$ і стовпця $j$. **Алгебраїчне доповнення** (cofactor) $A_{ij} = (-1)^{i+j}M_{ij}$: знаки чергуються шаховою дошкою.\n\n**Розклад за рядком:** $\\det A = a_{i1}A_{i1} + a_{i2}A_{i2} + \\dots + a_{in}A_{in}$. Вигідно брати рядок з нулями.",
+        "en": "The **minor** $M_{ij}$ is the determinant left after deleting row $i$ and column $j$. The **cofactor** $A_{ij} = (-1)^{i+j}M_{ij}$: the signs alternate like a chessboard.\n\n**Row expansion:** $\\det A = a_{i1}A_{i1} + a_{i2}A_{i2} + \\dots + a_{in}A_{in}$. Pick a row with zeros."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "expand",
+      "q": {
+        "uk": "Розкладіть за другим рядком: $\\begin{vmatrix} 1 & 0 & 2 \\\\ 0 & 3 & 0 \\\\ 1 & 0 & 4 \\end{vmatrix} =$ ___",
+        "en": "Expand along the second row: $\\begin{vmatrix} 1 & 0 & 2 \\\\ 0 & 3 & 0 \\\\ 1 & 0 & 4 \\end{vmatrix} =$ ___"
+      },
+      "answers": {
+        "uk": [
+          "6"
+        ],
+        "en": [
+          "6"
+        ]
+      },
+      "why": {
+        "uk": "У другому рядку лише $a_{22} = 3$, знак $(-1)^{2+2} = +$: $3\\begin{vmatrix} 1 & 2 \\\\ 1 & 4 \\end{vmatrix} = 3\\cdot(4 - 2) = 6$.",
+        "en": "Row 2 has only $a_{22} = 3$, sign $(-1)^{2+2} = +$: $3\\begin{vmatrix} 1 & 2 \\\\ 1 & 4 \\end{vmatrix} = 3\\cdot(4 - 2) = 6$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Для порядку 3 є **правило трикутників** і **правило Саррюса** (rule of Sarrus): три добутки «паралельно» головній діагоналі беруть з плюсом, три «паралельно» побічній — з мінусом. Обидва правила працюють **лише** для $3\\times3$.",
+        "en": "For order 3 there are the **triangle rule** and the **rule of Sarrus**: the three products \\\"parallel\\\" to the main diagonal get a plus, the three parallel to the anti-diagonal get a minus. Both rules work **only** for $3\\times3$."
+      }
+    },
+    {
+      "t": "tool",
+      "tool": "matrix",
+      "props": {
+        "op": "det",
+        "method": "sarrus",
+        "a": "1 0 2; 0 3 0; 1 0 4"
+      },
+      "task": {
+        "uk": "Калькулятор рахує визначник з попереднього завдання за Саррюсом: $12 - 6 = 6$. Перемкніть спосіб на «Розклад за рядком» — відповідь не зміниться.",
+        "en": "The calculator computes the determinant from the previous task by Sarrus: $12 - 6 = 6$. Switch the method to \\\"Row expansion\\\": the answer stays the same."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Властивості, що економлять час:\n\n- переставили два рядки — знак змінився;\n- нульовий рядок або два пропорційні рядки — $\\det A = 0$;\n- рядок помножили на $\\lambda$ — визначник помножився на $\\lambda$, а $\\det(\\lambda A) = \\lambda^n \\det A$;\n- у трикутної матриці визначник — добуток діагональних елементів.",
+        "en": "Properties that save time:\n\n- swap two rows: the sign changes;\n- a zero row or two proportional rows: $\\det A = 0$;\n- multiply a row by $\\lambda$: the determinant is multiplied by $\\lambda$, while $\\det(\\lambda A) = \\lambda^n \\det A$;\n- for a triangular matrix the determinant is the product of the diagonal entries."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "scale",
+      "q": {
+        "uk": "$A$ — матриця $3\\times3$, $\\det A = 5$. Чому дорівнює $\\det(2A)$?",
+        "en": "$A$ is a $3\\times3$ matrix with $\\det A = 5$. What is $\\det(2A)$?"
+      },
+      "options": {
+        "uk": [
+          "40",
+          "10",
+          "30",
+          "32"
+        ],
+        "en": [
+          "40",
+          "10",
+          "30",
+          "32"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Множник $2$ виноситься з кожного з трьох рядків: $2^3\\cdot5 = 40$. Відповідь $10$ — типова помилка: так було б, якби помножили лише один рядок.",
+        "en": "The factor $2$ comes out of each of the three rows: $2^3\\cdot5 = 40$. $10$ is the typical mistake: that is what you get from multiplying one row only."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "triangular",
+      "q": {
+        "uk": "$\\begin{vmatrix} 2 & 7 & 1 \\\\ 0 & -1 & 5 \\\\ 0 & 0 & 3 \\end{vmatrix} =$ ___",
+        "en": "$\\begin{vmatrix} 2 & 7 & 1 \\\\ 0 & -1 & 5 \\\\ 0 & 0 & 3 \\end{vmatrix} =$ ___"
+      },
+      "answers": {
+        "uk": [
+          "-6",
+          "−6"
+        ],
+        "en": [
+          "-6",
+          "−6"
+        ]
+      },
+      "why": {
+        "uk": "Матриця трикутна, тому $\\det = 2\\cdot(-1)\\cdot3 = -6$; елементи над діагоналлю не впливають.",
+        "en": "The matrix is triangular, so $\\det = 2\\cdot(-1)\\cdot3 = -6$; the entries above the diagonal do not matter."
+      }
+    }
+  ]
+}

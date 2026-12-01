@@ -1,0 +1,160 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Площина** в просторі: $Ax + By + Cz + D = 0$, де $\\vec n = (A, B, C)$ — нормальний вектор. Площина через точку $M_0$ з нормаллю $\\vec n$:\n\n$$A(x - x_0) + B(y - y_0) + C(z - z_0) = 0.$$",
+        "en": "A **plane** in space: $Ax + By + Cz + D = 0$, where $\\vec n = (A, B, C)$ is the normal vector. The plane through $M_0$ with normal $\\vec n$:\n\n$$A(x - x_0) + B(y - y_0) + C(z - z_0) = 0.$$"
+      }
+    },
+    {
+      "t": "gap",
+      "id": "plane-d",
+      "q": {
+        "uk": "Площина через $M(1; 2; -1)$ з $\\vec n = (2, -1, 3)$: $2x - y + 3z + D = 0$, де $D =$ ___",
+        "en": "The plane through $M(1; 2; -1)$ with $\\vec n = (2, -1, 3)$ is $2x - y + 3z + D = 0$ with $D =$ ___"
+      },
+      "answers": {
+        "uk": [
+          "3"
+        ],
+        "en": [
+          "3"
+        ]
+      },
+      "why": {
+        "uk": "$2(x - 1) - (y - 2) + 3(z + 1) = 0$, тобто $2x - y + 3z + 3 = 0$. Перевірка в $M$: $2 - 2 - 3 + 3 = 0$.",
+        "en": "$2(x - 1) - (y - 2) + 3(z + 1) = 0$, i.e. $2x - y + 3z + 3 = 0$. Check at $M$: $2 - 2 - 3 + 3 = 0$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Пряма** в просторі задається точкою і **напрямним** вектором $\\vec s = (m, n, p)$:\n\n$$\\frac{x - x_0}{m} = \\frac{y - y_0}{n} = \\frac{z - z_0}{p}\\quad\\text{або}\\quad x = x_0 + mt,\\; y = y_0 + nt,\\; z = z_0 + pt.$$\n\nОдне рівняння $y = kx + b$ у просторі — це площина, а не пряма.",
+        "en": "A **line** in space is given by a point and a **direction** vector $\\vec s = (m, n, p)$:\n\n$$\\frac{x - x_0}{m} = \\frac{y - y_0}{n} = \\frac{z - z_0}{p}\\quad\\text{or}\\quad x = x_0 + mt,\\; y = y_0 + nt,\\; z = z_0 + pt.$$\n\nA single equation $y = kx + b$ in space is a plane, not a line."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "direction",
+      "q": {
+        "uk": "Напрямний вектор прямої $\\dfrac{x - 2}{3} = \\dfrac{y + 1}{-1} = \\dfrac{z}{4}$:",
+        "en": "A direction vector of $\\dfrac{x - 2}{3} = \\dfrac{y + 1}{-1} = \\dfrac{z}{4}$ is"
+      },
+      "options": {
+        "uk": [
+          "$(3, -1, 4)$",
+          "$(2, -1, 0)$",
+          "$(-2, 1, 0)$",
+          "$(3, 1, 4)$"
+        ],
+        "en": [
+          "$(3, -1, 4)$",
+          "$(2, -1, 0)$",
+          "$(-2, 1, 0)$",
+          "$(3, 1, 4)$"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Напрямний вектор — знаменники. $(2, -1, 0)$ — точка прямої, а не напрям.",
+        "en": "The direction vector is the denominators. $(2, -1, 0)$ is a point of the line, not its direction."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Відстань від точки до площини:** $d = \\dfrac{|Ax_0 + By_0 + Cz_0 + D|}{\\sqrt{A^2 + B^2 + C^2}}$. Кут між площинами — кут між нормалями. Пряма **паралельна** площині, якщо $(\\vec n, \\vec s) = 0$, і **перпендикулярна**, якщо $\\vec s \\parallel \\vec n$.",
+        "en": "**Distance from a point to a plane:** $d = \\dfrac{|Ax_0 + By_0 + Cz_0 + D|}{\\sqrt{A^2 + B^2 + C^2}}$. The angle between planes is the angle between their normals. A line is **parallel** to a plane if $(\\vec n, \\vec s) = 0$ and **perpendicular** if $\\vec s \\parallel \\vec n$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "dist",
+      "q": {
+        "uk": "Відстань від $P(1; 1; 1)$ до площини $2x + y - 2z + 8 = 0$ дорівнює ___",
+        "en": "The distance from $P(1; 1; 1)$ to $2x + y - 2z + 8 = 0$ is ___"
+      },
+      "answers": {
+        "uk": [
+          "3"
+        ],
+        "en": [
+          "3"
+        ]
+      },
+      "why": {
+        "uk": "$d = \\dfrac{|2 + 1 - 2 + 8|}{\\sqrt{4 + 1 + 4}} = \\dfrac{9}{3} = 3$. Не забувайте $D = 8$ у чисельнику.",
+        "en": "$d = \\dfrac{|2 + 1 - 2 + 8|}{\\sqrt{4 + 1 + 4}} = \\dfrac{9}{3} = 3$. Do not forget $D = 8$ in the numerator."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "parallel",
+      "q": {
+        "uk": "Коли пряма з напрямним $\\vec s$ паралельна площині з нормаллю $\\vec n$?",
+        "en": "When is a line with direction $\\vec s$ parallel to a plane with normal $\\vec n$?"
+      },
+      "options": {
+        "uk": [
+          "$(\\vec n, \\vec s) = 0$",
+          "$\\vec s \\parallel \\vec n$",
+          "$\\vec s = \\vec n$",
+          "$|\\vec s| = |\\vec n|$"
+        ],
+        "en": [
+          "$(\\vec n, \\vec s) = 0$",
+          "$\\vec s \\parallel \\vec n$",
+          "$\\vec s = \\vec n$",
+          "$|\\vec s| = |\\vec n|$"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Паралельна пряма перпендикулярна нормалі, тому скалярний добуток нульовий. $\\vec s \\parallel \\vec n$ — навпаки, умова перпендикулярності прямої до площини.",
+        "en": "A parallel line is perpendicular to the normal, so the dot product is zero. $\\vec s \\parallel \\vec n$ is the opposite: the line is perpendicular to the plane."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Перетин прямої з площиною:** запишіть пряму параметрично, підставте $x, y, z$ у рівняння площини, знайдіть $t$, а потім точку.",
+        "en": "**Where a line meets a plane:** write the line parametrically, substitute $x, y, z$ into the plane equation, find $t$, then the point."
+      }
+    },
+    {
+      "t": "tool",
+      "tool": "matrix",
+      "props": {
+        "op": "det",
+        "method": "sarrus",
+        "a": "-1 1 0; -1 0 1; 0 1 -1"
+      },
+      "task": {
+        "uk": "Площина $x + y + z = 1$ проходить через $M_1(1; 0; 0)$, $M_2(0; 1; 0)$, $M_3(0; 0; 1)$. Рядки — $\\overrightarrow{M_1M_2}$, $\\overrightarrow{M_1M_3}$, $\\overrightarrow{M_1P}$ для $P(1; 1; -1)$. Визначник $0$: вектори компланарні, тож $P$ лежить у площині.",
+        "en": "The plane $x + y + z = 1$ passes through $M_1(1; 0; 0)$, $M_2(0; 1; 0)$, $M_3(0; 0; 1)$. The rows are $\\overrightarrow{M_1M_2}$, $\\overrightarrow{M_1M_3}$, $\\overrightarrow{M_1P}$ for $P(1; 1; -1)$. The determinant is $0$: the vectors are coplanar, so $P$ lies in the plane."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "meet",
+      "q": {
+        "uk": "Пряма $x = 1 + t$, $y = 2t$, $z = 3 - t$ перетинає площину $x + y + z - 6 = 0$ при $t =$ ___",
+        "en": "The line $x = 1 + t$, $y = 2t$, $z = 3 - t$ meets the plane $x + y + z - 6 = 0$ at $t =$ ___"
+      },
+      "answers": {
+        "uk": [
+          "1"
+        ],
+        "en": [
+          "1"
+        ]
+      },
+      "why": {
+        "uk": "$(1 + t) + 2t + (3 - t) - 6 = 2t - 2 = 0$, отже, $t = 1$, точка $(2; 2; 2)$.",
+        "en": "$(1 + t) + 2t + (3 - t) - 6 = 2t - 2 = 0$, so $t = 1$ and the point is $(2; 2; 2)$."
+      }
+    }
+  ]
+}

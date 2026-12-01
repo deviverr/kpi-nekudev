@@ -1,0 +1,168 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Коло** (circle) з центром $(x_0; y_0)$ і радіусом $R$: $(x - x_0)^2 + (y - y_0)^2 = R^2$. Якщо рівняння розкрите, **виділяють повні квадрати**: $x^2 - 2x = (x - 1)^2 - 1$.",
+        "en": "A **circle** with centre $(x_0; y_0)$ and radius $R$: $(x - x_0)^2 + (y - y_0)^2 = R^2$. If the equation is expanded, **complete the squares**: $x^2 - 2x = (x - 1)^2 - 1$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "radius",
+      "q": {
+        "uk": "$x^2 + y^2 + 4x - 6y - 3 = 0$. Радіус кола $R =$ ___",
+        "en": "$x^2 + y^2 + 4x - 6y - 3 = 0$. The radius is $R =$ ___"
+      },
+      "answers": {
+        "uk": [
+          "4"
+        ],
+        "en": [
+          "4"
+        ]
+      },
+      "why": {
+        "uk": "$(x + 2)^2 - 4 + (y - 3)^2 - 9 - 3 = 0$, тобто $(x + 2)^2 + (y - 3)^2 = 16$: центр $(-2; 3)$, $R = 4$.",
+        "en": "$(x + 2)^2 - 4 + (y - 3)^2 - 9 - 3 = 0$, so $(x + 2)^2 + (y - 3)^2 = 16$: centre $(-2; 3)$, $R = 4$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Еліпс** (ellipse) — точки, сума відстаней яких до двох фокусів стала й дорівнює $2a$:\n\n$$\\frac{x^2}{a^2} + \\frac{y^2}{b^2} = 1,\\qquad c^2 = a^2 - b^2,\\qquad F_{1,2}(\\pm c; 0).$$\n\n**Ексцентриситет** $\\varepsilon = c/a \\lt 1$.",
+        "en": "An **ellipse** is the set of points whose distances to two foci add up to a constant $2a$:\n\n$$\\frac{x^2}{a^2} + \\frac{y^2}{b^2} = 1,\\qquad c^2 = a^2 - b^2,\\qquad F_{1,2}(\\pm c; 0).$$\n\nThe **eccentricity** is $\\varepsilon = c/a \\lt 1$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "ellipse-c",
+      "q": {
+        "uk": "Еліпс $\\dfrac{x^2}{25} + \\dfrac{y^2}{16} = 1$: $c =$ ___",
+        "en": "The ellipse $\\dfrac{x^2}{25} + \\dfrac{y^2}{16} = 1$: $c =$ ___"
+      },
+      "answers": {
+        "uk": [
+          "3"
+        ],
+        "en": [
+          "3"
+        ]
+      },
+      "why": {
+        "uk": "$a = 5$, $b = 4$, $c = \\sqrt{25 - 16} = 3$; фокуси $(\\pm3; 0)$, $\\varepsilon = \\tfrac35$.",
+        "en": "$a = 5$, $b = 4$, $c = \\sqrt{25 - 16} = 3$; foci $(\\pm3; 0)$, $\\varepsilon = \\tfrac35$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Гіпербола** (hyperbola) — модуль різниці відстаней до фокусів сталий, $= 2a$:\n\n$$\\frac{x^2}{a^2} - \\frac{y^2}{b^2} = 1,\\qquad c^2 = a^2 + b^2,\\qquad \\varepsilon \\gt 1.$$\n\n**Асимптоти:** $y = \\pm\\dfrac{b}{a}x$.",
+        "en": "A **hyperbola**: the absolute difference of the distances to the foci is constant, $= 2a$:\n\n$$\\frac{x^2}{a^2} - \\frac{y^2}{b^2} = 1,\\qquad c^2 = a^2 + b^2,\\qquad \\varepsilon \\gt 1.$$\n\n**Asymptotes:** $y = \\pm\\dfrac{b}{a}x$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "asymptotes",
+      "q": {
+        "uk": "Асимптоти гіперболи $\\dfrac{x^2}{9} - \\dfrac{y^2}{16} = 1$:",
+        "en": "The asymptotes of $\\dfrac{x^2}{9} - \\dfrac{y^2}{16} = 1$ are"
+      },
+      "options": {
+        "uk": [
+          "$y = \\pm\\tfrac43x$",
+          "$y = \\pm\\tfrac34x$",
+          "$y = \\pm\\tfrac{16}{9}x$",
+          "$y = \\pm x$"
+        ],
+        "en": [
+          "$y = \\pm\\tfrac43x$",
+          "$y = \\pm\\tfrac34x$",
+          "$y = \\pm\\tfrac{16}{9}x$",
+          "$y = \\pm x$"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "$a = 3$, $b = 4$, тож $y = \\pm\\tfrac{b}{a}x = \\pm\\tfrac43x$. Дріб $\\tfrac{16}{9}$ — з квадратів, а не з півосей.",
+        "en": "$a = 3$, $b = 4$, so $y = \\pm\\tfrac{b}{a}x = \\pm\\tfrac43x$. $\\tfrac{16}{9}$ uses the squares, not the semi-axes."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Парабола** (parabola) — відстань до фокуса дорівнює відстані до директриси:\n\n$$y^2 = 2px,\\qquad F\\left(\\tfrac p2; 0\\right),\\qquad x = -\\tfrac p2,\\qquad \\varepsilon = 1.$$",
+        "en": "A **parabola**: the distance to the focus equals the distance to the directrix:\n\n$$y^2 = 2px,\\qquad F\\left(\\tfrac p2; 0\\right),\\qquad x = -\\tfrac p2,\\qquad \\varepsilon = 1.$$"
+      }
+    },
+    {
+      "t": "gap",
+      "id": "focus",
+      "q": {
+        "uk": "Парабола $y^2 = 12x$ має фокус $(x_F; 0)$, де $x_F =$ ___",
+        "en": "The parabola $y^2 = 12x$ has its focus at $(x_F; 0)$ with $x_F =$ ___"
+      },
+      "answers": {
+        "uk": [
+          "3"
+        ],
+        "en": [
+          "3"
+        ]
+      },
+      "why": {
+        "uk": "$2p = 12$, $p = 6$, фокус $\\left(\\tfrac p2; 0\\right) = (3; 0)$, директриса $x = -3$. Відповіді $12$ і $6$ — типові помилки.",
+        "en": "$2p = 12$, $p = 6$, focus $\\left(\\tfrac p2; 0\\right) = (3; 0)$, directrix $x = -3$. $12$ and $6$ are the usual wrong answers."
+      }
+    },
+    {
+      "t": "tool",
+      "tool": "plot",
+      "props": {
+        "mode": "param",
+        "xt": "5*cos(t)",
+        "yt": "4*sin(t)",
+        "tmin": "0",
+        "tmax": "2pi",
+        "view": [
+          -7,
+          7,
+          -5,
+          5
+        ]
+      },
+      "task": {
+        "uk": "Еліпс $\\dfrac{x^2}{25} + \\dfrac{y^2}{16} = 1$ у параметричному вигляді $x = 5\\cos t$, $y = 4\\sin t$. Змініть $4$ на $5$ — отримаєте коло ($\\varepsilon = 0$), а на $1$ — дуже витягнутий еліпс.",
+        "en": "The ellipse $\\dfrac{x^2}{25} + \\dfrac{y^2}{16} = 1$ in parametric form $x = 5\\cos t$, $y = 4\\sin t$. Change $4$ to $5$ for a circle ($\\varepsilon = 0$), or to $1$ for a very stretched ellipse."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "ecc",
+      "q": {
+        "uk": "Крива другого порядку має ексцентриситет $\\varepsilon = 1{,}5$. Що це за крива?",
+        "en": "A conic has eccentricity $\\varepsilon = 1.5$. Which curve is it?"
+      },
+      "options": {
+        "uk": [
+          "еліпс",
+          "гіпербола",
+          "парабола",
+          "коло"
+        ],
+        "en": [
+          "ellipse",
+          "hyperbola",
+          "parabola",
+          "circle"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "$\\varepsilon \\gt 1$ лише в гіперболи. В еліпса $\\varepsilon \\lt 1$, у кола $0$, у параболи рівно $1$.",
+        "en": "Only a hyperbola has $\\varepsilon \\gt 1$. An ellipse has $\\varepsilon \\lt 1$, a circle $0$, a parabola exactly $1$."
+      }
+    }
+  ]
+}

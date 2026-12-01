@@ -1,0 +1,154 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Первісна** (antiderivative) функції $f$ — така $F$, що $F'(x) = f(x)$. **Невизначений інтеграл** (indefinite integral) — усі первісні разом: $$\\int f(x)\\,dx = F(x) + C.$$\n\nПервісних безліч: вони відрізняються сталою $C$.",
+        "en": "An **antiderivative** of $f$ is a function $F$ with $F'(x) = f(x)$. The **indefinite integral** is all antiderivatives together: $$\\int f(x)\\,dx = F(x) + C.$$\n\nThere are infinitely many antiderivatives: they differ by a constant $C$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "which",
+      "q": {
+        "uk": "Яка з функцій — первісна для $f(x) = 2x$?",
+        "en": "Which function is an antiderivative of $f(x) = 2x$?"
+      },
+      "options": {
+        "uk": [
+          "$x^2 + 5$",
+          "$2$",
+          "$2x^2$",
+          "$\\frac{x^2}{2}$"
+        ],
+        "en": [
+          "$x^2 + 5$",
+          "$2$",
+          "$2x^2$",
+          "$\\frac{x^2}{2}$"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "$(x^2 + 5)' = 2x$. Стала не заважає. $2$ — це похідна $2x$, а не первісна.",
+        "en": "$(x^2 + 5)' = 2x$; the constant does not matter. $2$ is the derivative of $2x$, not an antiderivative."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Головне табличне правило — степенева функція: $$\\int x^n\\,dx = \\frac{x^{n+1}}{n + 1} + C, \\quad n \\ne -1.$$\n\nПри $n = -1$ інша формула: $\\int \\frac{dx}{x} = \\ln|x| + C$.",
+        "en": "The key table rule is for powers: $$\\int x^n\\,dx = \\frac{x^{n+1}}{n + 1} + C, \\quad n \\ne -1.$$\n\nFor $n = -1$ the formula is different: $\\int \\frac{dx}{x} = \\ln|x| + C$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "power",
+      "q": {
+        "uk": "$\\displaystyle\\int x^3\\,dx = \\frac{x^4}{k} + C$, де $k =$ ___",
+        "en": "$\\displaystyle\\int x^3\\,dx = \\frac{x^4}{k} + C$, where $k =$ ___"
+      },
+      "answers": {
+        "uk": [
+          "4"
+        ],
+        "en": [
+          "4"
+        ]
+      },
+      "why": {
+        "uk": "Степінь збільшуємо на $1$ і ділимо на новий степінь: $\\frac{x^4}{4}$. Перевірка: $\\left(\\frac{x^4}{4}\\right)' = x^3$.",
+        "en": "Raise the power by $1$ and divide by the new power: $\\frac{x^4}{4}$. Check: $\\left(\\frac{x^4}{4}\\right)' = x^3$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Інтеграл суми — сума інтегралів, сталий множник виноситься. Відповідь завжди можна перевірити диференціюванням:\n\n$$\\int \\left(3x^2 + \\frac1x - \\cos x\\right) dx = x^3 + \\ln|x| - \\sin x + C.$$",
+        "en": "The integral of a sum is the sum of integrals, a constant factor comes out. You can always check the answer by differentiating:\n\n$$\\int \\left(3x^2 + \\frac1x - \\cos x\\right) dx = x^3 + \\ln|x| - \\sin x + C.$$"
+      }
+    },
+    {
+      "t": "gap",
+      "id": "constant",
+      "q": {
+        "uk": "$F(x) = \\int (6x^2 + 4x)\\,dx$ і $F(0) = 0$. Тоді $F(1) =$ ___",
+        "en": "$F(x) = \\int (6x^2 + 4x)\\,dx$ and $F(0) = 0$. Then $F(1) =$ ___"
+      },
+      "answers": {
+        "uk": [
+          "4"
+        ],
+        "en": [
+          "4"
+        ]
+      },
+      "why": {
+        "uk": "$F(x) = 2x^3 + 2x^2 + C$; з $F(0) = 0$ маємо $C = 0$, тож $F(1) = 2 + 2 = 4$.",
+        "en": "$F(x) = 2x^3 + 2x^2 + C$; $F(0) = 0$ gives $C = 0$, so $F(1) = 2 + 2 = 4$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Лінійна заміна**: якщо $\\int f(x)\\,dx = F(x) + C$, то $$\\int f(kx + b)\\,dx = \\frac1k F(kx + b) + C.$$\n\nМножник $\\frac1k$ компенсує множник $k$, що з’явиться при диференціюванні.",
+        "en": "**Linear substitution**: if $\\int f(x)\\,dx = F(x) + C$, then $$\\int f(kx + b)\\,dx = \\frac1k F(kx + b) + C.$$\n\nThe factor $\\frac1k$ cancels the factor $k$ that appears when differentiating."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "linear",
+      "q": {
+        "uk": "$\\displaystyle\\int \\cos 3x\\,dx = ?$",
+        "en": "$\\displaystyle\\int \\cos 3x\\,dx = ?$"
+      },
+      "options": {
+        "uk": [
+          "$\\frac13 \\sin 3x + C$",
+          "$3 \\sin 3x + C$",
+          "$-\\frac13 \\sin 3x + C$",
+          "$\\sin 3x + C$"
+        ],
+        "en": [
+          "$\\frac13 \\sin 3x + C$",
+          "$3 \\sin 3x + C$",
+          "$-\\frac13 \\sin 3x + C$",
+          "$\\sin 3x + C$"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Перевірка: $\\left(\\frac13 \\sin 3x\\right)' = \\frac13 \\cdot 3 \\cos 3x = \\cos 3x$. Множник $3$ — це похідна, а не інтеграл.",
+        "en": "Check: $\\left(\\frac13 \\sin 3x\\right)' = \\frac13 \\cdot 3 \\cos 3x = \\cos 3x$. The factor $3$ belongs to differentiation, not integration."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "sin",
+      "q": {
+        "uk": "$\\displaystyle\\int \\sin x\\,dx = ?$",
+        "en": "$\\displaystyle\\int \\sin x\\,dx = ?$"
+      },
+      "options": {
+        "uk": [
+          "$-\\cos x + C$",
+          "$\\cos x + C$",
+          "$-\\sin x + C$",
+          "$\\sin x \\cdot x + C$"
+        ],
+        "en": [
+          "$-\\cos x + C$",
+          "$\\cos x + C$",
+          "$-\\sin x + C$",
+          "$\\sin x \\cdot x + C$"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "$(-\\cos x)' = \\sin x$. Знак легко загубити: $(\\cos x)' = -\\sin x$, тому первісна синуса — з мінусом.",
+        "en": "$(-\\cos x)' = \\sin x$. The sign is easy to lose: $(\\cos x)' = -\\sin x$, so the antiderivative of sine has a minus."
+      }
+    }
+  ]
+}

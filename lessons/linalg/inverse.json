@@ -1,0 +1,169 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Обернена матриця** (inverse) $A^{-1}$ задовольняє $AA^{-1} = A^{-1}A = E$. Вона існує лише для **невиродженої** матриці: квадратної, з $\\det A \\ne 0$.",
+        "en": "The **inverse** $A^{-1}$ satisfies $AA^{-1} = A^{-1}A = E$. It exists only for a **non-singular** matrix: square, with $\\det A \\ne 0$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "exists",
+      "q": {
+        "uk": "Яка матриця має обернену?",
+        "en": "Which matrix has an inverse?"
+      },
+      "options": {
+        "uk": [
+          "$\\begin{pmatrix} 1 & 2 \\\\ 2 & 4 \\end{pmatrix}$",
+          "$\\begin{pmatrix} 2 & 1 \\\\ 1 & 1 \\end{pmatrix}$",
+          "будь-яка матриця $2\\times3$",
+          "нульова матриця $O$"
+        ],
+        "en": [
+          "$\\begin{pmatrix} 1 & 2 \\\\ 2 & 4 \\end{pmatrix}$",
+          "$\\begin{pmatrix} 2 & 1 \\\\ 1 & 1 \\end{pmatrix}$",
+          "any $2\\times3$ matrix",
+          "the zero matrix $O$"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "$\\det = 2 - 1 = 1 \\ne 0$. У першої матриці рядки пропорційні ($\\det = 0$), неквадратна оберненої не має, а $\\det O = 0$.",
+        "en": "$\\det = 2 - 1 = 1 \\ne 0$. The first matrix has proportional rows ($\\det = 0$), a non-square one has no inverse, and $\\det O = 0$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Для $2\\times2$: діагональні елементи міняються місцями, побічні змінюють знак, усе ділиться на визначник.\n\n$$\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}^{-1} = \\frac{1}{ad - bc}\\begin{pmatrix} d & -b \\\\ -c & a \\end{pmatrix},\\qquad \\begin{pmatrix} 3 & 1 \\\\ 5 & 2 \\end{pmatrix}^{-1} = \\begin{pmatrix} 2 & -1 \\\\ -5 & 3 \\end{pmatrix}.$$",
+        "en": "For $2\\times2$: swap the diagonal entries, change the sign of the off-diagonal ones, divide everything by the determinant.\n\n$$\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}^{-1} = \\frac{1}{ad - bc}\\begin{pmatrix} d & -b \\\\ -c & a \\end{pmatrix},\\qquad \\begin{pmatrix} 3 & 1 \\\\ 5 & 2 \\end{pmatrix}^{-1} = \\begin{pmatrix} 2 & -1 \\\\ -5 & 3 \\end{pmatrix}.$$"
+      }
+    },
+    {
+      "t": "gap",
+      "id": "inv2",
+      "q": {
+        "uk": "$A = \\begin{pmatrix} 4 & 7 \\\\ 1 & 2 \\end{pmatrix}$. Елемент $A^{-1}$ у рядку 1, стовпці 2 дорівнює ___",
+        "en": "$A = \\begin{pmatrix} 4 & 7 \\\\ 1 & 2 \\end{pmatrix}$. The entry of $A^{-1}$ in row 1, column 2 is ___"
+      },
+      "answers": {
+        "uk": [
+          "-7",
+          "−7"
+        ],
+        "en": [
+          "-7",
+          "−7"
+        ]
+      },
+      "why": {
+        "uk": "$\\det A = 8 - 7 = 1$, отже, $A^{-1} = \\begin{pmatrix} 2 & -7 \\\\ -1 & 4 \\end{pmatrix}$.",
+        "en": "$\\det A = 8 - 7 = 1$, so $A^{-1} = \\begin{pmatrix} 2 & -7 \\\\ -1 & 4 \\end{pmatrix}$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Загальна формула: $A^{-1} = \\dfrac{1}{\\det A}\\,\\tilde A$, де **приєднана** (adjugate) матриця $\\tilde A$ — транспонована матриця алгебраїчних доповнень: доповнення рядка $i$ стоять у стовпці $i$.\n\nІнший спосіб — **Гаусса — Жордана**: $(A \\mid E) \\sim (E \\mid A^{-1})$.",
+        "en": "The general formula: $A^{-1} = \\dfrac{1}{\\det A}\\,\\tilde A$, where the **adjugate** $\\tilde A$ is the transposed matrix of cofactors: the cofactors of row $i$ go into column $i$.\n\nAnother way is **Gauss–Jordan**: $(A \\mid E) \\sim (E \\mid A^{-1})$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "adj",
+      "q": {
+        "uk": "Елемент оберненої матриці $(A^{-1})_{12}$ дорівнює",
+        "en": "The entry $(A^{-1})_{12}$ of the inverse equals"
+      },
+      "options": {
+        "uk": [
+          "$A_{21}/\\det A$",
+          "$A_{12}/\\det A$",
+          "$M_{12}/\\det A$",
+          "$a_{21}/\\det A$"
+        ],
+        "en": [
+          "$A_{21}/\\det A$",
+          "$A_{12}/\\det A$",
+          "$M_{12}/\\det A$",
+          "$a_{21}/\\det A$"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Матрицю доповнень транспонують, тому на місці $(1, 2)$ стоїть $A_{21}$. Забути транспонування — найчастіша помилка.",
+        "en": "The cofactor matrix is transposed, so position $(1, 2)$ holds $A_{21}$. Forgetting the transpose is the most common mistake."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Матричні рівняння** розв’язують множенням на $A^{-1}$ з того боку, де стоїть $A$:\n\n- $AX = B \\Rightarrow X = A^{-1}B$ (зліва);\n- $XA = B \\Rightarrow X = BA^{-1}$ (справа).\n\nСторона важлива, бо множення не комутативне.",
+        "en": "**Matrix equations** are solved by multiplying by $A^{-1}$ on the side where $A$ stands:\n\n- $AX = B \\Rightarrow X = A^{-1}B$ (on the left);\n- $XA = B \\Rightarrow X = BA^{-1}$ (on the right).\n\nThe side matters because multiplication is not commutative."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "xa",
+      "q": {
+        "uk": "Розв’язок рівняння $XA = B$:",
+        "en": "The solution of $XA = B$ is"
+      },
+      "options": {
+        "uk": [
+          "$X = BA^{-1}$",
+          "$X = A^{-1}B$",
+          "$X = B/A$",
+          "$X = A^{-1}B^{-1}$"
+        ],
+        "en": [
+          "$X = BA^{-1}$",
+          "$X = A^{-1}B$",
+          "$X = B/A$",
+          "$X = A^{-1}B^{-1}$"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Множимо обидві частини на $A^{-1}$ **справа**: $XAA^{-1} = BA^{-1}$, тобто $X = BA^{-1}$. Ділення на матрицю не визначене.",
+        "en": "Multiply both sides by $A^{-1}$ **on the right**: $XAA^{-1} = BA^{-1}$, so $X = BA^{-1}$. Division by a matrix is not defined."
+      }
+    },
+    {
+      "t": "tool",
+      "tool": "matrix",
+      "props": {
+        "op": "inv",
+        "method": "gj",
+        "a": "3 1; 5 2"
+      },
+      "task": {
+        "uk": "Калькулятор будує $A^{-1}$ методом Гаусса — Жордана. Переконайтеся, що вийшло $\\begin{pmatrix} 2 & -1 \\\\ -5 & 3 \\end{pmatrix}$, як за формулою для $2\\times2$.",
+        "en": "The calculator builds $A^{-1}$ by Gauss–Jordan. Check that you get $\\begin{pmatrix} 2 & -1 \\\\ -5 & 3 \\end{pmatrix}$, as with the $2\\times2$ formula."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "solve",
+      "q": {
+        "uk": "$\\begin{pmatrix} 3 & 1 \\\\ 5 & 2 \\end{pmatrix}X = \\begin{pmatrix} 1 \\\\ 2 \\end{pmatrix}$. Тоді $X = \\begin{pmatrix} 0 \\\\ ? \\end{pmatrix}$; пропущене число: ___",
+        "en": "$\\begin{pmatrix} 3 & 1 \\\\ 5 & 2 \\end{pmatrix}X = \\begin{pmatrix} 1 \\\\ 2 \\end{pmatrix}$. Then $X = \\begin{pmatrix} 0 \\\\ ? \\end{pmatrix}$; the missing number is ___"
+      },
+      "answers": {
+        "uk": [
+          "1"
+        ],
+        "en": [
+          "1"
+        ]
+      },
+      "why": {
+        "uk": "$X = A^{-1}B = \\begin{pmatrix} 2 & -1 \\\\ -5 & 3 \\end{pmatrix}\\begin{pmatrix} 1 \\\\ 2 \\end{pmatrix} = \\begin{pmatrix} 0 \\\\ 1 \\end{pmatrix}$. Перевірка: $3\\cdot0 + 1 = 1$, $5\\cdot0 + 2 = 2$.",
+        "en": "$X = A^{-1}B = \\begin{pmatrix} 2 & -1 \\\\ -5 & 3 \\end{pmatrix}\\begin{pmatrix} 1 \\\\ 2 \\end{pmatrix} = \\begin{pmatrix} 0 \\\\ 1 \\end{pmatrix}$. Check: $3\\cdot0 + 1 = 1$, $5\\cdot0 + 2 = 2$."
+      }
+    }
+  ]
+}

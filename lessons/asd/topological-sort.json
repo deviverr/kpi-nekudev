@@ -1,0 +1,164 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Топологічне сортування** (topological sort) упорядковує вершини орієнтованого графа без циклів (DAG) так, щоб кожне ребро $u \\to v$ ішло від ранішої вершини до пізнішої.\n\nПриклад: дисципліни з передумовами «спершу $u$, потім $v$».",
+        "en": "A **topological sort** orders the vertices of a directed acyclic graph (DAG) so that every edge $u \\to v$ goes from an earlier vertex to a later one.\n\nExample: courses with prerequisites \"first $u$, then $v$\"."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "valid",
+      "q": {
+        "uk": "Ребра: 1→2, 1→3, 3→2. Який порядок топологічний?",
+        "en": "Edges: 1→2, 1→3, 3→2. Which order is topological?"
+      },
+      "options": {
+        "uk": [
+          "`1 3 2`",
+          "`1 2 3`",
+          "`3 1 2`",
+          "`2 3 1`"
+        ],
+        "en": [
+          "`1 3 2`",
+          "`1 2 3`",
+          "`3 1 2`",
+          "`2 3 1`"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "У `1 3 2` усі три ребра йдуть уперед. У `1 2 3` ребро 3→2 веде назад, у `3 1 2` — ребро 1→3.",
+        "en": "In `1 3 2` all three edges point forward. In `1 2 3` the edge 3→2 points back, in `3 1 2` the edge 1→3 does."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Вхідний степінь** (in-degree) — кількість ребер, що входять у вершину.\n\n**Алгоритм Кана** (Kahn's algorithm): у чергу кладемо всі вершини з вхідним степенем 0; беремо вершину, дописуємо до відповіді й «видаляємо» її ребра; сусід, у якого степінь став 0, іде в чергу. Складність $O(V + E)$.",
+        "en": "The **in-degree** is the number of edges entering a vertex.\n\n**Kahn's algorithm**: put every vertex with in-degree 0 into a queue; take a vertex, append it to the answer and \"remove\" its edges; a neighbour whose in-degree drops to 0 joins the queue. The complexity is $O(V + E)$."
+      }
+    },
+    {
+      "t": "order",
+      "id": "kahn",
+      "q": {
+        "uk": "Розставте кроки алгоритму Кана",
+        "en": "Put the steps of Kahn's algorithm in order"
+      },
+      "items": {
+        "uk": [
+          "Порахувати вхідний степінь кожної вершини",
+          "Покласти в чергу всі вершини зі степенем 0",
+          "Узяти вершину з черги й дописати її до відповіді",
+          "Зменшити на 1 вхідні степені її сусідів",
+          "Сусіда, чий степінь став 0, покласти в чергу",
+          "Повторювати, доки черга не порожня"
+        ],
+        "en": [
+          "Compute the in-degree of every vertex",
+          "Put every vertex with in-degree 0 into the queue",
+          "Take a vertex from the queue and append it to the answer",
+          "Decrease the in-degrees of its neighbours by 1",
+          "Put a neighbour whose in-degree became 0 into the queue",
+          "Repeat until the queue is empty"
+        ]
+      },
+      "why": {
+        "uk": "Спершу потрібні степені, щоб знайти стартові вершини. Далі цикл: узяти, «видалити» ребра, додати нові вершини зі степенем 0.",
+        "en": "First the in-degrees are needed to find the starting vertices. Then the loop: take, \"remove\" the edges, add new vertices with in-degree 0."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "cycle",
+      "q": {
+        "uk": "Алгоритм Кана на графі з 6 вершинами видав відповідь лише з 4 вершин. Що це означає?",
+        "en": "Kahn's algorithm on a graph with 6 vertices produced an answer with only 4 vertices. What does that mean?"
+      },
+      "options": {
+        "uk": [
+          "У графі є цикл",
+          "Граф незв’язний",
+          "Дві вершини ізольовані",
+          "Треба перезапустити з іншої вершини"
+        ],
+        "en": [
+          "The graph has a cycle",
+          "The graph is disconnected",
+          "Two vertices are isolated",
+          "It must be restarted from another vertex"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Вершини циклу ніколи не отримають степінь 0 і в чергу не потраплять. Ізольована вершина має степінь 0 і одразу йде у відповідь, тож незв’язність тут не заважає.",
+        "en": "The vertices of a cycle never reach in-degree 0 and never enter the queue. An isolated vertex has in-degree 0 and goes straight into the answer, so disconnection is no problem."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Інший спосіб — **DFS**: запускаємо обхід з кожної невідвіданої вершини й записуємо вершину, коли **виходимо** з неї. Цей порядок виходу, прочитаний задом наперед, і є топологічним.\n\nДля ребер 1→2, 1→3, 2→4, 3→4, 4→5, 6→3 порядок виходу `5 4 2 3 1 6`, навпаки — `6 1 3 2 4 5`. Кан дає `1 6 2 3 4 5`: правильних порядків може бути кілька.",
+        "en": "Another way is **DFS**: start a traversal from every unvisited vertex and record a vertex when you **leave** it. This finishing order, read backwards, is a topological order.\n\nFor edges 1→2, 1→3, 2→4, 3→4, 4→5, 6→3 the finishing order is `5 4 2 3 1 6`; reversed, `6 1 3 2 4 5`. Kahn gives `1 6 2 3 4 5`: there can be several correct orders."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "reverse",
+      "q": {
+        "uk": "Порядок виходу з DFS: `5 4 2 3 1 6`. Топологічний порядок починається з вершини ___",
+        "en": "The DFS finishing order is `5 4 2 3 1 6`. The topological order starts with vertex ___"
+      },
+      "answers": {
+        "uk": [
+          "6"
+        ],
+        "en": [
+          "6"
+        ]
+      },
+      "why": {
+        "uk": "Порядок виходу треба перевернути: остання вершина, з якої вийшли (6), стає першою.",
+        "en": "The finishing order must be reversed: the last vertex left (6) comes first."
+      }
+    },
+    {
+      "t": "code",
+      "id": "sources",
+      "q": {
+        "uk": "Перший крок алгоритму Кана. На вході `n m` і `m` ребер `u v` (ребро $u \\to v$). Виведіть за зростанням усі вершини з вхідним степенем 0.",
+        "en": "The first step of Kahn's algorithm. The input is `n m` and `m` edges `u v` (an edge $u \\to v$). Print, in increasing order, every vertex with in-degree 0."
+      },
+      "starter": "#include <stdio.h>\n\nint main(void) {\n    int n, m, u, v, indeg[101] = {0};\n    if (scanf(\"%d %d\", &n, &m) != 2 || n > 100) return 1;\n    for (int i = 0; i < m; i++) {\n        if (scanf(\"%d %d\", &u, &v) != 2) return 1;\n        /* edge u -> v */\n    }\n    /* print every vertex with in-degree 0 as \"%d \" */\n\n    printf(\"\\n\");\n    return 0;\n}\n",
+      "solution": "#include <stdio.h>\n\nint main(void) {\n    int n, m, u, v, indeg[101] = {0};\n    if (scanf(\"%d %d\", &n, &m) != 2 || n > 100) return 1;\n    for (int i = 0; i < m; i++) {\n        if (scanf(\"%d %d\", &u, &v) != 2) return 1;\n        indeg[v]++;\n    }\n    for (int x = 1; x <= n; x++)\n        if (indeg[x] == 0) printf(\"%d \", x);\n\n    printf(\"\\n\");\n    return 0;\n}\n",
+      "tests": [
+        {
+          "in": "6 6\n1 2\n1 3\n2 4\n3 4\n4 5\n6 3\n",
+          "out": "1 6\n"
+        },
+        {
+          "in": "3 2\n1 2\n1 3\n",
+          "out": "1\n"
+        },
+        {
+          "in": "3 0\n",
+          "out": "1 2 3\n"
+        }
+      ],
+      "hints": {
+        "uk": [
+          "Ребро $u \\to v$ збільшує вхідний степінь лише кінця `v`.",
+          "Потім пройдіть вершини від 1 до `n` і надрукуйте ті, де `indeg[x] == 0`."
+        ],
+        "en": [
+          "An edge $u \\to v$ increases the in-degree of its end `v` only.",
+          "Then go over the vertices 1 to `n` and print those with `indeg[x] == 0`."
+        ]
+      }
+    }
+  ]
+}

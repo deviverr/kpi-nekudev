@@ -1,0 +1,190 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Скалярний добуток** (inner product) у дійсному лінійному просторі — число $(x, y)$ з властивостями: симетрія $(x, y) = (y, x)$, лінійність за першим аргументом і **додатність** $(x, x) \\gt 0$ при $x \\ne \\theta$. Простір зі скалярним добутком — **евклідів** (Euclidean).",
+        "en": "An **inner product** on a real vector space is a number $(x, y)$ with these properties: symmetry $(x, y) = (y, x)$, linearity in the first argument and **positivity** $(x, x) \\gt 0$ for $x \\ne \\theta$. A space with an inner product is **Euclidean**."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "axiom",
+      "q": {
+        "uk": "Яка аксіома вимагає $(x, x) \\gt 0$ для $x \\ne \\theta$?",
+        "en": "Which axiom requires $(x, x) \\gt 0$ for $x \\ne \\theta$?"
+      },
+      "options": {
+        "uk": [
+          "додатність",
+          "симетрія",
+          "адитивність",
+          "однорідність"
+        ],
+        "en": [
+          "positivity",
+          "symmetry",
+          "additivity",
+          "homogeneity"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Саме додатність гарантує, що норма $\\sqrt{(x, x)}$ визначена й дорівнює нулю лише для $\\theta$.",
+        "en": "Positivity is what makes the norm $\\sqrt{(x, x)}$ defined and zero only for $\\theta$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Норма** $\\|x\\| = \\sqrt{(x, x)}$. **Нерівність Коші — Буняковського** (Cauchy–Schwarz) $|(x, y)| \\le \\|x\\|\\,\\|y\\|$ гарантує, що $\\cos\\varphi = \\dfrac{(x, y)}{\\|x\\|\\,\\|y\\|}$ лежить між $-1$ і $1$.",
+        "en": "The **norm** is $\\|x\\| = \\sqrt{(x, x)}$. The **Cauchy–Schwarz inequality** $|(x, y)| \\le \\|x\\|\\,\\|y\\|$ makes sure that $\\cos\\varphi = \\dfrac{(x, y)}{\\|x\\|\\,\\|y\\|}$ lies between $-1$ and $1$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "norm",
+      "q": {
+        "uk": "Норма вектора $(1, 2, 2, 4)$ у $\\mathbb{R}^4$ дорівнює ___",
+        "en": "The norm of $(1, 2, 2, 4)$ in $\\mathbb{R}^4$ is ___"
+      },
+      "answers": {
+        "uk": [
+          "5"
+        ],
+        "en": [
+          "5"
+        ]
+      },
+      "why": {
+        "uk": "$\\sqrt{1 + 4 + 4 + 16} = \\sqrt{25} = 5$ — та сама формула, що й у $\\mathbb{R}^3$, лише з чотирма доданками.",
+        "en": "$\\sqrt{1 + 4 + 4 + 16} = \\sqrt{25} = 5$: the same formula as in $\\mathbb{R}^3$, just with four terms."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Вектори **ортогональні**, якщо $(x, y) = 0$. Ортогональна система ненульових векторів завжди лінійно незалежна. **Ортонормований** базис — ортогональний, і всі вектори мають норму $1$.",
+        "en": "Vectors are **orthogonal** if $(x, y) = 0$. An orthogonal set of nonzero vectors is always linearly independent. An **orthonormal** basis is orthogonal with every vector of norm $1$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "orth",
+      "q": {
+        "uk": "$x = (1, -1, 2)$, $y = (3, 1, t)$. Вони ортогональні при $t =$ ___",
+        "en": "$x = (1, -1, 2)$, $y = (3, 1, t)$. They are orthogonal for $t =$ ___"
+      },
+      "answers": {
+        "uk": [
+          "-1",
+          "−1"
+        ],
+        "en": [
+          "-1",
+          "−1"
+        ]
+      },
+      "why": {
+        "uk": "$(x, y) = 3 - 1 + 2t = 0$, отже, $t = -1$.",
+        "en": "$(x, y) = 3 - 1 + 2t = 0$, so $t = -1$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Процес Грама — Шмідта** (Gram–Schmidt) робить з незалежних $a_1, a_2, \\dots$ ортогональні $b_1, b_2, \\dots$: від кожного $a_k$ віднімають проєкції на вже знайдені $b_j$.\n\n$$b_1 = a_1,\\qquad b_2 = a_2 - \\frac{(a_2, b_1)}{(b_1, b_1)}\\,b_1.$$",
+        "en": "The **Gram–Schmidt process** turns independent $a_1, a_2, \\dots$ into orthogonal $b_1, b_2, \\dots$: from each $a_k$ subtract its projections onto the $b_j$ already found.\n\n$$b_1 = a_1,\\qquad b_2 = a_2 - \\frac{(a_2, b_1)}{(b_1, b_1)}\\,b_1.$$"
+      }
+    },
+    {
+      "t": "gap",
+      "id": "gs",
+      "q": {
+        "uk": "$a_1 = (1, 1)$, $a_2 = (3, 1)$. Тоді $b_2 = (1, y)$, де $y =$ ___",
+        "en": "$a_1 = (1, 1)$, $a_2 = (3, 1)$. Then $b_2 = (1, y)$ with $y =$ ___"
+      },
+      "answers": {
+        "uk": [
+          "-1",
+          "−1"
+        ],
+        "en": [
+          "-1",
+          "−1"
+        ]
+      },
+      "why": {
+        "uk": "$(a_2, b_1) = 4$, $(b_1, b_1) = 2$, тож $b_2 = (3, 1) - 2(1, 1) = (1, -1)$. Перевірка: $(b_1, b_2) = 1 - 1 = 0$.",
+        "en": "$(a_2, b_1) = 4$, $(b_1, b_1) = 2$, so $b_2 = (3, 1) - 2(1, 1) = (1, -1)$. Check: $(b_1, b_2) = 1 - 1 = 0$."
+      }
+    },
+    {
+      "t": "tool",
+      "tool": "matrix",
+      "props": {
+        "op": "mul",
+        "a": "1 1; 1 -1",
+        "b": "1 1; 1 -1"
+      },
+      "task": {
+        "uk": "Рядки $A$ — вектори $b_1 = (1, 1)$ і $b_2 = (1, -1)$, а $B = A^T$ (тут вона збігається з $A$). Добуток $AA^T$ — **матриця Грама**: поза діагоналлю $(b_1, b_2) = 0$, на діагоналі $\\|b_1\\|^2 = \\|b_2\\|^2 = 2$.",
+        "en": "The rows of $A$ are $b_1 = (1, 1)$ and $b_2 = (1, -1)$, and $B = A^T$ (here it equals $A$). The product $AA^T$ is the **Gram matrix**: off the diagonal $(b_1, b_2) = 0$, on the diagonal $\\|b_1\\|^2 = \\|b_2\\|^2 = 2$."
+      }
+    },
+    {
+      "t": "order",
+      "id": "gs-steps",
+      "q": {
+        "uk": "Розставте кроки побудови ортонормованого базису з $a_1, a_2, a_3$",
+        "en": "Put the steps of building an orthonormal basis from $a_1, a_2, a_3$ in order"
+      },
+      "items": {
+        "uk": [
+          "$b_1 = a_1$",
+          "$b_2 = a_2$ мінус його проєкція на $b_1$",
+          "$b_3 = a_3$ мінус його проєкції на $b_1$ і $b_2$",
+          "поділити кожен $b_k$ на $\\|b_k\\|$"
+        ],
+        "en": [
+          "$b_1 = a_1$",
+          "$b_2 = a_2$ minus its projection onto $b_1$",
+          "$b_3 = a_3$ minus its projections onto $b_1$ and $b_2$",
+          "divide each $b_k$ by $\\|b_k\\|$"
+        ]
+      },
+      "why": {
+        "uk": "Проєктують на вже ортогональні $b_j$, а не на початкові $a_j$; нормують наприкінці, бо ортогональний базис ще не ортонормований.",
+        "en": "Project onto the already orthogonal $b_j$, not onto the original $a_j$; normalise at the end, since an orthogonal basis is not yet orthonormal."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "cs",
+      "q": {
+        "uk": "Яка нерівність виконується для будь-яких $x, y$ евклідового простору?",
+        "en": "Which inequality holds for all $x, y$ in a Euclidean space?"
+      },
+      "options": {
+        "uk": [
+          "$|(x, y)| \\le \\|x\\|\\,\\|y\\|$",
+          "$(x, y) \\ge \\|x\\|\\,\\|y\\|$",
+          "$\\|x + y\\| = \\|x\\| + \\|y\\|$",
+          "$(x, y) \\ge 0$"
+        ],
+        "en": [
+          "$|(x, y)| \\le \\|x\\|\\,\\|y\\|$",
+          "$(x, y) \\ge \\|x\\|\\,\\|y\\|$",
+          "$\\|x + y\\| = \\|x\\| + \\|y\\|$",
+          "$(x, y) \\ge 0$"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Це нерівність Коші — Буняковського. Скалярний добуток може бути від’ємним, а рівність норм суми — лише для однаково напрямлених векторів.",
+        "en": "That is the Cauchy–Schwarz inequality. An inner product can be negative, and the norm of a sum equals the sum of norms only for vectors pointing the same way."
+      }
+    }
+  ]
+}

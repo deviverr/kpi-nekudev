@@ -1,0 +1,153 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Вектор** (vector) — напрямлений відрізок. Координати вектора $\\overrightarrow{AB}$ — різниця координат **кінця** і **початку**: $\\overrightarrow{AB} = B - A$.\n\n$A(1; 2; 0)$, $B(3; 5; -1)$: $\\overrightarrow{AB} = (2, 3, -1)$.",
+        "en": "A **vector** is a directed segment. The coordinates of $\\overrightarrow{AB}$ are the **end** minus the **start**: $\\overrightarrow{AB} = B - A$.\n\n$A(1; 2; 0)$, $B(3; 5; -1)$: $\\overrightarrow{AB} = (2, 3, -1)$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "ab",
+      "q": {
+        "uk": "$A(2; -1; 4)$, $B(5; 3; 4)$. Тоді $\\overrightarrow{AB} = (3, y, 0)$, де $y =$ ___",
+        "en": "$A(2; -1; 4)$, $B(5; 3; 4)$. Then $\\overrightarrow{AB} = (3, y, 0)$ with $y =$ ___"
+      },
+      "answers": {
+        "uk": [
+          "4"
+        ],
+        "en": [
+          "4"
+        ]
+      },
+      "why": {
+        "uk": "Друга координата: $3 - (-1) = 4$. Відняти навпаки — типова помилка: вийде $-4$.",
+        "en": "Second coordinate: $3 - (-1) = 4$. Subtracting the other way is the usual mistake: it gives $-4$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Лінійні дії виконують покоординатно: $\\vec a + \\vec b = (a_x + b_x, a_y + b_y, a_z + b_z)$, $\\lambda\\vec a = (\\lambda a_x, \\lambda a_y, \\lambda a_z)$. **Довжина** $|\\vec a| = \\sqrt{a_x^2 + a_y^2 + a_z^2}$, наприклад $|(1, -2, 2)| = \\sqrt{9} = 3$.",
+        "en": "Linear operations work coordinate by coordinate: $\\vec a + \\vec b = (a_x + b_x, a_y + b_y, a_z + b_z)$, $\\lambda\\vec a = (\\lambda a_x, \\lambda a_y, \\lambda a_z)$. The **length** is $|\\vec a| = \\sqrt{a_x^2 + a_y^2 + a_z^2}$, e.g. $|(1, -2, 2)| = \\sqrt{9} = 3$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "combo",
+      "q": {
+        "uk": "$\\vec a = (2, 1, -2)$, $\\vec b = (0, 3, 1)$. Тоді $\\vec a + 2\\vec b = (2, y, 0)$, де $y =$ ___",
+        "en": "$\\vec a = (2, 1, -2)$, $\\vec b = (0, 3, 1)$. Then $\\vec a + 2\\vec b = (2, y, 0)$ with $y =$ ___"
+      },
+      "answers": {
+        "uk": [
+          "7"
+        ],
+        "en": [
+          "7"
+        ]
+      },
+      "why": {
+        "uk": "$1 + 2\\cdot3 = 7$; решта: $2 + 0 = 2$, $-2 + 2 = 0$.",
+        "en": "$1 + 2\\cdot3 = 7$; the others: $2 + 0 = 2$, $-2 + 2 = 0$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "length",
+      "q": {
+        "uk": "$|(6, 2, -3)| =$ ___",
+        "en": "$|(6, 2, -3)| =$ ___"
+      },
+      "answers": {
+        "uk": [
+          "7"
+        ],
+        "en": [
+          "7"
+        ]
+      },
+      "why": {
+        "uk": "$\\sqrt{36 + 4 + 9} = \\sqrt{49} = 7$. Квадрат від’ємної координати додатний.",
+        "en": "$\\sqrt{36 + 4 + 9} = \\sqrt{49} = 7$. The square of a negative coordinate is positive."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Колінеарні** (collinear) вектори лежать на паралельних прямих; їхні координати пропорційні. **Компланарні** — паралельні одній площині. **Базис** простору — три некомпланарні вектори; координати — коефіцієнти розкладу за ним. **Орт** напрямку: $\\vec a^{\\,0} = \\vec a/|\\vec a|$, наприклад $(6, 2, -3)/7$.",
+        "en": "**Collinear** vectors lie on parallel lines; their coordinates are proportional. **Coplanar** ones are parallel to one plane. A **basis** of space is three non-coplanar vectors; coordinates are the coefficients of the expansion in it. The **unit vector** of a direction: $\\vec a^{\\,0} = \\vec a/|\\vec a|$, e.g. $(6, 2, -3)/7$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "collinear",
+      "q": {
+        "uk": "Який вектор колінеарний вектору $(2, -1, 3)$?",
+        "en": "Which vector is collinear with $(2, -1, 3)$?"
+      },
+      "options": {
+        "uk": [
+          "$(4, -2, 3)$",
+          "$(2, 1, 3)$",
+          "$(-4, 2, -6)$",
+          "$(1, -1, 1)$"
+        ],
+        "en": [
+          "$(4, -2, 3)$",
+          "$(2, 1, 3)$",
+          "$(-4, 2, -6)$",
+          "$(1, -1, 1)$"
+        ]
+      },
+      "answer": 2,
+      "why": {
+        "uk": "$(-4, 2, -6) = -2\\cdot(2, -1, 3)$: усі координати пропорційні з тим самим множником. У $(4, -2, 3)$ пропорційні лише дві перші.",
+        "en": "$(-4, 2, -6) = -2\\cdot(2, -1, 3)$: all coordinates share the same factor. In $(4, -2, 3)$ only the first two are proportional."
+      }
+    },
+    {
+      "t": "tool",
+      "tool": "matrix",
+      "props": {
+        "op": "add",
+        "a": "2 1 -2",
+        "b": "0 3 1"
+      },
+      "task": {
+        "uk": "Вектор-рядок — матриця $1\\times3$. Калькулятор додає $\\vec a + \\vec b = (2, 4, -1)$. Перемкніть операцію на $k\\cdot A$ з $k = 2$ і отримайте $2\\vec a$.",
+        "en": "A row vector is a $1\\times3$ matrix. The calculator adds $\\vec a + \\vec b = (2, 4, -1)$. Switch the operation to $k\\cdot A$ with $k = 2$ to get $2\\vec a$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "basis",
+      "q": {
+        "uk": "Що утворює базис тривимірного простору?",
+        "en": "What forms a basis of three-dimensional space?"
+      },
+      "options": {
+        "uk": [
+          "будь-які три некомпланарні вектори",
+          "будь-які три ненульові вектори",
+          "три колінеарні вектори",
+          "два неколінеарні вектори"
+        ],
+        "en": [
+          "any three non-coplanar vectors",
+          "any three nonzero vectors",
+          "three collinear vectors",
+          "two non-collinear vectors"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Через три некомпланарні вектори кожен вектор розкладається єдиним способом. Три ненульові вектори можуть лежати в одній площині, а двох замало.",
+        "en": "Every vector splits uniquely along three non-coplanar vectors. Three nonzero vectors may lie in one plane, and two are not enough."
+      }
+    }
+  ]
+}

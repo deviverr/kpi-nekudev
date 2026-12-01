@@ -1,0 +1,161 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Поверхня другого порядку** задається рівнянням другого степеня від $x, y, z$. Її форму з’ясовують **методом перерізів** (method of sections): перетинають площинами $z = h$, $y = h$, $x = h$ і дивляться, які криві виходять.",
+        "en": "A **quadric surface** is given by a second-degree equation in $x, y, z$. Its shape is found by the **method of sections**: cut it with the planes $z = h$, $y = h$, $x = h$ and look at the curves you get."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Три квадрати в канонічному вигляді — дивіться на знаки:\n\n- $\\dfrac{x^2}{a^2} + \\dfrac{y^2}{b^2} + \\dfrac{z^2}{c^2} = 1$ — **еліпсоїд**;\n- $\\dfrac{x^2}{a^2} + \\dfrac{y^2}{b^2} - \\dfrac{z^2}{c^2} = 1$ — **однопорожнинний гіперболоїд**;\n- те саме $= -1$ — **двопорожнинний гіперболоїд**;\n- те саме $= 0$ — **конус**.",
+        "en": "Three squares in canonical form: look at the signs.\n\n- $\\dfrac{x^2}{a^2} + \\dfrac{y^2}{b^2} + \\dfrac{z^2}{c^2} = 1$: **ellipsoid**;\n- $\\dfrac{x^2}{a^2} + \\dfrac{y^2}{b^2} - \\dfrac{z^2}{c^2} = 1$: **hyperboloid of one sheet**;\n- the same with $= -1$: **hyperboloid of two sheets**;\n- the same with $= 0$: **cone**."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "one-sheet",
+      "q": {
+        "uk": "Яку поверхню задає $\\dfrac{x^2}{4} + \\dfrac{y^2}{9} - z^2 = 1$?",
+        "en": "Which surface is $\\dfrac{x^2}{4} + \\dfrac{y^2}{9} - z^2 = 1$?"
+      },
+      "options": {
+        "uk": [
+          "однопорожнинний гіперболоїд",
+          "двопорожнинний гіперболоїд",
+          "еліпсоїд",
+          "конус"
+        ],
+        "en": [
+          "hyperboloid of one sheet",
+          "hyperboloid of two sheets",
+          "ellipsoid",
+          "cone"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Два «плюси», один «мінус» і $+1$ праворуч — однопорожнинний: переріз $z = h$ є еліпсом при будь-якому $h$.",
+        "en": "Two pluses, one minus and $+1$ on the right: one sheet, since the section $z = h$ is an ellipse for every $h$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "two-sheets",
+      "q": {
+        "uk": "Яку поверхню задає $x^2 + y^2 - z^2 = -1$?",
+        "en": "Which surface is $x^2 + y^2 - z^2 = -1$?"
+      },
+      "options": {
+        "uk": [
+          "двопорожнинний гіперболоїд",
+          "однопорожнинний гіперболоїд",
+          "конус",
+          "сфера"
+        ],
+        "en": [
+          "hyperboloid of two sheets",
+          "hyperboloid of one sheet",
+          "cone",
+          "sphere"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Праворуч $-1$: при $|z| \\lt 1$ перерізу немає ($x^2 + y^2 = z^2 - 1 \\lt 0$), тож поверхня розпадається на дві «чаші».",
+        "en": "The right side is $-1$: for $|z| \\lt 1$ there is no section ($x^2 + y^2 = z^2 - 1 \\lt 0$), so the surface splits into two \\\"bowls\\\"."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Параболоїди** мають лише два квадрати й одну змінну в першому степені:\n\n- $\\dfrac{x^2}{a^2} + \\dfrac{y^2}{b^2} = 2z$ — **еліптичний** (чаша);\n- $\\dfrac{x^2}{a^2} - \\dfrac{y^2}{b^2} = 2z$ — **гіперболічний** («сідло»).",
+        "en": "**Paraboloids** have only two squares and one variable to the first power:\n\n- $\\dfrac{x^2}{a^2} + \\dfrac{y^2}{b^2} = 2z$: **elliptic** (a bowl);\n- $\\dfrac{x^2}{a^2} - \\dfrac{y^2}{b^2} = 2z$: **hyperbolic** (a \\\"saddle\\\")."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "saddle",
+      "q": {
+        "uk": "Що задає рівняння $z = x^2 - y^2$?",
+        "en": "What does $z = x^2 - y^2$ describe?"
+      },
+      "options": {
+        "uk": [
+          "гіперболічний параболоїд",
+          "еліптичний параболоїд",
+          "конус",
+          "однопорожнинний гіперболоїд"
+        ],
+        "en": [
+          "hyperbolic paraboloid",
+          "elliptic paraboloid",
+          "cone",
+          "hyperboloid of one sheet"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Квадрати з різними знаками, а $z$ у першому степені — «сідло». Еліптичний параболоїд мав би однакові знаки.",
+        "en": "Squares with different signs and $z$ to the first power: a saddle. An elliptic paraboloid would have equal signs."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Якщо змінної в рівнянні **немає**, це **циліндр** з твірними, паралельними осі цієї змінної. Наприклад, $x^2 + y^2 = 4$ у просторі — круговий циліндр з віссю $Oz$, а не коло.",
+        "en": "If a variable is **missing** from the equation, the surface is a **cylinder** with generators parallel to that variable's axis. For example, $x^2 + y^2 = 4$ in space is a circular cylinder around $Oz$, not a circle."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "cylinder",
+      "q": {
+        "uk": "Що задає рівняння $x^2 + z^2 = 9$ у просторі?",
+        "en": "What does $x^2 + z^2 = 9$ describe in space?"
+      },
+      "options": {
+        "uk": [
+          "круговий циліндр з віссю $Oy$",
+          "коло радіуса $3$",
+          "сферу радіуса $3$",
+          "круговий циліндр з віссю $Oz$"
+        ],
+        "en": [
+          "a circular cylinder around $Oy$",
+          "a circle of radius $3$",
+          "a sphere of radius $3$",
+          "a circular cylinder around $Oz$"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Немає $y$, тому твірні паралельні $Oy$. Коло вийшло б лише на площині, а сфера потребує всіх трьох квадратів.",
+        "en": "$y$ is missing, so the generators are parallel to $Oy$. A circle exists only in a plane, and a sphere needs all three squares."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "sphere",
+      "q": {
+        "uk": "Виділіть повні квадрати: $x^2 + y^2 + z^2 - 4x + 2z = 4$ — сфера радіуса ___",
+        "en": "Complete the squares: $x^2 + y^2 + z^2 - 4x + 2z = 4$ is a sphere of radius ___"
+      },
+      "answers": {
+        "uk": [
+          "3"
+        ],
+        "en": [
+          "3"
+        ]
+      },
+      "why": {
+        "uk": "$(x - 2)^2 - 4 + y^2 + (z + 1)^2 - 1 = 4$, тобто $(x - 2)^2 + y^2 + (z + 1)^2 = 9$: центр $(2; 0; -1)$, $R = 3$.",
+        "en": "$(x - 2)^2 - 4 + y^2 + (z + 1)^2 - 1 = 4$, so $(x - 2)^2 + y^2 + (z + 1)^2 = 9$: centre $(2; 0; -1)$, $R = 3$."
+      }
+    }
+  ]
+}

@@ -1,0 +1,163 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Літературна мова** (standard language) — унормована форма національної мови, спільна для всіх її носіїв. Нею пишуть закони, підручники й документи.\n\n**Мовна норма** — правило, яке мовна спільнота визнає зразковим.",
+        "en": "The **standard language** is the regulated form of the national language shared by all its speakers. Laws, textbooks and documents are written in it.\n\nA **language norm** is a rule the speech community accepts as the model."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Кодифікація** — закріплення норм у правописі, словниках і граматиках. Чинну редакцію «Українського правопису» схвалено постановою Кабінету Міністрів № 437 від 22 травня 2019 року.",
+        "en": "**Codification** means fixing the norms in the orthography, dictionaries and grammars. The current edition of «Український правопис» was approved by Cabinet of Ministers resolution No. 437 of 22 May 2019."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "codification",
+      "q": {
+        "uk": "Як називають закріплення норм у правописі, словниках і граматиках?",
+        "en": "What is fixing the norms in the orthography, dictionaries and grammars called?"
+      },
+      "options": {
+        "uk": [
+          "кодифікація",
+          "калькування",
+          "варіантність",
+          "стилістика"
+        ],
+        "en": [
+          "codification",
+          "calquing",
+          "variation",
+          "stylistics"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Кодифікація робить норму офіційною: її можна перевірити за правописом і словником.",
+        "en": "Codification makes a norm official: you can check it in the orthography and dictionaries."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Типи норм:\n- **орфоепічна** — вимова: [шчо], а не [што];\n- **акцентна** — наголос: *катало́г*;\n- **лексична** — вибір слова: *правильна відповідь*;\n- **граматична** — форми й будова речень: *найкращий*, *згідно з наказом*;\n- **орфографічна**, **пунктуаційна**, **стилістична** — написання, розділові знаки, доречність у стилі.",
+        "en": "Kinds of norms:\n- **orthoepic**: pronunciation, [шчо], not [што];\n- **accentual**: stress, *катало́г*;\n- **lexical**: word choice, *правильна відповідь*;\n- **grammatical**: word forms and sentence structure, *найкращий*, *згідно з наказом*;\n- **spelling**, **punctuation**, **stylistic**: how words are written, punctuation marks, what fits the style."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "accent",
+      "q": {
+        "uk": "*ка́талог* замість *катало́г* порушує норму…",
+        "en": "Saying *ка́талог* instead of *катало́г* breaks which norm?"
+      },
+      "options": {
+        "uk": [
+          "орфографічну",
+          "акцентну",
+          "лексичну",
+          "пунктуаційну"
+        ],
+        "en": [
+          "spelling",
+          "accentual",
+          "lexical",
+          "punctuation"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Наголос регулює акцентна норма; написання слова тут правильне, неправильно лише наголошено.",
+        "en": "Stress is governed by the accentual norm; the spelling is fine, only the stress is wrong."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "lexical",
+      "q": {
+        "uk": "Яке сполучення правильне?",
+        "en": "Which phrase is correct?"
+      },
+      "options": {
+        "uk": [
+          "вірна відповідь",
+          "правильна відповідь",
+          "самий кращий варіант",
+          "згідно наказу"
+        ],
+        "en": [
+          "вірна відповідь",
+          "правильна відповідь",
+          "самий кращий варіант",
+          "згідно наказу"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "*Вірний* означає «відданий», тому відповідь *правильна*. *Самий кращий* → *найкращий*, *згідно наказу* → *згідно з наказом*.",
+        "en": "*Вірний* means \"loyal\", so an answer is *правильна*. *Самий кращий* → *найкращий*, *згідно наказу* → *згідно з наказом*."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Варіантні норми** — два правильні варіанти: *вранці* і *уранці*, *ірій* і *ирій*, *ефір* і *етер*. Жоден із них не помилка.\n\nПеревіряйте написання за словниками після 2019 року: у старших ще *проект*, *фойє*.",
+        "en": "**Variant norms** are two correct options: *вранці* and *уранці*, *ірій* and *ирій*, *ефір* and *етер*. Neither is a mistake.\n\nCheck spelling in dictionaries published after 2019: older ones still have *проект*, *фойє*."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "zghidno",
+      "q": {
+        "uk": "Граматична норма: *згідно ___ наказом*",
+        "en": "Grammatical norm: *згідно ___ наказом*"
+      },
+      "answers": {
+        "uk": [
+          "з",
+          "із"
+        ],
+        "en": [
+          "з",
+          "із"
+        ]
+      },
+      "why": {
+        "uk": "*Згідно* вимагає прийменника *з* та орудного відмінка: *згідно з наказом*.",
+        "en": "*Згідно* requires the preposition *з* and the instrumental case: *згідно з наказом*."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "variants",
+      "q": {
+        "uk": "Яка пара — варіантна норма (правильні обидва)?",
+        "en": "Which pair is a variant norm (both correct)?"
+      },
+      "options": {
+        "uk": [
+          "вранці — уранці",
+          "проект — проєкт",
+          "ка́талог — катало́г",
+          "вірна — правильна відповідь"
+        ],
+        "en": [
+          "вранці — уранці",
+          "проект — проєкт",
+          "ка́талог — катало́г",
+          "вірна — правильна відповідь"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "*Вранці* й *уранці* правильні обидва. *Проект* — застаріле написання, *ка́талог* — помилковий наголос, *вірна відповідь* — лексична помилка.",
+        "en": "*Вранці* and *уранці* are both correct. *Проект* is an outdated spelling, *ка́талог* has the wrong stress, *вірна відповідь* is a lexical error."
+      }
+    }
+  ]
+}

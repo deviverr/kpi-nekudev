@@ -1,0 +1,178 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Наївний пошук** підрядка: для кожного зсуву $i = 0, \\dots, n - m$ порівнюємо символи зразка (довжини $m$) з текстом (довжини $n$), доки не знайдемо розбіжність. У гіршому випадку це $(n - m + 1) \\cdot m$ порівнянь, тобто $O(n \\cdot m)$.",
+        "en": "**Naive** substring search: for each shift $i = 0, \\dots, n - m$ compare the characters of the pattern (length $m$) with the text (length $n$) until a mismatch. In the worst case that is $(n - m + 1) \\cdot m$ comparisons, i.e. $O(n \\cdot m)$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "naive-count",
+      "q": {
+        "uk": "Текст — 1000 літер `a`, зразок — `aaaaaaaaab` ($m = 10$). Наївний пошук зробить ___ порівнянь.",
+        "en": "The text is 1000 letters `a`, the pattern is `aaaaaaaaab` ($m = 10$). Naive search makes ___ comparisons."
+      },
+      "answers": {
+        "uk": [
+          "9910",
+          "9 910"
+        ],
+        "en": [
+          "9910",
+          "9,910"
+        ]
+      },
+      "why": {
+        "uk": "Зсувів $1000 - 10 + 1 = 991$, і на кожному розбіжність виявляється лише на десятому символі: $991 \\cdot 10 = 9910$.",
+        "en": "There are $1000 - 10 + 1 = 991$ shifts, and on each one the mismatch shows up only at the tenth character: $991 \\cdot 10 = 9910$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Префікс-функція** (prefix function) $\\pi[i]$ — довжина найдовшого **власного** префікса рядка $p_0 \\dots p_i$, який одночасно є його суфіксом. «Власний» означає не весь рядок, тому завжди $\\pi[0] = 0$.\n\nДля `ABABCABAB`: $\\pi = 0\\ 0\\ 1\\ 2\\ 0\\ 1\\ 2\\ 3\\ 4$. Наприклад, $\\pi[3] = 2$, бо в `ABAB` префікс `AB` збігається із суфіксом `AB`.",
+        "en": "The **prefix function** $\\pi[i]$ is the length of the longest **proper** prefix of $p_0 \\dots p_i$ that is also its suffix. \"Proper\" means not the whole string, so always $\\pi[0] = 0$.\n\nFor `ABABCABAB`: $\\pi = 0\\ 0\\ 1\\ 2\\ 0\\ 1\\ 2\\ 3\\ 4$. For example, $\\pi[3] = 2$ because in `ABAB` the prefix `AB` matches the suffix `AB`."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "pi-aabaa",
+      "q": {
+        "uk": "Яка префікс-функція рядка `AABAA`?",
+        "en": "What is the prefix function of the string `AABAA`?"
+      },
+      "options": {
+        "uk": [
+          "`0 1 0 1 2`",
+          "`0 1 0 1 1`",
+          "`1 2 0 1 2`",
+          "`0 0 0 1 2`"
+        ],
+        "en": [
+          "`0 1 0 1 2`",
+          "`0 1 0 1 1`",
+          "`1 2 0 1 2`",
+          "`0 0 0 1 2`"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "`A` → 0 (префікс власний); `AA` → 1; `AAB` → 0; `AABA` → 1 (`A`); `AABAA` → 2 (`AA`). Варіант, що починається з 1, забуває, що префікс має бути власним.",
+        "en": "`A` → 0 (the prefix is proper); `AA` → 1; `AAB` → 0; `AABA` → 1 (`A`); `AABAA` → 2 (`AA`). The option starting with 1 forgets that the prefix must be proper."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Алгоритм КМП** (Кнута — Морріса — Пратта, Knuth–Morris–Pratt) іде текстом один раз; $k$ — скільки символів зразка вже збіглося.\n- Символ збігся з $p_k$: $k$ збільшується; при $k = m$ знайдено входження з позиції $i - m + 1$.\n- Розбіжність при $k > 0$: беремо $k = \\pi[k - 1]$ і порівнюємо **той самий** символ тексту ще раз.\n\nІндекс тексту ніколи не йде назад, тому разом $O(n + m)$.",
+        "en": "The **KMP algorithm** (Knuth–Morris–Pratt) walks the text once; $k$ is how many pattern characters already match.\n- The character matches $p_k$: $k$ grows; when $k = m$ an occurrence starting at $i - m + 1$ is found.\n- A mismatch with $k > 0$: set $k = \\pi[k - 1]$ and compare **the same** text character again.\n\nThe text index never goes back, so the total is $O(n + m)$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "mismatch",
+      "q": {
+        "uk": "Зразок `ABABCABAB`, уже збіглося `ABAB` ($k = 4$), а наступний символ тексту — `D`. Що робить КМП?",
+        "en": "Pattern `ABABCABAB`, `ABAB` already matches ($k = 4$), and the next text character is `D`. What does KMP do?"
+      },
+      "options": {
+        "uk": [
+          "Повертається в тексті на 3 символи назад і починає спочатку",
+          "Бере $k = \\pi[3] = 2$ і порівнює `D` ще раз",
+          "Бере $k = \\pi[4] = 0$ і переходить до наступного символу",
+          "Обнуляє $k$ і пропускає 4 символи тексту"
+        ],
+        "en": [
+          "Goes 3 characters back in the text and starts over",
+          "Sets $k = \\pi[3] = 2$ and compares `D` again",
+          "Sets $k = \\pi[4] = 0$ and moves to the next character",
+          "Resets $k$ and skips 4 text characters"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Префікс `AB` зразка вже стоїть під суфіксом `AB` тексту, тож перевіряти його знову не треба. Береться $\\pi[k - 1]$, а не $\\pi[k]$, і текст назад не відкочується.",
+        "en": "The pattern prefix `AB` already sits under the text suffix `AB`, so there is no need to check it again. We take $\\pi[k - 1]$, not $\\pi[k]$, and the text never rolls back."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Після знайденого входження не обнуляйте $k$, а беріть $k = \\pi[m - 1]$. Інакше губляться входження, що **перекриваються** (overlapping): `aa` у `aaa` трапляється двічі — з позицій 0 і 1.",
+        "en": "After an occurrence is found, do not reset $k$; set $k = \\pi[m - 1]$. Otherwise you lose **overlapping** occurrences: `aa` occurs twice in `aaa`, at positions 0 and 1."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "overlap",
+      "q": {
+        "uk": "Скільки разів зразок `aba` трапляється в тексті `ababa`? ___",
+        "en": "How many times does the pattern `aba` occur in the text `ababa`? ___"
+      },
+      "answers": {
+        "uk": [
+          "2",
+          "два"
+        ],
+        "en": [
+          "2",
+          "two"
+        ]
+      },
+      "why": {
+        "uk": "З позицій 0 і 2; входження ділять спільну літеру `a`. Обнулення $k$ після першого збігу дало б лише одне.",
+        "en": "At positions 0 and 2; the occurrences share the letter `a`. Resetting $k$ after the first match would give only one."
+      }
+    },
+    {
+      "t": "code",
+      "id": "count-occ",
+      "q": {
+        "uk": "Прочитайте текст і зразок (два слова без пробілів, до 100 символів). Виведіть, скільки разів зразок трапляється в тексті, **враховуючи перекриття**. Досить наївного пошуку.",
+        "en": "Read a text and a pattern (two words without spaces, up to 100 characters). Print how many times the pattern occurs in the text, **counting overlaps**. Naive search is enough."
+      },
+      "starter": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    char t[101], p[101];\n    if (scanf(\"%100s %100s\", t, p) != 2) return 1;\n    int n = (int)strlen(t), m = (int)strlen(p), found = 0;\n    \n    printf(\"%d\\n\", found);\n    return 0;\n}\n",
+      "solution": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    char t[101], p[101];\n    if (scanf(\"%100s %100s\", t, p) != 2) return 1;\n    int n = (int)strlen(t), m = (int)strlen(p), found = 0;\n    for (int i = 0; i + m <= n; i++) {\n        int j = 0;\n        while (j < m && t[i + j] == p[j]) j++;\n        if (j == m) found++;\n    }\n    printf(\"%d\\n\", found);\n    return 0;\n}\n",
+      "tests": [
+        {
+          "in": "aaa aa\n",
+          "out": "2\n"
+        },
+        {
+          "in": "ABABDABACDABABCABAB ABABCABAB\n",
+          "out": "1\n"
+        },
+        {
+          "in": "abc abcd\n",
+          "out": "0\n"
+        },
+        {
+          "in": "ababa aba\n",
+          "out": "2\n"
+        }
+      ],
+      "hints": {
+        "uk": [
+          "Перебирайте зсуви `i`, поки `i + m <= n`: так зразок не вийде за кінець тексту.",
+          "Для кожного зсуву порівнюйте `t[i + j]` з `p[j]`, доки збігається; якщо `j` дійшло до `m`, це входження."
+        ],
+        "en": [
+          "Go over shifts `i` while `i + m <= n`: then the pattern never runs past the end of the text.",
+          "For each shift compare `t[i + j]` with `p[j]` while they match; if `j` reached `m`, it is an occurrence."
+        ]
+      },
+      "mustNot": [
+        {
+          "re": "\\bstrstr\\b",
+          "msg": {
+            "uk": "Напишіть порівняння самі, без `strstr`.",
+            "en": "Write the comparison yourself, without `strstr`."
+          }
+        }
+      ]
+    }
+  ]
+}

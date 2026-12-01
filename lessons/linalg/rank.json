@@ -1,0 +1,158 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Мінор $k$-го порядку** — визначник з елементів на перетині будь-яких $k$ рядків і $k$ стовпців. **Ранг** (rank) $\\operatorname{rang} A$ — найбільший порядок ненульового мінора.\n\nДля матриці $m\\times n$: $0 \\le \\operatorname{rang} A \\le \\min(m, n)$.",
+        "en": "A **minor of order $k$** is the determinant of the entries where some $k$ rows and $k$ columns cross. The **rank** $\\operatorname{rank} A$ (Ukrainian courses write $\\operatorname{rang} A$) is the largest order of a nonzero minor.\n\nFor an $m\\times n$ matrix: $0 \\le \\operatorname{rank} A \\le \\min(m, n)$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "max-rank",
+      "q": {
+        "uk": "Який найбільший можливий ранг матриці $3\\times5$?",
+        "en": "What is the largest possible rank of a $3\\times5$ matrix?"
+      },
+      "options": {
+        "uk": [
+          "3",
+          "5",
+          "15",
+          "2"
+        ],
+        "en": [
+          "3",
+          "5",
+          "15",
+          "2"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Ранг не більший за $\\min(3, 5) = 3$: мінорів порядку $4$ і $5$ у такій матриці просто немає.",
+        "en": "The rank is at most $\\min(3, 5) = 3$: such a matrix has no minors of order $4$ or $5$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "На практиці ранг шукають **елементарними перетвореннями**: зводять матрицю до **східчастого** (echelon) вигляду. Ранг дорівнює кількості ненульових рядків.\n\n$$\\begin{pmatrix} 1 & 2 \\\\ 2 & 4 \\end{pmatrix} \\sim \\begin{pmatrix} 1 & 2 \\\\ 0 & 0 \\end{pmatrix},\\qquad \\operatorname{rang} = 1.$$",
+        "en": "In practice the rank is found with **elementary row operations**: reduce the matrix to **echelon** form. The rank equals the number of nonzero rows.\n\n$$\\begin{pmatrix} 1 & 2 \\\\ 2 & 4 \\end{pmatrix} \\sim \\begin{pmatrix} 1 & 2 \\\\ 0 & 0 \\end{pmatrix},\\qquad \\operatorname{rank} = 1.$$"
+      }
+    },
+    {
+      "t": "order",
+      "id": "steps",
+      "q": {
+        "uk": "Розставте кроки пошуку рангу методом Гаусса",
+        "en": "Put the steps of finding the rank by elimination in order"
+      },
+      "items": {
+        "uk": [
+          "Записати матрицю",
+          "Отримати нулі під першим ведучим елементом",
+          "Отримати нулі під наступним ведучим елементом",
+          "Порахувати ненульові рядки східчастої матриці"
+        ],
+        "en": [
+          "Write down the matrix",
+          "Make zeros below the first pivot",
+          "Make zeros below the next pivot",
+          "Count the nonzero rows of the echelon matrix"
+        ]
+      },
+      "why": {
+        "uk": "Спершу доводимо матрицю до східчастого вигляду, і лише потім рахуємо рядки: прихований пропорційний рядок дає завищений ранг.",
+        "en": "First reach echelon form, and only then count rows: a hidden proportional row gives too high a rank."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "rank3x3",
+      "q": {
+        "uk": "$\\operatorname{rang}\\begin{pmatrix} 1 & 2 & 3 \\\\ 2 & 4 & 6 \\\\ 1 & 0 & 1 \\end{pmatrix} =$ ___",
+        "en": "$\\operatorname{rank}\\begin{pmatrix} 1 & 2 & 3 \\\\ 2 & 4 & 6 \\\\ 1 & 0 & 1 \\end{pmatrix} =$ ___"
+      },
+      "answers": {
+        "uk": [
+          "2"
+        ],
+        "en": [
+          "2"
+        ]
+      },
+      "why": {
+        "uk": "$R_2 - 2R_1$ дає нульовий рядок, $R_3 - R_1 = (0, -2, -2)$. Лишилося два ненульові рядки; мінор $\\begin{vmatrix} 1 & 2 \\\\ 1 & 0 \\end{vmatrix} = -2 \\ne 0$ це підтверджує.",
+        "en": "$R_2 - 2R_1$ gives a zero row, $R_3 - R_1 = (0, -2, -2)$. Two nonzero rows remain; the minor $\\begin{vmatrix} 1 & 2 \\\\ 1 & 0 \\end{vmatrix} = -2 \\ne 0$ confirms it."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Ранг не змінюють: перестановка рядків, множення рядка на число $\\lambda \\ne 0$, додавання до рядка іншого, помноженого на число, викреслення нульового рядка. Після перетворень пишуть $A \\sim B$ (еквівалентні), а не $A = B$.",
+        "en": "The rank is not changed by: swapping rows, multiplying a row by $\\lambda \\ne 0$, adding a multiple of another row, deleting a zero row. After the operations write $A \\sim B$ (equivalent), not $A = B$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "not-elementary",
+      "q": {
+        "uk": "Яка дія **не** є елементарним перетворенням?",
+        "en": "Which operation is **not** an elementary operation?"
+      },
+      "options": {
+        "uk": [
+          "переставити два рядки",
+          "додати до рядка інший, помножений на $5$",
+          "помножити рядок на $0$",
+          "помножити рядок на $-1$"
+        ],
+        "en": [
+          "swap two rows",
+          "add another row times $5$ to a row",
+          "multiply a row by $0$",
+          "multiply a row by $-1$"
+        ]
+      },
+      "answer": 2,
+      "why": {
+        "uk": "Множник має бути ненульовим: множення на $0$ знищує рядок і може зменшити ранг. Множення на $-1$ цілком дозволене.",
+        "en": "The factor must be nonzero: multiplying by $0$ wipes out the row and can lower the rank. Multiplying by $-1$ is fine."
+      }
+    },
+    {
+      "t": "tool",
+      "tool": "matrix",
+      "props": {
+        "op": "rank",
+        "a": "1 2 3; 2 4 6; 1 0 1"
+      },
+      "task": {
+        "uk": "Калькулятор показує кожне перетворення: ранг $2$. Змініть $6$ у другому рядку на $7$ — рядки перестануть бути пропорційними, і ранг стане $3$.",
+        "en": "The calculator shows every operation: rank $2$. Change the $6$ in the second row to $7$: the rows stop being proportional and the rank becomes $3$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "full-rank",
+      "q": {
+        "uk": "Матриця $3\\times3$ має визначник $-4$. Її ранг дорівнює ___",
+        "en": "A $3\\times3$ matrix has determinant $-4$. Its rank is ___"
+      },
+      "answers": {
+        "uk": [
+          "3"
+        ],
+        "en": [
+          "3"
+        ]
+      },
+      "why": {
+        "uk": "Сам визначник — ненульовий мінор порядку $3$, тож ранг максимальний: $3$. Знак визначника не важливий.",
+        "en": "The determinant itself is a nonzero minor of order $3$, so the rank is maximal: $3$. Its sign does not matter."
+      }
+    }
+  ]
+}

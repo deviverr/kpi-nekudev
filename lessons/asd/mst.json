@@ -1,0 +1,183 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Кістякове дерево** (spanning tree) зв’язного графа містить усі $V$ вершин, зв’язне й без циклів, тому в ньому рівно $V - 1$ ребро.\n\n**Мінімальне кістякове дерево** (minimum spanning tree, MST) має найменшу суму ваг: наприклад, найдешевша мережа кабелів між будинками.",
+        "en": "A **spanning tree** of a connected graph contains all $V$ vertices, is connected and has no cycles, so it has exactly $V - 1$ edges.\n\nA **minimum spanning tree** (MST) has the smallest sum of weights: for example, the cheapest cable network between buildings."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "edges",
+      "q": {
+        "uk": "Кістякове дерево графа з 8 вершинами має ___ ребер.",
+        "en": "A spanning tree of a graph with 8 vertices has ___ edges."
+      },
+      "answers": {
+        "uk": [
+          "7"
+        ],
+        "en": [
+          "7"
+        ]
+      },
+      "why": {
+        "uk": "Дерево з $V$ вершинами завжди має $V - 1 = 7$ ребер: менше — незв’язне, більше — з’являється цикл.",
+        "en": "A tree with $V$ vertices always has $V - 1 = 7$ edges: fewer would be disconnected, more would create a cycle."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Алгоритм Крускала** (Kruskal's algorithm): сортуємо ребра за вагою й беремо кожне, якщо воно не утворює циклу з уже взятими.\n\nЦикл перевіряє **система неперетинних множин** (disjoint set union, DSU): ребро $u$–$v$ дає цикл, якщо $u$ і $v$ уже в одній множині. Складність $O(E \\log E)$ — через сортування.",
+        "en": "**Kruskal's algorithm**: sort the edges by weight and take each one unless it forms a cycle with those already taken.\n\nThe cycle check uses a **disjoint set union** (DSU): an edge $u$–$v$ forms a cycle if $u$ and $v$ are already in one set. The complexity is $O(E \\log E)$, due to sorting."
+      }
+    },
+    {
+      "t": "order",
+      "id": "kruskal",
+      "q": {
+        "uk": "Розставте кроки алгоритму Крускала",
+        "en": "Put the steps of Kruskal's algorithm in order"
+      },
+      "items": {
+        "uk": [
+          "Відсортувати ребра за зростанням ваги",
+          "Узяти найлегше ще не розглянуте ребро",
+          "Перевірити через DSU, чи його кінці в різних множинах",
+          "Якщо так — додати ребро до дерева й об’єднати множини",
+          "Зупинитися, коли взято $V - 1$ ребро"
+        ],
+        "en": [
+          "Sort the edges by increasing weight",
+          "Take the lightest edge not yet considered",
+          "Check with the DSU whether its ends are in different sets",
+          "If so, add the edge to the tree and merge the sets",
+          "Stop once $V - 1$ edges are taken"
+        ]
+      },
+      "why": {
+        "uk": "Сортування робиться один раз на початку, далі ребра розглядаються по черзі, а DSU відсіює ті, що замкнули б цикл.",
+        "en": "Sorting is done once at the start, then edges are considered in turn, and the DSU rejects those that would close a cycle."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "skip",
+      "q": {
+        "uk": "Граф: 1–2 (4), 1–3 (1), 2–3 (2), 2–4 (5), 3–4 (8), 3–5 (6), 4–5 (3), 4–6 (7), 5–6 (9). Яке ребро Крускал **першим** пропустить?",
+        "en": "Graph: 1–2 (4), 1–3 (1), 2–3 (2), 2–4 (5), 3–4 (8), 3–5 (6), 4–5 (3), 4–6 (7), 5–6 (9). Which edge does Kruskal skip **first**?"
+      },
+      "options": {
+        "uk": [
+          "1–2 (4)",
+          "2–4 (5)",
+          "4–5 (3)",
+          "3–4 (8)"
+        ],
+        "en": [
+          "1–2 (4)",
+          "2–4 (5)",
+          "4–5 (3)",
+          "3–4 (8)"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Беремо 1–3 (1), 2–3 (2), 4–5 (3). Ребро 1–2 (4) замкнуло б цикл 1–2–3, бо 1 і 2 уже в одній множині. Далі 2–4 (5) береться.",
+        "en": "We take 1–3 (1), 2–3 (2), 4–5 (3). The edge 1–2 (4) would close the cycle 1–2–3, because 1 and 2 are already in one set. Then 2–4 (5) is taken."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Алгоритм Прима** (Prim's algorithm) вирощує одне дерево від стартової вершини: щоразу додає найлегше ребро між деревом і рештою вершин.\n\nНа тому самому графі від вершини 1: 1–3, 3–2, 2–4, 4–5, 4–6. Порядок інший, а ребра й вага $1 + 2 + 5 + 3 + 7 = 18$ — ті самі. Складність $O(V^2)$ з масивом, $O(E \\log V)$ з купою.",
+        "en": "**Prim's algorithm** grows one tree from a start vertex: each time it adds the lightest edge between the tree and the remaining vertices.\n\nOn the same graph from vertex 1: 1–3, 3–2, 2–4, 4–5, 4–6. A different order, but the same edges and weight $1 + 2 + 5 + 3 + 7 = 18$. The complexity is $O(V^2)$ with an array, $O(E \\log V)$ with a heap."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "prim-next",
+      "q": {
+        "uk": "У тому самому графі дерево Прима вже містить вершини 1, 2, 3. Яке ребро Прим додасть наступним?",
+        "en": "In the same graph Prim's tree already contains vertices 1, 2, 3. Which edge does Prim add next?"
+      },
+      "options": {
+        "uk": [
+          "4–5 (3)",
+          "2–4 (5)",
+          "3–5 (6)",
+          "1–2 (4)"
+        ],
+        "en": [
+          "4–5 (3)",
+          "2–4 (5)",
+          "3–5 (6)",
+          "1–2 (4)"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "З дерева назовні ведуть 2–4 (5), 3–5 (6), 3–4 (8); найлегше — 2–4. Ребро 4–5 не торкається дерева, а 1–2 з’єднує вершини, що вже в дереві.",
+        "en": "The edges leaving the tree are 2–4 (5), 3–5 (6), 3–4 (8); the lightest is 2–4. The edge 4–5 does not touch the tree, and 1–2 joins vertices already in it."
+      }
+    },
+    {
+      "t": "tool",
+      "tool": "graph",
+      "props": {
+        "preset": "mst",
+        "algo": "kruskal"
+      },
+      "task": {
+        "uk": "Пройдіть Крускала крок за кроком і зверніть увагу, які ребра пропускаються. Потім перемкніть на Прима й переконайтеся, що вага дерева та сама.",
+        "en": "Step through Kruskal and note which edges are skipped. Then switch to Prim and check that the tree weight is the same."
+      }
+    },
+    {
+      "t": "code",
+      "id": "kruskal-weight",
+      "q": {
+        "uk": "Допишіть Крускала. На вході `n m` і `m` ребер `u v w`, **уже відсортованих** за вагою. Виведіть вагу мінімального кістякового дерева. Функцію `find` для DSU дано.",
+        "en": "Complete Kruskal. The input is `n m` and `m` edges `u v w`, **already sorted** by weight. Print the weight of the minimum spanning tree. The DSU `find` function is given."
+      },
+      "starter": "#include <stdio.h>\n\nint parent[101];\n\nint find(int v) {\n    while (parent[v] != v) v = parent[v] = parent[parent[v]];\n    return v;\n}\n\nint main(void) {\n    int n, m, u, v, w, total = 0;\n    if (scanf(\"%d %d\", &n, &m) != 2 || n > 100) return 1;\n    for (int x = 1; x <= n; x++) parent[x] = x;\n    for (int i = 0; i < m; i++) {\n        if (scanf(\"%d %d %d\", &u, &v, &w) != 3) return 1;\n        /* edges come sorted by weight: take u-v unless it makes a cycle */\n    }\n    printf(\"%d\\n\", total);\n    return 0;\n}\n",
+      "solution": "#include <stdio.h>\n\nint parent[101];\n\nint find(int v) {\n    while (parent[v] != v) v = parent[v] = parent[parent[v]];\n    return v;\n}\n\nint main(void) {\n    int n, m, u, v, w, total = 0;\n    if (scanf(\"%d %d\", &n, &m) != 2 || n > 100) return 1;\n    for (int x = 1; x <= n; x++) parent[x] = x;\n    for (int i = 0; i < m; i++) {\n        if (scanf(\"%d %d %d\", &u, &v, &w) != 3) return 1;\n        int a = find(u), b = find(v);\n        if (a != b) {\n            parent[a] = b;\n            total += w;\n        }\n    }\n    printf(\"%d\\n\", total);\n    return 0;\n}\n",
+      "tests": [
+        {
+          "in": "6 9\n1 3 1\n2 3 2\n4 5 3\n1 2 4\n2 4 5\n3 5 6\n4 6 7\n3 4 8\n5 6 9\n",
+          "out": "18\n"
+        },
+        {
+          "in": "2 1\n1 2 5\n",
+          "out": "5\n"
+        },
+        {
+          "in": "3 3\n1 2 1\n2 3 1\n1 3 1\n",
+          "out": "2\n"
+        }
+      ],
+      "hints": {
+        "uk": [
+          "Знайдіть представників обох кінців: `find(u)` і `find(v)`.",
+          "Якщо представники різні, ребро не дає циклу: об’єднайте множини (`parent[a] = b`) і додайте `w` до `total`."
+        ],
+        "en": [
+          "Find the representatives of both ends: `find(u)` and `find(v)`.",
+          "If they differ, the edge makes no cycle: merge the sets (`parent[a] = b`) and add `w` to `total`."
+        ]
+      },
+      "must": [
+        {
+          "re": "find\\s*\\(",
+          "msg": {
+            "uk": "Перевіряйте цикл через `find`.",
+            "en": "Check for a cycle with `find`."
+          }
+        }
+      ]
+    }
+  ]
+}

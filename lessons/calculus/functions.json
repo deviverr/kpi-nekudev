@@ -80,8 +80,8 @@
       "t": "gap",
       "id": "period",
       "q": {
-        "uk": "Період функції $\\sin 4x$: $T = \\dfrac{\\pi}{___}$",
-        "en": "The period of $\\sin 4x$: $T = \\dfrac{\\pi}{___}$"
+        "uk": "Період функції $\\sin 4x$ дорівнює $T = \\dfrac{\\pi}{k}$, де $k =$ ___",
+        "en": "The period of $\\sin 4x$ is $T = \\dfrac{\\pi}{k}$, where $k =$ ___"
       },
       "answers": {
         "uk": [
@@ -155,8 +155,8 @@
       "t": "gap",
       "id": "compose",
       "q": {
-        "uk": "$f(x) = x^2$, $g(x) = x + 1$. Тоді $f(g(2)) = ___$",
-        "en": "$f(x) = x^2$, $g(x) = x + 1$. Then $f(g(2)) = ___$"
+        "uk": "$f(x) = x^2$, $g(x) = x + 1$. Тоді $f(g(2)) =$ ___",
+        "en": "$f(x) = x^2$, $g(x) = x + 1$. Then $f(g(2)) =$ ___"
       },
       "answers": {
         "uk": [

@@ -1,0 +1,169 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Кожна пряма на площині задається **загальним рівнянням** $Ax + By + C = 0$. Вектор $\\vec n = (A, B)$ — **нормальний**: він перпендикулярний прямій.",
+        "en": "Every line in the plane is given by a **general equation** $Ax + By + C = 0$. The vector $\\vec n = (A, B)$ is a **normal** vector: it is perpendicular to the line."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "normal",
+      "q": {
+        "uk": "Нормальний вектор прямої $3x - 4y + 7 = 0$: $\\vec n = (3, B)$, де $B =$ ___",
+        "en": "The normal vector of $3x - 4y + 7 = 0$ is $\\vec n = (3, B)$ with $B =$ ___"
+      },
+      "answers": {
+        "uk": [
+          "-4",
+          "−4"
+        ],
+        "en": [
+          "-4",
+          "−4"
+        ]
+      },
+      "why": {
+        "uk": "Коефіцієнти при $x$ і $y$ разом зі знаками: $(3, -4)$. Напрямний вектор — $(4, 3)$.",
+        "en": "The coefficients of $x$ and $y$ with their signs: $(3, -4)$. A direction vector is $(4, 3)$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Рівняння з кутовим коефіцієнтом** $y = kx + b$: $k = \\operatorname{tg}\\alpha$ — кутовий коефіцієнт (slope), $b$ — відрізок на осі $Oy$. Щоб знайти $k$, виразіть $y$:\n\n$$6x + 2y - 4 = 0 \\;\\Rightarrow\\; y = -3x + 2,\\quad k = -3.$$",
+        "en": "The **slope-intercept form** $y = kx + b$: $k = \\tan\\alpha$ is the slope, $b$ the $y$-intercept. To find $k$, solve for $y$:\n\n$$6x + 2y - 4 = 0 \\;\\Rightarrow\\; y = -3x + 2,\\quad k = -3.$$"
+      }
+    },
+    {
+      "t": "gap",
+      "id": "slope",
+      "q": {
+        "uk": "Кутовий коефіцієнт прямої $4x - 2y + 6 = 0$: $k =$ ___",
+        "en": "The slope of the line $4x - 2y + 6 = 0$ is $k =$ ___"
+      },
+      "answers": {
+        "uk": [
+          "2"
+        ],
+        "en": [
+          "2"
+        ]
+      },
+      "why": {
+        "uk": "$2y = 4x + 6$, тобто $y = 2x + 3$, $k = 2$. Брати $k = 4$ просто з рівняння — помилка.",
+        "en": "$2y = 4x + 6$, so $y = 2x + 3$, $k = 2$. Taking $k = 4$ straight from the equation is a mistake."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Через дві точки:** $\\dfrac{x - x_1}{x_2 - x_1} = \\dfrac{y - y_1}{y_2 - y_1}$. Знаменники — координати **напрямного** вектора $\\vec s$, і це вже канонічне рівняння.\n\n$A(1; 2)$, $B(3; 6)$: $\\dfrac{x - 1}{2} = \\dfrac{y - 2}{4}$, тобто $2x - y = 0$.",
+        "en": "**Through two points:** $\\dfrac{x - x_1}{x_2 - x_1} = \\dfrac{y - y_1}{y_2 - y_1}$. The denominators are the coordinates of a **direction** vector $\\vec s$, so this is already the canonical form.\n\n$A(1; 2)$, $B(3; 6)$: $\\dfrac{x - 1}{2} = \\dfrac{y - 2}{4}$, i.e. $2x - y = 0$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "two-points",
+      "q": {
+        "uk": "Яке рівняння має пряма через $(0; 1)$ і $(2; 5)$?",
+        "en": "What is the line through $(0; 1)$ and $(2; 5)$?"
+      },
+      "options": {
+        "uk": [
+          "$y = 2x + 1$",
+          "$y = x + 1$",
+          "$y = 2x + 5$",
+          "$y = -2x + 1$"
+        ],
+        "en": [
+          "$y = 2x + 1$",
+          "$y = x + 1$",
+          "$y = 2x + 5$",
+          "$y = -2x + 1$"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "$k = \\dfrac{5 - 1}{2 - 0} = 2$, а $b = 1$, бо пряма проходить через $(0; 1)$. Перевірка: $2\\cdot2 + 1 = 5$.",
+        "en": "$k = \\dfrac{5 - 1}{2 - 0} = 2$ and $b = 1$ since the line passes through $(0; 1)$. Check: $2\\cdot2 + 1 = 5$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Паралельні:** $k_1 = k_2$. **Перпендикулярні:** $k_1 k_2 = -1$. **Відстань** від точки $M(x_0; y_0)$ до прямої:\n\n$$d = \\frac{|Ax_0 + By_0 + C|}{\\sqrt{A^2 + B^2}}.$$",
+        "en": "**Parallel:** $k_1 = k_2$. **Perpendicular:** $k_1 k_2 = -1$. The **distance** from $M(x_0; y_0)$ to the line:\n\n$$d = \\frac{|Ax_0 + By_0 + C|}{\\sqrt{A^2 + B^2}}.$$"
+      }
+    },
+    {
+      "t": "tool",
+      "tool": "plot",
+      "props": {
+        "fns": [
+          "2x + 1",
+          "-x/2 + 3"
+        ],
+        "view": [
+          -4,
+          6,
+          -3,
+          7
+        ]
+      },
+      "task": {
+        "uk": "Тут прямі $y = 2x + 1$ і $y = -\\tfrac12x + 3$: $2\\cdot\\left(-\\tfrac12\\right) = -1$, тож вони перпендикулярні. Змініть $-x/2 + 3$ на $2x - 1$ — прямі стануть паралельними й перестануть перетинатися.",
+        "en": "Here are $y = 2x + 1$ and $y = -\\tfrac12x + 3$: $2\\cdot\\left(-\\tfrac12\\right) = -1$, so they are perpendicular. Change $-x/2 + 3$ to $2x - 1$: the lines become parallel and no longer meet."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "perp",
+      "q": {
+        "uk": "Яка пряма перпендикулярна до $y = 3x - 1$?",
+        "en": "Which line is perpendicular to $y = 3x - 1$?"
+      },
+      "options": {
+        "uk": [
+          "$y = 3x + 2$",
+          "$y = -\\tfrac13x + 2$",
+          "$y = -3x$",
+          "$y = \\tfrac13x$"
+        ],
+        "en": [
+          "$y = 3x + 2$",
+          "$y = -\\tfrac13x + 2$",
+          "$y = -3x$",
+          "$y = \\tfrac13x$"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Потрібно $k_1 k_2 = -1$: $3\\cdot\\left(-\\tfrac13\\right) = -1$. Лише змінити знак ($-3$) або лише обернути ($\\tfrac13$) — замало.",
+        "en": "You need $k_1 k_2 = -1$: $3\\cdot\\left(-\\tfrac13\\right) = -1$. Only flipping the sign ($-3$) or only inverting ($\\tfrac13$) is not enough."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "distance",
+      "q": {
+        "uk": "Відстань від $M(1; 2)$ до прямої $3x + 4y - 1 = 0$ дорівнює ___",
+        "en": "The distance from $M(1; 2)$ to $3x + 4y - 1 = 0$ is ___"
+      },
+      "answers": {
+        "uk": [
+          "2"
+        ],
+        "en": [
+          "2"
+        ]
+      },
+      "why": {
+        "uk": "$d = \\dfrac{|3 + 8 - 1|}{\\sqrt{9 + 16}} = \\dfrac{10}{5} = 2$.",
+        "en": "$d = \\dfrac{|3 + 8 - 1|}{\\sqrt{9 + 16}} = \\dfrac{10}{5} = 2$."
+      }
+    }
+  ]
+}

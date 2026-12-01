@@ -42,7 +42,7 @@ In the example, at text position 4 (`D`) after matching `ABAB` there is a mismat
 | Algorithm | Preprocessing | Search | Worst case |
 |---|---|---|---|
 | naive | — | up to $(n - m + 1) \cdot m$ comparisons | $O(n \cdot m)$ |
-| KMP | $\pi$ in $O(m)$ | each text character a constant number of times on average | $O(n + m)$ |
+| KMP | $\pi$ in $O(m)$ | amortized: at most $2n$ comparisons in total | $O(n + m)$ |
 
 ## Try it
 

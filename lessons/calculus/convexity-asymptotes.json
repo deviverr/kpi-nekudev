@@ -1,0 +1,174 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Знак другої похідної показує форму графіка:\n- $f''(x) > 0$ — **опуклий униз** (convex), «чаша» $\\cup$, лежить над дотичними;\n- $f''(x) < 0$ — **опуклий угору** (concave), «шапка» $\\cap$, лежить під дотичними.",
+        "en": "The sign of the second derivative shows the shape of the graph:\n- $f''(x) > 0$: **convex**, a cup $\\cup$, lies above its tangents;\n- $f''(x) < 0$: **concave**, a cap $\\cap$, lies below its tangents."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "concave",
+      "q": {
+        "uk": "На якому проміжку графік $y = x^3 - 3x^2$ опуклий угору?",
+        "en": "On which interval is the graph of $y = x^3 - 3x^2$ concave?"
+      },
+      "options": {
+        "uk": [
+          "$(-\\infty;\\, 1)$",
+          "$(1;\\, +\\infty)$",
+          "$(0;\\, 2)$",
+          "$(-\\infty;\\, 0)$"
+        ],
+        "en": [
+          "$(-\\infty;\\, 1)$",
+          "$(1;\\, +\\infty)$",
+          "$(0;\\, 2)$",
+          "$(-\\infty;\\, 0)$"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "$y'' = 6x - 6 < 0$ при $x < 1$. Проміжок $(0;\\, 2)$ — це де $y' < 0$ (спадання), а не опуклість.",
+        "en": "$y'' = 6x - 6 < 0$ for $x < 1$. The interval $(0;\\, 2)$ is where $y' < 0$ (decreasing), not concavity."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Точка перегину** (inflection point) — точка графіка, де $f''$ змінює знак. Кандидати: $f''(x_0) = 0$ або $f''(x_0)$ не існує.\n\nЗміну знака перевіряти обов’язково: у $y = x^4$ маємо $y''(0) = 0$, але $y'' \\ge 0$ з обох боків — перегину немає.",
+        "en": "An **inflection point** is a point of the graph where $f''$ changes sign. Candidates: $f''(x_0) = 0$ or $f''(x_0)$ does not exist.\n\nAlways check the sign change: for $y = x^4$, $y''(0) = 0$, but $y'' \\ge 0$ on both sides, so there is no inflection."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "inflection",
+      "q": {
+        "uk": "Абсциса точки перегину $y = x^3 - 6x^2$: $x =$ ___",
+        "en": "The $x$-coordinate of the inflection point of $y = x^3 - 6x^2$: $x =$ ___"
+      },
+      "answers": {
+        "uk": [
+          "2"
+        ],
+        "en": [
+          "2"
+        ]
+      },
+      "why": {
+        "uk": "$y'' = 6x - 12$ змінює знак у $x = 2$. Сама точка перегину — $(2;\\, -16)$.",
+        "en": "$y'' = 6x - 12$ changes sign at $x = 2$. The inflection point itself is $(2;\\, -16)$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Вертикальна асимптота** $x = a$: хоча б одна однобічна границя в $a$ нескінченна. Шукаємо її в точках розриву II роду, а не в точках усувного розриву.\n\nДля $y = \\frac{x^2 + 1}{x - 1}$ це $x = 1$.",
+        "en": "A **vertical asymptote** $x = a$: at least one one-sided limit at $a$ is infinite. Look for it at second-kind discontinuities, not at removable ones.\n\nFor $y = \\frac{x^2 + 1}{x - 1}$ it is $x = 1$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Похила асимптота** $y = kx + b$ (при $x \\to \\pm\\infty$): $$k = \\lim \\frac{f(x)}{x}, \\qquad b = \\lim \\big(f(x) - kx\\big).$$\n\nПри $k = 0$ це **горизонтальна** асимптота $y = b$, де $b = \\lim f(x)$.",
+        "en": "An **oblique asymptote** $y = kx + b$ (as $x \\to \\pm\\infty$): $$k = \\lim \\frac{f(x)}{x}, \\qquad b = \\lim \\big(f(x) - kx\\big).$$\n\nWith $k = 0$ it is a **horizontal** asymptote $y = b$, where $b = \\lim f(x)$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "horizontal",
+      "q": {
+        "uk": "Горизонтальна асимптота $y = \\dfrac{6x - 1}{2x + 5}$: $y =$ ___",
+        "en": "The horizontal asymptote of $y = \\dfrac{6x - 1}{2x + 5}$: $y =$ ___"
+      },
+      "answers": {
+        "uk": [
+          "3"
+        ],
+        "en": [
+          "3"
+        ]
+      },
+      "why": {
+        "uk": "$\\lim\\limits_{x\\to\\infty} \\frac{6x - 1}{2x + 5} = \\frac62 = 3$.",
+        "en": "$\\lim\\limits_{x\\to\\infty} \\frac{6x - 1}{2x + 5} = \\frac62 = 3$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "oblique",
+      "q": {
+        "uk": "Похила асимптота $y = \\dfrac{x^2 + 3x}{x + 1}$:",
+        "en": "The oblique asymptote of $y = \\dfrac{x^2 + 3x}{x + 1}$:"
+      },
+      "options": {
+        "uk": [
+          "$y = x + 2$",
+          "$y = x + 3$",
+          "$y = x$",
+          "$y = x - 2$"
+        ],
+        "en": [
+          "$y = x + 2$",
+          "$y = x + 3$",
+          "$y = x$",
+          "$y = x - 2$"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "$k = \\lim \\frac{x^2 + 3x}{x^2 + x} = 1$, $b = \\lim \\left(\\frac{x^2 + 3x}{x + 1} - x\\right) = \\lim \\frac{2x}{x + 1} = 2$. $y = x + 3$ виходить, якщо взяти $b$ з чисельника.",
+        "en": "$k = \\lim \\frac{x^2 + 3x}{x^2 + x} = 1$, $b = \\lim \\left(\\frac{x^2 + 3x}{x + 1} - x\\right) = \\lim \\frac{2x}{x + 1} = 2$. $y = x + 3$ comes from reading $b$ off the numerator."
+      }
+    },
+    {
+      "t": "tool",
+      "tool": "plot",
+      "props": {
+        "fns": [
+          "(x^2+1)/(x-1)",
+          "x + 1"
+        ],
+        "view": [
+          -6,
+          8,
+          -8,
+          12
+        ]
+      },
+      "task": {
+        "uk": "Графік $y = \\frac{x^2 + 1}{x - 1}$ з похилою асимптотою $y = x + 1$. Віддаліть масштаб — гілки притискаються до прямої, а біля $x = 1$ ідуть у $\\pm\\infty$.",
+        "en": "The graph of $y = \\frac{x^2 + 1}{x - 1}$ with its oblique asymptote $y = x + 1$. Zoom out: the branches hug the line, and near $x = 1$ they go to $\\pm\\infty$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "removable",
+      "q": {
+        "uk": "Чи має $y = \\dfrac{x^2 - 1}{x - 1}$ вертикальну асимптоту $x = 1$?",
+        "en": "Does $y = \\dfrac{x^2 - 1}{x - 1}$ have the vertical asymptote $x = 1$?"
+      },
+      "options": {
+        "uk": [
+          "Ні: розрив усувний, границя дорівнює $2$",
+          "Так, бо знаменник дорівнює нулю",
+          "Так, і ще горизонтальну $y = 1$",
+          "Ні, бо функція неперервна в $x = 1$"
+        ],
+        "en": [
+          "No: the discontinuity is removable, the limit is $2$",
+          "Yes, because the denominator is zero",
+          "Yes, and also a horizontal one $y = 1$",
+          "No, because the function is continuous at $x = 1$"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "$\\frac{(x - 1)(x + 1)}{x - 1} = x + 1 \\to 2$ — границя скінченна, тож асимптоти немає. Але й неперервності немає: $y(1)$ не визначене.",
+        "en": "$\\frac{(x - 1)(x + 1)}{x - 1} = x + 1 \\to 2$: the limit is finite, so there is no asymptote. Nor is it continuous: $y(1)$ is undefined."
+      }
+    }
+  ]
+}

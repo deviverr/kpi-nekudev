@@ -1,0 +1,142 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Стек** (stack) працює за принципом **LIFO** (last in, first out): першим виходить той, хто прийшов останнім, як у стосі тарілок. Додають і забирають лише з одного кінця — **вершини** (top).\n- `push(x)` кладе `x` на вершину;\n- `pop()` знімає й повертає верхній;\n- `peek()` повертає верхній, не знімаючи.\n\nУсі операції — $O(1)$.",
+        "en": "A **stack** follows **LIFO** (last in, first out): the last one in is the first one out, like a pile of plates. Elements are added and removed at one end only, the **top**.\n- `push(x)` puts `x` on top;\n- `pop()` removes and returns the top one;\n- `peek()` returns the top one without removing it.\n\nAll operations are $O(1)$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "lifo",
+      "q": {
+        "uk": "`push(1); push(2); push(3); pop(); push(4);` Що поверне наступний `pop()`?",
+        "en": "`push(1); push(2); push(3); pop(); push(4);` What does the next `pop()` return?"
+      },
+      "options": {
+        "uk": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "en": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ]
+      },
+      "answer": 3,
+      "why": {
+        "uk": "Перший `pop` зняв 3, потім на вершину ліг 4 — його й знімуть наступним. Відповідь 1 була б для черги (FIFO).",
+        "en": "The first `pop` removed 3, then 4 went on top, so it is removed next. The answer 1 would be for a queue (FIFO)."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Стек на масиві: `top` — індекс верхнього елемента, `-1` означає «порожньо».\n\n```c\nchar st[CAP];\nint top = -1;\nvoid push(char c) { st[++top] = c; }\nchar pop(void) { return st[top--]; }\n```\n\n`push` спершу збільшує `top`, потім записує; `pop` спершу читає, потім зменшує.",
+        "en": "A stack on an array: `top` is the index of the top element, `-1` means \"empty\".\n\n```c\nchar st[CAP];\nint top = -1;\nvoid push(char c) { st[++top] = c; }\nchar pop(void) { return st[top--]; }\n```\n\n`push` first increments `top`, then writes; `pop` first reads, then decrements."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "full",
+      "q": {
+        "uk": "За цієї домовленості стек повний, коли `top ==` ___",
+        "en": "With this convention the stack is full when `top ==` ___"
+      },
+      "answers": {
+        "uk": [
+          "CAP - 1",
+          "CAP-1",
+          "CAP − 1"
+        ],
+        "en": [
+          "CAP - 1",
+          "CAP-1",
+          "CAP − 1"
+        ]
+      },
+      "why": {
+        "uk": "Останній допустимий індекс масиву — `CAP - 1`. `push` у повний стек — **переповнення** (overflow), `pop` з порожнього — **спустошення** (underflow); обидва перевіряють до операції.",
+        "en": "The last valid array index is `CAP - 1`. A `push` into a full stack is an **overflow**, a `pop` from an empty one is an **underflow**; both are checked before the operation."
+      }
+    },
+    {
+      "t": "tool",
+      "tool": "structures-vis",
+      "props": {
+        "structure": "stack",
+        "values": "3 7 1"
+      },
+      "task": {
+        "uk": "Покладіть на стек ще два числа, а потім зніміть три. Перевірте: виходять вони у зворотному порядку?",
+        "en": "Push two more numbers, then pop three. Check: do they come out in reverse order?"
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Стек трапляється всюди: стек викликів функцій, скасування дій (undo), кнопка «назад» у браузері, обхід графа в глибину (DFS).\n\n**Перевірка дужок**: кожна відкрита дужка кладеться на стек, кожна закрита має збігтися з тією, що на вершині.",
+        "en": "Stacks are everywhere: the function call stack, undo, the browser's \"back\" button, depth-first graph traversal (DFS).\n\n**Bracket check**: every opening bracket is pushed, every closing one must match the one on top."
+      }
+    },
+    {
+      "t": "order",
+      "id": "brackets",
+      "q": {
+        "uk": "Розставте кроки перевірки дужок",
+        "en": "Put the steps of the bracket check in order"
+      },
+      "items": {
+        "uk": [
+          "Відкрита дужка — `push` на стек",
+          "Закрита дужка при порожньому стеку — відповідь «ні»",
+          "Інакше `pop` і перевірити, що дужки утворюють пару",
+          "Після проходу рядок правильний, лише якщо стек порожній"
+        ],
+        "en": [
+          "Opening bracket: `push` it",
+          "Closing bracket with an empty stack: the answer is \"no\"",
+          "Otherwise `pop` and check that the brackets form a pair",
+          "After the pass the string is correct only if the stack is empty"
+        ]
+      },
+      "why": {
+        "uk": "Порожність перевіряють перед `pop`, а наприкінці — ще раз: інакше рядок `((` вважався б правильним.",
+        "en": "Emptiness is checked before `pop`, and once more at the end: otherwise the string `((` would count as correct."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "balanced",
+      "q": {
+        "uk": "Який рядок має правильно розставлені дужки?",
+        "en": "Which string has correctly balanced brackets?"
+      },
+      "options": {
+        "uk": [
+          "`([)]`",
+          "`{[()()]}`",
+          "`((`",
+          "`())(`"
+        ],
+        "en": [
+          "`([)]`",
+          "`{[()()]}`",
+          "`((`",
+          "`())(`"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "У `([)]` на `)` на вершині стоїть `[`, пари немає; у `((` наприкінці стек не порожній; у `())(` друга `)` приходить на порожній стек.",
+        "en": "In `([)]` the top is `[` when `)` arrives, so no pair; in `((` the stack is not empty at the end; in `())(` the second `)` meets an empty stack."
+      }
+    }
+  ]
+}

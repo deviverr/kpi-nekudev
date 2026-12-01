@@ -19,8 +19,8 @@
       "t": "gap",
       "id": "factor",
       "q": {
-        "uk": "$\\lim\\limits_{x\\to 3} \\dfrac{x^2 - 9}{x - 3} = ___$",
-        "en": "$\\lim\\limits_{x\\to 3} \\dfrac{x^2 - 9}{x - 3} = ___$"
+        "uk": "$\\lim\\limits_{x\\to 3} \\dfrac{x^2 - 9}{x - 3} =$ ___",
+        "en": "$\\lim\\limits_{x\\to 3} \\dfrac{x^2 - 9}{x - 3} =$ ___"
       },
       "answers": {
         "uk": [
@@ -114,8 +114,8 @@
       "t": "gap",
       "id": "infinity",
       "q": {
-        "uk": "$\\lim\\limits_{x\\to\\infty} \\dfrac{4x^3 + x}{2x^3 - 7} = ___$",
-        "en": "$\\lim\\limits_{x\\to\\infty} \\dfrac{4x^3 + x}{2x^3 - 7} = ___$"
+        "uk": "$\\lim\\limits_{x\\to\\infty} \\dfrac{4x^3 + x}{2x^3 - 7} =$ ___",
+        "en": "$\\lim\\limits_{x\\to\\infty} \\dfrac{4x^3 + x}{2x^3 - 7} =$ ___"
       },
       "answers": {
         "uk": [

@@ -1,0 +1,179 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Звичайне BST на відсортованих ключах вироджується в ланцюжок висоти $n - 1$. **AVL-дерево** (AVL tree) не дає цього статися: кожен вузол зберігає висоту, а **баланс** (balance factor)\n\n$$b = h(\\text{ліве}) - h(\\text{праве})$$\n\nмає бути $-1$, $0$ або $1$. Висота в ребрах: один вузол — 0, порожнє піддерево — $-1$.",
+        "en": "A plain BST on sorted keys degenerates into a chain of height $n - 1$. An **AVL tree** prevents that: every node stores its height, and the **balance factor**\n\n$$b = h(\\text{left}) - h(\\text{right})$$\n\nmust be $-1$, $0$ or $1$. Height counts edges: a single node is 0, an empty subtree $-1$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "balance",
+      "q": {
+        "uk": "У вузла ліве піддерево має висоту 1, а правого піддерева немає. Чому дорівнює баланс вузла?",
+        "en": "A node's left subtree has height 1 and it has no right subtree. What is the node's balance factor?"
+      },
+      "options": {
+        "uk": [
+          "1",
+          "2",
+          "0",
+          "−1"
+        ],
+        "en": [
+          "1",
+          "2",
+          "0",
+          "−1"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Порожнє піддерево має висоту $-1$, тож $b = 1 - (-1) = 2$: умову AVL порушено. Хто рахує порожнє піддерево як 0, отримує хибне 1.",
+        "en": "An empty subtree has height $-1$, so $b = 1 - (-1) = 2$: the AVL condition is broken. Counting the empty subtree as 0 gives the wrong answer 1."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Баланс відновлюють **поворотами** (rotations). Вставили 1, 2, 3: у вузла 1 баланс $-2$, вставлено в праве піддерево правого сина (випадок RR). **Лівий поворот** піднімає 2 на місце 1:\n\n```text\n1  b = -2          2\n \\                / \\\n  2      ->      1   3\n   \\\n    3\n```\n\nСиметричний порядок ключів (in-order) не змінюється, висота стає 1.",
+        "en": "Balance is restored by **rotations**. Insert 1, 2, 3: node 1 has balance $-2$, and the insertion went into the right subtree of the right child (the RR case). A **left rotation** lifts 2 into the place of 1:\n\n```text\n1  b = -2          2\n \\                / \\\n  2      ->      1   3\n   \\\n    3\n```\n\nThe in-order key order stays the same, and the height becomes 1."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Чотири випадки для найнижчого незбалансованого вузла:\n- **LL** (ліве піддерево лівого сина) — правий поворот у вузлі;\n- **RR** (праве піддерево правого сина) — лівий поворот у вузлі;\n- **LR** (праве піддерево лівого сина) — лівий поворот у сині, потім правий у вузлі;\n- **RL** (ліве піддерево правого сина) — правий поворот у сині, потім лівий у вузлі.",
+        "en": "Four cases for the lowest unbalanced node:\n- **LL** (left subtree of the left child): right rotation at the node;\n- **RR** (right subtree of the right child): left rotation at the node;\n- **LR** (right subtree of the left child): left rotation at the child, then right at the node;\n- **RL** (left subtree of the right child): right rotation at the child, then left at the node."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "lr",
+      "q": {
+        "uk": "У порожнє AVL-дерево вставили 3, потім 1, потім 2. Що треба зробити?",
+        "en": "3, then 1, then 2 are inserted into an empty AVL tree. What has to be done?"
+      },
+      "options": {
+        "uk": [
+          "Правий поворот у 3 (випадок LL)",
+          "Лівий поворот у 1, потім правий у 3 (випадок LR)",
+          "Лівий поворот у 3 (випадок RR)",
+          "Нічого, дерево збалансоване"
+        ],
+        "en": [
+          "A right rotation at 3 (the LL case)",
+          "A left rotation at 1, then a right one at 3 (the LR case)",
+          "A left rotation at 3 (the RR case)",
+          "Nothing, the tree is balanced"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "2 потрапив у праве піддерево лівого сина 1 — це «зламаний» випадок LR. Один правий поворот у 3 дав би дерево з коренем 1 і тим самим дисбалансом, тому потрібні два повороти.",
+        "en": "2 went into the right subtree of the left child 1: the \"bent\" LR case. A single right rotation at 3 would give a tree rooted at 1 with the same imbalance, so two rotations are needed."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Найменша кількість вузлів AVL-дерева висоти $h$:\n\n$$N(h) = N(h-1) + N(h-2) + 1, \\quad N(0) = 1,\\ N(1) = 2$$\n\nДалі 4, 7, 12, 20 — ростуть як числа Фібоначчі, тобто експоненційно. Тому висота логарифмічна: $h < 1{,}44 \\log_2(n + 2) - 1$, і пошук, вставка, видалення завжди $O(\\log n)$.",
+        "en": "The smallest number of nodes in an AVL tree of height $h$:\n\n$$N(h) = N(h-1) + N(h-2) + 1, \\quad N(0) = 1,\\ N(1) = 2$$\n\nThen 4, 7, 12, 20: they grow like Fibonacci numbers, that is exponentially. So the height is logarithmic: $h < 1.44 \\log_2(n + 2) - 1$, and search, insertion and deletion are always $O(\\log n)$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "n4",
+      "q": {
+        "uk": "Найменша кількість вузлів AVL-дерева висоти 4 — ___",
+        "en": "The smallest number of nodes in an AVL tree of height 4 is ___"
+      },
+      "answers": {
+        "uk": [
+          "12"
+        ],
+        "en": [
+          "12"
+        ]
+      },
+      "why": {
+        "uk": "$N(2) = 2 + 1 + 1 = 4$, $N(3) = 4 + 2 + 1 = 7$, $N(4) = 7 + 4 + 1 = 12$.",
+        "en": "$N(2) = 2 + 1 + 1 = 4$, $N(3) = 4 + 2 + 1 = 7$, $N(4) = 7 + 4 + 1 = 12$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Червоно-чорне дерево** (red-black tree) балансує слабше, зате з меншою кількістю поворотів:\n- кожен вузол червоний або чорний, корінь чорний, порожні листки (NIL) чорні;\n- у червоного вузла обидва сини чорні;\n- усі шляхи від вузла до листків-NIL під ним містять однакову кількість чорних вузлів.\n\nЗвідси $h \\le 2 \\log_2(n + 1)$. Вставка робить не більше 2 поворотів, видалення — не більше 3.",
+        "en": "A **red-black tree** balances more loosely but with fewer rotations:\n- every node is red or black, the root is black, empty leaves (NIL) are black;\n- a red node has two black children;\n- all paths from a node down to the NIL leaves below it have the same number of black nodes.\n\nHence $h \\le 2 \\log_2(n + 1)$. Insertion does at most 2 rotations, deletion at most 3."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "rb",
+      "q": {
+        "uk": "Яке з тверджень **не** є властивістю червоно-чорного дерева?",
+        "en": "Which statement is **not** a red-black tree property?"
+      },
+      "options": {
+        "uk": [
+          "Корінь чорний",
+          "У червоного вузла обидва сини чорні",
+          "Висоти лівого й правого піддерев кожного вузла відрізняються щонайбільше на 1",
+          "Усі шляхи від вузла до NIL під ним мають однакову кількість чорних вузлів"
+        ],
+        "en": [
+          "The root is black",
+          "A red node has two black children",
+          "The heights of every node's left and right subtrees differ by at most 1",
+          "All paths from a node down to NIL below it have the same number of black nodes"
+        ]
+      },
+      "answer": 2,
+      "why": {
+        "uk": "Різниця висот не більше 1 — це умова AVL. Червоно-чорне дерево допускає найдовший шлях удвічі довший за найкоротший.",
+        "en": "A height difference of at most 1 is the AVL condition. A red-black tree allows the longest path to be twice as long as the shortest."
+      }
+    },
+    {
+      "t": "code",
+      "id": "avl-min",
+      "q": {
+        "uk": "Обчисліть $N(h)$ — найменшу кількість вузлів AVL-дерева висоти $h$ ($0 \\le h \\le 40$) за рекурентністю $N(h) = N(h-1) + N(h-2) + 1$, $N(0) = 1$, $N(1) = 2$.",
+        "en": "Compute $N(h)$, the smallest number of nodes in an AVL tree of height $h$ ($0 \\le h \\le 40$), by the recurrence $N(h) = N(h-1) + N(h-2) + 1$, $N(0) = 1$, $N(1) = 2$."
+      },
+      "starter": "#include <stdio.h>\n\nint main(void) {\n    int h;\n    if (scanf(\"%d\", &h) != 1 || h < 0 || h > 40) return 1;\n    /* N(0) = 1, N(1) = 2, N(h) = N(h-1) + N(h-2) + 1 */\n    int ans = 0;\n\n    printf(\"%d\\n\", ans);\n    return 0;\n}\n",
+      "solution": "#include <stdio.h>\n\nint main(void) {\n    int h;\n    if (scanf(\"%d\", &h) != 1 || h < 0 || h > 40) return 1;\n    /* N(0) = 1, N(1) = 2, N(h) = N(h-1) + N(h-2) + 1 */\n    int prev = 1, cur = 2;\n    if (h == 0) cur = 1;\n    for (int i = 2; i <= h; i++) {\n        int next = cur + prev + 1;\n        prev = cur;\n        cur = next;\n    }\n    int ans = cur;\n\n    printf(\"%d\\n\", ans);\n    return 0;\n}\n",
+      "tests": [
+        {
+          "in": "4\n",
+          "out": "12\n"
+        },
+        {
+          "in": "0\n",
+          "out": "1\n"
+        },
+        {
+          "in": "1\n",
+          "out": "2\n"
+        },
+        {
+          "in": "5\n",
+          "out": "20\n"
+        }
+      ],
+      "hints": {
+        "uk": [
+          "Тримайте два останні значення в змінних, як для чисел Фібоначчі.",
+          "Окремо обробіть $h = 0$ і $h = 1$, далі цикл від 2 до $h$."
+        ],
+        "en": [
+          "Keep the last two values in variables, as for Fibonacci numbers.",
+          "Handle $h = 0$ and $h = 1$ separately, then loop from 2 to $h$."
+        ]
+      }
+    }
+  ]
+}

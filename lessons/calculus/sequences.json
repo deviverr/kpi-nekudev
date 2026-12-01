@@ -19,8 +19,8 @@
       "t": "gap",
       "id": "poly",
       "q": {
-        "uk": "$\\lim\\limits_{n\\to\\infty} \\dfrac{3n^2 - n}{1 - n^2} = ___$",
-        "en": "$\\lim\\limits_{n\\to\\infty} \\dfrac{3n^2 - n}{1 - n^2} = ___$"
+        "uk": "$\\lim\\limits_{n\\to\\infty} \\dfrac{3n^2 - n}{1 - n^2} =$ ___",
+        "en": "$\\lim\\limits_{n\\to\\infty} \\dfrac{3n^2 - n}{1 - n^2} =$ ___"
       },
       "answers": {
         "uk": [
@@ -116,8 +116,8 @@
       "t": "gap",
       "id": "e",
       "q": {
-        "uk": "$\\lim\\limits_{n\\to\\infty} \\left(1 + \\dfrac1n\\right)^n = ___$",
-        "en": "$\\lim\\limits_{n\\to\\infty} \\left(1 + \\dfrac1n\\right)^n = ___$"
+        "uk": "$\\lim\\limits_{n\\to\\infty} \\left(1 + \\dfrac1n\\right)^n =$ ___",
+        "en": "$\\lim\\limits_{n\\to\\infty} \\left(1 + \\dfrac1n\\right)^n =$ ___"
       },
       "answers": {
         "uk": [

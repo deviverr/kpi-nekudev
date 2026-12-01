@@ -1,0 +1,167 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Жадібний алгоритм** (greedy algorithm) щоразу бере локально найкращий варіант і не переглядає рішень.\n\n**Розмін монетами** (change-making): найменша кількість монет на суму $x$. Жадібно — поки можна, беремо найбільшу монету. Для $\\{1, 5, 10, 25\\}$ і $x = 63$: $25 + 25 + 10 + 1 + 1 + 1$, 6 монет — і це оптимум.",
+        "en": "A **greedy algorithm** always takes the locally best option and never revisits decisions.\n\n**Change-making**: the fewest coins that sum to $x$. Greedy: while possible, take the largest coin. For $\\{1, 5, 10, 25\\}$ and $x = 63$: $25 + 25 + 10 + 1 + 1 + 1$, 6 coins, and that is optimal."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "greedy-fail",
+      "q": {
+        "uk": "Номінали $\\{1, 3, 4\\}$, сума $x = 6$. Скільки монет візьме жадібний алгоритм?",
+        "en": "Denominations $\\{1, 3, 4\\}$, sum $x = 6$. How many coins does the greedy algorithm take?"
+      },
+      "options": {
+        "uk": [
+          "2",
+          "3",
+          "4",
+          "6"
+        ],
+        "en": [
+          "2",
+          "3",
+          "4",
+          "6"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Жадібно: $4 + 1 + 1$ — 3 монети. Але оптимум $3 + 3$ — 2 монети: перший крок «візьми 4» був помилкою, а жадібний алгоритм його не переглядає.",
+        "en": "Greedy: $4 + 1 + 1$, 3 coins. But the optimum $3 + 3$ is 2 coins: the first step \"take 4\" was a mistake, and the greedy algorithm never revisits it."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Динамічне програмування** (dynamic programming, DP) розв’язує кожну підзадачу один раз і записує відповідь у таблицю. Нехай $best[s]$ — найменша кількість монет на суму $s$:\n\n$$best[0] = 0, \\qquad best[s] = 1 + \\min_{c_i \\le s} best[s - c_i]$$\n\nТаблиця заповнюється від менших сум до більших за $O(x \\cdot k)$.",
+        "en": "**Dynamic programming** (DP) solves each subproblem once and stores the answer in a table. Let $best[s]$ be the fewest coins for the sum $s$:\n\n$$best[0] = 0, \\qquad best[s] = 1 + \\min_{c_i \\le s} best[s - c_i]$$\n\nThe table is filled from smaller sums to larger ones in $O(x \\cdot k)$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "best5",
+      "q": {
+        "uk": "Номінали $\\{1, 3, 4\\}$; відомо $best[1] = 1$, $best[2] = 2$, $best[4] = 1$. Тоді $best[5] = $ ___",
+        "en": "Denominations $\\{1, 3, 4\\}$; we know $best[1] = 1$, $best[2] = 2$, $best[4] = 1$. Then $best[5] = $ ___"
+      },
+      "answers": {
+        "uk": [
+          "2"
+        ],
+        "en": [
+          "2"
+        ]
+      },
+      "why": {
+        "uk": "$best[5] = 1 + \\min(best[4], best[2], best[1]) = 1 + \\min(1, 2, 1) = 2$, наприклад $4 + 1$.",
+        "en": "$best[5] = 1 + \\min(best[4], best[2], best[1]) = 1 + \\min(1, 2, 1) = 2$, for example $4 + 1$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Коли що працює:\n- жадібному потрібні **властивість жадібного вибору** й **оптимальна підструктура** (optimal substructure: оптимальна відповідь складається з оптимальних відповідей підзадач) — Крускал, Прим, Дейкстра;\n- DP потрібні оптимальна підструктура й **підзадачі, що повторюються** (overlapping subproblems) — розмін, рюкзак 0/1, найдовша зростаюча підпослідовність.",
+        "en": "When each works:\n- greedy needs the **greedy-choice property** and **optimal substructure** (an optimal answer is made of optimal answers to subproblems): Kruskal, Prim, Dijkstra;\n- DP needs optimal substructure and **overlapping subproblems**: change-making, 0/1 knapsack, longest increasing subsequence."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "which-greedy",
+      "q": {
+        "uk": "Який із цих алгоритмів жадібний?",
+        "en": "Which of these algorithms is greedy?"
+      },
+      "options": {
+        "uk": [
+          "Алгоритм Крускала",
+          "Рюкзак 0/1 через таблицю",
+          "Найдовша зростаюча підпослідовність за $O(n^2)$",
+          "Розмін через масив $best$"
+        ],
+        "en": [
+          "Kruskal's algorithm",
+          "0/1 knapsack with a table",
+          "Longest increasing subsequence in $O(n^2)$",
+          "Change-making with the $best$ array"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Крускал щоразу бере найлегше допустиме ребро й ніколи від нього не відмовляється. Решта перебирають усі варіанти останнього кроку через таблицю — це DP.",
+        "en": "Kruskal always takes the lightest allowed edge and never gives it up. The others try every last step via a table, which is DP."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Найдовша зростаюча підпослідовність** (longest increasing subsequence, LIS): $len[i]$ — довжина найдовшої зростаючої підпослідовності, що закінчується на $a_i$:\n\n$$len[i] = 1 + \\max_{j < i,\\ a_j < a_i} len[j]$$\n\n(1, якщо таких $j$ немає). Відповідь — найбільше з усіх $len[i]$, а не $len[n-1]$. Складність $O(n^2)$.",
+        "en": "**Longest increasing subsequence** (LIS): $len[i]$ is the length of the longest increasing subsequence ending at $a_i$:\n\n$$len[i] = 1 + \\max_{j < i,\\ a_j < a_i} len[j]$$\n\n(1 if there is no such $j$). The answer is the largest of all $len[i]$, not $len[n-1]$. The complexity is $O(n^2)$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "lis",
+      "q": {
+        "uk": "Довжина найдовшої зростаючої підпослідовності для `5 1 6 2 7 3` — ___",
+        "en": "The length of the longest increasing subsequence of `5 1 6 2 7 3` is ___"
+      },
+      "answers": {
+        "uk": [
+          "3"
+        ],
+        "en": [
+          "3"
+        ]
+      },
+      "why": {
+        "uk": "$len = 1, 1, 2, 2, 3, 3$, максимум 3: наприклад, `5 6 7` або `1 2 3`.",
+        "en": "$len = 1, 1, 2, 2, 3, 3$, the maximum is 3: for example `5 6 7` or `1 2 3`."
+      }
+    },
+    {
+      "t": "code",
+      "id": "coins",
+      "q": {
+        "uk": "Допишіть DP для розміну. На вході `k`, `k` номіналів і сума `x` ($0 \\le x \\le 1000$). Заповніть `best[1..x]`; якщо суму набрати не можна, лишіть там `1000000` — програма виведе `-1`.",
+        "en": "Complete the change-making DP. The input is `k`, `k` denominations and the sum `x` ($0 \\le x \\le 1000$). Fill `best[1..x]`; if a sum cannot be made, leave `1000000` there and the program prints `-1`."
+      },
+      "starter": "#include <stdio.h>\n\nint main(void) {\n    int k, c[20], x, best[1001];\n    if (scanf(\"%d\", &k) != 1 || k < 1 || k > 20) return 1;\n    for (int i = 0; i < k; i++)\n        if (scanf(\"%d\", &c[i]) != 1) return 1;\n    if (scanf(\"%d\", &x) != 1 || x < 0 || x > 1000) return 1;\n    best[0] = 0;\n    /* best[s] = fewest coins for the sum s, 1000000 if impossible */\n\n    printf(\"%d\\n\", best[x] >= 1000000 ? -1 : best[x]);\n    return 0;\n}\n",
+      "solution": "#include <stdio.h>\n\nint main(void) {\n    int k, c[20], x, best[1001];\n    if (scanf(\"%d\", &k) != 1 || k < 1 || k > 20) return 1;\n    for (int i = 0; i < k; i++)\n        if (scanf(\"%d\", &c[i]) != 1) return 1;\n    if (scanf(\"%d\", &x) != 1 || x < 0 || x > 1000) return 1;\n    best[0] = 0;\n    for (int s = 1; s <= x; s++) {\n        best[s] = 1000000;\n        for (int i = 0; i < k; i++)\n            if (c[i] <= s && best[s - c[i]] + 1 < best[s]) best[s] = best[s - c[i]] + 1;\n    }\n\n    printf(\"%d\\n\", best[x] >= 1000000 ? -1 : best[x]);\n    return 0;\n}\n",
+      "tests": [
+        {
+          "in": "3\n1 3 4\n6\n",
+          "out": "2\n"
+        },
+        {
+          "in": "4\n1 5 10 25\n63\n",
+          "out": "6\n"
+        },
+        {
+          "in": "1\n2\n3\n",
+          "out": "-1\n"
+        },
+        {
+          "in": "2\n1 2\n0\n",
+          "out": "0\n"
+        }
+      ],
+      "hints": {
+        "uk": [
+          "Зовнішній цикл за сумою `s` від 1 до `x`, на початку `best[s] = 1000000`.",
+          "Для кожної монети `c[i] <= s` спробуйте `best[s - c[i]] + 1`.",
+          "`1000000 + 1` не переповнює `int`, тож недосяжні суми лишаються «нескінченними»."
+        ],
+        "en": [
+          "Outer loop over the sum `s` from 1 to `x`, starting with `best[s] = 1000000`.",
+          "For every coin `c[i] <= s` try `best[s - c[i]] + 1`.",
+          "`1000000 + 1` does not overflow `int`, so unreachable sums stay \"infinite\"."
+        ]
+      }
+    }
+  ]
+}

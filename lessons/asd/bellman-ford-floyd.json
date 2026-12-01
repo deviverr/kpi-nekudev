@@ -1,0 +1,185 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Алгоритм Беллмана — Форда** (Bellman–Ford) працює й з від’ємними вагами: у кожному раунді релаксує **всі** ребра.\n\nНайкоротший шлях без циклів має щонайбільше $V - 1$ ребер, а після раунду $i$ правильні всі відстані, яких досягають шляхи з $\\le i$ ребер. Тому $V - 1$ раундів досить; складність $O(V \\cdot E)$.",
+        "en": "The **Bellman–Ford algorithm** works with negative weights too: in every round it relaxes **all** edges.\n\nA shortest path without cycles has at most $V - 1$ edges, and after round $i$ every distance reached by a path of $\\le i$ edges is correct. So $V - 1$ rounds suffice; the complexity is $O(V \\cdot E)$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "rounds",
+      "q": {
+        "uk": "Граф з 5 вершинами без від’ємних циклів. Скільки раундів Беллмана — Форда завжди достатньо?",
+        "en": "A graph with 5 vertices and no negative cycles. How many Bellman–Ford rounds are always enough?"
+      },
+      "options": {
+        "uk": [
+          "4",
+          "5",
+          "1",
+          "Стільки, скільки ребер"
+        ],
+        "en": [
+          "4",
+          "5",
+          "1",
+          "As many as there are edges"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "$V - 1 = 4$: найкоротший шлях проходить щонайбільше через усі 5 вершин, тобто має не більше 4 ребер. П’ятий раунд потрібен лише для перевірки на від’ємний цикл.",
+        "en": "$V - 1 = 4$: a shortest path passes through at most all 5 vertices, so it has at most 4 edges. A fifth round is needed only to check for a negative cycle."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Від’ємний цикл** (negative cycle) — цикл із сумою ваг менше нуля. По ньому відстані можна зменшувати нескінченно, тож найкоротших шляхів немає.\n\nОзнака: у раунді номер $V$ ще щось покращується. Тому корисно зробити один раунд понад $V - 1$.",
+        "en": "A **negative cycle** is a cycle whose weights sum to less than zero. Going around it lowers distances forever, so there are no shortest paths.\n\nThe sign: something still improves in round $V$. That is why it pays to do one round beyond $V - 1$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "cycle-weight",
+      "q": {
+        "uk": "Цикл 3→2→4→3 має ваги ребер −4, 3 і −2. Його вага — ___",
+        "en": "The cycle 3→2→4→3 has edge weights −4, 3 and −2. Its weight is ___"
+      },
+      "answers": {
+        "uk": [
+          "-3",
+          "−3"
+        ],
+        "en": [
+          "-3",
+          "−3"
+        ]
+      },
+      "why": {
+        "uk": "$-4 + 3 - 2 = -3 < 0$ — це від’ємний цикл, і Беллман — Форд помітить покращення в раунді $V$.",
+        "en": "$-4 + 3 - 2 = -3 < 0$: a negative cycle, and Bellman–Ford will see an improvement in round $V$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Алгоритм Флойда — Воршелла** (Floyd–Warshall) шукає відстані між **усіма** парами. Спочатку $d[i][j]$ — вага ребра (0 на діагоналі, $\\infty$ без ребра). Для кожної проміжної вершини $k$ по черзі:\n\n$$d[i][j] = \\min\\bigl(d[i][j],\\ d[i][k] + d[k][j]\\bigr)$$\n\nЦикл за $k$ — **зовнішній**. Час $O(V^3)$, пам’ять $O(V^2)$. Від’ємний цикл видно за від’ємним числом на діагоналі.",
+        "en": "The **Floyd–Warshall algorithm** finds distances between **all** pairs. At first $d[i][j]$ is the edge weight (0 on the diagonal, $\\infty$ without an edge). For each intermediate vertex $k$ in turn:\n\n$$d[i][j] = \\min\\bigl(d[i][j],\\ d[i][k] + d[k][j]\\bigr)$$\n\nThe loop over $k$ is the **outer** one. Time $O(V^3)$, memory $O(V^2)$. A negative cycle shows up as a negative number on the diagonal."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "outer",
+      "q": {
+        "uk": "Який цикл у Флойді — Воршеллі має бути зовнішнім?",
+        "en": "Which loop in Floyd–Warshall must be the outer one?"
+      },
+      "options": {
+        "uk": [
+          "За проміжною вершиною $k$",
+          "За $i$",
+          "За $j$",
+          "Байдуже, формула та сама"
+        ],
+        "en": [
+          "Over the intermediate vertex $k$",
+          "Over $i$",
+          "Over $j$",
+          "It does not matter, the formula is the same"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Після кроку $k$ у $d[i][j]$ лежить найкоротший шлях з проміжними вершинами лише з $1, \\dots, k$. Якщо $k$ всередині, формула та сама, але цей порядок порушується й відповідь буває хибною.",
+        "en": "After step $k$, $d[i][j]$ holds the shortest path with intermediate vertices only among $1, \\dots, k$. With $k$ inside, the formula looks the same but this order breaks and the answer can be wrong."
+      }
+    },
+    {
+      "t": "tool",
+      "tool": "graph",
+      "props": {
+        "preset": "negative",
+        "algo": "bellman",
+        "start": 1
+      },
+      "task": {
+        "uk": "Запустіть Беллмана — Форда й подивіться таблицю відстаней після кожного раунду: у якому раунді зміни припиняються? Потім спробуйте на цьому графі Дейкстру й порівняйте відповіді.",
+        "en": "Run Bellman–Ford and look at the distance table after each round: in which round do the changes stop? Then try Dijkstra on this graph and compare the answers."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "pick",
+      "q": {
+        "uk": "Потрібні відстані між усіма парами вершин, $V = 100$, є від’ємні ребра, але немає від’ємних циклів. Що взяти?",
+        "en": "You need distances between all pairs of vertices, $V = 100$, there are negative edges but no negative cycles. What should you use?"
+      },
+      "options": {
+        "uk": [
+          "Дейкстру з кожної вершини",
+          "BFS з кожної вершини",
+          "Флойда — Воршелла",
+          "Алгоритм Прима"
+        ],
+        "en": [
+          "Dijkstra from every vertex",
+          "BFS from every vertex",
+          "Floyd–Warshall",
+          "Prim's algorithm"
+        ]
+      },
+      "answer": 2,
+      "why": {
+        "uk": "Флойд — Воршелл дає всі пари й допускає від’ємні ваги без від’ємних циклів: $100^3 = 10^6$ операцій. Дейкстра з від’ємними вагами помиляється, BFS не враховує ваг, Прим будує кістякове дерево, а не відстані.",
+        "en": "Floyd–Warshall gives all pairs and allows negative weights without negative cycles: $100^3 = 10^6$ operations. Dijkstra fails with negative weights, BFS ignores weights, Prim builds a spanning tree, not distances."
+      }
+    },
+    {
+      "t": "code",
+      "id": "floyd",
+      "q": {
+        "uk": "Допишіть Флойда — Воршелла. На вході `n m` і `m` орієнтованих ребер `u v w` (ваги можуть бути від’ємними, від’ємних циклів немає). Програма друкує матрицю відстаней, `.` — шляху немає. Пропускайте `INF`, щоб не отримати переповнення.",
+        "en": "Complete Floyd–Warshall. The input is `n m` and `m` directed edges `u v w` (weights may be negative, there are no negative cycles). The program prints the distance matrix, `.` means no path. Skip `INF` to avoid overflow."
+      },
+      "starter": "#include <stdio.h>\n\n#define INF 1000000000\n\nint d[11][11];\n\nint main(void) {\n    int n, m, u, v, w;\n    if (scanf(\"%d %d\", &n, &m) != 2 || n > 10) return 1;\n    for (int i = 1; i <= n; i++)\n        for (int j = 1; j <= n; j++) d[i][j] = i == j ? 0 : INF;\n    for (int e = 0; e < m; e++) {\n        if (scanf(\"%d %d %d\", &u, &v, &w) != 3) return 1;\n        d[u][v] = w;\n    }\n    /* Floyd-Warshall */\n\n    for (int i = 1; i <= n; i++) {\n        for (int j = 1; j <= n; j++) {\n            if (d[i][j] == INF) printf(\". \");\n            else printf(\"%d \", d[i][j]);\n        }\n        printf(\"\\n\");\n    }\n    return 0;\n}\n",
+      "solution": "#include <stdio.h>\n\n#define INF 1000000000\n\nint d[11][11];\n\nint main(void) {\n    int n, m, u, v, w;\n    if (scanf(\"%d %d\", &n, &m) != 2 || n > 10) return 1;\n    for (int i = 1; i <= n; i++)\n        for (int j = 1; j <= n; j++) d[i][j] = i == j ? 0 : INF;\n    for (int e = 0; e < m; e++) {\n        if (scanf(\"%d %d %d\", &u, &v, &w) != 3) return 1;\n        d[u][v] = w;\n    }\n    for (int k = 1; k <= n; k++)\n        for (int i = 1; i <= n; i++)\n            for (int j = 1; j <= n; j++)\n                if (d[i][k] != INF && d[k][j] != INF && d[i][k] + d[k][j] < d[i][j])\n                    d[i][j] = d[i][k] + d[k][j];\n\n    for (int i = 1; i <= n; i++) {\n        for (int j = 1; j <= n; j++) {\n            if (d[i][j] == INF) printf(\". \");\n            else printf(\"%d \", d[i][j]);\n        }\n        printf(\"\\n\");\n    }\n    return 0;\n}\n",
+      "tests": [
+        {
+          "in": "4 4\n1 2 2\n1 3 5\n3 2 -4\n2 4 3\n",
+          "out": "0 1 5 4\n. 0 . 3\n. -4 0 -1\n. . . 0\n"
+        },
+        {
+          "in": "3 3\n1 2 5\n2 3 -2\n1 3 4\n",
+          "out": "0 5 3\n. 0 -2\n. . 0\n"
+        },
+        {
+          "in": "1 0\n",
+          "out": "0\n"
+        }
+      ],
+      "hints": {
+        "uk": [
+          "Три вкладені цикли: `k`, потім `i`, потім `j`.",
+          "Покращуйте `d[i][j]` через `d[i][k] + d[k][j]`, лише якщо обидва доданки не `INF`."
+        ],
+        "en": [
+          "Three nested loops: `k`, then `i`, then `j`.",
+          "Improve `d[i][j]` via `d[i][k] + d[k][j]` only if neither term is `INF`."
+        ]
+      },
+      "must": [
+        {
+          "re": "d\\s*\\[\\s*i\\s*\\]\\s*\\[\\s*k\\s*\\]\\s*\\+\\s*d\\s*\\[\\s*k\\s*\\]\\s*\\[\\s*j\\s*\\]",
+          "msg": {
+            "uk": "Використайте формулу `d[i][k] + d[k][j]`.",
+            "en": "Use the formula `d[i][k] + d[k][j]`."
+          }
+        }
+      ]
+    }
+  ]
+}

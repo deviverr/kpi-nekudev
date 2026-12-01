@@ -1,0 +1,161 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Система лінійних алгебраїчних рівнянь** (СЛАР) у матричному вигляді — $AX = B$: $A$ — матриця коефіцієнтів, $X$ — стовпець невідомих, $B$ — стовпець вільних членів. **Метод Крамера** (Cramer's rule) працює, коли $A$ квадратна і $\\Delta = \\det A \\ne 0$.",
+        "en": "A **system of linear equations** in matrix form is $AX = B$: $A$ is the coefficient matrix, $X$ the column of unknowns, $B$ the column of constants. **Cramer's rule** works when $A$ is square and $\\Delta = \\det A \\ne 0$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "$\\Delta_j$ — визначник, у якому $j$-й **стовпець** $A$ замінено стовпцем $B$. Тоді $x_j = \\Delta_j/\\Delta$.\n\n$$\\begin{cases} 2x + y = 5 \\\\ x - y = 1 \\end{cases}\\quad \\Delta = \\begin{vmatrix} 2 & 1 \\\\ 1 & -1 \\end{vmatrix} = -3,\\quad \\Delta_x = \\begin{vmatrix} 5 & 1 \\\\ 1 & -1 \\end{vmatrix} = -6,\\quad \\Delta_y = \\begin{vmatrix} 2 & 5 \\\\ 1 & 1 \\end{vmatrix} = -3.$$\n\nОтже, $x = 2$, $y = 1$.",
+        "en": "$\\Delta_j$ is the determinant with **column** $j$ of $A$ replaced by $B$. Then $x_j = \\Delta_j/\\Delta$.\n\n$$\\begin{cases} 2x + y = 5 \\\\ x - y = 1 \\end{cases}\\quad \\Delta = \\begin{vmatrix} 2 & 1 \\\\ 1 & -1 \\end{vmatrix} = -3,\\quad \\Delta_x = \\begin{vmatrix} 5 & 1 \\\\ 1 & -1 \\end{vmatrix} = -6,\\quad \\Delta_y = \\begin{vmatrix} 2 & 5 \\\\ 1 & 1 \\end{vmatrix} = -3.$$\n\nSo $x = 2$, $y = 1$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "replace",
+      "q": {
+        "uk": "Як отримати $\\Delta_y$ для системи з невідомими $x, y, z$?",
+        "en": "How do you get $\\Delta_y$ for a system in $x, y, z$?"
+      },
+      "options": {
+        "uk": [
+          "замінити другий стовпець $A$ стовпцем вільних членів",
+          "замінити другий рядок $A$ стовпцем вільних членів",
+          "замінити перший стовпець $A$ стовпцем вільних членів",
+          "викреслити з $A$ другий рядок і другий стовпець"
+        ],
+        "en": [
+          "replace the second column of $A$ with the constants",
+          "replace the second row of $A$ with the constants",
+          "replace the first column of $A$ with the constants",
+          "delete the second row and column of $A$"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Невідоме $y$ — другий стовпець коефіцієнтів, тож замінюємо саме його. Заміна рядка — типова помилка, а викреслення дає мінор.",
+        "en": "The unknown $y$ owns the second column of coefficients, so that column is replaced. Replacing a row is the typical mistake, and deleting gives a minor."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "delta",
+      "q": {
+        "uk": "$\\begin{cases} x + 2y = 4 \\\\ 3x - y = 5 \\end{cases}$: головний визначник $\\Delta =$ ___",
+        "en": "$\\begin{cases} x + 2y = 4 \\\\ 3x - y = 5 \\end{cases}$: the main determinant $\\Delta =$ ___"
+      },
+      "answers": {
+        "uk": [
+          "-7",
+          "−7"
+        ],
+        "en": [
+          "-7",
+          "−7"
+        ]
+      },
+      "why": {
+        "uk": "$\\Delta = \\begin{vmatrix} 1 & 2 \\\\ 3 & -1 \\end{vmatrix} = 1\\cdot(-1) - 2\\cdot3 = -7$.",
+        "en": "$\\Delta = \\begin{vmatrix} 1 & 2 \\\\ 3 & -1 \\end{vmatrix} = 1\\cdot(-1) - 2\\cdot3 = -7$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "x",
+      "q": {
+        "uk": "Для тієї самої системи $\\Delta_x = \\begin{vmatrix} 4 & 2 \\\\ 5 & -1 \\end{vmatrix} = -14$. Отже, $x =$ ___",
+        "en": "For the same system $\\Delta_x = \\begin{vmatrix} 4 & 2 \\\\ 5 & -1 \\end{vmatrix} = -14$. So $x =$ ___"
+      },
+      "answers": {
+        "uk": [
+          "2"
+        ],
+        "en": [
+          "2"
+        ]
+      },
+      "why": {
+        "uk": "$x = \\Delta_x/\\Delta = (-14)/(-7) = 2$ (а не $\\Delta/\\Delta_x$). Так само $\\Delta_y = -7$ дає $y = 1$; перевірка: $2 + 2 = 4$, $6 - 1 = 5$.",
+        "en": "$x = \\Delta_x/\\Delta = (-14)/(-7) = 2$ (not $\\Delta/\\Delta_x$). Likewise $\\Delta_y = -7$ gives $y = 1$; check: $2 + 2 = 4$, $6 - 1 = 5$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Якщо $\\Delta = 0$, метод Крамера не працює: система або **несумісна** (розв’язків немає), або має безліч розв’язків — тоді беруть метод Гаусса. **Матричний метод** $X = A^{-1}B$ потребує тієї самої умови $\\Delta \\ne 0$.",
+        "en": "If $\\Delta = 0$, Cramer's rule does not apply: the system is either **inconsistent** (no solutions) or has infinitely many, and you switch to Gaussian elimination. The **matrix method** $X = A^{-1}B$ needs the same condition $\\Delta \\ne 0$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "zero",
+      "q": {
+        "uk": "Головний визначник системи $\\Delta = 0$. Що можна сказати?",
+        "en": "The main determinant is $\\Delta = 0$. What can you say?"
+      },
+      "options": {
+        "uk": [
+          "Крамер не застосовний: розв’язків немає або їх безліч",
+          "розв’язків точно немає",
+          "єдиний розв’язок — нульовий",
+          "розв’язків завжди безліч"
+        ],
+        "en": [
+          "Cramer does not apply: no solutions or infinitely many",
+          "there are definitely no solutions",
+          "the only solution is zero",
+          "there are always infinitely many solutions"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "$\\Delta = 0$ лише каже, що єдиного розв’язку немає. Чи є розв’язки взагалі, з’ясовують методом Гаусса.",
+        "en": "$\\Delta = 0$ only says there is no unique solution. Whether there are any solutions at all is decided by elimination."
+      }
+    },
+    {
+      "t": "tool",
+      "tool": "matrix",
+      "props": {
+        "op": "cramer",
+        "a": "1 2; 3 -1",
+        "b": "4; 5"
+      },
+      "task": {
+        "uk": "Калькулятор обчислює $\\Delta$, $\\Delta_x$, $\\Delta_y$ для системи із завдання. Переконайтеся, що $x = 2$, $y = 1$, а потім змініть $5$ на $12$: $\\Delta$ не зміниться, а розв’язок стане $(4; 0)$.",
+        "en": "The calculator computes $\\Delta$, $\\Delta_x$, $\\Delta_y$ for the system from the task. Check that $x = 2$, $y = 1$, then change $5$ to $12$: $\\Delta$ stays the same and the solution becomes $(4; 0)$."
+      }
+    },
+    {
+      "t": "order",
+      "id": "steps",
+      "q": {
+        "uk": "Розставте кроки методу Крамера",
+        "en": "Put the steps of Cramer's rule in order"
+      },
+      "items": {
+        "uk": [
+          "Обчислити $\\Delta$ і переконатися, що $\\Delta \\ne 0$",
+          "Обчислити $\\Delta_x$, $\\Delta_y$, …",
+          "Поділити: $x_j = \\Delta_j/\\Delta$",
+          "Перевірити розв’язок підстановкою"
+        ],
+        "en": [
+          "Compute $\\Delta$ and make sure $\\Delta \\ne 0$",
+          "Compute $\\Delta_x$, $\\Delta_y$, …",
+          "Divide: $x_j = \\Delta_j/\\Delta$",
+          "Check the solution by substitution"
+        ]
+      },
+      "why": {
+        "uk": "Спочатку перевіряємо умову $\\Delta \\ne 0$: інакше рахувати $\\Delta_j$ немає сенсу.",
+        "en": "Check $\\Delta \\ne 0$ first: otherwise computing the $\\Delta_j$ is pointless."
+      }
+    }
+  ]
+}

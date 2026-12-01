@@ -12,8 +12,8 @@
       "t": "gap",
       "id": "basic",
       "q": {
-        "uk": "$\\lim\\limits_{x\\to 0} \\dfrac{e^{2x} - 1}{x} = ___$",
-        "en": "$\\lim\\limits_{x\\to 0} \\dfrac{e^{2x} - 1}{x} = ___$"
+        "uk": "$\\lim\\limits_{x\\to 0} \\dfrac{e^{2x} - 1}{x} =$ ___",
+        "en": "$\\lim\\limits_{x\\to 0} \\dfrac{e^{2x} - 1}{x} =$ ___"
       },
       "answers": {
         "uk": [
@@ -66,8 +66,8 @@
       "t": "gap",
       "id": "twice",
       "q": {
-        "uk": "$\\lim\\limits_{x\\to 0} \\dfrac{1 - \\cos x}{x^2} = ___$",
-        "en": "$\\lim\\limits_{x\\to 0} \\dfrac{1 - \\cos x}{x^2} = ___$"
+        "uk": "$\\lim\\limits_{x\\to 0} \\dfrac{1 - \\cos x}{x^2} =$ ___",
+        "en": "$\\lim\\limits_{x\\to 0} \\dfrac{1 - \\cos x}{x^2} =$ ___"
       },
       "answers": {
         "uk": [

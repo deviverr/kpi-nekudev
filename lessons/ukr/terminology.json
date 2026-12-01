@@ -1,0 +1,146 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Термін** (term) — слово або словосполучення, яке точно й однозначно називає поняття певної галузі і має **дефініцію** (definition) — точне визначення: *змінна* — іменована ділянка пам’яті.\n\nОзнаки терміна: однозначність, точність, системність, нейтральність, наявність дефініції.",
+        "en": "A **term** is a word or phrase that names a concept of a field precisely and unambiguously and has a **definition**: *змінна* (variable) is a named piece of memory.\n\nFeatures of a term: unambiguity, precision, systematicity, neutrality, having a definition."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "neutral",
+      "q": {
+        "uk": "Яку ознаку терміна порушує жаргонне *косяк* замість *помилка*?",
+        "en": "Which feature of a term does the slang *косяк* instead of *помилка* (\"error\") break?"
+      },
+      "options": {
+        "uk": [
+          "нейтральність",
+          "системність",
+          "наявність дефініції"
+        ],
+        "en": [
+          "neutrality",
+          "systematicity",
+          "having a definition"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Термін не має емоційного чи жаргонного забарвлення, тому в фаховому тексті — *помилка*.",
+        "en": "A term carries no emotional or slang colouring, so a professional text uses *помилка*."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "У фаховому тексті беремо усталений український термін, а не кальку:\n- application → *застосунок* (не *приложення*);\n- download → *завантажити* (не *загрузити*);\n- settings → *налаштування* (не *настройки*);\n- link → *посилання* (не *ссилка*);\n- debugging → *налагодження*.",
+        "en": "A professional text uses the established Ukrainian term, not a calque:\n- application → *застосунок* (not *приложення*);\n- download → *завантажити* (not *загрузити*);\n- settings → *налаштування* (not *настройки*);\n- link → *посилання* (not *ссилка*);\n- debugging → *налагодження*."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "app",
+      "q": {
+        "uk": "Український термін для *application, app*:",
+        "en": "The Ukrainian term for *application, app*:"
+      },
+      "options": {
+        "uk": [
+          "приложення",
+          "застосунок",
+          "аплікація"
+        ],
+        "en": [
+          "приложення",
+          "застосунок",
+          "аплікація"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Усталений термін — *застосунок*; *приложення* — русизм.",
+        "en": "The established term is *застосунок*; *приложення* is a Russianism."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "download",
+      "q": {
+        "uk": "*___ файл* (download a file)",
+        "en": "Ukrainian for *download a file*: *___ файл*"
+      },
+      "answers": {
+        "uk": [
+          "завантажити"
+        ],
+        "en": [
+          "завантажити"
+        ]
+      },
+      "why": {
+        "uk": "Нормативно *завантажити*; *загрузити* — русизм.",
+        "en": "The standard verb is *завантажити*; *загрузити* is a Russianism."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Запозичення *файл*, *сервер*, *алгоритм* стали українськими термінами — перекладати їх не треба.\n\n*Вебсайт* за Правописом 2019 пишемо разом, як і *вебсторінка*.\n\nВ одному тексті тримайтеся одного терміна: не то *вказівник*, то *покажчик*, то *поінтер*.",
+        "en": "Loanwords like *файл*, *сервер*, *алгоритм* have become Ukrainian terms and need no translation.\n\nUnder the 2019 orthography *вебсайт* is written solid, like *вебсторінка*.\n\nStick to one term within a text, not *вказівник* here, *покажчик* there and *поінтер* elsewhere."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "website",
+      "q": {
+        "uk": "Як правильно за Правописом 2019?",
+        "en": "Which is correct under the 2019 orthography?"
+      },
+      "options": {
+        "uk": [
+          "веб-сайт",
+          "вебсайт",
+          "веб сайт"
+        ],
+        "en": [
+          "веб-сайт",
+          "вебсайт",
+          "веб сайт"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Частину *веб-* приєднуємо без дефіса: *вебсайт*, *вебсторінка*.",
+        "en": "The part *веб-* is joined without a hyphen: *вебсайт*, *вебсторінка*."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "report",
+      "q": {
+        "uk": "Яке речення підходить для звіту?",
+        "en": "Which sentence fits a lab report?"
+      },
+      "options": {
+        "uk": [
+          "Я пофіксив баг.",
+          "Я виправив помилку.",
+          "Я закомітив фікс."
+        ],
+        "en": [
+          "Я пофіксив баг.",
+          "Я виправив помилку.",
+          "Я закомітив фікс."
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "У звіті — нейтральні терміни: *виправити помилку*, а не жаргон *пофіксити баг*.",
+        "en": "A report uses neutral terms: *виправити помилку*, not the slang *пофіксити баг*."
+      }
+    }
+  ]
+}

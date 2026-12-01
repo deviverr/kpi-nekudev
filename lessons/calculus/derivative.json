@@ -19,8 +19,8 @@
       "t": "gap",
       "id": "tangent",
       "q": {
-        "uk": "Дотична до $y = x^2$ у точці $x_0 = 3$: $y = 6x - ___$",
-        "en": "The tangent to $y = x^2$ at $x_0 = 3$: $y = 6x - ___$"
+        "uk": "Дотична до $y = x^2$ у точці $x_0 = 3$ має вигляд $y = 6x - b$, де $b =$ ___",
+        "en": "The tangent to $y = x^2$ at $x_0 = 3$ is $y = 6x - b$, where $b =$ ___"
       },
       "answers": {
         "uk": [

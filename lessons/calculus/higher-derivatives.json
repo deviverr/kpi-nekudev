@@ -12,8 +12,8 @@
       "t": "gap",
       "id": "second",
       "q": {
-        "uk": "$y = x^4$. Тоді $y''(1) = ___$",
-        "en": "$y = x^4$. Then $y''(1) = ___$"
+        "uk": "$y = x^4$. Тоді $y''(1) =$ ___",
+        "en": "$y = x^4$. Then $y''(1) =$ ___"
       },
       "answers": {
         "uk": [
@@ -66,8 +66,8 @@
       "t": "gap",
       "id": "exp",
       "q": {
-        "uk": "$y = e^{2x}$. Тоді $y'''(0) = ___$",
-        "en": "$y = e^{2x}$. Then $y'''(0) = ___$"
+        "uk": "$y = e^{2x}$. Тоді $y'''(0) =$ ___",
+        "en": "$y = e^{2x}$. Then $y'''(0) =$ ___"
       },
       "answers": {
         "uk": [
@@ -105,8 +105,8 @@
       "t": "gap",
       "id": "approx",
       "q": {
-        "uk": "За диференціалом $\\sqrt{9{,}06} \\approx ___$",
-        "en": "Using the differential, $\\sqrt{9.06} \\approx ___$"
+        "uk": "За диференціалом $\\sqrt{9{,}06} \\approx$ ___",
+        "en": "Using the differential, $\\sqrt{9.06} \\approx$ ___"
       },
       "answers": {
         "uk": [

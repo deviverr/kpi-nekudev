@@ -1,0 +1,187 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Пошук у ширину** (breadth-first search, BFS) обходить граф шарами за допомогою **черги** (FIFO): спершу старт, потім усі його сусіди, потім їхні сусіди.\n\nТому `dist[v]` з BFS — найменша кількість ребер від старту до `v`. Вершину позначають відкритою в момент **додавання** в чергу.",
+        "en": "**Breadth-first search** (BFS) visits a graph in layers using a **queue** (FIFO): first the start, then all its neighbours, then their neighbours.\n\nSo `dist[v]` from BFS is the smallest number of edges from the start to `v`. A vertex is marked as discovered at the moment it is **added** to the queue."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "bfs-order",
+      "q": {
+        "uk": "Граф: ребра 1–2, 1–3, 2–4, 2–5, 3–6, 3–7, 5–8, 6–8. У якому порядку BFS з вершини 1 опрацює вершини (сусіди за зростанням номера)?",
+        "en": "Graph: edges 1–2, 1–3, 2–4, 2–5, 3–6, 3–7, 5–8, 6–8. In what order does BFS from vertex 1 process the vertices (neighbours in increasing order)?"
+      },
+      "options": {
+        "uk": [
+          "`1 2 3 4 5 6 7 8`",
+          "`1 2 4 5 8 6 3 7`",
+          "`1 3 2 7 6 5 4 8`",
+          "`1 2 3 5 4 6 7 8`"
+        ],
+        "en": [
+          "`1 2 3 4 5 6 7 8`",
+          "`1 2 4 5 8 6 3 7`",
+          "`1 3 2 7 6 5 4 8`",
+          "`1 2 3 5 4 6 7 8`"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "1 додає 2, 3; 2 додає 4, 5; 3 додає 6, 7; 5 додає 8. Шари: {1}, {2, 3}, {4, 5, 6, 7}, {8}. Другий варіант — порядок DFS.",
+        "en": "1 adds 2, 3; 2 adds 4, 5; 3 adds 6, 7; 5 adds 8. Layers: {1}, {2, 3}, {4, 5, 6, 7}, {8}. The second option is the DFS order."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Пошук у глибину** (depth-first search, DFS) іде якнайдалі, а з тупика повертається назад. Рекурсія — це неявний **стек** (LIFO).\n\n```c\nvoid dfs(int u) {\n    seen[u] = 1;\n    for (int v = 1; v <= N; v++)\n        if (adj[u][v] && !seen[v]) dfs(v);\n}\n```\n\nНа тому самому графі DFS дає `1 2 4 5 8 6 3 7`.",
+        "en": "**Depth-first search** (DFS) goes as far as it can and steps back from a dead end. Recursion is an implicit **stack** (LIFO).\n\n```c\nvoid dfs(int u) {\n    seen[u] = 1;\n    for (int v = 1; v <= N; v++)\n        if (adj[u][v] && !seen[v]) dfs(v);\n}\n```\n\nOn the same graph DFS gives `1 2 4 5 8 6 3 7`."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "stack",
+      "q": {
+        "uk": "BFS використовує чергу, а DFS — ___ (або рекурсію).",
+        "en": "BFS uses a queue, and DFS uses a ___ (or recursion)."
+      },
+      "answers": {
+        "uk": [
+          "стек",
+          "стека",
+          "LIFO"
+        ],
+        "en": [
+          "stack",
+          "LIFO"
+        ]
+      },
+      "why": {
+        "uk": "Стек віддає останню додану вершину, тому обхід іде вглиб. Черга віддає найстарішу — обхід іде шарами.",
+        "en": "A stack returns the most recently added vertex, so the traversal goes deep. A queue returns the oldest one, so it goes in layers."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "mark",
+      "q": {
+        "uk": "У BFS вершину позначають відвіданою лише тоді, коли її **дістали** з черги. Що піде не так?",
+        "en": "In BFS a vertex is marked visited only when it is **taken out** of the queue. What goes wrong?"
+      },
+      "options": {
+        "uk": [
+          "Одна вершина потрапляє в чергу кілька разів, і черга може переповнитися",
+          "BFS перетвориться на DFS",
+          "Відстані почнуть враховувати ваги ребер",
+          "Нічого, результат той самий"
+        ],
+        "en": [
+          "The same vertex enters the queue several times, and the queue can overflow",
+          "BFS turns into DFS",
+          "Distances start to take edge weights into account",
+          "Nothing, the result is the same"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Поки вершина чекає в черзі, інші сусіди бачать її «невідвіданою» й додають знову. Позначайте при додаванні — тоді кожна вершина стає в чергу рівно один раз.",
+        "en": "While the vertex waits in the queue, other neighbours see it as unvisited and add it again. Mark it on adding, and every vertex is enqueued exactly once."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Обидва обходи відвідують кожну досяжну вершину один раз: $O(V + E)$ зі списками суміжності, $O(V^2)$ з матрицею.\n\n**Компоненти зв’язності** (connected components): запускаємо обхід з кожної ще не відвіданої вершини; кількість запусків — кількість компонент.\n\nBFS рахує ребра, а не суму ваг: для зважених графів потрібен алгоритм Дейкстри.",
+        "en": "Both traversals visit every reachable vertex once: $O(V + E)$ with adjacency lists, $O(V^2)$ with a matrix.\n\n**Connected components**: start a traversal from every vertex not yet visited; the number of starts is the number of components.\n\nBFS counts edges, not the sum of weights: weighted graphs need Dijkstra's algorithm."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "components",
+      "q": {
+        "uk": "Граф з 7 вершинами і ребрами 1–2, 2–3, 4–5. Скільки в ньому компонент зв’язності?",
+        "en": "A graph with 7 vertices and edges 1–2, 2–3, 4–5. How many connected components does it have?"
+      },
+      "options": {
+        "uk": [
+          "2",
+          "3",
+          "4",
+          "7"
+        ],
+        "en": [
+          "2",
+          "3",
+          "4",
+          "7"
+        ]
+      },
+      "answer": 2,
+      "why": {
+        "uk": "Компоненти: {1, 2, 3}, {4, 5}, {6}, {7}. Ізольована вершина — теж окрема компонента, тому з неї теж запускається обхід.",
+        "en": "The components are {1, 2, 3}, {4, 5}, {6}, {7}. An isolated vertex is a component of its own, so a traversal starts from it too."
+      }
+    },
+    {
+      "t": "tool",
+      "tool": "graph",
+      "props": {
+        "preset": "bfs",
+        "algo": "bfs"
+      },
+      "task": {
+        "uk": "Пройдіть BFS крок за кроком і стежте за чергою. Потім перемкніть алгоритм на DFS і порівняйте порядок відвідування.",
+        "en": "Step through BFS and watch the queue. Then switch the algorithm to DFS and compare the visiting order."
+      }
+    },
+    {
+      "t": "code",
+      "id": "bfs-dist",
+      "q": {
+        "uk": "Допишіть BFS: на вході `n m` і `m` ребер неорієнтованого графа. Виведіть `dist` — найменшу кількість ребер від вершини 1 до кожної вершини, `-1` для недосяжних.",
+        "en": "Complete the BFS: the input is `n m` and `m` edges of an undirected graph. Print `dist`, the smallest number of edges from vertex 1 to every vertex, `-1` for unreachable ones."
+      },
+      "starter": "#include <stdio.h>\n\nint adj[101][101], dist[101], queue[101];\n\nint main(void) {\n    int n, m, u, v;\n    if (scanf(\"%d %d\", &n, &m) != 2 || n > 100) return 1;\n    for (int i = 0; i < m; i++) {\n        if (scanf(\"%d %d\", &u, &v) != 2) return 1;\n        adj[u][v] = adj[v][u] = 1;\n    }\n    for (int x = 1; x <= n; x++) dist[x] = -1;\n    int head = 0, tail = 0;\n    dist[1] = 0;\n    queue[tail++] = 1;\n    /* BFS: take vertices from the queue and open their neighbours */\n\n    for (int x = 1; x <= n; x++) printf(\"%d \", dist[x]);\n    printf(\"\\n\");\n    return 0;\n}\n",
+      "solution": "#include <stdio.h>\n\nint adj[101][101], dist[101], queue[101];\n\nint main(void) {\n    int n, m, u, v;\n    if (scanf(\"%d %d\", &n, &m) != 2 || n > 100) return 1;\n    for (int i = 0; i < m; i++) {\n        if (scanf(\"%d %d\", &u, &v) != 2) return 1;\n        adj[u][v] = adj[v][u] = 1;\n    }\n    for (int x = 1; x <= n; x++) dist[x] = -1;\n    int head = 0, tail = 0;\n    dist[1] = 0;\n    queue[tail++] = 1;\n    while (head < tail) {\n        u = queue[head++];\n        for (v = 1; v <= n; v++)\n            if (adj[u][v] && dist[v] == -1) {\n                dist[v] = dist[u] + 1;\n                queue[tail++] = v;\n            }\n    }\n\n    for (int x = 1; x <= n; x++) printf(\"%d \", dist[x]);\n    printf(\"\\n\");\n    return 0;\n}\n",
+      "tests": [
+        {
+          "in": "8 8\n1 2\n1 3\n2 4\n2 5\n3 6\n3 7\n5 8\n6 8\n",
+          "out": "0 1 1 2 2 2 2 3\n"
+        },
+        {
+          "in": "4 1\n1 2\n",
+          "out": "0 1 -1 -1\n"
+        },
+        {
+          "in": "1 0\n",
+          "out": "0\n"
+        }
+      ],
+      "hints": {
+        "uk": [
+          "Цикл `while (head < tail)`: беремо `u = queue[head++]`.",
+          "Перебирайте всі `v`; підходить сусід із `adj[u][v]` і `dist[v] == -1`.",
+          "Для такого `v`: `dist[v] = dist[u] + 1` і `queue[tail++] = v`."
+        ],
+        "en": [
+          "Loop `while (head < tail)`: take `u = queue[head++]`.",
+          "Go over every `v`; a neighbour fits if `adj[u][v]` and `dist[v] == -1`.",
+          "For such a `v`: `dist[v] = dist[u] + 1` and `queue[tail++] = v`."
+        ]
+      },
+      "must": [
+        {
+          "re": "queue\\s*\\[\\s*head\\s*\\+\\+\\s*\\]",
+          "msg": {
+            "uk": "Беріть вершини з черги: `queue[head++]`.",
+            "en": "Take vertices from the queue: `queue[head++]`."
+          }
+        }
+      ]
+    }
+  ]
+}

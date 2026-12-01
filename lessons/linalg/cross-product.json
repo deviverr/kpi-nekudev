@@ -1,0 +1,164 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Векторний добуток** (cross product) $\\vec a \\times \\vec b$ — **вектор**, перпендикулярний $\\vec a$ і $\\vec b$, завдовжки $|\\vec a|\\,|\\vec b|\\sin\\varphi$, що утворює з ними праву трійку. Координати — через визначник:\n\n$$\\vec a \\times \\vec b = \\begin{vmatrix} \\vec i & \\vec j & \\vec k \\\\ a_x & a_y & a_z \\\\ b_x & b_y & b_z \\end{vmatrix}.$$",
+        "en": "The **cross product** $\\vec a \\times \\vec b$ is a **vector** perpendicular to $\\vec a$ and $\\vec b$, of length $|\\vec a|\\,|\\vec b|\\sin\\varphi$, forming a right-handed triple with them. Its coordinates come from a determinant:\n\n$$\\vec a \\times \\vec b = \\begin{vmatrix} \\vec i & \\vec j & \\vec k \\\\ a_x & a_y & a_z \\\\ b_x & b_y & b_z \\end{vmatrix}.$$"
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Розклад за першим рядком; перед $\\vec j$ — **мінус**. Для $\\vec a = (1, 2, 0)$, $\\vec b = (0, 1, 3)$:\n\n$$\\vec i\\,(2\\cdot3 - 0\\cdot1) - \\vec j\\,(1\\cdot3 - 0\\cdot0) + \\vec k\\,(1\\cdot1 - 2\\cdot0) = (6, -3, 1).$$\n\nПеревірка: $(6, -3, 1)\\cdot(1, 2, 0) = 0$.",
+        "en": "Expand along the first row; $\\vec j$ gets a **minus**. For $\\vec a = (1, 2, 0)$, $\\vec b = (0, 1, 3)$:\n\n$$\\vec i\\,(2\\cdot3 - 0\\cdot1) - \\vec j\\,(1\\cdot3 - 0\\cdot0) + \\vec k\\,(1\\cdot1 - 2\\cdot0) = (6, -3, 1).$$\n\nCheck: $(6, -3, 1)\\cdot(1, 2, 0) = 0$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "cross",
+      "q": {
+        "uk": "$\\vec a = (2, 1, 0)$, $\\vec b = (1, 3, 0)$. Тоді $\\vec a \\times \\vec b = (0, 0, z)$, де $z =$ ___",
+        "en": "$\\vec a = (2, 1, 0)$, $\\vec b = (1, 3, 0)$. Then $\\vec a \\times \\vec b = (0, 0, z)$ with $z =$ ___"
+      },
+      "answers": {
+        "uk": [
+          "5"
+        ],
+        "en": [
+          "5"
+        ]
+      },
+      "why": {
+        "uk": "Координата при $\\vec k$: $2\\cdot3 - 1\\cdot1 = 5$. Вектори лежать у площині $Oxy$, тож добуток іде вздовж $Oz$.",
+        "en": "The $\\vec k$ coordinate: $2\\cdot3 - 1\\cdot1 = 5$. Both vectors lie in the $Oxy$ plane, so the product points along $Oz$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "anti",
+      "q": {
+        "uk": "Чому дорівнює $\\vec b \\times \\vec a$?",
+        "en": "What is $\\vec b \\times \\vec a$?"
+      },
+      "options": {
+        "uk": [
+          "$-\\,\\vec a \\times \\vec b$",
+          "$\\vec a \\times \\vec b$",
+          "$\\vec 0$",
+          "$(\\vec a, \\vec b)$"
+        ],
+        "en": [
+          "$-\\,\\vec a \\times \\vec b$",
+          "$\\vec a \\times \\vec b$",
+          "$\\vec 0$",
+          "$(\\vec a, \\vec b)$"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Векторний добуток **антикомутативний**: перестановка множників змінює напрям на протилежний.",
+        "en": "The cross product is **anticommutative**: swapping the factors reverses the direction."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Довжина векторного добутку — **площа паралелограма** на векторах: $S = |\\vec a \\times \\vec b|$. Площа трикутника — половина: $S_\\triangle = \\tfrac12|\\vec a \\times \\vec b|$.",
+        "en": "The length of the cross product is the **area of the parallelogram** on the vectors: $S = |\\vec a \\times \\vec b|$. The triangle has half of it: $S_\\triangle = \\tfrac12|\\vec a \\times \\vec b|$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "triangle",
+      "q": {
+        "uk": "Площа трикутника на векторах $\\vec a = (2, 1, 0)$, $\\vec b = (1, 3, 0)$ дорівнює ___",
+        "en": "The area of the triangle on $\\vec a = (2, 1, 0)$, $\\vec b = (1, 3, 0)$ is ___"
+      },
+      "answers": {
+        "uk": [
+          "5/2",
+          "2.5",
+          "2,5"
+        ],
+        "en": [
+          "5/2",
+          "2.5",
+          "2,5"
+        ]
+      },
+      "why": {
+        "uk": "$|\\vec a \\times \\vec b| = |(0, 0, 5)| = 5$ — це паралелограм; трикутник — половина, $\\tfrac52$.",
+        "en": "$|\\vec a \\times \\vec b| = |(0, 0, 5)| = 5$ is the parallelogram; the triangle is half of it, $\\tfrac52$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Мішаний добуток** (scalar triple product) $\\vec a\\,\\vec b\\,\\vec c = (\\vec a \\times \\vec b, \\vec c)$ — число, визначник з координат трьох векторів. $|\\vec a\\,\\vec b\\,\\vec c|$ — об’єм паралелепіпеда, $\\tfrac16$ від нього — об’єм піраміди. Мішаний добуток дорівнює $0$ тоді й лише тоді, коли вектори компланарні.",
+        "en": "The **scalar triple product** $\\vec a\\,\\vec b\\,\\vec c = (\\vec a \\times \\vec b, \\vec c)$ is a number, the determinant of the three vectors' coordinates. $|\\vec a\\,\\vec b\\,\\vec c|$ is the volume of the parallelepiped, and $\\tfrac16$ of it is the volume of the pyramid. It is $0$ exactly when the vectors are coplanar."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "volume",
+      "q": {
+        "uk": "$\\vec a = (1, 0, 0)$, $\\vec b = (0, 2, 0)$, $\\vec c = (1, 1, 3)$. Об’єм паралелепіпеда на них дорівнює ___",
+        "en": "$\\vec a = (1, 0, 0)$, $\\vec b = (0, 2, 0)$, $\\vec c = (1, 1, 3)$. The volume of the parallelepiped on them is ___"
+      },
+      "answers": {
+        "uk": [
+          "6"
+        ],
+        "en": [
+          "6"
+        ]
+      },
+      "why": {
+        "uk": "$\\begin{vmatrix} 1 & 0 & 0 \\\\ 0 & 2 & 0 \\\\ 1 & 1 & 3 \\end{vmatrix} = 1\\cdot(2\\cdot3 - 0\\cdot1) = 6$. Об’єм піраміди — $\\tfrac16\\cdot6 = 1$.",
+        "en": "$\\begin{vmatrix} 1 & 0 & 0 \\\\ 0 & 2 & 0 \\\\ 1 & 1 & 3 \\end{vmatrix} = 1\\cdot(2\\cdot3 - 0\\cdot1) = 6$. The pyramid has volume $\\tfrac16\\cdot6 = 1$."
+      }
+    },
+    {
+      "t": "tool",
+      "tool": "matrix",
+      "props": {
+        "op": "det",
+        "method": "sarrus",
+        "a": "1 0 0; 0 2 0; 1 1 3"
+      },
+      "task": {
+        "uk": "Рядки — вектори $\\vec a$, $\\vec b$, $\\vec c$; визначник $6$. Замініть третій рядок на $1\\;2\\;0$ (це $\\vec a + \\vec b$) — вийде $0$, бо вектори стануть компланарними.",
+        "en": "The rows are $\\vec a$, $\\vec b$, $\\vec c$; the determinant is $6$. Replace the third row with $1\\;2\\;0$ (that is $\\vec a + \\vec b$): you get $0$ because the vectors become coplanar."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "coplanar",
+      "q": {
+        "uk": "Мішаний добуток трьох векторів дорівнює $0$. Отже, вектори",
+        "en": "The scalar triple product of three vectors is $0$. So the vectors are"
+      },
+      "options": {
+        "uk": [
+          "компланарні",
+          "попарно колінеарні",
+          "попарно перпендикулярні",
+          "утворюють праву трійку"
+        ],
+        "en": [
+          "coplanar",
+          "pairwise collinear",
+          "pairwise perpendicular",
+          "a right-handed triple"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Нульовий об’єм означає, що паралелепіпед «сплющений» в площину. Колінеарність — лише окремий випадок, а права трійка дає додатний добуток.",
+        "en": "Zero volume means the parallelepiped is flattened into a plane. Collinearity is only a special case, and a right-handed triple gives a positive product."
+      }
+    }
+  ]
+}

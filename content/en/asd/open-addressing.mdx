@@ -53,6 +53,7 @@ The **load factor** $\alpha = n / m$ is always below 1 here. For linear probing 
 
 int table[M];
 
+/* demo inserts only new keys; for a key that may exist, scan the whole probe sequence first */
 int insert(int key) {
     for (int i = 0; i < M; i++) {
         int j = (key % M + i) % M;

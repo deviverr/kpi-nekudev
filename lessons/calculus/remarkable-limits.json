@@ -12,8 +12,8 @@
       "t": "gap",
       "id": "sin5x",
       "q": {
-        "uk": "$\\lim\\limits_{x\\to 0} \\dfrac{\\sin 5x}{x} = ___$",
-        "en": "$\\lim\\limits_{x\\to 0} \\dfrac{\\sin 5x}{x} = ___$"
+        "uk": "$\\lim\\limits_{x\\to 0} \\dfrac{\\sin 5x}{x} =$ ___",
+        "en": "$\\lim\\limits_{x\\to 0} \\dfrac{\\sin 5x}{x} =$ ___"
       },
       "answers": {
         "uk": [
@@ -73,8 +73,8 @@
       "t": "gap",
       "id": "cos",
       "q": {
-        "uk": "$\\lim\\limits_{x\\to 0} \\dfrac{1 - \\cos 2x}{x^2} = ___$",
-        "en": "$\\lim\\limits_{x\\to 0} \\dfrac{1 - \\cos 2x}{x^2} = ___$"
+        "uk": "$\\lim\\limits_{x\\to 0} \\dfrac{1 - \\cos 2x}{x^2} =$ ___",
+        "en": "$\\lim\\limits_{x\\to 0} \\dfrac{1 - \\cos 2x}{x^2} =$ ___"
       },
       "answers": {
         "uk": [

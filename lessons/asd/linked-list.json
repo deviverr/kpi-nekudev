@@ -1,0 +1,150 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Однозв’язний список** (singly linked list) — ланцюжок **вузлів** (node) у динамічній пам’яті. Кожен вузол зберігає значення і вказівник на наступний:\n\n```c\nstruct node {\n    int value;\n    struct node *next;   // NULL в останнього вузла\n};\n```\n\n**Голова** (head) — вказівник на перший вузол; порожній список — це `head == NULL`.",
+        "en": "A **singly linked list** is a chain of **nodes** in dynamic memory. Each node stores a value and a pointer to the next one:\n\n```c\nstruct node {\n    int value;\n    struct node *next;   // NULL in the last node\n};\n```\n\nThe **head** is a pointer to the first node; an empty list is `head == NULL`."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Додавання на початок: новий вузол указує на колишню голову і сам стає головою — $O(1)$, без жодних зсувів.\n\n```c\nstruct node *push_front(struct node *head, int x) {\n    struct node *n = malloc(sizeof *n);\n    if (n == NULL) return head;\n    n->value = x;\n    n->next = head;\n    return n;\n}\n```",
+        "en": "Adding at the front: the new node points to the old head and becomes the head itself, $O(1)$ with no shifting.\n\n```c\nstruct node *push_front(struct node *head, int x) {\n    struct node *n = malloc(sizeof *n);\n    if (n == NULL) return head;\n    n->value = x;\n    n->next = head;\n    return n;\n}\n```"
+      }
+    },
+    {
+      "t": "choice",
+      "id": "front-order",
+      "q": {
+        "uk": "Список порожній. Виконали `head = push_front(head, v)` для `v` = 10, 20, 30, 40. Що надрукує обхід від голови?",
+        "en": "The list is empty. We ran `head = push_front(head, v)` for `v` = 10, 20, 30, 40. What does a walk from the head print?"
+      },
+      "options": {
+        "uk": [
+          "`10 -> 20 -> 30 -> 40 -> NULL`",
+          "`40 -> 30 -> 20 -> 10 -> NULL`",
+          "`40 -> NULL`",
+          "`10 -> NULL`"
+        ],
+        "en": [
+          "`10 -> 20 -> 30 -> 40 -> NULL`",
+          "`40 -> 30 -> 20 -> 10 -> NULL`",
+          "`40 -> NULL`",
+          "`10 -> NULL`"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Кожен новий вузол стає перед попередньою головою, тож порядок обернений. Відповідь `40 -> NULL` вийшла б, якби функція губила колишню голову.",
+        "en": "Each new node goes in front of the previous head, so the order is reversed. The answer `40 -> NULL` would come out if the function lost the old head."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "wrong-order",
+      "q": {
+        "uk": "Якщо в `push_front` спершу написати `head = n;`, а потім `n->next = head;`, вузол укаже сам на ___",
+        "en": "If `push_front` first does `head = n;` and then `n->next = head;`, the node points to ___"
+      },
+      "answers": {
+        "uk": [
+          "себе",
+          "себе самого",
+          "сам на себе",
+          "n"
+        ],
+        "en": [
+          "itself",
+          "n"
+        ]
+      },
+      "why": {
+        "uk": "Після `head = n` вираз `n->next = head` записує в `next` адресу самого `n`. Решта списку губиться, а обхід зациклюється.",
+        "en": "After `head = n` the statement `n->next = head` stores the address of `n` itself in `next`. The rest of the list is lost and a walk loops forever."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Видалення не зсуває елементів: попередній вузол починає вказувати на наступний після видаленого.\n\n```c\nif (prev == NULL) head = cur->next;   // видаляємо голову\nelse prev->next = cur->next;\nfree(cur);\n```\n\nКожен `malloc` має свій `free`. Звільняючи список, запам’ятайте `next` **до** `free`.",
+        "en": "Removal does not shift elements: the previous node starts pointing to the node after the removed one.\n\n```c\nif (prev == NULL) head = cur->next;   // removing the head\nelse prev->next = cur->next;\nfree(cur);\n```\n\nEvery `malloc` has its `free`. When freeing a list, save `next` **before** `free`."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "free-loop",
+      "q": {
+        "uk": "Що не так із циклом `for (p = head; p != NULL; p = p->next) free(p);`?",
+        "en": "What is wrong with the loop `for (p = head; p != NULL; p = p->next) free(p);`?"
+      },
+      "options": {
+        "uk": [
+          "Нічого, це правильне звільнення списку",
+          "`p = p->next` читає вже звільнену пам’ять",
+          "Звільняється лише голова",
+          "Пропускається останній вузол"
+        ],
+        "en": [
+          "Nothing, this frees the list correctly",
+          "`p = p->next` reads memory that is already freed",
+          "Only the head is freed",
+          "The last node is skipped"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Після `free(p)` звертатися до `p->next` не можна. Правильно: `next = p->next; free(p); p = next;`.",
+        "en": "After `free(p)` you must not touch `p->next`. Correct: `next = p->next; free(p); p = next;`."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Список чи масив:\n- доступ до `i`-го елемента: масив $O(1)$, список $O(n)$ — треба йти від голови;\n- вставка чи видалення на початку: масив $O(n)$ через зсув, список $O(1)$;\n- пошук значення: обидва $O(n)$.\n\nМасив кращий для доступу за індексом і проходу підряд, список — для частих вставок, коли кількість елементів заздалегідь невідома.",
+        "en": "List or array:\n- access to the `i`-th element: array $O(1)$, list $O(n)$ since you walk from the head;\n- insertion or removal at the front: array $O(n)$ because of shifting, list $O(1)$;\n- searching for a value: both $O(n)$.\n\nAn array is better for index access and sequential passes, a list for frequent insertions when the number of elements is not known in advance."
+      }
+    },
+    {
+      "t": "tool",
+      "tool": "structures-vis",
+      "props": {
+        "structure": "list",
+        "values": "10 20 30"
+      },
+      "task": {
+        "uk": "Вставте значення в середину списку, а потім видаліть голову. Подивіться, які стрілки змінюються і чи зсуваються інші вузли.",
+        "en": "Insert a value in the middle of the list, then remove the head. Watch which arrows change and whether other nodes move."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "list-wins",
+      "q": {
+        "uk": "Яка операція у списку $O(1)$, а в масиві $O(n)$?",
+        "en": "Which operation is $O(1)$ in a list but $O(n)$ in an array?"
+      },
+      "options": {
+        "uk": [
+          "Доступ до `i`-го елемента",
+          "Вставка на початок",
+          "Пошук значення",
+          "Перехід до останнього елемента"
+        ],
+        "en": [
+          "Access to the `i`-th element",
+          "Insertion at the front",
+          "Searching for a value",
+          "Moving to the last element"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Масиву треба зсунути всі елементи праворуч, а списку — лише перевісити два вказівники. Доступ за індексом навпаки: у масиві $O(1)$, у списку $O(n)$.",
+        "en": "The array has to shift every element right, while the list only rewires two pointers. Index access is the other way round: $O(1)$ in an array, $O(n)$ in a list."
+      }
+    }
+  ]
+}

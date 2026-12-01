@@ -1,0 +1,176 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Заміна змінної** (substitution): якщо під інтегралом є функція $\\varphi(x)$ і її диференціал $\\varphi'(x)\\,dx$, беремо $t = \\varphi(x)$:\n\n$$\\int 2x \\cos x^2\\,dx = \\left[t = x^2,\\ dt = 2x\\,dx\\right] = \\int \\cos t\\,dt = \\sin x^2 + C.$$\n\nНаприкінці повертаємося до $x$.",
+        "en": "**Substitution**: if the integrand contains a function $\\varphi(x)$ and its differential $\\varphi'(x)\\,dx$, set $t = \\varphi(x)$:\n\n$$\\int 2x \\cos x^2\\,dx = \\left[t = x^2,\\ dt = 2x\\,dx\\right] = \\int \\cos t\\,dt = \\sin x^2 + C.$$\n\nAt the end, go back to $x$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "which-t",
+      "q": {
+        "uk": "Яку заміну зробити в $\\displaystyle\\int \\frac{\\ln x}{x}\\,dx$?",
+        "en": "Which substitution suits $\\displaystyle\\int \\frac{\\ln x}{x}\\,dx$?"
+      },
+      "options": {
+        "uk": [
+          "$t = \\ln x$",
+          "$t = \\frac1x$",
+          "$t = x$",
+          "$t = \\frac{\\ln x}{x}$"
+        ],
+        "en": [
+          "$t = \\ln x$",
+          "$t = \\frac1x$",
+          "$t = x$",
+          "$t = \\frac{\\ln x}{x}$"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "$d(\\ln x) = \\frac{dx}{x}$ — цей множник уже є. Отримуємо $\\int t\\,dt = \\frac{\\ln^2 x}{2} + C$.",
+        "en": "$d(\\ln x) = \\frac{dx}{x}$, and that factor is already there. We get $\\int t\\,dt = \\frac{\\ln^2 x}{2} + C$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "subst",
+      "q": {
+        "uk": "$\\displaystyle\\int 3x^2 e^{x^3}\\,dx = e^{u} + C$, де $u =$ ___",
+        "en": "$\\displaystyle\\int 3x^2 e^{x^3}\\,dx = e^{u} + C$, where $u =$ ___"
+      },
+      "answers": {
+        "uk": [
+          "x^3",
+          "x³",
+          "x3"
+        ],
+        "en": [
+          "x^3",
+          "x³",
+          "x3"
+        ]
+      },
+      "why": {
+        "uk": "$t = x^3$, $dt = 3x^2\\,dx$: $\\int e^t\\,dt = e^t + C = e^{x^3} + C$.",
+        "en": "$t = x^3$, $dt = 3x^2\\,dx$: $\\int e^t\\,dt = e^t + C = e^{x^3} + C$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Інтегрування частинами** (integration by parts): $$\\int u\\,dv = uv - \\int v\\,du.$$\n\nЗа $u$ беремо множник, що спрощується при диференціюванні (многочлен, $\\ln x$, $\\operatorname{arctg} x$), за $dv$ — той, що легко інтегрується.",
+        "en": "**Integration by parts**: $$\\int u\\,dv = uv - \\int v\\,du.$$\n\nChoose as $u$ the factor that gets simpler when differentiated (a polynomial, $\\ln x$, $\\arctan x$), and as $dv$ the one that is easy to integrate."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "choose-u",
+      "q": {
+        "uk": "Що взяти за $u$ в $\\displaystyle\\int x \\sin x\\,dx$?",
+        "en": "What should be $u$ in $\\displaystyle\\int x \\sin x\\,dx$?"
+      },
+      "options": {
+        "uk": [
+          "$u = x$",
+          "$u = \\sin x$",
+          "$u = x \\sin x$",
+          "$u = \\cos x$"
+        ],
+        "en": [
+          "$u = x$",
+          "$u = \\sin x$",
+          "$u = x \\sin x$",
+          "$u = \\cos x$"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "$u = x$ дає $du = dx$, і новий інтеграл $\\int \\cos x\\,dx$ простий. При $u = \\sin x$ з’явився б $\\int \\frac{x^2}{2} \\cos x\\,dx$ — складніший.",
+        "en": "$u = x$ gives $du = dx$, and the new integral $\\int \\cos x\\,dx$ is easy. With $u = \\sin x$ you would get $\\int \\frac{x^2}{2} \\cos x\\,dx$, which is harder."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "parts",
+      "q": {
+        "uk": "$\\displaystyle\\int x e^x\\,dx = (x - a)e^x + C$, де $a =$ ___",
+        "en": "$\\displaystyle\\int x e^x\\,dx = (x - a)e^x + C$, where $a =$ ___"
+      },
+      "answers": {
+        "uk": [
+          "1"
+        ],
+        "en": [
+          "1"
+        ]
+      },
+      "why": {
+        "uk": "$u = x$, $dv = e^x dx$: $x e^x - \\int e^x\\,dx = x e^x - e^x = (x - 1)e^x$. Перевірка: $\\big((x - 1)e^x\\big)' = x e^x$.",
+        "en": "$u = x$, $dv = e^x dx$: $x e^x - \\int e^x\\,dx = x e^x - e^x = (x - 1)e^x$. Check: $\\big((x - 1)e^x\\big)' = x e^x$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Раціональний дріб** розкладаємо на найпростіші дроби:\n\n$$\\frac{1}{(x - 1)(x - 2)} = \\frac{A}{x - 1} + \\frac{B}{x - 2}.$$\n\nЗ $1 = A(x - 2) + B(x - 1)$: при $x = 1$ маємо $A = -1$, при $x = 2$ — $B = 1$. Кожен доданок інтегрується в логарифм.",
+        "en": "A **rational function** is split into partial fractions:\n\n$$\\frac{1}{(x - 1)(x - 2)} = \\frac{A}{x - 1} + \\frac{B}{x - 2}.$$\n\nFrom $1 = A(x - 2) + B(x - 1)$: at $x = 1$, $A = -1$; at $x = 2$, $B = 1$. Each term integrates to a logarithm."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "partial",
+      "q": {
+        "uk": "$\\dfrac{1}{(x - 1)(x + 3)} = \\dfrac{A}{x - 1} + \\dfrac{B}{x + 3}$, де $A =$ ___",
+        "en": "$\\dfrac{1}{(x - 1)(x + 3)} = \\dfrac{A}{x - 1} + \\dfrac{B}{x + 3}$, where $A =$ ___"
+      },
+      "answers": {
+        "uk": [
+          "1/4",
+          "0,25",
+          "0.25"
+        ],
+        "en": [
+          "1/4",
+          "0.25",
+          "0,25"
+        ]
+      },
+      "why": {
+        "uk": "$1 = A(x + 3) + B(x - 1)$; при $x = 1$: $1 = 4A$, $A = \\frac14$.",
+        "en": "$1 = A(x + 3) + B(x - 1)$; at $x = 1$: $1 = 4A$, $A = \\frac14$."
+      }
+    },
+    {
+      "t": "order",
+      "id": "fractions",
+      "q": {
+        "uk": "Розташуйте кроки інтегрування раціонального дробу.",
+        "en": "Order the steps for integrating a rational function."
+      },
+      "items": {
+        "uk": [
+          "Якщо дріб неправильний, поділити многочлени",
+          "Розкласти знаменник на множники",
+          "Записати суму найпростіших дробів з невідомими $A$, $B$, …",
+          "Знайти коефіцієнти",
+          "Проінтегрувати кожен доданок"
+        ],
+        "en": [
+          "If the fraction is improper, divide the polynomials",
+          "Factor the denominator",
+          "Write the sum of partial fractions with unknowns $A$, $B$, …",
+          "Find the coefficients",
+          "Integrate each term"
+        ]
+      },
+      "why": {
+        "uk": "Розклад на найпростіші дроби працює лише для правильного дробу (степінь чисельника менший), тому ділення — перший крок.",
+        "en": "Partial fractions work only for a proper fraction (numerator of lower degree), so division comes first."
+      }
+    }
+  ]
+}

@@ -19,8 +19,8 @@
       "t": "gap",
       "id": "critical",
       "q": {
-        "uk": "Критична точка $f(x) = x^2 - 6x + 1$: $x = ___$",
-        "en": "The critical point of $f(x) = x^2 - 6x + 1$: $x = ___$"
+        "uk": "Критична точка $f(x) = x^2 - 6x + 1$: $x =$ ___",
+        "en": "The critical point of $f(x) = x^2 - 6x + 1$: $x =$ ___"
       },
       "answers": {
         "uk": [

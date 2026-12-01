@@ -1,0 +1,155 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Алгоритм Дейкстри** (Dijkstra's algorithm) шукає найкоротші відстані від однієї вершини у графі з **невід’ємними** вагами.\n\nСпочатку $d(\\text{старт}) = 0$, решта $\\infty$. Щоразу беремо найближчу ще не опрацьовану вершину: її відстань уже остаточна. Потім покращуємо відстані до її сусідів.",
+        "en": "**Dijkstra's algorithm** finds shortest distances from one vertex in a graph with **non-negative** weights.\n\nAt first $d(\\text{start}) = 0$, all others $\\infty$. Each time we take the closest vertex not yet processed: its distance is already final. Then we improve the distances to its neighbours."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Покращення називають **релаксацією** (relaxation) ребра $u \\to v$ з вагою $w$:\n\n```c\nif (d[u] + w < d[v]) {\n    d[v] = d[u] + w;\n    prev[v] = u;\n}\n```\n\nМасив `prev` дозволяє відновити сам шлях, ідучи від кінця до старту.",
+        "en": "The improvement is called **relaxation** of an edge $u \\to v$ with weight $w$:\n\n```c\nif (d[u] + w < d[v]) {\n    d[v] = d[u] + w;\n    prev[v] = u;\n}\n```\n\nThe `prev` array restores the path itself by walking from the end back to the start."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "relax",
+      "q": {
+        "uk": "$d[u] = 9$, вага ребра $u \\to v$ дорівнює 2, $d[v] = 14$. Чому дорівнює $d[v]$ після релаксації?",
+        "en": "$d[u] = 9$, the edge $u \\to v$ weighs 2, $d[v] = 14$. What is $d[v]$ after relaxation?"
+      },
+      "options": {
+        "uk": [
+          "14",
+          "11",
+          "2",
+          "23"
+        ],
+        "en": [
+          "14",
+          "11",
+          "2",
+          "23"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "$9 + 2 = 11 < 14$, тому $d[v]$ стає 11, а `prev[v] = u`. Якби сума вийшла не меншою за 14, $d[v]$ лишилося б без змін.",
+        "en": "$9 + 2 = 11 < 14$, so $d[v]$ becomes 11 and `prev[v] = u`. Had the sum been 14 or more, $d[v]$ would stay unchanged."
+      }
+    },
+    {
+      "t": "order",
+      "id": "dijkstra",
+      "q": {
+        "uk": "Розставте кроки алгоритму Дейкстри",
+        "en": "Put the steps of Dijkstra's algorithm in order"
+      },
+      "items": {
+        "uk": [
+          "Покласти $d(\\text{старт}) = 0$, решта $\\infty$",
+          "Вибрати неопрацьовану вершину з найменшою $d$",
+          "Позначити її опрацьованою: її $d$ остаточна",
+          "Релаксувати всі ребра, що з неї виходять",
+          "Повторювати, доки є досяжні неопрацьовані вершини"
+        ],
+        "en": [
+          "Set $d(\\text{start}) = 0$, all others $\\infty$",
+          "Pick the unprocessed vertex with the smallest $d$",
+          "Mark it processed: its $d$ is final",
+          "Relax every edge leaving it",
+          "Repeat while reachable unprocessed vertices remain"
+        ]
+      },
+      "why": {
+        "uk": "Вершину закривають лише тоді, коли вона найближча серед неопрацьованих, а не в момент першого оновлення її $d$.",
+        "en": "A vertex is closed only when it is the closest among unprocessed ones, not the first time its $d$ is updated."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Приклад, неорієнтований граф: 1–2 (7), 1–3 (9), 1–6 (14), 2–3 (10), 2–4 (15), 3–4 (11), 3–6 (2), 4–5 (6), 5–6 (9). Старт — вершина 1.\n\nПісля опрацювання 1: $d = (0, 7, 9, \\infty, \\infty, 14)$. Беремо 2 ($d = 7$): до 4 виходить $7 + 15 = 22$. Беремо 3 ($d = 9$): $d(4) = 9 + 11 = 20$, $d(6) = 9 + 2 = 11$.\n\nВідповідь: $d = (0, 7, 9, 20, 20, 11)$.",
+        "en": "Example, an undirected graph: 1–2 (7), 1–3 (9), 1–6 (14), 2–3 (10), 2–4 (15), 3–4 (11), 3–6 (2), 4–5 (6), 5–6 (9). The start is vertex 1.\n\nAfter processing 1: $d = (0, 7, 9, \\infty, \\infty, 14)$. Take 2 ($d = 7$): reaching 4 costs $7 + 15 = 22$. Take 3 ($d = 9$): $d(4) = 9 + 11 = 20$, $d(6) = 9 + 2 = 11$.\n\nThe answer: $d = (0, 7, 9, 20, 20, 11)$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "next",
+      "q": {
+        "uk": "Опрацьовано вершини 1, 2, 3; поточні відстані: $d(4) = 20$, $d(5) = \\infty$, $d(6) = 11$. Яку вершину Дейкстра бере наступною?",
+        "en": "Vertices 1, 2, 3 are processed; the current distances are $d(4) = 20$, $d(5) = \\infty$, $d(6) = 11$. Which vertex does Dijkstra take next?"
+      },
+      "options": {
+        "uk": [
+          "4",
+          "5",
+          "6",
+          "Будь-яку з трьох"
+        ],
+        "en": [
+          "4",
+          "5",
+          "6",
+          "Any of the three"
+        ]
+      },
+      "answer": 2,
+      "why": {
+        "uk": "Береться неопрацьована вершина з найменшою поточною відстанню $d$, а тут це $d(6) = 11$. Через 6 далі $d(5) = 11 + 9 = 20$.",
+        "en": "The unprocessed vertex with the smallest current distance $d$ is taken, here $d(6) = 11$. Via 6 we then get $d(5) = 11 + 9 = 20$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Складність: $O(V^2)$ з масивом і пошуком мінімуму перебором (добре для щільних графів), $O((V + E) \\log V)$ з купою і списками суміжності (для розріджених).\n\nВаги мають бути невід’ємними: від’ємне ребро може скоротити шлях до вершини вже **після** того, як її закрили. Для від’ємних ваг є алгоритм Беллмана — Форда.",
+        "en": "Complexity: $O(V^2)$ with an array and a linear scan for the minimum (good for dense graphs), $O((V + E) \\log V)$ with a heap and adjacency lists (for sparse ones).\n\nWeights must be non-negative: a negative edge could shorten the path to a vertex **after** it was closed. For negative weights there is the Bellman–Ford algorithm."
+      }
+    },
+    {
+      "t": "tool",
+      "tool": "graph",
+      "props": {
+        "preset": "dijkstra",
+        "algo": "dijkstra",
+        "start": 1
+      },
+      "task": {
+        "uk": "Пройдіть алгоритм крок за кроком і стежте за таблицею Дейкстри: на кожному кроці перевірте, що береться вершина з найменшою $d$ серед неопрацьованих.",
+        "en": "Step through the algorithm and watch the Dijkstra table: at each step check that the vertex taken has the smallest $d$ among the unprocessed ones."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "negative",
+      "q": {
+        "uk": "Чому Дейкстра може помилитися на графі з від’ємною вагою ребра?",
+        "en": "Why can Dijkstra go wrong on a graph with a negative edge weight?"
+      },
+      "options": {
+        "uk": [
+          "Відстань уже закритої вершини могла б згодом зменшитися через від’ємне ребро",
+          "Алгоритм зациклюється",
+          "Від’ємні числа переповнюють `int`",
+          "Матриця ваг не може зберігати від’ємні числа"
+        ],
+        "en": [
+          "The distance of an already closed vertex could later shrink via the negative edge",
+          "The algorithm loops forever",
+          "Negative numbers overflow `int`",
+          "A weight matrix cannot store negative numbers"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Дейкстра вважає відстань узятої вершини остаточною, бо невід’ємні ребра шлях не скорочують. Із від’ємним ребром це вже не так, і алгоритм мовчки видає хибні відстані.",
+        "en": "Dijkstra treats the distance of a taken vertex as final because non-negative edges cannot shorten a path. With a negative edge that no longer holds, and the algorithm silently returns wrong distances."
+      }
+    }
+  ]
+}

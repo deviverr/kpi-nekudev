@@ -1,0 +1,167 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Матриця** (matrix) розміру $m\\times n$ — прямокутна таблиця з $m$ рядків і $n$ стовпців. Елемент $a_{ij}$ стоїть у рядку $i$ і стовпці $j$: перший індекс — рядок, другий — стовпець.\n\n$$A = \\begin{pmatrix} 1 & 0 & -2 \\\\ 3 & 4 & 5 \\end{pmatrix}_{2\\times 3},\\qquad a_{23} = 5.$$",
+        "en": "A **matrix** of size $m\\times n$ is a rectangular table with $m$ rows and $n$ columns. The entry $a_{ij}$ sits in row $i$ and column $j$: the first index is the row, the second the column.\n\n$$A = \\begin{pmatrix} 1 & 0 & -2 \\\\ 3 & 4 & 5 \\end{pmatrix}_{2\\times 3},\\qquad a_{23} = 5.$$"
+      }
+    },
+    {
+      "t": "gap",
+      "id": "entry",
+      "q": {
+        "uk": "Для матриці $A = \\begin{pmatrix} 1 & 0 & -2 \\\\ 3 & 4 & 5 \\end{pmatrix}$ елемент $a_{21} =$ ___",
+        "en": "For the matrix $A = \\begin{pmatrix} 1 & 0 & -2 \\\\ 3 & 4 & 5 \\end{pmatrix}$ the entry $a_{21} =$ ___"
+      },
+      "answers": {
+        "uk": [
+          "3"
+        ],
+        "en": [
+          "3"
+        ]
+      },
+      "why": {
+        "uk": "$a_{21}$ — рядок 2, стовпець 1, тобто $3$. Не плутайте з $a_{12} = 0$.",
+        "en": "$a_{21}$ is row 2, column 1, so $3$. Do not confuse it with $a_{12} = 0$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Додавати** можна лише матриці однакового розміру — поелементно. **Множення на число** $\\lambda$ множить кожен елемент:\n\n$$2\\begin{pmatrix} 1 & -1 \\\\ 0 & 3 \\end{pmatrix} = \\begin{pmatrix} 2 & -2 \\\\ 0 & 6 \\end{pmatrix}.$$",
+        "en": "You can **add** only matrices of the same size, entry by entry. **Multiplying by a number** $\\lambda$ multiplies every entry:\n\n$$2\\begin{pmatrix} 1 & -1 \\\\ 0 & 3 \\end{pmatrix} = \\begin{pmatrix} 2 & -2 \\\\ 0 & 6 \\end{pmatrix}.$$"
+      }
+    },
+    {
+      "t": "choice",
+      "id": "sum-size",
+      "q": {
+        "uk": "Яку суму матриць можна обчислити?",
+        "en": "Which sum of matrices is defined?"
+      },
+      "options": {
+        "uk": [
+          "$(2\\times3) + (2\\times3)$",
+          "$(2\\times3) + (3\\times2)$",
+          "$(2\\times2) + (2\\times3)$",
+          "$(3\\times1) + (1\\times3)$"
+        ],
+        "en": [
+          "$(2\\times3) + (2\\times3)$",
+          "$(2\\times3) + (3\\times2)$",
+          "$(2\\times2) + (2\\times3)$",
+          "$(3\\times1) + (1\\times3)$"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Сума визначена лише для однакових розмірів. $2\\times3$ і $3\\times2$ мають однакову кількість елементів, але різну форму.",
+        "en": "A sum is defined only for equal sizes. $2\\times3$ and $3\\times2$ have the same number of entries but a different shape."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Добуток** $AB$ рахують «рядок на стовпець»: $c_{ij}$ — сума добутків елементів $i$-го рядка $A$ на відповідні елементи $j$-го стовпця $B$. Умова: стовпців у $A$ стільки ж, скільки рядків у $B$; $(m\\times n)\\cdot(n\\times p) = m\\times p$.\n\n$$\\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}\\begin{pmatrix} 5 \\\\ 6 \\end{pmatrix} = \\begin{pmatrix} 1\\cdot5 + 2\\cdot6 \\\\ 3\\cdot5 + 4\\cdot6 \\end{pmatrix} = \\begin{pmatrix} 17 \\\\ 39 \\end{pmatrix}$$",
+        "en": "The **product** $AB$ is computed \\\"row by column\\\": $c_{ij}$ is the sum of products of row $i$ of $A$ with the matching entries of column $j$ of $B$. Condition: $A$ has as many columns as $B$ has rows; $(m\\times n)\\cdot(n\\times p) = m\\times p$.\n\n$$\\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}\\begin{pmatrix} 5 \\\\ 6 \\end{pmatrix} = \\begin{pmatrix} 1\\cdot5 + 2\\cdot6 \\\\ 3\\cdot5 + 4\\cdot6 \\end{pmatrix} = \\begin{pmatrix} 17 \\\\ 39 \\end{pmatrix}$$"
+      }
+    },
+    {
+      "t": "gap",
+      "id": "c12",
+      "q": {
+        "uk": "$\\begin{pmatrix} 2 & 1 \\\\ 0 & 3 \\end{pmatrix}\\begin{pmatrix} 1 & 4 \\\\ 2 & -1 \\end{pmatrix}$: елемент $c_{12} =$ ___",
+        "en": "$\\begin{pmatrix} 2 & 1 \\\\ 0 & 3 \\end{pmatrix}\\begin{pmatrix} 1 & 4 \\\\ 2 & -1 \\end{pmatrix}$: the entry $c_{12} =$ ___"
+      },
+      "answers": {
+        "uk": [
+          "7"
+        ],
+        "en": [
+          "7"
+        ]
+      },
+      "why": {
+        "uk": "Рядок 1 першої матриці на стовпець 2 другої: $2\\cdot4 + 1\\cdot(-1) = 7$.",
+        "en": "Row 1 of the first matrix times column 2 of the second: $2\\cdot4 + 1\\cdot(-1) = 7$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "prod-size",
+      "q": {
+        "uk": "Якого розміру добуток $(3\\times2)\\cdot(2\\times4)$?",
+        "en": "What is the size of the product $(3\\times2)\\cdot(2\\times4)$?"
+      },
+      "options": {
+        "uk": [
+          "$3\\times4$",
+          "$2\\times2$",
+          "$4\\times3$",
+          "не визначено"
+        ],
+        "en": [
+          "$3\\times4$",
+          "$2\\times2$",
+          "$4\\times3$",
+          "undefined"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Внутрішні розміри збігаються ($2 = 2$), а результат бере зовнішні: рядки $A$ і стовпці $B$, тобто $3\\times4$.",
+        "en": "The inner sizes match ($2 = 2$), and the result takes the outer ones: rows of $A$ and columns of $B$, so $3\\times4$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Множення матриць **не комутативне**: загалом $AB \\ne BA$. **Транспонування** $A^T$ міняє рядки на стовпці, і для добутку порядок змінюється:\n\n$$(AB)^T = B^T A^T.$$",
+        "en": "Matrix multiplication is **not commutative**: in general $AB \\ne BA$. The **transpose** $A^T$ swaps rows and columns, and for a product the order flips:\n\n$$(AB)^T = B^T A^T.$$"
+      }
+    },
+    {
+      "t": "tool",
+      "tool": "matrix",
+      "props": {
+        "op": "mul",
+        "a": "1 2; 3 4",
+        "b": "0 1; 1 0"
+      },
+      "task": {
+        "uk": "Калькулятор множить $A$ на $B$. Спершу передбачте відповідь: множення справа на $B$ міняє місцями стовпці $A$, тож $AB = \\begin{pmatrix} 2 & 1 \\\\ 4 & 3 \\end{pmatrix}$. Потім поміняйте матриці місцями: $BA = \\begin{pmatrix} 3 & 4 \\\\ 1 & 2 \\end{pmatrix} \\ne AB$.",
+        "en": "The calculator multiplies $A$ by $B$. Predict the answer first: multiplying by $B$ on the right swaps the columns of $A$, so $AB = \\begin{pmatrix} 2 & 1 \\\\ 4 & 3 \\end{pmatrix}$. Then swap the matrices: $BA = \\begin{pmatrix} 3 & 4 \\\\ 1 & 2 \\end{pmatrix} \\ne AB$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "transpose",
+      "q": {
+        "uk": "Чому дорівнює $(AB)^T$?",
+        "en": "What is $(AB)^T$?"
+      },
+      "options": {
+        "uk": [
+          "$B^T A^T$",
+          "$A^T B^T$",
+          "$AB$",
+          "$BA$"
+        ],
+        "en": [
+          "$B^T A^T$",
+          "$A^T B^T$",
+          "$AB$",
+          "$BA$"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "При транспонуванні добутку множники міняються місцями: $(AB)^T = B^T A^T$. Варіант $A^T B^T$ — типова помилка; для неквадратних матриць він часто навіть не визначений.",
+        "en": "Transposing a product reverses the factors: $(AB)^T = B^T A^T$. $A^T B^T$ is the typical mistake; for non-square matrices it is often not even defined."
+      }
+    }
+  ]
+}

@@ -1,0 +1,181 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Черга** (queue) працює за принципом **FIFO** (first in, first out), як черга в касу: додають у **хвіст** (tail) операцією `enqueue`, забирають з **голови** (head) операцією `dequeue`.",
+        "en": "A **queue** follows **FIFO** (first in, first out), like a checkout line: you add at the **tail** with `enqueue` and remove from the **head** with `dequeue`."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "fifo",
+      "q": {
+        "uk": "`enqueue(10); enqueue(20); enqueue(30); dequeue();` Що поверне `dequeue()`?",
+        "en": "`enqueue(10); enqueue(20); enqueue(30); dequeue();` What does `dequeue()` return?"
+      },
+      "options": {
+        "uk": [
+          "10",
+          "20",
+          "30",
+          "Черга порожня"
+        ],
+        "en": [
+          "10",
+          "20",
+          "30",
+          "The queue is empty"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Першим прийшло 10 — воно першим і виходить. Відповідь 30 була б для стеку (LIFO).",
+        "en": "10 came first, so it leaves first. The answer 30 would be for a stack (LIFO)."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Якщо на масиві після кожного `dequeue` зсувати всі елементи, вилучення коштує $O(n)$. **Кільцевий буфер** (circular buffer) натомість «загортає» індекси:\n\n```c\ndata[tail] = x;\ntail = (tail + 1) % CAP;   // після CAP - 1 іде 0\n```\n\nТак само рухається `head`, і обидві операції працюють за $O(1)$.",
+        "en": "If on an array you shift all elements after every `dequeue`, removal costs $O(n)$. A **circular buffer** instead \"wraps\" the indices:\n\n```c\ndata[tail] = x;\ntail = (tail + 1) % CAP;   // after CAP - 1 comes 0\n```\n\n`head` moves the same way, and both operations run in $O(1)$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "wrap",
+      "q": {
+        "uk": "`CAP = 4`, `tail = 3`. Після `enqueue` маємо `tail =` ___",
+        "en": "`CAP = 4`, `tail = 3`. After `enqueue`, `tail =` ___"
+      },
+      "answers": {
+        "uk": [
+          "0"
+        ],
+        "en": [
+          "0"
+        ]
+      },
+      "why": {
+        "uk": "$(3 + 1) \\% 4 = 0$: індекс повертається на початок масиву, де вже могли звільнитися клітинки.",
+        "en": "$(3 + 1) \\% 4 = 0$: the index returns to the start of the array, where cells may already be free."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "І в порожній, і в повній черзі `head == tail`. Розрізнити їх допомагає лічильник `count` (або одна завжди порожня клітинка): `enqueue` перевіряє `count == CAP`, `dequeue` — `count == 0`.",
+        "en": "In both an empty and a full queue `head == tail`. A counter `count` tells them apart (or one cell that is always left empty): `enqueue` checks `count == CAP`, `dequeue` checks `count == 0`."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "why-count",
+      "q": {
+        "uk": "Навіщо кільцевій черзі лічильник `count`?",
+        "en": "Why does a circular queue need a `count` counter?"
+      },
+      "options": {
+        "uk": [
+          "Щоб `%` працював швидше",
+          "Бо `head == tail` і для порожньої, і для повної черги",
+          "Щоб `tail` не перевищував `head`",
+          "Без нього `enqueue` працює за $O(n)$"
+        ],
+        "en": [
+          "To make `%` faster",
+          "Because `head == tail` both for an empty and a full queue",
+          "To keep `tail` from passing `head`",
+          "Without it `enqueue` runs in $O(n)$"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Без лічильника повна черга вважалася б порожньою. `tail` цілком може бути меншим за `head`, коли індекс «загорнувся».",
+        "en": "Without the counter a full queue would look empty. `tail` can perfectly well be smaller than `head` once the index has wrapped."
+      }
+    },
+    {
+      "t": "tool",
+      "tool": "structures-vis",
+      "props": {
+        "structure": "queue",
+        "values": "10 20 30"
+      },
+      "task": {
+        "uk": "Додайте кілька елементів і заберіть два. Простежте, де опиняються `head` і `tail` і в якому порядку виходять елементи.",
+        "en": "Add a few elements and remove two. Follow where `head` and `tail` end up and in what order the elements leave."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Черга в пошуку в ширину** (BFS): вершини обробляються шарами за відстанню від старту. Якщо забирати з того самого кінця, куди кладете, вийде стек, і BFS перетвориться на інший обхід.",
+        "en": "**The queue in breadth-first search** (BFS): vertices are processed in layers by distance from the start. If you remove from the same end you add to, you get a stack, and BFS turns into a different traversal."
+      }
+    },
+    {
+      "t": "order",
+      "id": "bfs",
+      "q": {
+        "uk": "Розставте кроки пошуку в ширину",
+        "en": "Put the steps of breadth-first search in order"
+      },
+      "items": {
+        "uk": [
+          "Покласти стартову вершину в чергу",
+          "Доки черга не порожня, взяти вершину з голови",
+          "Додати в хвіст усіх її ще не відвіданих сусідів"
+        ],
+        "en": [
+          "Put the start vertex into the queue",
+          "While the queue is not empty, take a vertex from the head",
+          "Add all its unvisited neighbours to the tail"
+        ]
+      },
+      "why": {
+        "uk": "Сусіди стають у хвіст, тож спершу обробляються всі вершини на відстані 1, потім на відстані 2 і так далі.",
+        "en": "Neighbours go to the tail, so all vertices at distance 1 are processed first, then those at distance 2, and so on."
+      }
+    },
+    {
+      "t": "code",
+      "id": "ring-order",
+      "q": {
+        "uk": "Кільцева черга: прочитайте `CAP`, `head` і `count` (0 ≤ head < CAP ≤ 100, 0 ≤ count ≤ CAP). Виведіть через пробіл індекси клітинок масиву, де лежать елементи, від голови до хвоста.",
+        "en": "A circular queue: read `CAP`, `head` and `count` (0 ≤ head < CAP ≤ 100, 0 ≤ count ≤ CAP). Print, separated by spaces, the indices of the array cells holding the elements, from head to tail."
+      },
+      "starter": "#include <stdio.h>\n\nint main(void) {\n    int cap, head, count;\n    if (scanf(\"%d %d %d\", &cap, &head, &count) != 3) return 1;\n    \n    printf(\"\\n\");\n    return 0;\n}\n",
+      "solution": "#include <stdio.h>\n\nint main(void) {\n    int cap, head, count;\n    if (scanf(\"%d %d %d\", &cap, &head, &count) != 3) return 1;\n    for (int i = 0; i < count; i++)\n        printf(\"%d \", (head + i) % cap);\n    printf(\"\\n\");\n    return 0;\n}\n",
+      "tests": [
+        {
+          "in": "4 2 4\n",
+          "out": "2 3 0 1\n"
+        },
+        {
+          "in": "5 4 1\n",
+          "out": "4\n"
+        },
+        {
+          "in": "6 1 3\n",
+          "out": "1 2 3\n"
+        },
+        {
+          "in": "5 0 0\n",
+          "out": "\n"
+        }
+      ],
+      "hints": {
+        "uk": [
+          "Зробіть рівно `count` кроків, починаючи з `head`.",
+          "Індекс `i`-го елемента — `(head + i) % CAP`; цикл `for (j = head; j < tail; j++)` ламається, коли `tail` «загорнувся»."
+        ],
+        "en": [
+          "Make exactly `count` steps starting at `head`.",
+          "The index of the `i`-th element is `(head + i) % CAP`; a loop `for (j = head; j < tail; j++)` breaks once `tail` has wrapped."
+        ]
+      }
+    }
+  ]
+}

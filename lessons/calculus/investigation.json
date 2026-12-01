@@ -1,0 +1,186 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Повне дослідження функції — це всі попередні теми по черзі: область визначення, парність, асимптоти, $y'$ (монотонність і екстремуми), $y''$ (опуклість і перегини), і лише потім графік.",
+        "en": "A full investigation of a function goes through all the previous topics in turn: domain, parity, asymptotes, $y'$ (monotonicity and extrema), $y''$ (convexity and inflections), and only then the graph."
+      }
+    },
+    {
+      "t": "order",
+      "id": "scheme",
+      "q": {
+        "uk": "Розташуйте кроки дослідження функції.",
+        "en": "Order the steps of investigating a function."
+      },
+      "items": {
+        "uk": [
+          "Область визначення, точки розриву",
+          "Парність, періодичність",
+          "Асимптоти",
+          "$y'$: монотонність, екстремуми",
+          "$y''$: опуклість, точки перегину",
+          "Таблиця і графік"
+        ],
+        "en": [
+          "Domain, points of discontinuity",
+          "Parity, periodicity",
+          "Asymptotes",
+          "$y'$: monotonicity, extrema",
+          "$y''$: convexity, inflection points",
+          "Table and graph"
+        ]
+      },
+      "why": {
+        "uk": "Графік будують в останню чергу: асимптоти й особливі точки задають його каркас.",
+        "en": "The graph comes last: the asymptotes and special points form its frame."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Приклад: $y = \\dfrac{x^3}{x^2 - 1}$.\n- $D$: $x \\ne \\pm 1$.\n- $y(-x) = \\frac{-x^3}{x^2 - 1} = -y(x)$.\n- Перетин з осями лише в $(0;\\, 0)$.",
+        "en": "Example: $y = \\dfrac{x^3}{x^2 - 1}$.\n- $D$: $x \\ne \\pm 1$.\n- $y(-x) = \\frac{-x^3}{x^2 - 1} = -y(x)$.\n- It meets the axes only at $(0;\\, 0)$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "parity",
+      "q": {
+        "uk": "Функція $y = \\dfrac{x^3}{x^2 - 1}$ —",
+        "en": "The function $y = \\dfrac{x^3}{x^2 - 1}$ is"
+      },
+      "options": {
+        "uk": [
+          "парна",
+          "непарна",
+          "ні парна, ні непарна",
+          "періодична"
+        ],
+        "en": [
+          "even",
+          "odd",
+          "neither even nor odd",
+          "periodic"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "$y(-x) = -y(x)$, а $D$ симетрична — функція непарна, графік симетричний відносно початку координат. Тому досить дослідити $x \\ge 0$.",
+        "en": "$y(-x) = -y(x)$ and $D$ is symmetric: the function is odd, its graph is symmetric about the origin. So it is enough to study $x \\ge 0$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Асимптоти: вертикальні $x = \\pm 1$ (біля них $y \\to \\pm\\infty$). Похила: $k = \\lim \\frac{x^2}{x^2 - 1} = 1$, $b = \\lim \\left(\\frac{x^3}{x^2 - 1} - x\\right) = \\lim \\frac{x}{x^2 - 1} = 0$.",
+        "en": "Asymptotes: vertical $x = \\pm 1$ (near them $y \\to \\pm\\infty$). Oblique: $k = \\lim \\frac{x^2}{x^2 - 1} = 1$, $b = \\lim \\left(\\frac{x^3}{x^2 - 1} - x\\right) = \\lim \\frac{x}{x^2 - 1} = 0$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "asymptote",
+      "q": {
+        "uk": "Похила асимптота $y = \\dfrac{x^3}{x^2 - 1}$: $y =$ ___",
+        "en": "The oblique asymptote of $y = \\dfrac{x^3}{x^2 - 1}$: $y =$ ___"
+      },
+      "answers": {
+        "uk": [
+          "x",
+          "1x"
+        ],
+        "en": [
+          "x",
+          "1x"
+        ]
+      },
+      "why": {
+        "uk": "$k = 1$, $b = 0$, тож $y = x$.",
+        "en": "$k = 1$, $b = 0$, so $y = x$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "$$y' = \\frac{x^2(x^2 - 3)}{(x^2 - 1)^2}.$$\n\nКритичні точки $x = 0$, $x = \\pm\\sqrt3$. При $|x| > \\sqrt3$ функція зростає, при $|x| < \\sqrt3$ (крім $\\pm 1$) спадає. У $x = 0$ знак $y'$ не змінюється.",
+        "en": "$$y' = \\frac{x^2(x^2 - 3)}{(x^2 - 1)^2}.$$\n\nCritical points: $x = 0$, $x = \\pm\\sqrt3$. For $|x| > \\sqrt3$ the function increases, for $|x| < \\sqrt3$ (except $\\pm 1$) it decreases. At $x = 0$ the sign of $y'$ does not change."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "minimum",
+      "q": {
+        "uk": "Чому дорівнює мінімум $y = \\dfrac{x^3}{x^2 - 1}$ у точці $x = \\sqrt3$?",
+        "en": "What is the minimum of $y = \\dfrac{x^3}{x^2 - 1}$ at $x = \\sqrt3$?"
+      },
+      "options": {
+        "uk": [
+          "$\\frac{3\\sqrt3}{2}$",
+          "$\\sqrt3$",
+          "$-\\frac{3\\sqrt3}{2}$",
+          "$0$"
+        ],
+        "en": [
+          "$\\frac{3\\sqrt3}{2}$",
+          "$\\sqrt3$",
+          "$-\\frac{3\\sqrt3}{2}$",
+          "$0$"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "$y(\\sqrt3) = \\frac{3\\sqrt3}{3 - 1} = \\frac{3\\sqrt3}{2} \\approx 2{,}60$. Мінімум тут більший за максимум $-\\frac{3\\sqrt3}{2}$ — це нормально: екстремуми локальні, а між ними розрив.",
+        "en": "$y(\\sqrt3) = \\frac{3\\sqrt3}{3 - 1} = \\frac{3\\sqrt3}{2} \\approx 2.60$. This minimum is larger than the maximum $-\\frac{3\\sqrt3}{2}$, which is fine: extrema are local and there is a break between them."
+      }
+    },
+    {
+      "t": "tool",
+      "tool": "plot",
+      "props": {
+        "fns": [
+          "x^3/(x^2-1)",
+          "x"
+        ],
+        "view": [
+          -5,
+          5,
+          -6,
+          6
+        ]
+      },
+      "task": {
+        "uk": "Порівняйте свій ескіз із графіком. Наведіть курсор на мінімум: $(1{,}732;\\, 2{,}598)$. Як поводиться графік біля $(0;\\, 0)$?",
+        "en": "Compare your sketch with the graph. Hover over the minimum: $(1.732;\\, 2.598)$. How does the graph behave near $(0;\\, 0)$?"
+      }
+    },
+    {
+      "t": "choice",
+      "id": "origin",
+      "q": {
+        "uk": "$y'' = \\dfrac{2x(x^2 + 3)}{(x^2 - 1)^3}$. Що таке точка $(0;\\, 0)$?",
+        "en": "$y'' = \\dfrac{2x(x^2 + 3)}{(x^2 - 1)^3}$. What is the point $(0;\\, 0)$?"
+      },
+      "options": {
+        "uk": [
+          "Точка перегину, екстремуму немає",
+          "Максимум",
+          "Мінімум",
+          "Точка розриву"
+        ],
+        "en": [
+          "An inflection point, no extremum",
+          "A maximum",
+          "A minimum",
+          "A point of discontinuity"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "$y'' > 0$ на $(-1;\\, 0)$ і $y'' < 0$ на $(0;\\, 1)$ — знак змінюється, це перегин. $y'(0) = 0$, але $y'$ знака не змінює, тож екстремуму немає.",
+        "en": "$y'' > 0$ on $(-1;\\, 0)$ and $y'' < 0$ on $(0;\\, 1)$: the sign changes, so it is an inflection. $y'(0) = 0$, but $y'$ keeps its sign, so there is no extremum."
+      }
+    }
+  ]
+}

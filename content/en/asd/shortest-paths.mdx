@@ -69,7 +69,7 @@ for (int it = 0; it < n; it++) {
 
 <div class="mistake">
 
-- Negative weights: Dijkstra does not detect the problem, it just returns wrong distances.
+- Negative weights: Dijkstra does not detect the problem and may return wrong distances.
 - `INF = INT_MAX` and then `d[u] + w`: the overflow makes "infinity" negative. Skip unreachable `u` or use an `INF` like `1000000000`.
 - Taking the vertex with the smallest **edge** weight instead of the smallest current distance `d`: that is Prim's algorithm and gives a different answer.
 - Closing a vertex the first time its `d` is updated rather than when it is the closest among unprocessed vertices.

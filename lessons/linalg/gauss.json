@@ -1,0 +1,140 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Метод Гаусса** працює з **розширеною матрицею** $(A \\mid B)$. **Прямий хід** (forward elimination): елементарними перетвореннями рядків отримуємо нулі під ведучими елементами — східчастий вигляд. Перетворюємо весь рядок, разом зі стовпцем вільних членів.",
+        "en": "**Gaussian elimination** works on the **augmented matrix** $(A \\mid B)$. **Forward elimination**: row operations make zeros below the pivots, giving echelon form. Each operation acts on the whole row, the constants included."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Зворотний хід** (back substitution): з останнього рівняння знаходимо останнє невідоме і підставляємо вгору.\n\n$$\\left(\\begin{array}{cc|c} 1 & 1 & 3 \\\\ 2 & 3 & 8 \\end{array}\\right) \\sim \\left(\\begin{array}{cc|c} 1 & 1 & 3 \\\\ 0 & 1 & 2 \\end{array}\\right) \\Rightarrow y = 2,\\; x = 3 - 2 = 1.$$",
+        "en": "**Back substitution**: the last equation gives the last unknown, and you substitute upwards.\n\n$$\\left(\\begin{array}{cc|c} 1 & 1 & 3 \\\\ 2 & 3 & 8 \\end{array}\\right) \\sim \\left(\\begin{array}{cc|c} 1 & 1 & 3 \\\\ 0 & 1 & 2 \\end{array}\\right) \\Rightarrow y = 2,\\; x = 3 - 2 = 1.$$"
+      }
+    },
+    {
+      "t": "gap",
+      "id": "solve2",
+      "q": {
+        "uk": "$\\begin{cases} x + 2y = 5 \\\\ 3x + 4y = 11 \\end{cases}$. Після $R_2 - 3R_1$ і зворотного ходу $x =$ ___",
+        "en": "$\\begin{cases} x + 2y = 5 \\\\ 3x + 4y = 11 \\end{cases}$. After $R_2 - 3R_1$ and back substitution $x =$ ___"
+      },
+      "answers": {
+        "uk": [
+          "1"
+        ],
+        "en": [
+          "1"
+        ]
+      },
+      "why": {
+        "uk": "$R_2 - 3R_1$: $-2y = -4$, тобто $y = 2$; тоді $x = 5 - 2\\cdot2 = 1$. Перевірка: $3 + 8 = 11$.",
+        "en": "$R_2 - 3R_1$: $-2y = -4$, so $y = 2$; then $x = 5 - 2\\cdot2 = 1$. Check: $3 + 8 = 11$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Теорема Кронекера — Капеллі** для системи з $n$ невідомими:\n\n- $\\operatorname{rang} A \\ne \\operatorname{rang}(A \\mid B)$ — **несумісна**, розв’язків немає;\n- $\\operatorname{rang} A = \\operatorname{rang}(A \\mid B) = n$ — єдиний розв’язок;\n- $\\operatorname{rang} A = \\operatorname{rang}(A \\mid B) = r \\lt n$ — безліч розв’язків, $n - r$ **вільних** невідомих.",
+        "en": "The **Rouché–Capelli theorem** (Kronecker–Capelli in Ukrainian courses) for a system with $n$ unknowns:\n\n- $\\operatorname{rank} A \\ne \\operatorname{rank}(A \\mid B)$: **inconsistent**, no solutions;\n- $\\operatorname{rank} A = \\operatorname{rank}(A \\mid B) = n$: one solution;\n- $\\operatorname{rank} A = \\operatorname{rank}(A \\mid B) = r \\lt n$: infinitely many, with $n - r$ **free** unknowns."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "row",
+      "q": {
+        "uk": "Після прямого ходу з’явився рядок $(0\\;0\\;0 \\mid 3)$. Що це означає?",
+        "en": "After forward elimination a row $(0\\;0\\;0 \\mid 3)$ appears. What does it mean?"
+      },
+      "options": {
+        "uk": [
+          "система несумісна",
+          "розв’язків безліч",
+          "розв’язок єдиний",
+          "рядок можна просто викреслити"
+        ],
+        "en": [
+          "the system is inconsistent",
+          "there are infinitely many solutions",
+          "the solution is unique",
+          "the row can simply be deleted"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Рядок означає рівняння $0 = 3$, тому $\\operatorname{rang}(A \\mid B) \\gt \\operatorname{rang} A$. Викреслюють лише рядок $(0\\;0\\;0 \\mid 0)$.",
+        "en": "The row is the equation $0 = 3$, so $\\operatorname{rank}(A \\mid B) \\gt \\operatorname{rank} A$. Only a row $(0\\;0\\;0 \\mid 0)$ is deleted."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "free",
+      "q": {
+        "uk": "$\\operatorname{rang} A = \\operatorname{rang}(A \\mid B) = 2$, невідомих $4$. Кількість вільних невідомих: ___",
+        "en": "$\\operatorname{rank} A = \\operatorname{rank}(A \\mid B) = 2$ with $4$ unknowns. The number of free unknowns is ___"
+      },
+      "answers": {
+        "uk": [
+          "2"
+        ],
+        "en": [
+          "2"
+        ]
+      },
+      "why": {
+        "uk": "Вільних невідомих $n - r = 4 - 2 = 2$; через них виражають два базисні.",
+        "en": "There are $n - r = 4 - 2 = 2$ free unknowns; the two basic ones are expressed through them."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Загальний розв’язок** виражає базисні невідомі (на «сходинках») через вільні, наприклад $x_3 = c$, $c \\in \\mathbb{R}$. **Частинний** розв’язок — одна конкретна підстановка $c$.",
+        "en": "The **general solution** expresses the basic unknowns (on the \\\"steps\\\") through the free ones, for example $x_3 = c$, $c \\in \\mathbb{R}$. A **particular** solution is one specific choice of $c$."
+      }
+    },
+    {
+      "t": "tool",
+      "tool": "matrix",
+      "props": {
+        "op": "gauss",
+        "a": "1 2; 3 4",
+        "b": "5; 11"
+      },
+      "task": {
+        "uk": "Калькулятор проводить прямий і зворотний хід для системи із завдання й отримує $(1; 2)$. Замініть матрицю на $1\\;2;\\;2\\;4$, а вільні члени на $5;\\;10$ — побачите вільне невідоме.",
+        "en": "The calculator runs forward elimination and back substitution for the system from the task and gets $(1; 2)$. Change the matrix to $1\\;2;\\;2\\;4$ and the constants to $5;\\;10$ to see a free unknown."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "infinite",
+      "q": {
+        "uk": "Скільки розв’язків має система $\\begin{cases} x + y = 2 \\\\ 2x + 2y = 4 \\end{cases}$?",
+        "en": "How many solutions does $\\begin{cases} x + y = 2 \\\\ 2x + 2y = 4 \\end{cases}$ have?"
+      },
+      "options": {
+        "uk": [
+          "безліч",
+          "жодного",
+          "один: $(1; 1)$",
+          "лише нульовий"
+        ],
+        "en": [
+          "infinitely many",
+          "none",
+          "one: $(1; 1)$",
+          "only the zero one"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Друге рівняння — перше, помножене на $2$: $\\operatorname{rang} A = \\operatorname{rang}(A \\mid B) = 1 \\lt 2$. $(1; 1)$ — лише один з розв’язків, загальний: $(2 - c;\\; c)$.",
+        "en": "The second equation is the first times $2$: $\\operatorname{rank} A = \\operatorname{rank}(A \\mid B) = 1 \\lt 2$. $(1; 1)$ is just one solution; the general one is $(2 - c;\\; c)$."
+      }
+    }
+  ]
+}

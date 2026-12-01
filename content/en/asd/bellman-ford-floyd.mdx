@@ -41,7 +41,7 @@ After step $k$, $d[i][j]$ holds the shortest path length whose intermediate vert
 | Algorithm | Problem | Negative weights | Complexity |
 |---|---|---|---|
 | Dijkstra | from one vertex | no | $O((V + E) \log V)$ |
-| Bellman–Ford | from one vertex | yes, detects negative cycles | $O(V E)$ |
+| Bellman–Ford | from one vertex | yes, detects negative cycles reachable from the start | $O(V E)$ |
 | Floyd–Warshall | all pairs | yes, if there is no negative cycle | $O(V^3)$ time, $O(V^2)$ memory |
 
 ## Try it

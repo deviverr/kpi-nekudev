@@ -1,0 +1,148 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Документ складається з **реквізитів** — обов’язкових елементів, розташування яких визначає ДСТУ 4163:2020.\n\nУ заяві **адресат** — праворуч угорі: посада й ім’я в давальному відмінку (*Деканові … Петру КОВАЛЕНКУ*). **Автор** — у родовому, без *від*: *студента групи … Івана ПЕТРЕНКА*.",
+        "en": "A document consists of **elements** (реквізити) whose layout is set by ДСТУ 4163:2020.\n\nIn an application the **addressee** is top right: position and name in the dative (*Деканові … Петру КОВАЛЕНКУ*). The **author** is in the genitive, without *від*: *студента групи … Івана ПЕТРЕНКА*."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "addressee",
+      "q": {
+        "uk": "Як правильно оформити адресата?",
+        "en": "Which addressee line is correct?"
+      },
+      "options": {
+        "uk": [
+          "Декану Коваленко П.",
+          "Деканові Петру КОВАЛЕНКУ",
+          "Декан Петро Коваленко",
+          "До декана Петра Коваленка"
+        ],
+        "en": [
+          "Декану Коваленко П.",
+          "Деканові Петру КОВАЛЕНКУ",
+          "Декан Петро Коваленко",
+          "До декана Петра Коваленка"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Посада й ім’я — у давальному відмінку, за ДСТУ 4163:2020 власне ім’я та ПРІЗВИЩЕ великими літерами.",
+        "en": "Position and name are in the dative; ДСТУ 4163:2020 requires the first name and the SURNAME in capitals."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Далі — **назва виду документа** *ЗАЯВА* (без крапки), **текст** від слова *Прошу* з конкретною причиною, **відмітка про додаток** (*Додаток: медична довідка на 1 арк. в 1 прим.*), а внизу **дата** ліворуч і **підпис** праворуч: *Іван ПЕТРЕНКО*.",
+        "en": "Next come the **document type** *ЗАЯВА* (no full stop), the **text** starting with *Прошу* and a concrete reason, the **attachment note** (*Додаток: медична довідка на 1 арк. в 1 прим.*), and at the bottom the **date** on the left and the **signature** on the right: *Іван ПЕТРЕНКО*."
+      }
+    },
+    {
+      "t": "order",
+      "id": "zayava",
+      "q": {
+        "uk": "Розставте реквізити заяви згори донизу",
+        "en": "Put the elements of an application in order, top to bottom"
+      },
+      "items": {
+        "uk": [
+          "адресат (Деканові …)",
+          "автор (студента групи …)",
+          "назва виду документа (ЗАЯВА)",
+          "текст (Прошу …)",
+          "відмітка про додаток",
+          "дата й підпис"
+        ],
+        "en": [
+          "addressee (Деканові …)",
+          "author (студента групи …)",
+          "document type (ЗАЯВА)",
+          "text (Прошу …)",
+          "attachment note",
+          "date and signature"
+        ]
+      },
+      "why": {
+        "uk": "Спочатку кому й від кого, потім назва виду, текст, додаток, а внизу дата й підпис.",
+        "en": "First to whom and from whom, then the type, the text, the attachment, and at the bottom the date and signature."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Дата**: цифровий спосіб — *05.12.2026* (день і місяць двома цифрами, рік чотирма), словесно-цифровий — *5 грудня 2026 року*.",
+        "en": "**Date**: numeric form *05.12.2026* (day and month with two digits, year with four), or words and digits *5 грудня 2026 року*."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "date",
+      "q": {
+        "uk": "*5 грудня 2026 року* цифровим способом: ___",
+        "en": "*5 грудня 2026 року* (5 December 2026) in numeric form: ___"
+      },
+      "answers": {
+        "uk": [
+          "05.12.2026"
+        ],
+        "en": [
+          "05.12.2026"
+        ]
+      },
+      "why": {
+        "uk": "День і місяць — двома цифрами, рік — чотирма, розділювач — крапка: *05.12.2026*.",
+        "en": "Day and month with two digits, year with four, separated by full stops: *05.12.2026*."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Види документів:\n- **заява** — прохання до установи чи посадової особи;\n- **службова записка** — внутрішнє повідомлення між підрозділами;\n- **доповідна записка** — інформація керівникові про стан справ;\n- **пояснювальна записка** — пояснення причин події чи вчинку;\n- **протокол** — перебіг засідання й ухвалені рішення.",
+        "en": "Kinds of documents:\n- **заява** (application): a request to an institution or official;\n- **службова записка** (internal memo): a message between departments;\n- **доповідна записка** (report memo): information for a manager on the state of affairs;\n- **пояснювальна записка** (explanatory note): the reasons for an event or act;\n- **протокол** (minutes): the course of a meeting and its decisions."
+      }
+    },
+    {
+      "t": "tool",
+      "tool": "templates",
+      "props": {
+        "template": "zayava-retake"
+      },
+      "task": {
+        "uk": "Заповніть заяву про перескладання своїми даними й подивіться пояснення до кожного реквізиту.",
+        "en": "Fill in the retake application with your own details and read the note on each element."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "doc-type",
+      "q": {
+        "uk": "Документ, що пояснює причини події чи вчинку:",
+        "en": "A document that explains the reasons for an event or act:"
+      },
+      "options": {
+        "uk": [
+          "доповідна записка",
+          "пояснювальна записка",
+          "службова записка",
+          "протокол"
+        ],
+        "en": [
+          "доповідна записка",
+          "пояснювальна записка",
+          "службова записка",
+          "протокол"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Причини вчинку пояснює *пояснювальна записка*; *доповідна* інформує керівника про стан справ.",
+        "en": "The reasons for an act are given in a *пояснювальна записка*; a *доповідна* informs a manager about the state of affairs."
+      }
+    }
+  ]
+}

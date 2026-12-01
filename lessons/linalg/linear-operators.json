@@ -1,0 +1,161 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Лінійний оператор** (linear operator) $\\mathcal{A}: V \\to V$ зберігає дії: $\\mathcal{A}(x + y) = \\mathcal{A}x + \\mathcal{A}y$ і $\\mathcal{A}(\\lambda x) = \\lambda\\mathcal{A}x$. Зокрема, він переводить нуль у нуль.",
+        "en": "A **linear operator** $\\mathcal{A}: V \\to V$ preserves the operations: $\\mathcal{A}(x + y) = \\mathcal{A}x + \\mathcal{A}y$ and $\\mathcal{A}(\\lambda x) = \\lambda\\mathcal{A}x$. In particular, it maps zero to zero."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "linear",
+      "q": {
+        "uk": "Який оператор у $\\mathbb{R}^2$ лінійний?",
+        "en": "Which operator on $\\mathbb{R}^2$ is linear?"
+      },
+      "options": {
+        "uk": [
+          "$\\mathcal{A}x = (x_1 + 1,\\; x_2)$",
+          "$\\mathcal{A}x = (2x_1 - x_2,\\; x_1)$",
+          "$\\mathcal{A}x = (x_1^2,\\; x_2)$",
+          "$\\mathcal{A}x = (x_1 x_2,\\; 0)$"
+        ],
+        "en": [
+          "$\\mathcal{A}x = (x_1 + 1,\\; x_2)$",
+          "$\\mathcal{A}x = (2x_1 - x_2,\\; x_1)$",
+          "$\\mathcal{A}x = (x_1^2,\\; x_2)$",
+          "$\\mathcal{A}x = (x_1 x_2,\\; 0)$"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Кожна координата образу — лінійна комбінація $x_1, x_2$ без сталих. $(x_1 + 1, x_2)$ переводить нуль у $(1, 0)$, а квадрати й добутки порушують $\\mathcal{A}(\\lambda x) = \\lambda\\mathcal{A}x$.",
+        "en": "Each coordinate of the image is a linear combination of $x_1, x_2$ with no constants. $(x_1 + 1, x_2)$ sends zero to $(1, 0)$, and squares or products break $\\mathcal{A}(\\lambda x) = \\lambda\\mathcal{A}x$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Матриця оператора** в базисі $e_1, \\dots, e_n$: $j$-й **стовпець** — координати образу $\\mathcal{A}e_j$. Тоді координати образу $Y = AX$.",
+        "en": "The **matrix of the operator** in a basis $e_1, \\dots, e_n$: **column** $j$ holds the coordinates of $\\mathcal{A}e_j$. Then the image has coordinates $Y = AX$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "matrix",
+      "q": {
+        "uk": "$\\mathcal{A}x = (x_1 + 2x_2,\\; 3x_1 - x_2)$, матриця $A = \\begin{pmatrix} 1 & 2 \\\\ a & -1 \\end{pmatrix}$, де $a =$ ___",
+        "en": "$\\mathcal{A}x = (x_1 + 2x_2,\\; 3x_1 - x_2)$ has matrix $A = \\begin{pmatrix} 1 & 2 \\\\ a & -1 \\end{pmatrix}$ with $a =$ ___"
+      },
+      "answers": {
+        "uk": [
+          "3"
+        ],
+        "en": [
+          "3"
+        ]
+      },
+      "why": {
+        "uk": "$\\mathcal{A}e_1 = (1, 3)$ — перший стовпець, $\\mathcal{A}e_2 = (2, -1)$ — другий. Отже, $a = 3$.",
+        "en": "$\\mathcal{A}e_1 = (1, 3)$ is the first column, $\\mathcal{A}e_2 = (2, -1)$ the second. So $a = 3$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Власний вектор** (eigenvector) — $x \\ne \\theta$, який оператор лише розтягує: $\\mathcal{A}x = \\lambda x$; число $\\lambda$ — **власне число** (eigenvalue). Власні числа — корені **характеристичного рівняння** $\\det(A - \\lambda E) = 0$; $\\lambda$ віднімають лише на діагоналі.",
+        "en": "An **eigenvector** is $x \\ne \\theta$ that the operator only stretches: $\\mathcal{A}x = \\lambda x$; the number $\\lambda$ is an **eigenvalue**. The eigenvalues are the roots of the **characteristic equation** $\\det(A - \\lambda E) = 0$; $\\lambda$ is subtracted on the diagonal only."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "eigen",
+      "q": {
+        "uk": "$A = \\begin{pmatrix} 2 & 1 \\\\ 1 & 2 \\end{pmatrix}$. Більше власне число $\\lambda =$ ___",
+        "en": "$A = \\begin{pmatrix} 2 & 1 \\\\ 1 & 2 \\end{pmatrix}$. The larger eigenvalue is $\\lambda =$ ___"
+      },
+      "answers": {
+        "uk": [
+          "3"
+        ],
+        "en": [
+          "3"
+        ]
+      },
+      "why": {
+        "uk": "$(2 - \\lambda)^2 - 1 = 0$, тобто $2 - \\lambda = \\pm1$: $\\lambda_1 = 1$, $\\lambda_2 = 3$. Перевірка: $1 + 3 = 4$ — слід, $1\\cdot3 = 3 = \\det A$.",
+        "en": "$(2 - \\lambda)^2 - 1 = 0$, so $2 - \\lambda = \\pm1$: $\\lambda_1 = 1$, $\\lambda_2 = 3$. Check: $1 + 3 = 4$ is the trace, $1\\cdot3 = 3 = \\det A$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Власні вектори для $\\lambda_i$ — ненульові розв’язки однорідної системи $(A - \\lambda_i E)X = O$. Для $A = \\begin{pmatrix} 2 & 1 \\\\ 1 & 2 \\end{pmatrix}$ і $\\lambda = 3$: $\\begin{pmatrix} -1 & 1 \\\\ 1 & -1 \\end{pmatrix}X = O$, тобто $x_1 = x_2$, $v = c\\,(1, 1)$, $c \\ne 0$.",
+        "en": "The eigenvectors for $\\lambda_i$ are the nonzero solutions of the homogeneous system $(A - \\lambda_i E)X = O$. For $A = \\begin{pmatrix} 2 & 1 \\\\ 1 & 2 \\end{pmatrix}$ and $\\lambda = 3$: $\\begin{pmatrix} -1 & 1 \\\\ 1 & -1 \\end{pmatrix}X = O$, so $x_1 = x_2$, $v = c\\,(1, 1)$, $c \\ne 0$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "vector",
+      "q": {
+        "uk": "Який вектор — власний для $A = \\begin{pmatrix} 2 & 1 \\\\ 1 & 2 \\end{pmatrix}$ з $\\lambda = 1$?",
+        "en": "Which vector is an eigenvector of $A = \\begin{pmatrix} 2 & 1 \\\\ 1 & 2 \\end{pmatrix}$ for $\\lambda = 1$?"
+      },
+      "options": {
+        "uk": [
+          "$(1, -1)$",
+          "$(1, 1)$",
+          "$(0, 0)$",
+          "$(1, 2)$"
+        ],
+        "en": [
+          "$(1, -1)$",
+          "$(1, 1)$",
+          "$(0, 0)$",
+          "$(1, 2)$"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "$A(1, -1)^T = (1, -1)^T = 1\\cdot(1, -1)^T$. $(1, 1)$ відповідає $\\lambda = 3$, а нульовий вектор власним не буває за означенням.",
+        "en": "$A(1, -1)^T = (1, -1)^T = 1\\cdot(1, -1)^T$. $(1, 1)$ belongs to $\\lambda = 3$, and the zero vector is never an eigenvector by definition."
+      }
+    },
+    {
+      "t": "tool",
+      "tool": "matrix",
+      "props": {
+        "op": "eigen",
+        "a": "2 1; 1 2"
+      },
+      "task": {
+        "uk": "Калькулятор розв’язує характеристичне рівняння і знаходить власні вектори. Переконайтеся, що $\\lambda = 1$ і $\\lambda = 3$ з векторами $(1, -1)$ і $(1, 1)$ (з точністю до множника).",
+        "en": "The calculator solves the characteristic equation and finds the eigenvectors. Check that $\\lambda = 1$ and $\\lambda = 3$ with vectors $(1, -1)$ and $(1, 1)$ (up to a factor)."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "triangular",
+      "q": {
+        "uk": "Власні числа трикутної матриці — її діагональні елементи. Для $\\begin{pmatrix} 3 & 5 \\\\ 0 & -2 \\end{pmatrix}$ менше власне число $\\lambda =$ ___",
+        "en": "The eigenvalues of a triangular matrix are its diagonal entries. For $\\begin{pmatrix} 3 & 5 \\\\ 0 & -2 \\end{pmatrix}$ the smaller eigenvalue is $\\lambda =$ ___"
+      },
+      "answers": {
+        "uk": [
+          "-2",
+          "−2"
+        ],
+        "en": [
+          "-2",
+          "−2"
+        ]
+      },
+      "why": {
+        "uk": "$\\det(A - \\lambda E) = (3 - \\lambda)(-2 - \\lambda) = 0$, тож $\\lambda = 3$ або $\\lambda = -2$. Елемент $5$ над діагоналлю на них не впливає.",
+        "en": "$\\det(A - \\lambda E) = (3 - \\lambda)(-2 - \\lambda) = 0$, so $\\lambda = 3$ or $\\lambda = -2$. The $5$ above the diagonal does not affect them."
+      }
+    }
+  ]
+}

@@ -1,0 +1,159 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Переконливий виступ має три частини: **вступ** (тема, мета, план), **основна частина** (2–4 тези з аргументами) і **висновок** (головне іншими словами, без нового матеріалу).\n\nДавнє правило: скажіть, про що говоритимете; скажіть; підсумуйте сказане.",
+        "en": "A persuasive talk has three parts: the **introduction** (topic, aim, plan), the **main part** (2–4 theses with arguments) and the **conclusion** (the main point in other words, no new material).\n\nThe old rule: tell them what you will say, say it, then sum up what you said."
+      }
+    },
+    {
+      "t": "order",
+      "id": "structure",
+      "q": {
+        "uk": "Розставте частини захисту лабораторної в правильному порядку",
+        "en": "Put the parts of a lab defence in order"
+      },
+      "items": {
+        "uk": [
+          "вступ: тема, мета, план",
+          "основна частина: тези з аргументами",
+          "висновок: підсумок без нового матеріалу",
+          "відповіді на запитання"
+        ],
+        "en": [
+          "introduction: topic, aim, plan",
+          "main part: theses with arguments",
+          "conclusion: summary, no new material",
+          "answering questions"
+        ]
+      },
+      "why": {
+        "uk": "Спершу слухачі отримують «карту», потім тези, підсумок, а запитання — наприкінці.",
+        "en": "Listeners first get the \"map\", then the theses, the summary, and questions come last."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Теза** (thesis) — твердження, яке доводимо. **Аргумент** (argument) — те, чим доводимо: факт, число, демонстрація, приклад.",
+        "en": "A **thesis** is the claim you prove. An **argument** is what you prove it with: a fact, a number, a demo, an example."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "thesis",
+      "q": {
+        "uk": "«Програма працює швидко» без жодного числа — це…",
+        "en": "\"The program is fast\" with no numbers at all is…"
+      },
+      "options": {
+        "uk": [
+          "теза без аргументу",
+          "аргумент без тези",
+          "вдалий висновок"
+        ],
+        "en": [
+          "a thesis without an argument",
+          "an argument without a thesis",
+          "a good conclusion"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Твердження є, а доказу (числа, вимірювання) немає — теза лишається непідкріпленою.",
+        "en": "There is a claim but no proof (a number, a measurement), so the thesis is unsupported."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Типи аргументів за Арістотелем:\n- **логос** (logos) — логіка, факти, числа;\n- **етос** (ethos) — довіра до мовця: точні терміни, посилання, чесність щодо недоліків;\n- **пафос** (pathos) — емоції слухачів: коротка жива історія.",
+        "en": "Aristotle's kinds of argument:\n- **logos**: logic, facts, numbers;\n- **ethos**: trust in the speaker, precise terms, references, honesty about weaknesses;\n- **pathos**: the listeners' emotions, a short vivid story."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "ethos",
+      "q": {
+        "uk": "Точні терміни й чесність щодо недоліків роботи підтримують…",
+        "en": "Precise terms and honesty about a project's weaknesses support…"
+      },
+      "options": {
+        "uk": [
+          "логос",
+          "етос",
+          "пафос"
+        ],
+        "en": [
+          "logos",
+          "ethos",
+          "pathos"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Це про довіру до мовця, тобто етос. Тому й не варто починати виступ із вибачень.",
+        "en": "This is about trust in the speaker, that is ethos. That is also why you should not open with apologies."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Невербальні засоби: дивіться на слухачів, а не в екран; стійте рівно, жести відкриті; говоріть гучно й чітко; пауза після важливої думки сильніша за повтор.\n\nСлайди: один слайд — одна думка, мінімум тексту, великий шрифт, лише ключовий код, результати графіком; не читайте зі слайдів.",
+        "en": "Non-verbal means: look at the audience, not the screen; stand straight with open gestures; speak loudly and clearly; a pause after a key point is stronger than repeating it.\n\nSlides: one slide, one idea; little text, large font, only the key code, results as a chart; do not read from the slides."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "slides",
+      "q": {
+        "uk": "Що краще показати на слайді?",
+        "en": "What is better to put on a slide?"
+      },
+      "options": {
+        "uk": [
+          "увесь код програми дрібним шрифтом",
+          "ключовий фрагмент коду й графік результатів",
+          "суцільний текст доповіді, щоб читати з нього"
+        ],
+        "en": [
+          "the whole program in a small font",
+          "a key piece of code and a chart of results",
+          "the full text of the talk to read from"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Один слайд — одна думка: ключовий код і наочні результати. Перевантажений слайд слухачі не встигнуть прочитати.",
+        "en": "One slide, one idea: the key code and visual results. Listeners cannot read an overloaded slide in time."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "conclusion",
+      "q": {
+        "uk": "Що робить добрий висновок?",
+        "en": "What does a good conclusion do?"
+      },
+      "options": {
+        "uk": [
+          "повторює головне іншими словами",
+          "додає новий матеріал",
+          "починається з вибачень"
+        ],
+        "en": [
+          "restates the main point in other words",
+          "adds new material",
+          "starts with apologies"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Висновок підсумовує сказане й не додає нового; вибачення знижують довіру.",
+        "en": "A conclusion sums up what was said and adds nothing new; apologies lower trust."
+      }
+    }
+  ]
+}

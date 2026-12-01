@@ -1,0 +1,159 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Лінійний (векторний) простір** (vector space) — множина, де елементи можна додавати й множити на число, і виконуються 8 аксіом (комутативність, асоціативність, нуль $\\theta$, протилежний елемент тощо). Приклади: $\\mathbb{R}^n$, многочлени степеня $\\le n$, матриці $m\\times n$.",
+        "en": "A **vector (linear) space** is a set whose elements can be added and multiplied by numbers, with 8 axioms holding (commutativity, associativity, a zero $\\theta$, opposites and so on). Examples: $\\mathbb{R}^n$, polynomials of degree $\\le n$, $m\\times n$ matrices."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "not-space",
+      "q": {
+        "uk": "Що **не** є лінійним простором з звичайними діями?",
+        "en": "Which is **not** a vector space under the usual operations?"
+      },
+      "options": {
+        "uk": [
+          "усі вектори $\\mathbb{R}^2$",
+          "многочлени степеня $\\le 2$",
+          "вектори $(x, y)$ з $x + y = 1$",
+          "матриці $2\\times2$"
+        ],
+        "en": [
+          "all vectors of $\\mathbb{R}^2$",
+          "polynomials of degree $\\le 2$",
+          "vectors $(x, y)$ with $x + y = 1$",
+          "$2\\times2$ matrices"
+        ]
+      },
+      "answer": 2,
+      "why": {
+        "uk": "Ця множина не містить нуля $(0, 0)$, бо $0 + 0 \\ne 1$, і сума двох її векторів дає $x + y = 2$.",
+        "en": "This set does not contain the zero $(0, 0)$, since $0 + 0 \\ne 1$, and the sum of two of its vectors has $x + y = 2$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Лінійна комбінація** — $\\alpha_1 a_1 + \\dots + \\alpha_k a_k$. Вектори **лінійно незалежні**, якщо комбінація дорівнює нулю лише при всіх $\\alpha_i = 0$. Інакше вони **залежні**: один з них виражається через інші.",
+        "en": "A **linear combination** is $\\alpha_1 a_1 + \\dots + \\alpha_k a_k$. Vectors are **linearly independent** if a combination is zero only when all $\\alpha_i = 0$. Otherwise they are **dependent**: one of them is expressed through the others."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "dependent",
+      "q": {
+        "uk": "Вектори $(1, 2)$ і $(3, k)$ лінійно залежні при $k =$ ___",
+        "en": "The vectors $(1, 2)$ and $(3, k)$ are linearly dependent for $k =$ ___"
+      },
+      "answers": {
+        "uk": [
+          "6"
+        ],
+        "en": [
+          "6"
+        ]
+      },
+      "why": {
+        "uk": "Два вектори залежні, коли пропорційні: $\\begin{vmatrix} 1 & 2 \\\\ 3 & k \\end{vmatrix} = k - 6 = 0$, тобто $k = 6$.",
+        "en": "Two vectors are dependent when proportional: $\\begin{vmatrix} 1 & 2 \\\\ 3 & k \\end{vmatrix} = k - 6 = 0$, so $k = 6$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Базис** (basis) — упорядкована незалежна система, через яку виражається кожен вектор простору. Кількість векторів у базисі — **розмірність** (dimension) $\\dim V$.\n\nРозмірність лінійної оболонки $L(a_1, \\dots, a_k)$ дорівнює рангу матриці з цих векторів; $n$ векторів у $\\mathbb{R}^n$ незалежні, коли визначник з них $\\ne 0$.",
+        "en": "A **basis** is an ordered independent set that expresses every vector of the space. The number of basis vectors is the **dimension** $\\dim V$.\n\nThe dimension of the span $L(a_1, \\dots, a_k)$ equals the rank of the matrix of these vectors; $n$ vectors in $\\mathbb{R}^n$ are independent when their determinant is $\\ne 0$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "dim-span",
+      "q": {
+        "uk": "$\\dim L\\big((1, 0, 1),\\, (2, 0, 2),\\, (0, 1, 0)\\big) =$ ___",
+        "en": "$\\dim L\\big((1, 0, 1),\\, (2, 0, 2),\\, (0, 1, 0)\\big) =$ ___"
+      },
+      "answers": {
+        "uk": [
+          "2"
+        ],
+        "en": [
+          "2"
+        ]
+      },
+      "why": {
+        "uk": "$(2, 0, 2) = 2\\cdot(1, 0, 1)$, тож ранг матриці з векторів $2$: базис оболонки — $(1, 0, 1)$ і $(0, 1, 0)$.",
+        "en": "$(2, 0, 2) = 2\\cdot(1, 0, 1)$, so the matrix of the vectors has rank $2$: a basis of the span is $(1, 0, 1)$ and $(0, 1, 0)$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "poly-dim",
+      "q": {
+        "uk": "Яка розмірність простору многочленів степеня $\\le 2$?",
+        "en": "What is the dimension of the space of polynomials of degree $\\le 2$?"
+      },
+      "options": {
+        "uk": [
+          "$2$",
+          "$3$",
+          "$4$",
+          "$\\infty$"
+        ],
+        "en": [
+          "$2$",
+          "$3$",
+          "$4$",
+          "$\\infty$"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Базис — $1, t, t^2$: три вектори. Відповідь $2$ забуває сталий член.",
+        "en": "A basis is $1, t, t^2$: three vectors. The answer $2$ forgets the constant term."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Координати** вектора в базисі — коефіцієнти його розкладу: якщо $x = \\alpha e_1 + \\beta e_2$, то координати $(\\alpha, \\beta)$. Їх знаходять із системи лінійних рівнянь.",
+        "en": "The **coordinates** of a vector in a basis are the coefficients of its expansion: if $x = \\alpha e_1 + \\beta e_2$, the coordinates are $(\\alpha, \\beta)$. You find them from a system of linear equations."
+      }
+    },
+    {
+      "t": "tool",
+      "tool": "matrix",
+      "props": {
+        "op": "rank",
+        "a": "1 0 1; 2 0 2; 0 1 0"
+      },
+      "task": {
+        "uk": "Рядки — вектори із завдання про оболонку; ранг $2$. Замініть другий рядок на $0\\;0\\;1$ — ранг стане $3$, і вектори утворять базис $\\mathbb{R}^3$.",
+        "en": "The rows are the vectors from the span task; the rank is $2$. Replace the second row with $0\\;0\\;1$: the rank becomes $3$ and the vectors form a basis of $\\mathbb{R}^3$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "coords",
+      "q": {
+        "uk": "Базис $e_1 = (1, 1)$, $e_2 = (1, -1)$; $x = (5, 3) = \\alpha e_1 + 1\\cdot e_2$, де $\\alpha =$ ___",
+        "en": "Basis $e_1 = (1, 1)$, $e_2 = (1, -1)$; $x = (5, 3) = \\alpha e_1 + 1\\cdot e_2$ with $\\alpha =$ ___"
+      },
+      "answers": {
+        "uk": [
+          "4"
+        ],
+        "en": [
+          "4"
+        ]
+      },
+      "why": {
+        "uk": "$\\alpha + \\beta = 5$, $\\alpha - \\beta = 3$, звідси $\\alpha = 4$, $\\beta = 1$. Перевірка: $4(1, 1) + (1, -1) = (5, 3)$.",
+        "en": "$\\alpha + \\beta = 5$, $\\alpha - \\beta = 3$, so $\\alpha = 4$, $\\beta = 1$. Check: $4(1, 1) + (1, -1) = (5, 3)$."
+      }
+    }
+  ]
+}

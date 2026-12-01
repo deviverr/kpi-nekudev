@@ -31,7 +31,7 @@ const enPath = lang === 'en' ? path : other;
     <title>{fullTitle}</title>
     <meta name="description" content={desc} />
     {noindex && <meta name="robots" content="noindex" />}
-    <link rel="canonical" href={site + path} />
+    {!noindex && <link rel="canonical" href={site + path} />}
     {!noindex && <Fragment>
       <link rel="alternate" hreflang="uk" href={site + ukPath} />
       <link rel="alternate" hreflang="en" href={site + enPath} />

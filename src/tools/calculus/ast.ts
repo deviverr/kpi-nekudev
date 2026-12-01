@@ -185,6 +185,60 @@ export function friendlyError(err: unknown, src: string, lang: 'uk' | 'en', v = 
   return L.generic;
 }
 
+const CHECK = {
+  uk: {
+    zero: 'Ділення на нуль: знаменник дорівнює 0, тому вираз не має значення.',
+    which: (ys: string[], v: string) => `За якою змінною диференціювати? Знайдено ${ys.map((y) => `«${y}»`).join(', ')}. Змінна тут лише ${v}, сталі — e та pi.`,
+    other: (ys: string[], v: string) => `Невідома змінна ${ys.map((y) => `«${y}»`).join(', ')}. Змінна — ${v}, сталі — pi та e.`,
+  },
+  en: {
+    zero: 'Division by zero: the denominator equals 0, so the expression has no value.',
+    which: (ys: string[], v: string) => `Which variable should we differentiate with respect to? Found ${ys.map((y) => `“${y}”`).join(', ')}. The only variable here is ${v}; constants are e and pi.`,
+    other: (ys: string[], v: string) => `Unknown variable ${ys.map((y) => `“${y}”`).join(', ')}. The variable is ${v}; constants are pi and e.`,
+  },
+};
+
+/** Letters other than the allowed variables and the constants e, pi (in order of appearance). */
+export function foreignSymbols(e: E, vars: string[] = ['x']): string[] {
+  const out: string[] = [];
+  const walk = (t: E): void => {
+    switch (t.k) {
+      case 'num': return;
+      case 'sym': if (t.n !== 'e' && t.n !== 'pi' && !vars.includes(t.n) && !out.includes(t.n)) out.push(t.n); return;
+      case 'neg': case 'fn': walk(t.a); return;
+      case 'log': walk(t.base); walk(t.a); return;
+      default: walk(t.a); walk(t.b);
+    }
+  };
+  walk(e);
+  return out;
+}
+
+/** A constant denominator (or logarithm base) that equals 0: 1/0, x/(2 − 2). */
+function zeroDivisor(e: E): boolean {
+  switch (e.k) {
+    case 'num': case 'sym': return false;
+    case 'neg': case 'fn': return zeroDivisor(e.a);
+    case 'log': return zeroDivisor(e.a) || zeroDivisor(e.base);
+    case 'div': if (!hasVar(e.b) && foreignSymbols(e.b).length === 0 && evaluate(e.b, 0) === 0) return true; return zeroDivisor(e.a) || zeroDivisor(e.b);
+    case 'pow': if (!hasVar(e.a) && !hasVar(e.b) && evaluate(e.a, 0) === 0 && evaluate(e.b, 0) < 0) return true; return zeroDivisor(e.a) || zeroDivisor(e.b);
+    default: return zeroDivisor(e.a) || zeroDivisor(e.b);
+  }
+}
+
+/**
+ * Checks a parsed expression before differentiating or taking a limit: division by a constant zero,
+ * letters that are neither the variable nor e, pi. mode 'derivative' asks which variable to use.
+ * vars: the variables allowed (['x'] by default; parametric modes may allow ['t']). null when fine.
+ */
+export function checkInput(e: E, lang: 'uk' | 'en', mode: 'derivative' | 'limit' = 'derivative', vars: string[] = ['x']): string | null {
+  const L = CHECK[lang];
+  const ys = foreignSymbols(e, vars);
+  if (ys.length) return mode === 'derivative' ? L.which(ys, vars.join(', ')) : L.other(ys, vars.join(', '));
+  if (zeroDivisor(e)) return L.zero;
+  return null;
+}
+
 // ---------- mathjs node → E ----------
 interface MNode { type: string; value?: unknown; name?: string; fn?: string | { name: string }; op?: string; args?: MNode[]; content?: MNode }
 

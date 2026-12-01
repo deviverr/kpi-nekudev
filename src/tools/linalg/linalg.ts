@@ -74,6 +74,8 @@ const S = {
     eigVec: (l: string) => `Власні вектори для $\\lambda = ${l}$: розв’язуємо однорідну систему $(A - \\lambda E)X = O$ методом Гаусса.`,
     eigFree: (f: string) => `Вільн${f.includes(',') ? 'і змінні' : 'а змінна'}: $${f}$. Власні вектори (ненульові розв’язки):`,
     eigIrr: 'Для ірраціональних і комплексних власних чисел власні вектори тут не обчислюються.',
+    eigDouble: 'Дискримінант дорівнює нулю, тому рівняння має кратний (подвійний) корінь:',
+    eigMult: (l: string, alg: number, geo: number) => `Для $\\lambda = ${l}$: алгебраїчна кратність (кратність кореня) — ${alg}, геометрична (кількість лінійно незалежних власних векторів) — ${geo}.`,
   },
   en: {
     notSquare: 'The matrix must be square.',
@@ -138,6 +140,8 @@ const S = {
     eigVec: (l: string) => `Eigenvectors for $\\lambda = ${l}$: solve the homogeneous system $(A - \\lambda E)X = O$ by Gaussian elimination.`,
     eigFree: (f: string) => `Free variable${f.includes(',') ? 's' : ''}: $${f}$. Eigenvectors (nonzero solutions):`,
     eigIrr: 'Eigenvectors for irrational and complex eigenvalues are not computed here.',
+    eigDouble: 'The discriminant is zero, so the equation has a repeated (double) root:',
+    eigMult: (l: string, alg: number, geo: number) => `For $\\lambda = ${l}$: algebraic multiplicity (multiplicity of the root) ${alg}, geometric multiplicity (number of linearly independent eigenvectors) ${geo}.`,
   },
 };
 
@@ -921,7 +925,11 @@ export function opEigen(A: Mat, lang: Lang): Res & { eigen?: Eigen[] } {
     const sq = D.sign >= 0 ? surd(D.n * D.d) : surd(-D.n * D.d);
     const rootK = new Fraction(sq.k, D.d); // √|D| = rootK·√m
     const mp = p.neg().div(F(2));
-    if (D.sign >= 0 && sq.m === 1n) {
+    if (D.isZero()) {
+      // λ₁ = λ₂ = −p/2 (algebraic multiplicity 2), not ±½√0
+      steps.push({ text: L.eigDouble, tex: `${dLine}, \\quad \\lambda_{1} = \\lambda_{2} = \\frac{${p.neg().toTex()}}{2} = ${mp.toTex()}` });
+      addRat(mp); addRat(mp);
+    } else if (D.sign >= 0 && sq.m === 1n) {
       const r1 = mp.sub(rootK.div(F(2))), r2 = mp.add(rootK.div(F(2)));
       steps.push({ tex: `${dLine}, \\quad \\lambda = \\frac{${p.neg().toTex()} \\pm ${rootK.toTex()}}{2}` });
       addRat(r1); addRat(r2);
@@ -937,7 +945,7 @@ export function opEigen(A: Mat, lang: Lang): Res & { eigen?: Eigen[] } {
   }
   // list
   let k = 0;
-  const names = eig.map((e) => { const ids = Array.from({ length: e.mult }, () => ++k); return `\\lambda_{${ids.join(',')}}`; });
+  const names = eig.map((e) => Array.from({ length: e.mult }, () => `\\lambda_{${++k}}`).join(' = '));
   steps.push({ text: L.eigVals }, { tex: eig.map((e, i) => `${names[i]} ${e.numeric ? '\\approx' : '='} ${e.tex}${e.approx !== undefined && !e.value ? ` \\approx ${numTex4(e.approx)}` : ''}`).join(',\\quad ') });
   // eigenvectors for rational eigenvalues
   const V = xs(n);
@@ -963,6 +971,7 @@ export function opEigen(A: Mat, lang: Lang): Res & { eigen?: Eigen[] } {
     e.vectors = vecs;
     const C = vecs.length === 1 ? ['C'] : vecs.map((_, i) => `C_{${i + 1}}`);
     steps.push({ tex: `X = ${vecs.map((v, i) => `${C[i]}${texMat(v.map((x) => [x]))}`).join(' + ')}, \\quad ${vecs.length === 1 ? 'C \\ne 0' : `${C.join('^{2} + ')}^{2} \\ne 0`}` });
+    if (e.mult > 1) steps.push({ text: L.eigMult(l.toTex(), e.mult, vecs.length) });
   }
   if (eig.some((e) => !e.value)) steps.push({ text: L.eigIrr });
   const ans = eig.map((e, i) => {

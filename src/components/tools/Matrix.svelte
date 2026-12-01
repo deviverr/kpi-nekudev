@@ -26,7 +26,7 @@
 
   const T = {
     uk: {
-      op: 'Операція', compute: 'Обчислити', rows: 'Рядки', cols: 'Стовпці', paste: 'Вставити з тексту', apply: 'Застосувати',
+      op: 'Операція', compute: 'Обчислити', stale: 'Дані змінено — натисніть «Обчислити».', rows: 'Рядки', cols: 'Стовпці', paste: 'Вставити з тексту', apply: 'Застосувати',
       pasteHint: 'Рядки через «;» або новий рядок, елементи через пробіл: 1 2; 3 4. Дроби: 1/2.',
       method: 'Спосіб', row: 'Рядок', k: 'Число k', copyAns: 'Копіювати відповідь (LaTeX)', copyAll: 'Копіювати розв’язок (LaTeX)',
       copyWord: 'Копіювати розв’язок для Word (MathML)', copiedWord: 'Скопійовано. У Word вставте Ctrl+V — з’явиться рівняння.',
@@ -41,7 +41,7 @@
       dec: 'Зменшити', inc: 'Збільшити',
     },
     en: {
-      op: 'Operation', compute: 'Compute', rows: 'Rows', cols: 'Columns', paste: 'Paste from text', apply: 'Apply',
+      op: 'Operation', compute: 'Compute', stale: 'The input has changed — press Compute.', rows: 'Rows', cols: 'Columns', paste: 'Paste from text', apply: 'Apply',
       pasteHint: 'Rows separated by “;” or newline, entries by spaces: 1 2; 3 4. Fractions: 1/2.',
       method: 'Method', row: 'Row', k: 'Number k', copyAns: 'Copy answer (LaTeX)', copyAll: 'Copy solution (LaTeX)',
       copyWord: 'Copy solution for Word (MathML)', copiedWord: 'Copied. Paste into Word with Ctrl+V to get an equation.',
@@ -90,6 +90,10 @@
   let pasteText = $state('');
   let katex: typeof import('katex').default | null = null;
   let rendered = $state<{ text?: string; html?: string }[]>([]);
+  /** Everything the result depends on; a result computed for other inputs is never shown or copied. */
+  const inputKey = $derived(JSON.stringify([op, A, needsB ? B : null, op === 'det' ? [detM, detRow] : null, op === 'inv' ? invM : null, op === 'scale' ? kStr : null]));
+  let computedKey = $state('');
+  const stale = $derived(computedKey !== '' && computedKey !== inputKey);
 
   onMount(async () => {
     katex = (await import('katex')).default;
@@ -118,6 +122,7 @@
     // a pending paste is applied first; if it is wrong, nothing is recomputed with the old matrix
     if (pasteOpen && pasteText.trim() !== gridText(pasteOpen === 'A' ? A : B) && !applyPaste()) return;
     err = ''; msg = '';
+    computedKey = inputKey;
     try {
       const MA = toMat(A, 'a'), MB = needsB ? toMat(B, 'b') : MA;
       let r: Out;
@@ -302,7 +307,7 @@
 
   <div class="row bar">
     <button type="button" class="primary" onclick={() => compute()}>{T.compute}</button>
-    {#if out && !err}
+    {#if out && !err && !stale}
       <button type="button" onclick={() => copy(out!.answer)}>{T.copyAns}</button>
       <button type="button" onclick={() => copy(allTex())}>{T.copyAll}</button>
       <button type="button" onclick={copyWord}>{T.copyWord}</button>
@@ -311,14 +316,19 @@
   </div>
 
   <div class="res" aria-live="polite">
-    {#if err}<p class="bad">{err}</p>{/if}
-    {#each rendered as s}
-      {#if s.html}<div class="eq" use:scrollable={T.formula}>{@html s.html}</div>{:else}<p class="txt">{@html s.text}</p>{/if}
-    {/each}
+    {#if stale}
+      <p class="stale">{T.stale}</p>
+    {:else}
+      {#if err}<p class="bad">{err}</p>{/if}
+      {#each rendered as s}
+        {#if s.html}<div class="eq" use:scrollable={T.formula}>{@html s.html}</div>{:else}<p class="txt">{@html s.text}</p>{/if}
+      {/each}
+    {/if}
   </div>
 </div>
 
 <style>
+  .stale { margin: 0.6rem 0; padding: 0.5rem 0.7rem; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--radius); }
   .mx { margin: 0.5rem 0; }
   .ctl { min-width: 0; max-width: 100%; }
   .ctl label { display: inline-flex; flex-direction: column; font-size: 0.85rem; color: var(--muted); gap: 0.15rem; min-width: 0; max-width: 100%; }

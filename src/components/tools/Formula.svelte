@@ -76,6 +76,13 @@
     const el = mfEl as unknown as MFE;
     el.mathVirtualKeyboardPolicy = 'manual';
     el.smartFence = true;
+    // typing like in Word's equation editor: 'sqrt' → √, '/' → fraction (MathLive's default keybinding,
+    // insert \frac{#@}{#?}), x^2 leaves the exponent after a digit. Keep the default inline shortcuts
+    // (sqrt, pi, alpha, …) and make sure the root shortcuts are there; no timeout, so slow typing works.
+    el.smartMode = false;
+    el.smartSuperscript = true;
+    el.inlineShortcutTimeout = 0;
+    el.inlineShortcuts = { ...el.inlineShortcuts, sqrt: '\\sqrt{#?}', cbrt: '\\sqrt[3]{#?}' };
     el.value = latex;
     el.addEventListener('input', () => { value = el.getValue('latex'); });
     mf = el;

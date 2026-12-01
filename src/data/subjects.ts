@@ -58,9 +58,9 @@ export const SUBJECTS: Subject[] = [
   },
   {
     id: 'ons',
-    name: { uk: 'Основи наукових студій', en: 'Foundations of Academic Study' },
+    name: { uk: 'Академічні навички (ОНС)', en: 'Academic skills (ONS)' },
     short: { uk: 'ОНС', en: 'Academic study' },
-    course: { uk: 'курсу «Основи наукових студій», КПІ ім. Ігоря Сікорського', en: 'course "Foundations of Academic Study", Igor Sikorsky KPI' },
+    course: { uk: 'курсу ОНС, КПІ ім. Ігоря Сікорського', en: 'ONS course, Igor Sikorsky KPI' },
     tools: ['cards'],
   },
   {

@@ -14,7 +14,7 @@
   import type { E } from '../../tools/calculus/ast';
   import type { DResult } from '../../tools/calculus/diff';
   import type { LimitResult, Side } from '../../tools/calculus/limit';
-  import { katexToMathMl } from '../../tools/calculus/mathml';
+  import { solutionMathMl, solutionTex } from '../../tools/calculus/mathml';
   import { richHtml, wrapTex } from '../../tools/calculus/rich';
   import { toolUsed } from '../../lib/progress';
 
@@ -56,7 +56,7 @@
   let msg = $state('');
   let ready = $state(false);
   let previewHtml = $state('');
-  let dres = $state<{ results: DResult[]; fTex: string } | null>(null);
+  let dres = $state<{ results: DResult[]; fTex: string; e: E } | null>(null);
   let lres = $state<LimitResult | null>(null);
   const infPoint = $derived(/inf|∞/i.test(pt));
 
@@ -101,9 +101,12 @@
     if (!src.trim() && !user) return;
     let e: E;
     try { e = parseE(src); } catch (x) { err = M.ast.friendlyError(x, src, lang); return; }
+    // only x is the variable here (e and pi are constants); a constant zero denominator is an error
+    const bad = M.ast.checkInput(e, lang, mode);
+    if (bad) { err = bad; return; }
     if (mode === 'derivative') {
       const results = M.diff.nthDerivative(e, n);
-      dres = { results, fTex: M.ast.toTex(e) };
+      dres = { results, fTex: M.ast.toTex(e), e };
     } else {
       let a: number;
       try { a = M.limit.parsePoint(pt, (s) => M!.ast.evaluate(parseE(s), 0)); } catch { err = T.badPoint; return; }
@@ -116,14 +119,18 @@
     if (user) toolUsed();
   }
 
-  function answerTex(): string {
-    if (dres && M) { const k = dres.results.length; return `${M.diff.primeTex(k)} = ${M.ast.toTex(dres.results[k - 1]!.simplified)}`; }
-    return lres?.answerTex ?? '';
+  /** The whole worked solution (steps and answer), as shown on the page. */
+  function solution(): { text?: string; tex?: string }[] {
+    if (dres && M) return M.diff.derivativeSolution(dres.e, dres.results, lang);
+    if (!lres) return [];
+    const tail = lres.dne ? [{ text: T.dne, tex: lres.answerTex }] : lres.answerTex ? [{ text: T.answer, tex: lres.answerTex }] : lres.estimateTex ? [{ text: T.estimate, tex: lres.estimateTex }] : [];
+    return [...lres.steps.map((s) => ({ text: s.text, tex: s.tex })), ...tail];
   }
-  async function copy() { try { await navigator.clipboard.writeText(answerTex()); msg = T.copied; } catch { msg = ''; } }
+  async function copy() { try { await navigator.clipboard.writeText(solutionTex(solution())); msg = T.copied; } catch { msg = ''; } }
   async function copyWord() {
     if (!M) return;
-    const mml = katexToMathMl(M.katex.renderToString(answerTex(), { output: 'mathml', displayMode: true, throwOnError: false, strict: 'ignore' }));
+    const k = M.katex;
+    const mml = solutionMathMl(solution(), (t, display) => k.renderToString(t, { output: 'mathml', displayMode: display, throwOnError: false, strict: 'ignore' }));
     try {
       if ('ClipboardItem' in window) await navigator.clipboard.write([new ClipboardItem({ 'text/plain': new Blob([mml], { type: 'text/plain' }), 'text/html': new Blob([mml], { type: 'text/html' }) })]);
       else await navigator.clipboard.writeText(mml);

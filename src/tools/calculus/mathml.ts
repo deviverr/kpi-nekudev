@@ -91,3 +91,8 @@ export function solutionMathMl(steps: { text?: string; tex?: string }[], toMml: 
   const body = rows.map((r) => `<mtr><mtd><mrow>${r}</mrow></mtd></mtr>`).join('');
   return wrapMath(`<mtable columnalign="left" rowspacing="0.6em">${body}</mtable>`);
 }
+
+/** The whole solution as LaTeX: text lines keep their inline $…$ formulas, display formulas go in \[ … \]. */
+export function solutionTex(steps: { text?: string; tex?: string }[]): string {
+  return steps.map((s) => [s.text ?? '', s.tex ? `\\[ ${s.tex} \\]` : ''].filter(Boolean).join('\n')).filter(Boolean).join('\n\n');
+}

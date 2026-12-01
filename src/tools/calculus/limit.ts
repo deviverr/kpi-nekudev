@@ -4,14 +4,20 @@
  * highest-power method at ±∞. Every answer is checked numerically.
  * When the engine cannot finish symbolically it says so and gives only the numeric estimate.
  */
-import { type E, num, neg, add, sub, mul, div, pow, fn, E_, hasVar, simp, tidy, toTex, evaluate, poly, polyE, isNum, same } from './ast';
+import { type E, num, sym, neg, add, sub, mul, div, pow, fn, E_, hasVar, simp, tidy, toTex, evaluate, poly, polyE, isNum, same } from './ast';
 import { derivative } from './diff';
 
 export type Form = '0/0' | '∞/∞' | '0·∞' | '∞−∞' | '1^∞' | '0^0' | '∞^0';
 /** 'bnd': bounded but without a known limit (sin x as x → ∞). */
 export type LV = { t: 'fin'; v: number; z: -1 | 0 | 1 } | { t: 'inf'; s: -1 | 0 | 1 } | { t: 'ind'; form: Form } | { t: 'und' } | { t: 'bnd' };
 export type Side = -1 | 0 | 1;
-export interface LStep { text?: string; tex?: string }
+/**
+ * chain: the expressions this step equates (their limits as x → a on the given side are equal), with the
+ * value when the step ends in one. link: the first expression continues the previous step's last one.
+ * Used by tests to check that every displayed step is numerically consistent with the previous one.
+ */
+export interface LChain { a: number; side: Side; es: E[]; val?: LV; link: boolean }
+export interface LStep { text?: string; tex?: string; chain?: LChain }
 export interface NumEst { kind: 'fin' | 'inf' | 'none'; v?: number; s?: -1 | 0 | 1; rows: [number, number][]; left?: number; right?: number }
 /**
  * value: the proved limit or null. dne: the one-sided limits differ (sides holds them), so the limit does not exist.
@@ -30,6 +36,12 @@ const STR = {
     ind: (f: string) => `Невизначеність виду $${f}$.`,
     lh: (k: number) => `Правило Лопіталя${k > 1 ? ` (${k}-й раз)` : ''}: границя відношення функцій дорівнює границі відношення їхніх похідних.`,
     lhMax: 'Правило Лопіталя застосовано 4 рази, а невизначеність лишається, тому далі не продовжуємо.',
+    lhNo: 'Границю відношення похідних знайти не вдалося, тому правило Лопіталя тут не застосовуємо: воно діє лише тоді, коли ця границя існує.',
+    termwise: 'Ділимо почленно чисельник на знаменник:',
+    negOut: 'Виносимо знак мінус за знак границі:',
+    inner: (f: string) => `Функція $${f}$ неперервна, тому шукаємо границю її аргументу:`,
+    conjQ: (c: string) => `Множимо чисельник і знаменник на спряжений вираз $${c}$ і застосовуємо формулу $(a - b)(a + b) = a^{2} - b^{2}$:`,
+    cancel: (f: string) => `Скорочуємо на $${f} \\ne 0$:`,
     eq: 'Замінюємо нескінченно малі еквівалентними',
     first: 'перша чудова границя',
     second: 'друга чудова границя та її наслідки',
@@ -76,6 +88,12 @@ const STR = {
     ind: (f: string) => `Indeterminate form $${f}$.`,
     lh: (k: number) => `L’Hôpital’s rule${k > 1 ? ` (time ${k})` : ''}: the limit of a ratio equals the limit of the ratio of derivatives.`,
     lhMax: 'L’Hôpital’s rule was applied 4 times and the form is still indeterminate, so we stop here.',
+    lhNo: 'The limit of the ratio of derivatives could not be found, so L’Hôpital’s rule is not used here: it holds only when that limit exists.',
+    termwise: 'Divide the numerator by the denominator term by term:',
+    negOut: 'Take the minus sign outside the limit:',
+    inner: (f: string) => `The function $${f}$ is continuous, so we find the limit of its argument:`,
+    conjQ: (c: string) => `Multiply numerator and denominator by the conjugate $${c}$ and use $(a - b)(a + b) = a^{2} - b^{2}$:`,
+    cancel: (f: string) => `Cancel $${f} \\ne 0$:`,
     eq: 'Replace infinitesimals with equivalent ones',
     first: 'first remarkable limit',
     second: 'second remarkable limit and its corollaries',
@@ -398,6 +416,12 @@ function core(e0: E, a: number, side: Side, lang: 'uk' | 'en', nest = 0): Core {
   const at = `\\lim_{x \\to ${pointTex(a, side)}}`;
   const infPt = !Number.isFinite(a);
   let lh = 0;
+  /** true when the next chain step does not continue the previous one (first step, parts, sub-limits). */
+  let brk = true;
+  const push = (st: LStep, es?: E[], val?: LV | null) => {
+    if (es) { st.chain = { a, side, es, val: val && det(val) ? val : undefined, link: !brk }; brk = false; }
+    steps.push(st);
+  };
   /** Where the bounded-function rule fired last (for the explanation step). */
   type Hit = { kind: 'mul' | 'div' | 'add'; b: E; o: E };
   let hit: Hit | null = null;
@@ -493,17 +517,29 @@ function core(e0: E, a: number, side: Side, lang: 'uk' | 'en', nest = 0): Core {
     hit = null;
     const v = lim0(e);
     if (det(v)) {
-      if (depth > 0 && hasVar(e)) steps.push(took() ? { text: bndText(), tex: `${limTex(e)} = ${lvTex(v)}` } : { tex: `${limTex(e)} = ${lvTex(v)}` });
+      if (depth > 0 && hasVar(e)) push(took() ? { text: bndText(), tex: `${limTex(e)} = ${lvTex(v)}` } : { tex: `${limTex(e)} = ${lvTex(v)}` }, [e], v);
       return v;
     }
     if (v.t === 'und' || v.t === 'bnd') {
       // maybe the parts resolve (e.g. sin(x)/x pieces) — only for structural nodes
       if (e.k !== 'div' && e.k !== 'mul') { steps.push({ text: L.und }); return null; }
     }
-    if (v.t === 'ind' && e.k !== 'neg') steps.push(depth === 0 ? { text: L.ind(FORM_TEX[v.form]) } : { text: L.ind(FORM_TEX[v.form]), tex: `${limTex(e)} = ${lvTex(v)}` });
+    if (v.t === 'ind' && e.k !== 'neg') { if (depth === 0) steps.push({ text: L.ind(FORM_TEX[v.form]) }); else push({ text: L.ind(FORM_TEX[v.form]), tex: `${limTex(e)} = ${lvTex(v)}` }, [e]); }
     switch (e.k) {
-      case 'neg': { const r = solve(e.a, depth + 1); return r && negLV(r); }
-      case 'fn': { const r = solve(e.a, depth + 1); return r && fnLV(e.f, r); }
+      case 'neg': {
+        // −p/q is the same fraction as (−p)/q: keep the minus inside so that no step loses it
+        if (e.a.k === 'div') return quotient(e.a.a.k === 'neg' ? e.a.a.a : neg(e.a.a), e.a.b, depth);
+        push({ text: L.negOut, tex: `${limTex(e)} = -${limTex(e.a)}` }, [e]);
+        brk = true;
+        const r = solve(e.a, depth + 1);
+        return r && negLV(r);
+      }
+      case 'fn': {
+        steps.push({ text: L.inner(T(fn(e.f, sym('u')))) });
+        brk = true;
+        const r = solve(e.a, depth + 1);
+        return r && fnLV(e.f, r);
+      }
       case 'div': return quotient(e.a, e.b, depth);
       case 'mul': {
         const la = lim0(e.a), lb = lim0(e.b);
@@ -512,11 +548,14 @@ function core(e0: E, a: number, side: Side, lang: 'uk' | 'en', nest = 0): Core {
           const [zero, big] = isZero(la) ? [e.a, e.b] : [e.b, e.a];
           const keepTop = (t: E) => t.k === 'fn' && (t.f === 'ln' || t.f === 'atan' || t.f === 'acot') || t.k === 'log';
           const q = keepTop(big) ? div(big, simp(div(num(1), zero))) : div(zero, simp(div(num(1), big)));
-          steps.push({ text: L.zeroInf, tex: `${limTex(e)} = ${limTex(q)}` });
+          push({ text: L.zeroInf, tex: `${limTex(e)} = ${limTex(q)}` }, [e, q]);
           return solve(q, depth + 1);
         }
         steps.push({ text: L.parts });
-        const ra = solve(e.a, depth + 1), rb = solve(e.b, depth + 1);
+        brk = true;
+        const ra = solve(e.a, depth + 1);
+        brk = true;
+        const rb = solve(e.b, depth + 1);
         if (!ra || !rb) return null;
         const r = mulLV(ra, rb);
         return det(r) ? r : null;
@@ -529,20 +568,23 @@ function core(e0: E, a: number, side: Side, lang: 'uk' | 'en', nest = 0): Core {
           const sq = (t: E) => t.k === 'fn' && t.f === 'sqrt';
           if (sq(A) || sq(B)) {
             const q2 = div(tidy(simp(sub(pow(A, num(2)), pow(B, num(2))))), add(A, B));
-            steps.push({ text: L.conj, tex: `${limTex(e)} = ${at} \\frac{\\left(${T(A)}\\right)^{2} - \\left(${T(B)}\\right)^{2}}{${T(add(A, B))}} = ${limTex(q2)}` });
+            push({ text: L.conj, tex: `${limTex(e)} = ${at} \\frac{\\left(${T(A)}\\right)^{2} - \\left(${T(B)}\\right)^{2}}{${T(add(A, B))}} = ${limTex(q2)}` }, [e, q2]);
             return solve(q2, depth + 1);
           }
           const nd = (t: E): [E, E] => (t.k === 'div' ? [t.a, t.b] : t.k === 'neg' && t.a.k === 'div' ? [neg(t.a.a), t.a.b] : [t, num(1)]);
           const [p, q] = nd(A), [r, s] = nd(B);
           if (!isNum(q, 1) || !isNum(s, 1)) {
             const common = same(q, s) ? div(tidy(simp(sub(p, r))), q) : div(tidy(simp(sub(mul(p, s), mul(r, q)))), simp(mul(q, s)));
-            steps.push({ text: L.infInf, tex: `${limTex(e)} = ${limTex(common)}` });
+            push({ text: L.infInf, tex: `${limTex(e)} = ${limTex(common)}` }, [e, common]);
             return solve(common, depth + 1);
           }
           return null;
         }
         steps.push({ text: L.parts });
-        const ra = solve(e.a, depth + 1), rb = solve(e.b, depth + 1);
+        brk = true;
+        const ra = solve(e.a, depth + 1);
+        brk = true;
+        const rb = solve(e.b, depth + 1);
         if (!ra || !rb) return null;
         const r = addLV(ra, e.k === 'sub' ? negLV(rb) : rb);
         return det(r) ? r : null;
@@ -554,17 +596,22 @@ function core(e0: E, a: number, side: Side, lang: 'uk' | 'en', nest = 0): Core {
           const um1 = e.a.k === 'div' ? div(tidy(simp(sub(e.a.a, e.a.b))), e.a.b) : sub(e.a, num(1));
           const ex = tidy(simp(mul(e.b, um1)));
           const rawT = `e^{${at} ${T(raw)}}`, exT = `e^{${limTex(ex)}}`;
-          steps.push({ text: L.oneInf, tex: `${limTex(e)} = ${rawT}${rawT === exT ? '' : ` = ${exT}`}` });
+          push({ text: L.oneInf, tex: `${limTex(e)} = ${rawT}${rawT === exT ? '' : ` = ${exT}`}` }, [e, pow(E_, ex)]);
+          brk = true;
           const r = solve(ex, depth + 1);
           return r && expLV(r);
         }
         if (v.t === 'ind' && (v.form === '0^0' || v.form === '∞^0')) {
           const ex = simp(mul(e.b, fn('ln', e.a)));
-          steps.push({ text: L.expLn, tex: `${limTex(e)} = e^{${limTex(ex)}}` });
+          push({ text: L.expLn, tex: `${limTex(e)} = e^{${limTex(ex)}}` }, [e, pow(E_, ex)]);
+          brk = true;
           const r = solve(ex, depth + 1);
           return r && expLV(r);
         }
-        const ra = solve(e.a, depth + 1), rb = solve(e.b, depth + 1);
+        brk = true;
+        const ra = solve(e.a, depth + 1);
+        brk = true;
+        const rb = solve(e.b, depth + 1);
         if (!ra || !rb) return null;
         const r = powLV(ra, rb, !hasVar(e.a), !hasVar(e.b));
         return det(r) ? r : null;
@@ -578,7 +625,10 @@ function core(e0: E, a: number, side: Side, lang: 'uk' | 'en', nest = 0): Core {
   const quotient = (n: E, d: E, depth: number): LV | null => {
     let ln = lim0(n), ld = lim0(d);
     if (!det(ln) || !det(ld)) {
-      const rn = det(ln) ? ln : solve(n, depth + 1), rd = det(ld) ? ld : solve(d, depth + 1);
+      brk = true;
+      const rn = det(ln) ? ln : solve(n, depth + 1);
+      brk = true;
+      const rd = det(ld) ? ld : solve(d, depth + 1);
       if (!rn || !rd) return null;
       ln = rn; ld = rd;
       const r = divLV(ln, ld);
@@ -600,7 +650,7 @@ function core(e0: E, a: number, side: Side, lang: 'uk' | 'en', nest = 0): Core {
           const NA = polyE(A), NB = polyE(B);
           const wrapP = (t: E) => (isNum(t, 1) ? '' : t.k === 'add' || t.k === 'sub' ? ` \\left(${T(t)}\\right)` : ` ${T(t)}`);
           const q2 = simp(div(NA, NB));
-          steps.push({ text: L.factor(a === 0 ? 'x' : `(${xa})`), tex: `${limTex(q)} = ${at} \\frac{${fac}${wrapP(NA)}}{${fac}${wrapP(NB)}} = ${limTex(q2)}` });
+          push({ text: L.factor(a === 0 ? 'x' : `(${xa})`), tex: `${limTex(q)} = ${at} \\frac{${fac}${wrapP(NA)}}{${fac}${wrapP(NB)}} = ${limTex(q2)}` }, [q, q2]);
           return solve(q2, depth + 1);
         }
       }
@@ -618,8 +668,46 @@ function core(e0: E, a: number, side: Side, lang: 'uk' | 'en', nest = 0): Core {
           return xp ? (c === 1 ? xp : c === -1 ? `-${xp}` : `${niceTex(c)}${xp}`) : niceTex(c);
         };
         const res: LV = sn.d > sd.d + 1e-12 ? inf(sgn(sn.c / sd.c)) : sn.d < sd.d - 1e-12 ? fin(0) : fin(sn.c / sd.c);
-        steps.push({ text: L.hp(xk), tex: `${limTex(q)} = ${at} \\frac{${lead(sn)}}{${lead(sd)}} = ${lvTex(res)}` });
+        push({ text: L.hp(xk), tex: `${limTex(q)} = ${at} \\frac{${lead(sn)}}{${lead(sd)}} = ${lvTex(res)}` }, [q], res);
         return res;
+      }
+    }
+    // at ±∞ without a power asymptotic (x + sin x)/x: divide term by term, 1 + sin x / x
+    if (infPt && r0.form === '∞/∞' && (n.k === 'add' || n.k === 'sub')) {
+      const t1 = simp(div(n.a, d)), t2 = simp(div(n.b, d));
+      const sum = n.k === 'add' ? add(t1, t2) : sub(t1, t2);
+      if (det(lim0(sum))) {
+        push({ text: L.termwise, tex: `${limTex(q)} = ${limTex(sum)}` }, [q, sum]);
+        return solve(sum, depth + 1);
+      }
+    }
+    // roots at a finite point (0/0): multiply by the conjugate and cancel, as taught before derivatives
+    if (!infPt && r0.form === '0/0') {
+      const isRoot = (t: E): boolean => (t.k === 'neg' ? isRoot(t.a) : t.k === 'fn' && t.f === 'sqrt' && hasVar(t.a));
+      const sqT = (t: E) => (t.k === 'num' || t.k === 'sym' ? `${T(t)}^{2}` : `\\left(${T(t)}\\right)^{2}`);
+      const at0 = (c: number[]) => Math.abs(c.reduceRight((s, x) => s * a + x, 0)) < 1e-9;
+      for (const top of [true, false]) {
+        const t = top ? n : d, o = top ? d : n;
+        if (t.k !== 'add' && t.k !== 'sub') continue;
+        const A = t.a, B = t.k === 'sub' ? t.b : simp(neg(t.b)); // t = A − B
+        if (!isRoot(A) && !isRoot(B)) continue;
+        const c = simp(add(A, B));
+        const prod = tidy(simp(sub(pow(A, num(2)), pow(B, num(2)))));
+        let P = poly(prod), Q = poly(o), k = 0;
+        if (!P || !Q) continue;
+        while (P.length > 1 && Q.length > 1 && at0(P) && at0(Q) && k < 10) { P = synth(P, a); Q = synth(Q, a); k++; }
+        if (k === 0) continue;
+        const PE = polyE(P), QE = polyE(Q), QC = isNum(QE, 1) ? c : mul(QE, c);
+        const rest = top ? div(PE, QC) : isNum(PE, 1) ? QC : div(QC, PE);
+        if (!det(lim0(rest))) continue;
+        const oc = mul(o, c);
+        const q1 = top ? div(prod, oc) : div(oc, prod);
+        const tc = `\\left(${T(t)}\\right)\\left(${T(c)}\\right)`, ocT = T(oc), sq = `${sqT(A)} - ${sqT(B)}`;
+        push({ text: L.conjQ(T(c)), tex: `${limTex(q)} = ${at} \\frac{${top ? tc : ocT}}{${top ? ocT : tc}} = ${at} \\frac{${top ? sq : ocT}}{${top ? ocT : sq}} = ${limTex(q1)}` }, [q, q1]);
+        const xa = a === 0 ? 'x' : `x ${a < 0 ? '+' : '-'} ${niceTex(Math.abs(a))}`;
+        const fac = k === 1 ? (a === 0 ? 'x' : `(${xa})`) : a === 0 ? `x^{${k}}` : `(${xa})^{${k}}`;
+        push({ text: L.cancel(fac), tex: `${limTex(q1)} = ${limTex(rest)}` }, [q1, rest]);
+        return solve(rest, depth + 1);
       }
     }
     // equivalent infinitesimals (0/0)
@@ -634,16 +722,23 @@ function core(e0: E, a: number, side: Side, lang: 'uk' | 'en', nest = 0): Core {
           used.has('second') ? '\\ln(1 + u) \\sim u,\\; e^{u} - 1 \\sim u,\\; a^{u} - 1 \\sim u \\ln a,\\; (1+u)^{\\alpha} - 1 \\sim \\alpha u' : '',
         ].filter(Boolean).join(',\\; ');
         steps.push({ text: `${L.eq} (${fam}, $u \\to 0$):`, tex: eqTex });
-        steps.push({ tex: `${limTex(q)} = ${at} \\frac{${T(n2)}}{${T(d2)}} = ${limTex(q2)}` });
+        const mid = `${at} \\frac{${T(n2)}}{${T(d2)}}`, end = limTex(q2);
+        push({ tex: `${limTex(q)} = ${mid}${mid === end ? '' : ` = ${end}`}` }, [q, q2]);
         return solve(q2, depth + 1);
       }
     }
     if (lh >= 4) { steps.push({ text: L.lhMax }); return null; }
+    // L'Hôpital's rule holds only when lim f'/g' exists: solve that limit first and keep the steps only on success
     lh++;
     const dn = derivative(n).result, dd = derivative(d).result;
     const q2 = simp(div(dn, dd));
-    steps.push({ text: L.lh(lh), tex: `${limTex(q)} = ${at} \\frac{\\left(${T(n)}\\right)'}{\\left(${T(d)}\\right)'} = ${at} \\frac{${T(dn)}}{${T(dd)}}${same(q2, div(dn, dd)) ? '' : ` = ${limTex(q2)}`}` });
-    return solve(q2, depth + 1);
+    const mark = steps.length, brk0 = brk;
+    push({ text: L.lh(lh), tex: `${limTex(q)} = ${at} \\frac{\\left(${T(n)}\\right)'}{\\left(${T(d)}\\right)'} = ${at} \\frac{${T(dn)}}{${T(dd)}}${same(q2, div(dn, dd)) ? '' : ` = ${limTex(q2)}`}` }, [q, div(dn, dd), q2]);
+    const r = solve(q2, depth + 1);
+    if (r && det(r)) return r;
+    steps.splice(mark); brk = brk0; lh--;
+    steps.push({ text: L.lhNo });
+    return null;
   };
 
   /** |u| = ±u when the sign of u near the point is known. */
@@ -673,8 +768,8 @@ function core(e0: E, a: number, side: Side, lang: 'uk' | 'en', nest = 0): Core {
   const e = simp(e1);
   hit = null;
   const v0 = lim0(e);
-  if (det(v0) && took()) steps.push({ text: bndText(), tex: `${limTex(e0)} = ${lvTex(v0)}` });
-  else steps.push({ text: L.subst, tex: `${limTex(e0)} = ${v0.t === 'und' || v0.t === 'bnd' ? '\\,?' : lvTex(v0)}` });
+  if (det(v0) && took()) push({ text: bndText(), tex: `${limTex(e0)} = ${lvTex(v0)}` }, [e0], v0);
+  else push({ text: L.subst, tex: `${limTex(e0)} = ${v0.t === 'und' || v0.t === 'bnd' ? '\\,?' : lvTex(v0)}` }, [e0], v0);
   let value = det(v0) ? v0 : solve(e, 0);
   if (value && value.t === 'inf' && value.s === 0) steps.push({ text: L.two });
   if (value && !det(value)) value = null;

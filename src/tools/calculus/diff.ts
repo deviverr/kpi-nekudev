@@ -175,4 +175,28 @@ export function nthDerivative(e: E, n: number, v = 'x'): DResult[] {
   return out;
 }
 
+const SOL = {
+  uk: { order: (n: number) => `Похідна ${n}-го порядку`, simplified: 'Спрощено:', answer: 'Відповідь:' },
+  en: { order: (n: number) => `Derivative of order ${n}`, simplified: 'Simplified:', answer: 'Answer:' },
+};
+
+/**
+ * The whole worked solution as steps (text with inline $…$ formulas, display tex), in the order shown on
+ * the page: for every order the derivative to find, each rule with its formula, the simplified result.
+ * Used by «Копіювати LaTeX» and «Копіювати для Word (MathML)».
+ */
+export function derivativeSolution(e: E, results: DResult[], lang: 'uk' | 'en'): { text?: string; tex?: string }[] {
+  const L = SOL[lang];
+  const out: { text?: string; tex?: string }[] = [];
+  results.forEach((r, k) => {
+    if (results.length > 1) out.push({ text: L.order(k + 1) });
+    out.push({ tex: `${primeTex(k + 1)} = \\left(${toTex(k === 0 ? e : results[k - 1]!.simplified)}\\right)'` });
+    for (const s of r.steps) out.push({ text: `${s.rules.map((x) => RULES[x][lang]).join(' + ')}${s.formula ? `: $${s.formula}$` : ''}`, tex: s.tex });
+    const resT = toTex(r.result), simT = toTex(r.simplified);
+    const label = k === results.length - 1 ? L.answer : simT !== resT ? L.simplified : undefined;
+    out.push(label ? { text: label, tex: `${primeTex(k + 1)} = ${simT}` } : { tex: `${primeTex(k + 1)} = ${simT}` });
+  });
+  return out;
+}
+
 export { same, isNum, E_ };

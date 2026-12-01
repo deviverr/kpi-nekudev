@@ -1,0 +1,135 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Тютюн** (tobacco) шкодить майже кожному органу: спричиняє рак легень та інших органів, хвороби серця, судин і легень.\n\nБезпечної кількості сигарет немає: «мало» не означає «безпечно». Тютюн щороку вбиває понад 8 мільйонів людей.",
+        "en": "**Tobacco** harms nearly every organ: it causes lung and other cancers, heart, blood vessel and lung disease.\n\nThere is no safe number of cigarettes: \"not much\" does not mean \"safe\". Tobacco kills more than 8 million people every year."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Пасивне куріння** (second-hand smoke) — вдихання чужого диму. Безпечного рівня немає, тому серед жертв тютюну є й некурці.\n\n**Електронні сигарети** (вейпи) нагрівають рідину з нікотином і ароматизаторами. ВООЗ наголошує, що вони шкідливі, а нікотин викликає сильну залежність.",
+        "en": "**Second-hand smoke** is breathing in other people's smoke. There is no safe level, so non-smokers are among tobacco's victims too.\n\n**E-cigarettes** (vapes) heat a liquid with nicotine and flavourings. WHO stresses that they are harmful and that nicotine is highly addictive."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "vape",
+      "q": {
+        "uk": "Студент курить пачку на тиждень і хоче перейти на вейп. Що каже ВООЗ?",
+        "en": "A student smokes a pack a week and wants to switch to a vape. What does WHO say?"
+      },
+      "options": {
+        "uk": [
+          "вейп нешкідливий, перехід вирішує проблему",
+          "електронні сигарети теж шкідливі й підтримують нікотинову залежність",
+          "пачка на тиждень — безпечна кількість",
+          "шкодить лише ароматизатор, нікотин безпечний"
+        ],
+        "en": [
+          "vapes are harmless, switching solves the problem",
+          "e-cigarettes are harmful too and keep the nicotine addiction going",
+          "a pack a week is a safe amount",
+          "only the flavouring harms, nicotine is safe"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Вейп — не нешкідлива альтернатива: він шкідливий і тримає нікотинову залежність. Найкраще рішення — кинути, і чим раніше, тим більша користь.",
+        "en": "A vape is not a harmless alternative: it is harmful and keeps the nicotine addiction. The best decision is to quit, and the earlier, the bigger the benefit."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Алкоголь**: за ВООЗ безпечного рівня споживання, який не впливав би на здоров’я, немає.\n\nВін належить до **групи 1** канцерогенів за класифікацією IARC — доведено, що він спричиняє рак у людини. Алкоголь погіршує сон, пам’ять і концентрацію, підвищує ризик травм, ДТП і насильства.",
+        "en": "**Alcohol**: according to WHO there is no safe level of consumption that does not affect health.\n\nIt is a **Group 1** carcinogen in the IARC classification: it is proven to cause cancer in humans. Alcohol worsens sleep, memory and concentration and raises the risk of injuries, road crashes and violence."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "iarc-group",
+      "q": {
+        "uk": "За класифікацією IARC алкоголь — канцероген групи ___.",
+        "en": "In the IARC classification, alcohol is a Group ___ carcinogen."
+      },
+      "answers": {
+        "uk": [
+          "1",
+          "один",
+          "I"
+        ],
+        "en": [
+          "1",
+          "one",
+          "I"
+        ]
+      },
+      "why": {
+        "uk": "Група 1 означає, що канцерогенність для людини доведено.",
+        "en": "Group 1 means it is proven to cause cancer in humans."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "alcohol-energy",
+      "q": {
+        "uk": "Що відбувається, коли алкоголь змішують з енергетиком?",
+        "en": "What happens when alcohol is mixed with an energy drink?"
+      },
+      "options": {
+        "uk": [
+          "сп’яніння зменшується",
+          "сп’яніння маскується, але не зменшується",
+          "алкоголь перестає шкодити сну",
+          "нічого не змінюється"
+        ],
+        "en": [
+          "you get less drunk",
+          "it hides how drunk you are but does not make you less drunk",
+          "alcohol stops harming sleep",
+          "nothing changes"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Енергетик лише маскує сп’яніння: людина почувається тверезішою, ніж є, а ризики залишаються.",
+        "en": "The energy drink only hides intoxication: you feel more sober than you are, while the risks stay."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Як змінити звичку:\n- визначити **тригери**: кава, перерва між парами, компанія;\n- **замінити ритуал**: прогулянка, вода, жуйка без цукру;\n- попросити підтримки в друзів і звернутися до лікаря: є медичні засоби, що полегшують відмову від нікотину.",
+        "en": "How to change a habit:\n- identify **triggers**: coffee, breaks between classes, certain company;\n- **replace the ritual**: a walk, water, sugar-free gum;\n- ask friends for support and see a doctor: there are medicines that make quitting nicotine easier."
+      }
+    },
+    {
+      "t": "order",
+      "id": "change-habit",
+      "q": {
+        "uk": "Розставте кроки зміни звички в порядку зі сторінки.",
+        "en": "Put the habit-change steps in the order given on the page."
+      },
+      "items": {
+        "uk": [
+          "визначити тригери",
+          "замінити ритуал",
+          "попросити підтримки й звернутися до лікаря"
+        ],
+        "en": [
+          "identify triggers",
+          "replace the ritual",
+          "ask for support and see a doctor"
+        ]
+      },
+      "why": {
+        "uk": "Спершу треба знати, що запускає звичку, потім чим замінити ритуал, а підтримка друзів і лікаря допомагає втриматися.",
+        "en": "First know what triggers the habit, then what replaces the ritual; support from friends and a doctor helps you stick with it."
+      }
+    }
+  ]
+}

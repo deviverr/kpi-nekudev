@@ -1,0 +1,119 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Формули $F$ і $G$ **рівносильні** ($F \\equiv G$), якщо на кожному наборі їхні значення збігаються. Інакше кажучи, $F \\leftrightarrow G$ — **тавтологія** (tautology): формула, що завжди дорівнює 1.",
+        "en": "Formulas $F$ and $G$ are **equivalent** ($F \\equiv G$) if their values agree on every assignment. In other words, $F \\leftrightarrow G$ is a **tautology**: a formula that is always 1."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Інші операції виражають через $\\neg$, $\\land$, $\\lor$:\n\n- $a \\to b \\equiv \\neg a \\lor b \\equiv \\neg b \\to \\neg a$ (контрапозиція);\n- $a \\leftrightarrow b \\equiv (a \\to b) \\land (b \\to a)$;\n- $a \\oplus b \\equiv a \\land \\neg b \\lor \\neg a \\land b$.",
+        "en": "Other operations are expressed through $\\neg$, $\\land$, $\\lor$:\n\n- $a \\to b \\equiv \\neg a \\lor b \\equiv \\neg b \\to \\neg a$ (contrapositive);\n- $a \\leftrightarrow b \\equiv (a \\to b) \\land (b \\to a)$;\n- $a \\oplus b \\equiv a \\land \\neg b \\lor \\neg a \\land b$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "contrapos",
+      "q": {
+        "uk": "Яка формула рівносильна $a \\to b$?",
+        "en": "Which formula is equivalent to $a \\to b$?"
+      },
+      "options": {
+        "uk": ["$\\neg b \\to \\neg a$", "$b \\to a$", "$\\neg a \\to \\neg b$", "$a \\lor \\neg b$"],
+        "en": ["$\\neg b \\to \\neg a$", "$b \\to a$", "$\\neg a \\to \\neg b$", "$a \\lor \\neg b$"]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Контрапозиція: $\\neg b \\to \\neg a \\equiv b \\lor \\neg a \\equiv a \\to b$. Обернена $b \\to a$ відрізняється на наборі $a = 1$, $b = 0$.",
+        "en": "Contrapositive: $\\neg b \\to \\neg a \\equiv b \\lor \\neg a \\equiv a \\to b$. The converse $b \\to a$ differs at $a = 1$, $b = 0$."
+      }
+    },
+    {
+      "t": "tool",
+      "tool": "truth-table",
+      "props": { "expr": "(a → b) ↔ (¬a ∨ b)" },
+      "task": {
+        "uk": "Інструмент показує «тавтологія»: $a \\to b \\equiv \\neg a \\lor b$. Замініть праву частину на `(b → a)` і знайдіть набори, де рівносильність порушується.",
+        "en": "The tool says \"tautology\": $a \\to b \\equiv \\neg a \\lor b$. Replace the right side with `(b → a)` and find the rows where the equivalence breaks."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Головні закони (кожен має пару для $\\land$ і $\\lor$):\n\n- **де Моргана**: $\\neg(a \\land b) \\equiv \\neg a \\lor \\neg b$, $\\neg(a \\lor b) \\equiv \\neg a \\land \\neg b$;\n- **дистрибутивність** обох видів: $a \\lor b \\land c \\equiv (a \\lor b) \\land (a \\lor c)$;\n- **поглинання**: $a \\lor a \\land b \\equiv a$;\n- **склеювання**: $a \\land b \\lor a \\land \\neg b \\equiv a$;\n- $a \\land \\neg a \\equiv 0$, $a \\lor \\neg a \\equiv 1$.",
+        "en": "Main laws (each has a pair for $\\land$ and $\\lor$):\n\n- **De Morgan**: $\\neg(a \\land b) \\equiv \\neg a \\lor \\neg b$, $\\neg(a \\lor b) \\equiv \\neg a \\land \\neg b$;\n- **distributivity** both ways: $a \\lor b \\land c \\equiv (a \\lor b) \\land (a \\lor c)$;\n- **absorption**: $a \\lor a \\land b \\equiv a$;\n- **merging**: $a \\land b \\lor a \\land \\neg b \\equiv a$;\n- $a \\land \\neg a \\equiv 0$, $a \\lor \\neg a \\equiv 1$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "neg-impl",
+      "q": {
+        "uk": "Чому рівносильне $\\neg(a \\to b)$?",
+        "en": "What is $\\neg(a \\to b)$ equivalent to?"
+      },
+      "options": {
+        "uk": ["$a \\land \\neg b$", "$\\neg a \\lor b$", "$\\neg a \\to \\neg b$", "$\\neg a \\land b$"],
+        "en": ["$a \\land \\neg b$", "$\\neg a \\lor b$", "$\\neg a \\to \\neg b$", "$\\neg a \\land b$"]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "$\\neg(\\neg a \\lor b) \\equiv \\neg\\neg a \\land \\neg b \\equiv a \\land \\neg b$ за де Морганом. Це збігається з єдиним рядком, де імплікація хибна.",
+        "en": "$\\neg(\\neg a \\lor b) \\equiv \\neg\\neg a \\land \\neg b \\equiv a \\land \\neg b$ by De Morgan. It matches the only row where the implication is false."
+      }
+    },
+    {
+      "t": "order",
+      "id": "simplify",
+      "q": {
+        "uk": "Розставте кроки спрощення $F = (a \\to b) \\land (a \\to \\neg b)$.",
+        "en": "Put the steps of simplifying $F = (a \\to b) \\land (a \\to \\neg b)$ in order."
+      },
+      "items": {
+        "uk": ["$(\\neg a \\lor b) \\land (\\neg a \\lor \\neg b)$ — розкрили імплікації", "$\\neg a \\lor (b \\land \\neg b)$ — дистрибутивність", "$\\neg a \\lor 0$ — закон суперечності", "$\\neg a$ — нуль у диз’юнкції"],
+        "en": ["$(\\neg a \\lor b) \\land (\\neg a \\lor \\neg b)$: implications removed", "$\\neg a \\lor (b \\land \\neg b)$: distributivity", "$\\neg a \\lor 0$: law of contradiction", "$\\neg a$: zero in a disjunction"]
+      },
+      "why": {
+        "uk": "Спершу позбуваємося $\\to$, далі виносимо спільний $\\neg a$, потім $b \\land \\neg b \\equiv 0$ і $x \\lor 0 \\equiv x$.",
+        "en": "First get rid of $\\to$, then factor out the common $\\neg a$, then $b \\land \\neg b \\equiv 0$ and $x \\lor 0 \\equiv x$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "absorb",
+      "q": {
+        "uk": "Спростіть $a \\land (a \\lor b)$.",
+        "en": "Simplify $a \\land (a \\lor b)$."
+      },
+      "options": {
+        "uk": ["$a$", "$a \\lor b$", "$a \\land b$", "$1$"],
+        "en": ["$a$", "$a \\lor b$", "$a \\land b$", "$1$"]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Закон поглинання: якщо $a = 1$, дужка теж 1; якщо $a = 0$, уся кон’юнкція 0. Отже, результат дорівнює $a$.",
+        "en": "Absorption: if $a = 1$ the bracket is 1 too; if $a = 0$ the whole conjunction is 0. So the result is $a$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "de-morgan-wrong",
+      "q": {
+        "uk": "Яка з рівностей **хибна**?",
+        "en": "Which equality is **false**?"
+      },
+      "options": {
+        "uk": ["$\\neg(a \\land b) \\equiv \\neg a \\land \\neg b$", "$\\neg(a \\lor b) \\equiv \\neg a \\land \\neg b$", "$a \\lor b \\land c \\equiv (a \\lor b) \\land (a \\lor c)$", "$\\neg\\neg a \\equiv a$"],
+        "en": ["$\\neg(a \\land b) \\equiv \\neg a \\land \\neg b$", "$\\neg(a \\lor b) \\equiv \\neg a \\land \\neg b$", "$a \\lor b \\land c \\equiv (a \\lor b) \\land (a \\lor c)$", "$\\neg\\neg a \\equiv a$"]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "За де Морганом $\\neg(a \\land b) \\equiv \\neg a \\lor \\neg b$: при $a = 1$, $b = 0$ ліва частина 1, а $\\neg a \\land \\neg b = 0$. Друга дистрибутивність ($\\lor$ відносно $\\land$) в алгебрі логіки правильна.",
+        "en": "By De Morgan $\\neg(a \\land b) \\equiv \\neg a \\lor \\neg b$: at $a = 1$, $b = 0$ the left side is 1 while $\\neg a \\land \\neg b = 0$. The second distributive law ($\\lor$ over $\\land$) is valid in logic."
+      }
+    }
+  ]
+}

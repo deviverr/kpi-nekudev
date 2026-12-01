@@ -1,0 +1,154 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Декартів добуток** (Cartesian product) $A \\times B$ — множина всіх упорядкованих пар $(a, b)$, де $a \\in A$, $b \\in B$; $|A \\times B| = |A| \\cdot |B|$.\n\n**Бінарне відношення** на $A$ — будь-яка підмножина $R \\subseteq A \\times A$. Запис $x R y$ означає $(x, y) \\in R$.",
+        "en": "The **Cartesian product** $A \\times B$ is the set of all ordered pairs $(a, b)$ with $a \\in A$, $b \\in B$; $|A \\times B| = |A| \\cdot |B|$.\n\nA **binary relation** on $A$ is any subset $R \\subseteq A \\times A$. Writing $x R y$ means $(x, y) \\in R$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "count-relations",
+      "q": {
+        "uk": "$|A| = 3$, $|B| = 2$. Скільки існує відношень між $A$ і $B$ (підмножин $A \\times B$)? ___",
+        "en": "$|A| = 3$, $|B| = 2$. How many relations between $A$ and $B$ (subsets of $A \\times B$) are there? ___"
+      },
+      "answers": {
+        "uk": [
+          "64"
+        ],
+        "en": [
+          "64"
+        ]
+      },
+      "why": {
+        "uk": "$|A \\times B| = 3 \\cdot 2 = 6$ пар, а підмножин з 6 елементів $2^6 = 64$.",
+        "en": "$|A \\times B| = 3 \\cdot 2 = 6$ pairs, and a 6-element set has $2^6 = 64$ subsets."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Основні властивості відношення:\n\n- **рефлексивне**: $x R x$ для всіх $x$ (у матриці — одиниці на діагоналі);\n- **симетричне**: $x R y \\Rightarrow y R x$ ($M = M^T$);\n- **антисиметричне**: $x R y$ і $y R x \\Rightarrow x = y$ (немає зустрічних дуг);\n- **транзитивне**: $x R y$ і $y R z \\Rightarrow x R z$.",
+        "en": "The main properties of a relation:\n\n- **reflexive**: $x R x$ for all $x$ (in the matrix: ones on the diagonal);\n- **symmetric**: $x R y \\Rightarrow y R x$ ($M = M^T$);\n- **antisymmetric**: $x R y$ and $y R x \\Rightarrow x = y$ (no opposite arcs);\n- **transitive**: $x R y$ and $y R z \\Rightarrow x R z$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "equal-both",
+      "q": {
+        "uk": "Відношення «дорівнює» ($x = y$) на множині чисел…",
+        "en": "The relation \"equals\" ($x = y$) on a set of numbers is…"
+      },
+      "options": {
+        "uk": [
+          "і симетричне, і антисиметричне",
+          "лише симетричне",
+          "лише антисиметричне",
+          "ні симетричне, ні антисиметричне"
+        ],
+        "en": [
+          "both symmetric and antisymmetric",
+          "symmetric only",
+          "antisymmetric only",
+          "neither symmetric nor antisymmetric"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Пари мають вигляд лише $(x, x)$: симетрія виконується, а з $x R y$ і $y R x$ справді випливає $x = y$. Антисиметричність — не заперечення симетричності.",
+        "en": "The only pairs are $(x, x)$: symmetry holds, and $x R y$ with $y R x$ really gives $x = y$. Antisymmetry is not the negation of symmetry."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Еквівалентність** = рефлексивність + симетричність + транзитивність. Вона розбиває множину на **класи**, що не перетинаються.\n\nПриклад: на $\\{1, 2, 3, 4\\}$ «$x - y$ парне» дає класи $[1] = \\{1, 3\\}$ і $[2] = \\{2, 4\\}$.",
+        "en": "An **equivalence** = reflexive + symmetric + transitive. It splits the set into disjoint **classes**.\n\nExample: on $\\{1, 2, 3, 4\\}$, \"$x - y$ is even\" gives the classes $[1] = \\{1, 3\\}$ and $[2] = \\{2, 4\\}$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "eq-pairs",
+      "q": {
+        "uk": "Скільки пар містить відношення «$x - y$ парне» на $\\{1, 2, 3, 4\\}$? ___",
+        "en": "How many pairs does the relation \"$x - y$ is even\" on $\\{1, 2, 3, 4\\}$ contain? ___"
+      },
+      "answers": {
+        "uk": [
+          "8"
+        ],
+        "en": [
+          "8"
+        ]
+      },
+      "why": {
+        "uk": "Два класи по 2 елементи; у кожному класі всі пари $2 \\cdot 2 = 4$, разом $8$, включно з рефлексивними $(x, x)$.",
+        "en": "Two classes of 2 elements; each class gives all $2 \\cdot 2 = 4$ pairs, $8$ in total, including the reflexive $(x, x)$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Частковий порядок** (partial order) = рефлексивність + **анти**симетричність + транзитивність. Приклади: $\\le$, $\\subseteq$, подільність $x \\mid y$.\n\n«Частковий», бо деякі елементи непорівнянні: ані $2 \\mid 3$, ані $3 \\mid 2$.",
+        "en": "A **partial order** = reflexive + **anti**symmetric + transitive. Examples: $\\le$, $\\subseteq$, divisibility $x \\mid y$.\n\n\"Partial\" because some elements are incomparable: neither $2 \\mid 3$ nor $3 \\mid 2$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "strict-less",
+      "q": {
+        "uk": "Чому відношення $<$ на числах не є частковим порядком?",
+        "en": "Why is $<$ on numbers not a partial order?"
+      },
+      "options": {
+        "uk": [
+          "воно не рефлексивне",
+          "воно не транзитивне",
+          "воно симетричне",
+          "воно не антисиметричне"
+        ],
+        "en": [
+          "it is not reflexive",
+          "it is not transitive",
+          "it is symmetric",
+          "it is not antisymmetric"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "$x < x$ хибне для всіх $x$. Транзитивність і антисиметричність у $<$ є, тому це **строгий** порядок.",
+        "en": "$x < x$ is false for every $x$. Transitivity and antisymmetry do hold for $<$, so it is a **strict** order."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "transitive-arc",
+      "q": {
+        "uk": "У графі подільності є дуги $1 \\to 2$ і $2 \\to 4$. Яку дугу вимагає транзитивність?",
+        "en": "The divisibility graph has arcs $1 \\to 2$ and $2 \\to 4$. Which arc does transitivity require?"
+      },
+      "options": {
+        "uk": [
+          "$1 \\to 4$",
+          "$4 \\to 1$",
+          "$2 \\to 1$",
+          "$4 \\to 2$"
+        ],
+        "en": [
+          "$1 \\to 4$",
+          "$4 \\to 1$",
+          "$2 \\to 1$",
+          "$4 \\to 2$"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "З $x R y$ і $y R z$ має випливати $x R z$: $1 \\mid 2$, $2 \\mid 4$, отже $1 \\mid 4$. Зустрічні дуги заборонила б антисиметричність.",
+        "en": "$x R y$ and $y R z$ must give $x R z$: $1 \\mid 2$, $2 \\mid 4$, so $1 \\mid 4$. Opposite arcs are ruled out by antisymmetry."
+      }
+    }
+  ]
+}

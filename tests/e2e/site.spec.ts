@@ -1,6 +1,11 @@
 import { test, expect } from '@playwright/test';
 import { SUBJECTS } from '../../src/data/subjects';
 
+// The welcome tour opens on the first visit; most tests skip it (it has its own test below).
+test.beforeEach(async ({ page }, info) => {
+  if (!info.title.includes('welcome tour')) await page.addInitScript(() => localStorage.setItem('kpi-tour', 'done'));
+});
+
 test('home lists every subject in both languages and subject pages work', async ({ page }) => {
   for (const [prefix, lang] of [['', 'uk'], ['/en', 'en']] as const) {
     await page.goto(`${prefix}/`);
@@ -13,7 +18,7 @@ test('home lists every subject in both languages and subject pages work', async 
   for (const s of SUBJECTS) {
     await page.goto(`/${s.id}/`);
     await expect(page.locator('h1')).toHaveText(s.name.uk);
-    const topics = page.locator('main ol.list a');
+    const topics = page.locator('main ol.path [data-topic-link]');
     expect(await topics.count()).toBeGreaterThan(3);
   }
 });
@@ -105,7 +110,7 @@ test('login with mocked provider syncs progress', async ({ page }) => {
 });
 
 test('lesson runner works and explains UB', async ({ page }) => {
-  await page.goto('/c/pointers/');
+  await page.goto('/c/pointers/#ref');
   const run = page.getByRole('button', { name: /Запустити/ }).first();
   await run.scrollIntoViewIfNeeded();
   await run.click();
@@ -136,4 +141,34 @@ test('slash in the formula editor does not open search', async ({ page }) => {
   await page.waitForTimeout(500);
   await page.keyboard.type('1/2');
   await expect(page.locator('#search')).not.toHaveAttribute('open', '');
+});
+
+test('welcome tour names the cat and sets the daily goal', async ({ page }) => {
+  await page.goto('/');
+  const tour = page.getByRole('dialog', { name: 'Знайомство' });
+  await expect(tour).toBeVisible({ timeout: 10_000 });
+  await tour.getByRole('textbox').fill('Мурчик');
+  await tour.getByRole('button', { name: 'Далі' }).click();
+  await tour.getByRole('button', { name: '4', exact: true }).click();
+  await tour.getByRole('button', { name: 'Далі' }).click();
+  await tour.getByRole('button', { name: /50/ }).click();
+  await tour.getByRole('button', { name: 'Далі' }).click();
+  await tour.getByRole('button', { name: 'Пропустити' }).click();
+  const p = await page.evaluate(() => JSON.parse(localStorage.getItem('kpi-progress') || '{}'));
+  expect(p.catName).toBe('Мурчик');
+  expect(p.goal).toBe(50);
+  await page.reload();
+  await expect(page.getByRole('dialog', { name: 'Знайомство' })).toBeHidden();
+});
+
+test('lesson steps: a wrong answer is queued again', async ({ page }) => {
+  await page.goto('/c/first-program/');
+  const player = page.locator('.player');
+  await expect(player.locator('.cnt')).toHaveText('1/6');
+  await player.getByRole('button', { name: /Далі/ }).click();
+  await player.locator('.opt', { hasText: 'printf' }).click();
+  await player.getByRole('button', { name: /Далі/ }).click();
+  await expect(player.locator('.cnt')).toHaveText(/\/7$/);
+  const p = await page.evaluate(() => JSON.parse(localStorage.getItem('kpi-progress') || '{}'));
+  expect(Object.keys(p.q ?? {}).some((k) => k.startsWith('c/first-program'))).toBe(true);
 });

@@ -40,7 +40,7 @@ describe('lesson files', () => {
             expect(new Set(c.options.uk).size, `${tag}: distinct options`).toBe(c.options.uk.length);
           }
           if (c.t === 'gap') {
-            expect(c.answers.uk.length, tag).toBe(c.answers.en.length);
+            for (const l of ['uk', 'en'] as const) expect(c.answers[l].length, tag).toBeGreaterThanOrEqual(1);
             for (const l of ['uk', 'en'] as const) expect(c.q[l].split('___').length - 1, `${tag} ${l}`).toBe(1);
           }
           if (c.t === 'order') {

@@ -1,0 +1,134 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Цифрове напруження очей** (digital eye strain, computer vision syndrome) — втома, сухість, печіння очей, розмитість зору, головний біль після тривалої роботи з екраном.\n\nБіля екрана людина кліпає рідше, тому очі сохнуть — свідомо кліпайте частіше.",
+        "en": "**Digital eye strain** (computer vision syndrome) is tired, dry or burning eyes, blurred vision and headache after long screen use.\n\nPeople blink less in front of a screen, so the eyes dry out: blink consciously."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Правило 20-20-20**: кожні 20 хв 20 секунд дивитися на предмет приблизно за 6 м (20 футів).\n\nЦе поширена порада офтальмологів, зокрема Американської академії офтальмології, а не жорстка медична норма. Мета — дати очам перепочити від фокусування на близькій відстані.",
+        "en": "**The 20-20-20 rule**: every 20 min, look at something about 6 m (20 feet) away for 20 seconds.\n\nIt is common advice from eye doctors, including the American Academy of Ophthalmology, not a strict medical standard. It gives the eyes a rest from close focus."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "rule-202020",
+      "q": {
+        "uk": "Що означає правило 20-20-20?",
+        "en": "What does the 20-20-20 rule mean?"
+      },
+      "options": {
+        "uk": [
+          "кожні 20 хв 20 секунд дивитися на предмет приблизно за 6 м",
+          "20 хв роботи, 20 хв відпочинку, 20 хв сну",
+          "сидіти за 20 см від екрана з яскравістю 20 %",
+          "медична норма: не більше 20 годин за екраном на тиждень"
+        ],
+        "en": [
+          "every 20 min, look at something about 6 m away for 20 seconds",
+          "20 min of work, 20 min of rest, 20 min of sleep",
+          "sit 20 cm from the screen at 20% brightness",
+          "a medical standard: no more than 20 hours of screen time a week"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "20 хв — як часто, 20 секунд — як довго, 20 футів (≈ 6 м) — як далеко дивитися. Це корисна рекомендація, а не медичний стандарт.",
+        "en": "20 min is how often, 20 seconds how long, 20 feet (≈ 6 m) how far to look. It is a helpful recommendation, not a medical standard."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Робоче місце налаштовують **під себе**, а не поставу під екран:\n- монітор — верхній край на рівні очей або трохи нижче, відстань **50–70 см**;\n- стілець — стопи на підлозі, коліна приблизно під прямим кутом, спина спирається на спинку;\n- клавіатура й миша — лікті біля тулуба, зап’ястя рівні;\n- ноутбук для тривалої роботи — підставка й окрема клавіатура.",
+        "en": "Adjust the workstation **to you**, not your posture to the screen:\n- monitor: top edge at or slightly below eye level, **50–70 cm** away;\n- chair: feet flat on the floor, knees at about a right angle, back supported;\n- keyboard and mouse: elbows close to the body, wrists straight;\n- laptop for long sessions: a stand and a separate keyboard."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "monitor",
+      "q": {
+        "uk": "Як правильно розташувати монітор?",
+        "en": "How should the monitor be placed?"
+      },
+      "options": {
+        "uk": [
+          "верхній край на рівні очей або трохи нижче, 50–70 см",
+          "нижче колін, щоб дивитися вниз",
+          "якомога ближче, 15–20 см",
+          "значно вище очей, щоб тримати голову піднятою"
+        ],
+        "en": [
+          "top edge at or slightly below eye level, 50–70 cm away",
+          "below the knees so you look down",
+          "as close as possible, 15–20 cm",
+          "well above eye level to keep the head up"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Верхній край монітора — на рівні очей або трохи нижче, відстань 50–70 см. Якщо текст дрібний, збільште шрифт замість того, щоб нахилятися.",
+        "en": "The top edge goes at or slightly below eye level, 50–70 cm away. If the text is small, enlarge the font instead of leaning in."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Кожні **30–60 хв** — встати, пройтися, потягнутися 2–5 хв. Це відповідає пораді ВООЗ обмежувати сидіння й замінювати його будь-якою активністю.\n\nСвітло — без відблисків на екрані, екран не яскравіший за кімнату. Якщо скарги на очі не минають, зверніться до офтальмолога: можлива потреба в окулярах.",
+        "en": "Every **30–60 min**, stand up, walk and stretch for 2–5 min. This matches the WHO advice to limit sitting and replace it with activity of any intensity.\n\nLighting: no glare on the screen, screen not brighter than the room. If eye symptoms persist, see an eye doctor: you may need glasses."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "breaks",
+      "q": {
+        "uk": "Встати й пройтися варто кожні 30–___ хв.",
+        "en": "Stand up and walk around every 30–___ min."
+      },
+      "answers": {
+        "uk": [
+          "60"
+        ],
+        "en": [
+          "60"
+        ]
+      },
+      "why": {
+        "uk": "Короткі перерви кожні 30–60 хв розривають довге сидіння. Сидіти 3–4 години «поки йде думка» — типова помилка.",
+        "en": "Short breaks every 30–60 min break up long sitting. Sitting for 3–4 hours \"while the idea flows\" is a common mistake."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "laptop",
+      "q": {
+        "uk": "Ви пишете лабораторну на ноутбуці кілька годин поспіль. Що з переліченого — правильне рішення?",
+        "en": "You are writing a lab on a laptop for several hours. Which of these is the right choice?"
+      },
+      "options": {
+        "uk": [
+          "працювати в ліжку з ноутбуком на колінах",
+          "поставити ноутбук на підставку й під’єднати окрему клавіатуру",
+          "нахилятися ближче до екрана, щоб краще бачити",
+          "зробити яскравість екрана значно вищою, ніж у кімнаті"
+        ],
+        "en": [
+          "work in bed with the laptop on your lap",
+          "put the laptop on a stand and use a separate keyboard",
+          "lean closer to the screen to see better",
+          "make the screen much brighter than the room"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Для тривалої роботи потрібні підставка й окрема клавіатура. Ноутбук на колінах годинами змушує підлаштовувати поставу під екран.",
+        "en": "Long sessions need a stand and a separate keyboard. Hours with the laptop on your lap force your posture to fit the screen."
+      }
+    }
+  ]
+}

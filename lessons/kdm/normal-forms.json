@@ -1,0 +1,112 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Літерал** (literal) — змінна або її заперечення: $a$, $\\neg a$.\n\n- **ДНФ** — диз’юнкція елементарних кон’юнкцій: $\\neg a c \\lor b c$;\n- **КНФ** — кон’юнкція елементарних диз’юнкцій: $(a \\lor \\neg b)(b \\lor c)$.\n\nЗнак $\\land$ часто пропускають: $\\neg a c = \\neg a \\land c$.",
+        "en": "A **literal** is a variable or its negation: $a$, $\\neg a$.\n\n- **DNF**: a disjunction of elementary conjunctions: $\\neg a c \\lor b c$;\n- **CNF**: a conjunction of elementary disjunctions: $(a \\lor \\neg b)(b \\lor c)$.\n\nThe $\\land$ sign is often omitted: $\\neg a c = \\neg a \\land c$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**ДДНФ** (досконала ДНФ, canonical DNF) — ДНФ, де кожна кон’юнкція містить **усі** $n$ змінних: це **мінтерми**. Мінтерм дорівнює 1 лише на «своєму» наборі.\n\nБудуємо з рядків, де $f = 1$: змінна зі значенням 1 входить як є, зі значенням 0 — із запереченням. Набір $011$ дає мінтерм $\\neg a b c$.",
+        "en": "A **canonical DNF** is a DNF where every conjunction contains **all** $n$ variables: these are **minterms**. A minterm is 1 only on \"its\" assignment.\n\nBuild it from the rows with $f = 1$: a variable equal to 1 goes in as is, one equal to 0 goes in negated. Assignment $011$ gives the minterm $\\neg a b c$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "minterm",
+      "q": {
+        "uk": "Який мінтерм відповідає набору $a = 1$, $b = 0$, $c = 1$?",
+        "en": "Which minterm corresponds to the assignment $a = 1$, $b = 0$, $c = 1$?"
+      },
+      "options": {
+        "uk": ["$a \\neg b c$", "$\\neg a b \\neg c$", "$\\neg a \\lor b \\lor \\neg c$", "$a c$"],
+        "en": ["$a \\neg b c$", "$\\neg a b \\neg c$", "$\\neg a \\lor b \\lor \\neg c$", "$a c$"]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Одиниці — без заперечення, нуль — із запереченням. $\\neg a \\lor b \\lor \\neg c$ — макстерм цього набору, а $a c$ не містить $b$, тому не мінтерм.",
+        "en": "Ones go in plain, the zero goes in negated. $\\neg a \\lor b \\lor \\neg c$ is the maxterm of this assignment, and $a c$ lacks $b$, so it is not a minterm."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**ДКНФ** будують з рядків, де $f = 0$, з **макстермів** (повних диз’юнкцій). Знаки навпаки: змінна зі значенням 0 входить як є, зі значенням 1 — із запереченням. Макстерм дорівнює 0 лише на своєму наборі.\n\nНабір $100$ дає макстерм $\\neg a \\lor b \\lor c$.",
+        "en": "A **canonical CNF** is built from the rows with $f = 0$, using **maxterms** (full disjunctions). The signs flip: a variable equal to 0 goes in plain, one equal to 1 goes in negated. A maxterm is 0 only on its assignment.\n\nAssignment $100$ gives the maxterm $\\neg a \\lor b \\lor c$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "maxterm",
+      "q": {
+        "uk": "$f(1, 1, 0) = 0$. Який макстерм потрапить у ДКНФ?",
+        "en": "$f(1, 1, 0) = 0$. Which maxterm goes into the canonical CNF?"
+      },
+      "options": {
+        "uk": ["$\\neg a \\lor \\neg b \\lor c$", "$a \\lor b \\lor \\neg c$", "$a b \\neg c$", "$\\neg a \\neg b c$"],
+        "en": ["$\\neg a \\lor \\neg b \\lor c$", "$a \\lor b \\lor \\neg c$", "$a b \\neg c$", "$\\neg a \\neg b c$"]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "У макстермі $a = 1$ і $b = 1$ беруться із запереченням, $c = 0$ — як є: тоді диз’юнкція дорівнює 0 саме на $110$. Брати знаки як у мінтермі — типова помилка.",
+        "en": "In the maxterm $a = 1$ and $b = 1$ are negated and $c = 0$ is plain, so the disjunction is 0 exactly on $110$. Using minterm signs is the typical mistake."
+      }
+    },
+    {
+      "t": "tool",
+      "tool": "truth-table",
+      "props": { "expr": "(a → b) ∧ c" },
+      "task": {
+        "uk": "Для $f = (a \\to b) \\land c$ одиниці стоять у рядках 1, 3, 7. Перевірте ДДНФ $\\neg a \\neg b c \\lor \\neg a b c \\lor a b c$ і порахуйте макстерми в ДКНФ.",
+        "en": "For $f = (a \\to b) \\land c$ the ones are in rows 1, 3, 7. Check the canonical DNF $\\neg a \\neg b c \\lor \\neg a b c \\lor a b c$ and count the maxterms in the canonical CNF."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "cnf-count",
+      "q": {
+        "uk": "Функція трьох змінних дорівнює 1 на трьох наборах. Скільки макстермів у її ДКНФ? ___",
+        "en": "A function of three variables is 1 on three assignments. How many maxterms does its canonical CNF have? ___"
+      },
+      "answers": { "uk": ["5"], "en": ["5"] },
+      "why": {
+        "uk": "Усього $2^3 = 8$ наборів; нулів $8 - 3 = 5$, і кожен нуль дає один макстерм. Номери ДДНФ і ДКНФ разом покривають усі $0..7$.",
+        "en": "There are $2^3 = 8$ assignments; $8 - 3 = 5$ zeros, and each zero gives one maxterm. The canonical DNF and CNF numbers together cover all of $0..7$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "row-number",
+      "q": {
+        "uk": "Набір $a = 1$, $b = 0$, $c = 1$ має номер рядка ___",
+        "en": "The assignment $a = 1$, $b = 0$, $c = 1$ has row number ___"
+      },
+      "answers": { "uk": ["5"], "en": ["5"] },
+      "why": {
+        "uk": "Перша змінна — старший біт: $101_2 = 4 + 1 = 5$.",
+        "en": "The first variable is the most significant bit: $101_2 = 4 + 1 = 5$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "unique",
+      "q": {
+        "uk": "Яке твердження правильне?",
+        "en": "Which statement is true?"
+      },
+      "options": {
+        "uk": ["ДДНФ функції єдина з точністю до порядку", "будь-яка ДНФ є досконалою", "у функції $f \\equiv 1$ є ДКНФ", "$\\neg a c$ — мінтерм функції трьох змінних"],
+        "en": ["the canonical DNF is unique up to order", "every DNF is canonical", "the function $f \\equiv 1$ has a canonical CNF", "$\\neg a c$ is a minterm of a three-variable function"]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Мінтерми однозначно визначаються рядками з одиницями. Звичайних ДНФ багато, у $f \\equiv 1$ немає нулів, тож немає й ДКНФ, а в $\\neg a c$ бракує $b$.",
+        "en": "Minterms are fixed by the rows with ones. Ordinary DNFs are many, $f \\equiv 1$ has no zeros and hence no canonical CNF, and $\\neg a c$ lacks $b$."
+      }
+    }
+  ]
+}

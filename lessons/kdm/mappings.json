@@ -1,0 +1,110 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Відображення** (function) $f : X \\to Y$ ставить **кожному** $x \\in X$ **рівно один** образ $f(x) \\in Y$. $X$ — область визначення (domain), $Y$ — область прибуття (codomain).\n\nЯкщо якийсь $x$ має два образи або жодного, це не функція.",
+        "en": "A **function** $f : X \\to Y$ assigns to **every** $x \\in X$ **exactly one** image $f(x) \\in Y$. $X$ is the domain, $Y$ the codomain.\n\nIf some $x$ has two images or none, it is not a function."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "- **Ін’єкція**: $f(x_1) = f(x_2) \\Rightarrow x_1 = x_2$ — різні елементи не склеюються.\n- **Сюр’єкція**: кожен $y \\in Y$ має прообраз — нічого не пропущено.\n- **Бієкція**: і те, і інше; лише тоді існує обернене $f^{-1}$.\n\nПриклад: $f(x) = 2x + 1$ на $\\mathbb{R}$ — бієкція, $f^{-1}(y) = \\frac{y - 1}{2}$.",
+        "en": "- **Injection**: $f(x_1) = f(x_2) \\Rightarrow x_1 = x_2$: distinct elements are not glued together.\n- **Surjection**: every $y \\in Y$ has a preimage: nothing is missed.\n- **Bijection**: both; only then does the inverse $f^{-1}$ exist.\n\nExample: $f(x) = 2x + 1$ on $\\mathbb{R}$ is a bijection, $f^{-1}(y) = \\frac{y - 1}{2}$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "square",
+      "q": {
+        "uk": "$g(x) = x^2$, $g : \\mathbb{R} \\to \\mathbb{R}$. Яке це відображення?",
+        "en": "$g(x) = x^2$, $g : \\mathbb{R} \\to \\mathbb{R}$. What kind of function is it?"
+      },
+      "options": {
+        "uk": ["ні ін’єкція, ні сюр’єкція", "ін’єкція, але не сюр’єкція", "сюр’єкція, але не ін’єкція", "бієкція"],
+        "en": ["neither injective nor surjective", "injective but not surjective", "surjective but not injective", "a bijection"]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "$g(-2) = g(2) = 4$ — не ін’єкція; $-1$ не має прообразу — не сюр’єкція. На $[0, +\\infty) \\to [0, +\\infty)$ вона стала б бієкцією.",
+        "en": "$g(-2) = g(2) = 4$: not injective; $-1$ has no preimage: not surjective. On $[0, +\\infty) \\to [0, +\\infty)$ it would be a bijection."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Композиція** $(g \\circ f)(x) = g(f(x))$: спершу діє $f$, потім $g$ — читаємо справа наліво. Композиція асоціативна, але не комутативна.",
+        "en": "**Composition** $(g \\circ f)(x) = g(f(x))$: $f$ acts first, then $g$, so read right to left. Composition is associative but not commutative."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "compose",
+      "q": {
+        "uk": "$f(x) = 2x + 1$, $g(x) = x^2$. Тоді $(g \\circ f)(1) =$ ___",
+        "en": "$f(x) = 2x + 1$, $g(x) = x^2$. Then $(g \\circ f)(1) =$ ___"
+      },
+      "answers": { "uk": ["9"], "en": ["9"] },
+      "why": {
+        "uk": "Спершу $f(1) = 3$, потім $g(3) = 9$. Відповідь $3$ дає $(f \\circ g)(1) = 2 \\cdot 1 + 1$ — порядок переплутано.",
+        "en": "First $f(1) = 3$, then $g(3) = 9$. The answer $3$ is $(f \\circ g)(1) = 2 \\cdot 1 + 1$: the order was swapped."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Для скінченних $|X| = m$, $|Y| = n$:\n\n- усіх відображень $X \\to Y$: $n^m$;\n- ін’єкцій: $n(n-1)\\cdots(n-m+1)$;\n- бієкцій множини з $n$ елементів на себе: $n!$.",
+        "en": "For finite $|X| = m$, $|Y| = n$:\n\n- all functions $X \\to Y$: $n^m$;\n- injections: $n(n-1)\\cdots(n-m+1)$;\n- bijections of an $n$-element set onto itself: $n!$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "count-all",
+      "q": {
+        "uk": "$|X| = 3$, $|Y| = 4$. Скільки всього відображень $X \\to Y$? ___",
+        "en": "$|X| = 3$, $|Y| = 4$. How many functions $X \\to Y$ are there? ___"
+      },
+      "answers": { "uk": ["64"], "en": ["64"] },
+      "why": {
+        "uk": "Кожен з 3 елементів незалежно обирає один з 4 образів: $4^3 = 64$. Не $3^4$ — основа степеня це $|Y|$.",
+        "en": "Each of the 3 elements independently picks one of 4 images: $4^3 = 64$. Not $3^4$: the base is $|Y|$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "count-inj",
+      "q": {
+        "uk": "Скільки ін’єкцій $\\{1, 2, 3\\} \\to \\{a, b, c, d\\}$?",
+        "en": "How many injections $\\{1, 2, 3\\} \\to \\{a, b, c, d\\}$ are there?"
+      },
+      "options": {
+        "uk": ["24", "64", "12", "4"],
+        "en": ["24", "64", "12", "4"]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Образи мають бути різні: $4 \\cdot 3 \\cdot 2 = 24$. $64$ — це всі відображення, з повторами образів.",
+        "en": "The images must differ: $4 \\cdot 3 \\cdot 2 = 24$. $64$ counts all functions, with repeated images."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "no-bij",
+      "q": {
+        "uk": "Чи існує бієкція $\\{1, 2, 3\\} \\to \\{4, 5, 6, 7\\}$?",
+        "en": "Is there a bijection $\\{1, 2, 3\\} \\to \\{4, 5, 6, 7\\}$?"
+      },
+      "options": {
+        "uk": ["ні, бо $|X| \\ne |Y|$", "так, наприклад $1 \\mapsto 4, 2 \\mapsto 5, 3 \\mapsto 6$", "так, якщо функція ін’єктивна", "так, їх $4! = 24$"],
+        "en": ["no, because $|X| \\ne |Y|$", "yes, e.g. $1 \\mapsto 4, 2 \\mapsto 5, 3 \\mapsto 6$", "yes, if the function is injective", "yes, there are $4! = 24$ of them"]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Між скінченними множинами бієкція можлива лише при рівних потужностях. У прикладі $1 \\mapsto 4, \\dots$ у $7$ не входить жодна стрілка — сюр’єкції немає.",
+        "en": "Between finite sets a bijection exists only when the cardinalities are equal. In the example $1 \\mapsto 4, \\dots$ no arrow reaches $7$, so it is not surjective."
+      }
+    }
+  ]
+}

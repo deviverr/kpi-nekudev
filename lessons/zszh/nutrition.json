@@ -1,0 +1,137 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Основні рекомендації ВООЗ для дорослих:\n- овочі й фрукти — **щонайменше 400 г** на день (приблизно 5 порцій);\n- сіль — **менше 5 г** на день (приблизно чайна ложка), йодована.\n\nБільшість солі приходить не із сільнички, а з готових продуктів: ковбаси, сиру, чипсів, соусів.",
+        "en": "Key WHO recommendations for adults:\n- fruit and vegetables: **at least 400 g** a day (about 5 portions);\n- salt: **less than 5 g** a day (about a teaspoon), iodised.\n\nMost salt comes not from the salt shaker but from processed food: sausages, cheese, crisps, sauces."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "salt",
+      "q": {
+        "uk": "ВООЗ радить дорослим менше ___ г солі на день.",
+        "en": "WHO advises adults to eat less than ___ g of salt a day."
+      },
+      "answers": {
+        "uk": [
+          "5",
+          "п’ять",
+          "п'ять"
+        ],
+        "en": [
+          "5",
+          "five"
+        ]
+      },
+      "why": {
+        "uk": "Менше 5 г — це приблизно чайна ложка, і більшість її вже є в готовій їжі.",
+        "en": "Less than 5 g is about a teaspoon, and most of it is already in ready-made food."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Вільні цукри** (free sugars) — цукор, доданий до їжі й напоїв, а також цукри меду, сиропів і соків. Цукор у цілих фруктах до них не належить.\n\nМежа ВООЗ — **менше 10 %** енергії, краще — менше 5 %. При 2000 ккал: $2000 \\cdot 0{,}10 = 200$ ккал, а 1 г цукру ≈ 4 ккал, тож $200 / 4 = 50$ г.",
+        "en": "**Free sugars** are sugars added to food and drinks plus the sugars in honey, syrups and fruit juices. Sugar inside whole fruit does not count.\n\nThe WHO limit is **less than 10%** of energy, ideally less than 5%. At 2000 kcal: $2000 \\cdot 0.10 = 200$ kcal, and 1 g of sugar ≈ 4 kcal, so $200 / 4 = 50$ g."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "free-sugars",
+      "q": {
+        "uk": "Що з переліченого НЕ належить до вільних цукрів?",
+        "en": "Which of these does NOT count as free sugars?"
+      },
+      "options": {
+        "uk": [
+          "цукор у цілому яблуці",
+          "цукри апельсинового соку",
+          "мед",
+          "цукор у газованці"
+        ],
+        "en": [
+          "sugar inside a whole apple",
+          "sugars in orange juice",
+          "honey",
+          "sugar in soda"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Цукор у цілих фруктах не вважають вільним. А от цукри соку — вільні, тому сік не є «корисною заміною фруктів».",
+        "en": "Sugar inside whole fruit is not a free sugar. Sugars in juice are, so juice is not a \"healthy swap\" for fruit."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Жири за ВООЗ:\n- загальні — не більше **30 %** енергії;\n- насичені (saturated) — менше **10 %**;\n- трансжири (trans fats) — менше **1 %**.\n\nНенасичені жири (риба, горіхи, олія) кращі за насичені (жирне м’ясо, вершкове масло) і трансжири (випічка, фастфуд промислового виробництва).",
+        "en": "Fats according to WHO:\n- total fat: no more than **30%** of energy;\n- saturated fat: less than **10%**;\n- trans fat: less than **1%**.\n\nUnsaturated fats (fish, nuts, vegetable oils) are better than saturated fats (fatty meat, butter) and industrial trans fats (baked goods, fast food)."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "fats",
+      "q": {
+        "uk": "Яке твердження про жири правильне?",
+        "en": "Which statement about fats is correct?"
+      },
+      "options": {
+        "uk": [
+          "жири треба повністю виключити",
+          "обмежувати варто насичені й трансжири, а ненасичені кращі",
+          "вершкове масло краще за рибу й горіхи",
+          "трансжири можна до 30 % енергії"
+        ],
+        "en": [
+          "all fat should be cut out",
+          "limit saturated and trans fats; unsaturated fats are better",
+          "butter is better than fish and nuts",
+          "trans fats are fine up to 30% of energy"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Мета — обмежити насичені (< 10 %) і трансжири (< 1 %), а не всі жири. 30 % — межа для загальних жирів.",
+        "en": "The goal is to limit saturated (< 10%) and trans fats (< 1%), not all fats. 30% is the limit for total fat."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Індекс маси тіла** (body mass index, BMI): $\\text{ІМТ} = \\dfrac{m}{h^2}$, де $m$ — маса в кг, $h$ — зріст у м.\n\nУ дорослих надмірна вага — ІМТ ≥ 25, ожиріння — ІМТ ≥ 30. ІМТ — грубий показник: він не розрізняє м’язи й жир.",
+        "en": "**Body mass index (BMI)**: $\\text{BMI} = \\dfrac{m}{h^2}$, where $m$ is weight in kg and $h$ is height in m.\n\nIn adults, overweight is BMI ≥ 25 and obesity is BMI ≥ 30. BMI is a rough measure: it cannot tell muscle from fat."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "bmi",
+      "q": {
+        "uk": "Маса 70 кг, зріст 1,75 м. Який ІМТ?",
+        "en": "Weight 70 kg, height 1.75 m. What is the BMI?"
+      },
+      "options": {
+        "uk": [
+          "≈ 40,0",
+          "≈ 22,9",
+          "≈ 30,6",
+          "≈ 17,5"
+        ],
+        "en": [
+          "≈ 40.0",
+          "≈ 22.9",
+          "≈ 30.6",
+          "≈ 17.5"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Зріст треба піднести до квадрата: $70 / 1{,}75^2 = 70 / 3{,}0625 \\approx 22{,}9$. Ділення на 1,75 без квадрата дає хибні 40.",
+        "en": "Height must be squared: $70 / 1.75^2 = 70 / 3.0625 \\approx 22.9$. Dividing by 1.75 without squaring gives the wrong 40."
+      }
+    }
+  ]
+}

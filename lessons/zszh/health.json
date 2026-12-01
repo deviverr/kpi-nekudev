@@ -1,0 +1,143 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Здоров’я** (health) за Статутом ВООЗ — стан повного фізичного, психічного і соціального благополуччя, а не лише відсутність хвороб чи фізичних вад.\n\nТож «не хворію» ще не означає «здоровий».",
+        "en": "**Health**, in the WHO Constitution, is a state of complete physical, mental and social well-being and not merely the absence of disease or infirmity.\n\nSo \"I am not ill\" does not yet mean \"I am healthy\"."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "who-definition",
+      "q": {
+        "uk": "Що таке здоров’я за Статутом ВООЗ?",
+        "en": "What is health according to the WHO Constitution?"
+      },
+      "options": {
+        "uk": [
+          "відсутність хвороб і фізичних вад",
+          "стан повного фізичного, психічного і соціального благополуччя",
+          "добра спадковість і сильне тіло",
+          "відсутність психічних розладів"
+        ],
+        "en": [
+          "the absence of disease and infirmity",
+          "a state of complete physical, mental and social well-being",
+          "good heredity and a strong body",
+          "the absence of mental disorders"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Визначення ВООЗ ширше за «немає хвороб»: воно охоплює фізичну, психічну й соціальну складові.",
+        "en": "The WHO definition is broader than \"no disease\": it covers the physical, mental and social components."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Три складові здоров’я:\n- **фізична** — робота органів і систем, витривалість, сила, сон, вага;\n- **психічна** — уміння долати стрес, навчатися, працювати, реалізовувати здібності;\n- **соціальна** — стосунки, підтримка, участь у житті громади.\n\nОдна звичка може впливати на кілька складових: сон — і на тіло, і на настрій та увагу.",
+        "en": "Three components of health:\n- **physical**: how organs and systems work, endurance, strength, sleep, weight;\n- **mental**: coping with stress, learning, working, using one's abilities;\n- **social**: relationships, support, taking part in community life.\n\nOne habit can affect several components: sleep affects both the body and mood and attention."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "social-component",
+      "q": {
+        "uk": "Студентка має близьких друзів у групі. Яку складову здоров’я це підтримує?",
+        "en": "A student has close friends in her group. Which component of health does this support?"
+      },
+      "options": {
+        "uk": [
+          "фізичну",
+          "соціальну",
+          "біологічну",
+          "жодну"
+        ],
+        "en": [
+          "physical",
+          "social",
+          "biological",
+          "none"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Стосунки й підтримка — це соціальна складова. Самотність і брак підтримки теж шкодять здоров’ю.",
+        "en": "Relationships and support are the social component. Loneliness and lack of support also harm health."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Детермінанти здоров’я** (determinants of health) — чинники, від яких залежить здоров’я:\n- **біологічні**: вік, стать, спадковість;\n- **поведінкові**: харчування, рухова активність, сон, тютюн, алкоголь;\n- **соціальні**: освіта, дохід, умови навчання й праці, житло;\n- **довкілля**: повітря, вода, шум, безпека;\n- **доступ до медичної допомоги**: профілактика, щеплення, вчасна діагностика.",
+        "en": "**Determinants of health** are the factors health depends on:\n- **biological**: age, sex, heredity;\n- **behavioural**: diet, physical activity, sleep, tobacco, alcohol;\n- **social**: education, income, study and working conditions, housing;\n- **environment**: air, water, noise, safety;\n- **access to health care**: prevention, vaccination, early diagnosis."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "behavioural",
+      "q": {
+        "uk": "На яку групу детермінант людина впливає найбільше?",
+        "en": "Which group of determinants does a person control most directly?"
+      },
+      "options": {
+        "uk": [
+          "біологічні",
+          "поведінкові",
+          "довкілля",
+          "соціальні"
+        ],
+        "en": [
+          "biological",
+          "behavioural",
+          "environment",
+          "social"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Харчування, рух, сон, тютюн і алкоголь людина обирає сама, тому зміни починають саме з них. Вік і спадковість змінити не можна.",
+        "en": "Diet, activity, sleep, tobacco and alcohol are a person's own choices, so change starts there. Age and heredity cannot be changed."
+      }
+    },
+    {
+      "t": "tool",
+      "tool": "cards",
+      "props": { "deck": "zszh-basics" },
+      "task": {
+        "uk": "Пройдіть кілька карток колоди й позначте, які відповіді ви вже знаєте.",
+        "en": "Go through a few cards in the deck and mark which answers you already know."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "social-determinant",
+      "q": {
+        "uk": "Що з переліченого — соціальна детермінанта здоров’я?",
+        "en": "Which of these is a social determinant of health?"
+      },
+      "options": {
+        "uk": [
+          "спадковість",
+          "рівень доходу",
+          "вік",
+          "шум за вікном"
+        ],
+        "en": [
+          "heredity",
+          "income",
+          "age",
+          "noise outside the window"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Дохід, освіта, умови навчання й праці, житло — соціальні чинники. Спадковість і вік — біологічні, шум — чинник довкілля.",
+        "en": "Income, education, study and working conditions and housing are social factors. Heredity and age are biological, noise is an environmental factor."
+      }
+    }
+  ]
+}

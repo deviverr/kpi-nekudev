@@ -1,0 +1,135 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Стрес** (stress) за ВООЗ — стан занепокоєння або психічного напруження, спричинений складною ситуацією. Це природна реакція на виклики й загрози; важливо, як саме ми на неї реагуємо.\n\nКороткий стрес мобілізує, тож не будь-який стрес шкідливий.",
+        "en": "**Stress**, for WHO, is a state of worry or mental tension caused by a difficult situation. It is a natural response to challenges and threats; how we respond to it matters.\n\nShort-term stress mobilises you, so not all stress is harmful."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Стресова реакція** («бий або тікай»): організм виділяє адреналін і кортизол, частішають пульс і дихання, напружуються м’язи.\n\nКороткочасно це допомагає діяти. Тривалий стрес порушує сон, апетит, концентрацію та підвищує ризик хвороб.",
+        "en": "**The stress response** (\"fight or flight\"): the body releases adrenaline and cortisol, heart rate and breathing speed up, muscles tense.\n\nIn the short term this helps you act. Long-lasting stress disrupts sleep, appetite and concentration and raises the risk of illness."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "stress-response",
+      "q": {
+        "uk": "Що відбувається під час стресової реакції «бий або тікай»?",
+        "en": "What happens during the \"fight or flight\" stress response?"
+      },
+      "options": {
+        "uk": [
+          "пульс і дихання сповільнюються, м’язи розслаблюються",
+          "виділяються адреналін і кортизол, частішають пульс і дихання",
+          "організм перестає реагувати на загрози",
+          "одразу настає сон"
+        ],
+        "en": [
+          "heart rate and breathing slow down, muscles relax",
+          "adrenaline and cortisol are released, heart rate and breathing speed up",
+          "the body stops reacting to threats",
+          "you fall asleep at once"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Організм готується діяти: адреналін і кортизол, частий пульс і дихання, напружені м’язи.",
+        "en": "The body prepares to act: adrenaline and cortisol, faster heart rate and breathing, tense muscles."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Способи впоратися (coping):\n- **здорові** — режим сну, рух, планування, розмова з близькими, перерви, дихальні вправи, обмеження новин;\n- **нездорові** — алкоголь, нікотин, енергетики, ізоляція, безперервне «гортання» стрічки.\n\nДихальна вправа: кілька хвилин повільного дихання, видих довший за вдих.",
+        "en": "Ways of coping:\n- **healthy**: regular sleep, movement, planning, talking to people close to you, breaks, breathing exercises, less news;\n- **unhealthy**: alcohol, nicotine, energy drinks, isolation, endless scrolling.\n\nBreathing exercise: a few minutes of slow breathing, out-breath longer than in-breath."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "healthy-coping",
+      "q": {
+        "uk": "Який спосіб упоратися зі стресом — здоровий?",
+        "en": "Which way of coping with stress is healthy?"
+      },
+      "options": {
+        "uk": [
+          "енергетик, щоб не спати й усе встигнути",
+          "закритися від усіх у кімнаті",
+          "скласти план і поговорити з другом",
+          "гортати стрічку до ночі"
+        ],
+        "en": [
+          "an energy drink to stay up and get everything done",
+          "shutting yourself away from everyone",
+          "making a plan and talking to a friend",
+          "scrolling the feed until late at night"
+        ]
+      },
+      "answer": 2,
+      "why": {
+        "uk": "Планування й розмова з близькими — здорові способи. Енергетики, ізоляція й безперервне гортання стрічки лише додають проблем.",
+        "en": "Planning and talking to people close to you are healthy coping. Energy drinks, isolation and endless scrolling only add problems."
+      }
+    },
+    {
+      "t": "order",
+      "id": "exam-plan",
+      "q": {
+        "uk": "Тиждень перед сесією, три дедлайни. Розставте кроки плану дій.",
+        "en": "The week before exams, three deadlines. Put the steps of the action plan in order."
+      },
+      "items": {
+        "uk": [
+          "назвати свій стан",
+          "розкласти завдання, найближчий дедлайн — першим",
+          "подбати про сон, їжу й рух",
+          "сповільнитися: повільне дихання",
+          "поговорити з другом, куратором чи викладачем"
+        ],
+        "en": [
+          "name how you feel",
+          "break down the work, nearest deadline first",
+          "cover sleep, meals and movement",
+          "slow down: slow breathing",
+          "talk to a friend, group adviser or teacher"
+        ]
+      },
+      "why": {
+        "uk": "Назвати стан уже зменшує тривогу; далі — план, базові потреби, дихання й розмова. Якщо стан не минає тижнями — звернутися по допомогу.",
+        "en": "Naming it already lowers anxiety; then the plan, the basics, breathing and talking. If it lasts for weeks, get help."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Де шукати допомогу:\n- **112** — якщо є безпосередня загроза життю;\n- **7333** — Lifeline Ukraine, лінія запобігання самогубствам і підтримки психічного здоров’я;\n- психологічна служба закладу освіти та сімейний лікар.\n\nЗвернутися до психолога — такий самий догляд за здоров’ям, як візит до лікаря.",
+        "en": "Where to get help:\n- **112**: if there is an immediate threat to life;\n- **7333**: Lifeline Ukraine, a suicide prevention and mental health support line;\n- your university's psychological service and your family doctor.\n\nSeeing a psychologist is as normal a part of health care as seeing a doctor."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "lifeline",
+      "q": {
+        "uk": "Номер Lifeline Ukraine — лінії запобігання самогубствам: ___",
+        "en": "The number of Lifeline Ukraine, the suicide prevention line: ___"
+      },
+      "answers": {
+        "uk": [
+          "7333"
+        ],
+        "en": [
+          "7333"
+        ]
+      },
+      "why": {
+        "uk": "7333 — Lifeline Ukraine. Якщо є безпосередня загроза життю, телефонуйте 112.",
+        "en": "7333 is Lifeline Ukraine. If there is an immediate threat to life, call 112."
+      }
+    }
+  ]
+}

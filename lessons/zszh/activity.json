@@ -1,0 +1,134 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "ВООЗ (2020) радить дорослим 18–64 років **аеробну** (aerobic) активність:\n- **помірну** — 150–300 хв на тиждень, або\n- **інтенсивну** — 75–150 хв на тиждень.\n\nПонад 300 хв помірної дають додаткову користь.",
+        "en": "WHO (2020) advises adults aged 18–64 to do **aerobic** activity:\n- **moderate**: 150–300 min a week, or\n- **vigorous**: 75–150 min a week.\n\nMore than 300 min of moderate activity gives additional health benefits."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Як відрізнити інтенсивність:\n- **помірна** (moderate) — дихання частішає, але можна говорити (швидка ходьба);\n- **інтенсивна** (vigorous) — говорити важко, лише кілька слів (біг).\n\nОдна інтенсивна хвилина рахується приблизно як **дві** помірні.",
+        "en": "How to tell the intensity:\n- **moderate**: breathing speeds up but you can still talk (brisk walking);\n- **vigorous**: hard to say more than a few words (running).\n\nOne vigorous minute counts as about **two** moderate ones."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "intensity",
+      "q": {
+        "uk": "Під час бігу ви можете сказати лише кілька слів. Яка це інтенсивність?",
+        "en": "While running you can only say a few words. What intensity is this?"
+      },
+      "options": {
+        "uk": [
+          "легка",
+          "помірна",
+          "інтенсивна",
+          "сидяча"
+        ],
+        "en": [
+          "light",
+          "moderate",
+          "vigorous",
+          "sedentary"
+        ]
+      },
+      "answer": 2,
+      "why": {
+        "uk": "Якщо говорити важко, лише кілька слів, — це інтенсивна активність. При помірній дихання частішає, але говорити можна.",
+        "en": "If you can only say a few words, the activity is vigorous. At moderate intensity breathing speeds up but you can still talk."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "equivalent",
+      "q": {
+        "uk": "160 хв помірної + 25 хв інтенсивної = ___ хв помірного еквівалента.",
+        "en": "160 min moderate + 25 min vigorous = ___ moderate-equivalent minutes."
+      },
+      "answers": {
+        "uk": [
+          "210"
+        ],
+        "en": [
+          "210"
+        ]
+      },
+      "why": {
+        "uk": "Інтенсивна хвилина дорівнює двом помірним: $25 \\cdot 2 = 50$, а $160 + 50 = 210$ — у межах 150–300 хв.",
+        "en": "One vigorous minute equals two moderate ones: $25 \\cdot 2 = 50$, and $160 + 50 = 210$, within 150–300 min."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Самої аеробної активності недостатньо. **Силові** вправи (muscle-strengthening) потрібні щонайменше **2 дні на тиждень** на всі основні групи м’язів.\n\nАктивність краще розподіляти протягом тижня, а будь-яка активність краща, ніж її відсутність.",
+        "en": "Aerobic activity alone is not enough. **Muscle-strengthening** is needed on **2 or more days a week**, for all major muscle groups.\n\nSpread activity across the week; any amount of activity is better than none."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "strength",
+      "q": {
+        "uk": "Скільки днів на тиждень ВООЗ радить силові вправи дорослим?",
+        "en": "On how many days a week does WHO advise adults to do muscle-strengthening?"
+      },
+      "options": {
+        "uk": [
+          "щонайменше 2",
+          "лише 1",
+          "щодня по 2 години",
+          "не потрібні, якщо є біг"
+        ],
+        "en": [
+          "2 or more",
+          "only 1",
+          "2 hours every day",
+          "none if you run"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Рекомендація — щонайменше 2 дні на тиждень. Біг — аеробна активність і силових вправ не замінює.",
+        "en": "The guideline is 2 or more days a week. Running is aerobic and does not replace muscle-strengthening."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Сидяча поведінка** (sedentary behaviour) — час сидячи чи лежачи з малими витратами енергії, крім сну: лекції, комп’ютер, транспорт.\n\nТренування тричі на тиждень не скасовує шкоди від 10 годин сидіння щодня — потрібні ще й перерви. Недостатньо активні люди мають на 20–30 % вищий ризик смерті.",
+        "en": "**Sedentary behaviour** is time spent sitting or lying with low energy use while awake: lectures, computer work, transport.\n\nThree workouts a week do not cancel out 10 hours of sitting a day: breaks are needed too. Insufficiently active people have a 20–30% higher risk of death."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "sedentary",
+      "q": {
+        "uk": "Ви тренуєтеся тричі на тиждень, але сидите по 10 годин щодня. Що радить ВООЗ?",
+        "en": "You work out three times a week but sit 10 hours a day. What does WHO advise?"
+      },
+      "options": {
+        "uk": [
+          "нічого: тренування все компенсують",
+          "обмежувати сидіння й робити перерви з будь-якою активністю",
+          "тренуватися лише у вихідні",
+          "замінити силові вправи ходьбою"
+        ],
+        "en": [
+          "nothing: the workouts make up for it",
+          "limit sitting and take breaks with activity of any intensity",
+          "work out only at weekends",
+          "replace strength training with walking"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Тренування не скасовують шкоди довгого сидіння, тому час сидіння варто обмежувати й замінювати будь-якою активністю, навіть легкою.",
+        "en": "Workouts do not cancel out long sitting, so limit sedentary time and replace it with activity of any intensity, even light."
+      }
+    }
+  ]
+}

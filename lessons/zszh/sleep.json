@@ -1,0 +1,135 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Скільки спати дорослим:\n- National Sleep Foundation (18–64 роки) — **7–9 годин** на добу;\n- AASM і SRS — **7 або більше годин** регулярно.\n\nРегулярне **недосипання** (sleep deprivation) погіршує увагу, пам’ять, настрій і підвищує ризик хвороб серця, ожиріння та діабету.",
+        "en": "How much adults should sleep:\n- National Sleep Foundation (ages 18–64): **7–9 hours** per day;\n- AASM and SRS: **7 or more hours** per night on a regular basis.\n\nRegular **sleep deprivation** hurts attention, memory and mood and raises the risk of heart disease, obesity and diabetes."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "hours",
+      "q": {
+        "uk": "Скільки годин сну на добу National Sleep Foundation радить дорослим 18–64 років?",
+        "en": "How many hours of sleep per day does the National Sleep Foundation advise for adults aged 18–64?"
+      },
+      "options": {
+        "uk": [
+          "5–6",
+          "7–9",
+          "10–12",
+          "скільки завгодно, якщо досипати у вихідні"
+        ],
+        "en": [
+          "5–6",
+          "7–9",
+          "10–12",
+          "any amount if you catch up at the weekend"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Норма — 7–9 годин. «Досипання» у вихідні чи перед іспитом не компенсує тижня по 5 годин.",
+        "en": "The norm is 7–9 hours. Sleeping in at the weekend or before an exam does not make up for a week of 5-hour nights."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Час відходу до сну рахують **від часу підйому**, а не від «коли захочеться спати».\n\nПара о 8:30, вийти о 8:00, прокинутися о 7:30. Ціль 8 год — заснути о 23:30; близько 15 хв іде на засинання, тож лягти о 23:15.",
+        "en": "Plan bedtime **backwards from the wake-up time**, not from \"when I feel sleepy\".\n\nClass at 8:30, leave at 8:00, wake up at 7:30. Aim for 8 hours: asleep at 23:30; falling asleep takes about 15 min, so go to bed at 23:15."
+      }
+    },
+    {
+      "t": "order",
+      "id": "bedtime-plan",
+      "q": {
+        "uk": "Розставте кроки розрахунку, коли лягати спати.",
+        "en": "Put the steps for planning your bedtime in order."
+      },
+      "items": {
+        "uk": [
+          "визначити, коли треба вийти з дому",
+          "відняти час на збори — це час підйому",
+          "відняти бажану тривалість сну (7–9 год)",
+          "відняти ще ~15 хв на засинання"
+        ],
+        "en": [
+          "work out when you need to leave home",
+          "subtract the time to get ready: that is the wake-up time",
+          "subtract the sleep you want (7–9 h)",
+          "subtract about 15 more minutes to fall asleep"
+        ]
+      },
+      "why": {
+        "uk": "Розрахунок іде назад від потрібного часу виходу: підйом → засинання → відхід до сну.",
+        "en": "You work backwards from when you must leave: wake-up time, then falling asleep, then bedtime."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Гігієна сну** (sleep hygiene) — звички, що допомагають швидко засинати й добре висипатися:\n- лягати й вставати щодня в той самий час (у вихідні різниця не більше 1–2 годин);\n- прибрати телефон і ноутбук за 30–60 хв до сну;\n- спальня — прохолодна, темна й тиха;\n- денний сон — до 20–30 хв і не ввечері.",
+        "en": "**Sleep hygiene** is the set of habits that help you fall asleep quickly and sleep well:\n- go to bed and get up at the same time every day (at weekends shift it by no more than 1–2 hours);\n- put the phone and laptop away 30–60 min before sleep;\n- keep the bedroom cool, dark and quiet;\n- daytime naps up to 20–30 min and not in the evening."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "caffeine",
+      "q": {
+        "uk": "Каву, енергетики й міцний чай — не пізніше ніж за ___ годин до сну.",
+        "en": "Coffee, energy drinks and strong tea no later than ___ hours before bed."
+      },
+      "answers": {
+        "uk": [
+          "6",
+          "шість"
+        ],
+        "en": [
+          "6",
+          "six"
+        ]
+      },
+      "why": {
+        "uk": "Кофеїн діє довго, тому межа — 6 годин до сну. Енергетик увечері «щоб дописати лабу» часто означає безсонну ніч.",
+        "en": "Caffeine lasts a long time, so the limit is 6 hours before bed. An evening energy drink \"to finish the lab\" often means a sleepless night."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Не можете заснути понад **20 хв** — встаньте, займіться чимось спокійним і поверніться в ліжко, коли захочеться спати.\n\nАлкоголь погіршує якість сну, а ніч без сну перед іспитом шкодить: без сну пам’ять закріплює вивчене гірше.",
+        "en": "Still awake after **20 min**? Get up, do something calm, and go back to bed when sleepy.\n\nAlcohol makes sleep worse, and an all-nighter before an exam backfires: without sleep, memory consolidates less."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "cant-sleep",
+      "q": {
+        "uk": "Ви лежите в ліжку вже 25 хв і не можете заснути. Що радить гігієна сну?",
+        "en": "You have been lying in bed for 25 min and cannot fall asleep. What does sleep hygiene advise?"
+      },
+      "options": {
+        "uk": [
+          "погортати стрічку в телефоні",
+          "встати, зайнятися чимось спокійним і повернутися, коли захочеться спати",
+          "випити міцного чаю",
+          "лежати далі до ранку"
+        ],
+        "en": [
+          "scroll through your phone feed",
+          "get up, do something calm and go back when sleepy",
+          "drink strong tea",
+          "keep lying there until morning"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Після 20 хв без сну краще встати й зайнятися спокійною справою. Екран і кофеїн лише заважають засинанню.",
+        "en": "After 20 min awake it is better to get up and do something calm. Screens and caffeine only make falling asleep harder."
+      }
+    }
+  ]
+}

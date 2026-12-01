@@ -1,0 +1,176 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Людина впала й не реагує. Перші кроки (ERC 2025 / RCUK 2025):\n- **безпека** — переконатися, що вам і потерпілому нічого не загрожує (дорога, струм, дим);\n- **реакція** — гучно звернутися, обережно потрусити за плечі;\n- **виклик** одразу, якщо людина не реагує: **112** або **103**, на гучному зв’язку; попросити когось принести **АЗД** (автоматичний зовнішній дефібрилятор).",
+        "en": "Someone collapses and does not respond. First steps (ERC 2025 / RCUK 2025):\n- **safety**: make sure nothing threatens you or the casualty (traffic, electricity, smoke);\n- **response**: speak loudly, gently shake the shoulders;\n- **call** straight away if there is no response: **112** or **103**, on speakerphone; send someone for an **AED** (automated external defibrillator)."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Дихання**: закинути голову, підняти підборіддя й оцінити дихання **до 10 с**.\n\nРідкі хрипкі вдихи — це **не** нормальне дихання. Якщо сумніваєтеся, вважайте, що це зупинка серця, — диспетчер підкаже.",
+        "en": "**Breathing**: tilt the head back, lift the chin and check breathing for **up to 10 s**.\n\nOccasional gasps are **not** normal breathing. If in doubt, assume cardiac arrest, and the call handler will guide you."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "gasps",
+      "q": {
+        "uk": "Людина без реакції робить рідкі хрипкі вдихи. Як це оцінити?",
+        "en": "An unresponsive person makes occasional gasps. How should you treat this?"
+      },
+      "options": {
+        "uk": [
+          "це нормальне дихання, компресії не потрібні",
+          "це не нормальне дихання — вважати зупинкою серця",
+          "почекати кілька хвилин і перевірити знову",
+          "дати людині води"
+        ],
+        "en": [
+          "it is normal breathing, no compressions needed",
+          "it is not normal breathing: treat it as cardiac arrest",
+          "wait a few minutes and check again",
+          "give the person water"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Рідкі хрипкі вдихи — не нормальне дихання. Типова помилка — прийняти їх за дихання й не почати компресії.",
+        "en": "Occasional gasps are not normal breathing. A common mistake is to take them for breathing and not start compressions."
+      }
+    },
+    {
+      "t": "order",
+      "id": "bls-sequence",
+      "q": {
+        "uk": "Розставте кроки базової підтримки життя в правильному порядку.",
+        "en": "Put the basic life support steps in the correct order."
+      },
+      "items": {
+        "uk": [
+          "переконатися в безпеці",
+          "перевірити реакцію",
+          "викликати 112 або 103 і попросити принести АЗД",
+          "оцінити дихання до 10 с",
+          "почати компресії 30 : 2"
+        ],
+        "en": [
+          "make sure it is safe",
+          "check for a response",
+          "call 112 or 103 and send for an AED",
+          "check breathing for up to 10 s",
+          "start compressions at 30 : 2"
+        ]
+      },
+      "why": {
+        "uk": "Спершу безпека, потім реакція й виклик, далі оцінка дихання; якщо людина не дихає нормально — компресії.",
+        "en": "Safety first, then response and the call, then breathing; if the person is not breathing normally, start compressions."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Компресії**: центр грудної клітки, **100–120 за хвилину**, глибина **щонайменше 5 см, але не більше 6 см**, повне розправлення після кожного натискання.\n\n**30 : 2** — 30 компресій, 2 вдихи (якщо вмієте; інакше — лише безперервні компресії). Коли принесуть АЗД, увімкнути його й виконувати голосові підказки, компресії переривати якомога менше.",
+        "en": "**Compressions**: centre of the chest, **100–120 per minute**, **at least 5 cm but not more than 6 cm** deep, full recoil after each one.\n\n**30 : 2** means 30 compressions, 2 rescue breaths (if trained; otherwise continuous compressions only). When the AED arrives, switch it on and follow the voice prompts; keep interruptions to compressions minimal."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "compressions",
+      "q": {
+        "uk": "Яка частота й глибина компресій у дорослого?",
+        "en": "What rate and depth of compressions are right for an adult?"
+      },
+      "options": {
+        "uk": [
+          "60–80 за хвилину, 2–3 см",
+          "100–120 за хвилину, 5–6 см",
+          "150–180 за хвилину, 8–10 см",
+          "30 за хвилину, 5–6 см"
+        ],
+        "en": [
+          "60–80 per minute, 2–3 cm",
+          "100–120 per minute, 5–6 cm",
+          "150–180 per minute, 8–10 cm",
+          "30 per minute, 5–6 cm"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Частота — 100–120 за хвилину, глибина — щонайменше 5 см, але не більше 6 см. Число 30 — це кількість компресій перед 2 вдихами, а не частота.",
+        "en": "The rate is 100–120 per minute and the depth at least 5 cm but not more than 6 cm. The number 30 is how many compressions come before 2 breaths, not the rate."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Людину без свідомості, що **нормально дихає**, кладуть у **стабільне (відновлювальне) положення**: на боці, голова трохи закинута, щоб язик і блювотні маси не перекрили дихальні шляхи. Дихання перевіряти постійно до приїзду бригади.\n\n**Інсульт**, тест **FAST**: Face — обличчя перекошене; Arms — одна рука слабка або опускається; Speech — порушене мовлення; Time — негайно викликати допомогу й запам’ятати час появи ознак.",
+        "en": "Someone unresponsive but **breathing normally** goes into the **recovery position**: on their side with the head tilted back slightly so that the tongue or vomit cannot block the airway. Keep checking breathing until help arrives.\n\n**Stroke**, the **FAST** test: Face drooping; Arms: one arm is weak or drifts down; Speech slurred; Time to call emergency services and note when the signs started."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Інші невідкладні стани:\n- **масивна кровотеча** — сильно й безперервно притиснути рану; при загрозливій для життя кровотечі з кінцівки — якомога швидше турнікет на 5–7 см вище рани, не на суглоб;\n- **опік** — охолоджувати прохолодною (не крижаною) проточною водою **20 хвилин**, потім вільно накрити сухою стерильною пов’язкою або харчовою плівкою; лід не прикладати;\n- **вдавлення** з неефективним кашлем — до 5 ударів між лопатками, потім до 5 поштовхів у живіт; чергувати.",
+        "en": "Other emergencies:\n- **massive bleeding**: apply firm, continuous direct pressure; for life-threatening bleeding from a limb apply a tourniquet as soon as possible, 5–7 cm above the wound, not over a joint;\n- **burn**: cool with cool (not freezing) running water for **20 minutes**, then cover loosely with a dry sterile dressing or cling film; do not apply ice;\n- **choking** with an ineffective cough: up to 5 back blows, then up to 5 abdominal thrusts; alternate."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "burn",
+      "q": {
+        "uk": "Студент обпік руку окропом. Що робити?",
+        "en": "A student has scalded a hand with boiling water. What should you do?"
+      },
+      "options": {
+        "uk": [
+          "прикласти лід",
+          "охолоджувати прохолодною проточною водою 20 хвилин, потім вільно накрити",
+          "змастити олією",
+          "охолоджувати крижаною водою 1–2 хвилини"
+        ],
+        "en": [
+          "apply ice",
+          "cool under cool running water for 20 minutes, then cover loosely",
+          "spread oil on it",
+          "cool with ice-cold water for 1–2 minutes"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Опік охолоджують прохолодною (не крижаною) проточною водою 20 хвилин, потім вільно накривають сухою стерильною пов’язкою або харчовою плівкою. Лід не прикладають.",
+        "en": "Cool a burn with cool (not freezing) running water for 20 minutes, then cover it loosely with a dry sterile dressing or cling film. Do not apply ice."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "fast",
+      "q": {
+        "uk": "Що означає літера T у тесті FAST?",
+        "en": "What does the letter T stand for in the FAST test?"
+      },
+      "options": {
+        "uk": [
+          "температура тіла",
+          "час: негайно викликати допомогу й запам’ятати час появи ознак",
+          "тиск: виміряти тиск і почекати",
+          "турнікет"
+        ],
+        "en": [
+          "body temperature",
+          "time: call emergency services at once and note when the signs started",
+          "pressure: measure blood pressure and wait",
+          "tourniquet"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Time — час: при інсульті важить кожна хвилина, тому не чекають, що ознаки минуть, а одразу викликають допомогу.",
+        "en": "Time: with a stroke every minute counts, so do not wait for the signs to pass; call for help at once."
+      }
+    }
+  ]
+}

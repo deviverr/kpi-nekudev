@@ -1,0 +1,115 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Множина** (set) — набір різних елементів без порядку: $\\{1, 2, 2\\} = \\{2, 1\\}$. **Потужність** (cardinality) $|A|$ — кількість елементів скінченної множини.\n\n$A \\subseteq B$ означає, що кожен елемент $A$ належить $B$ ($A$ — **підмножина** $B$).",
+        "en": "A **set** is a collection of distinct elements with no order: $\\{1, 2, 2\\} = \\{2, 1\\}$. The **cardinality** $|A|$ is the number of elements of a finite set.\n\n$A \\subseteq B$ means every element of $A$ belongs to $B$ ($A$ is a **subset** of $B$)."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "card-repeat",
+      "q": {
+        "uk": "$|\\{a, b, a, c, b\\}| =$ ___",
+        "en": "$|\\{a, b, a, c, b\\}| =$ ___"
+      },
+      "answers": { "uk": ["3"], "en": ["3"] },
+      "why": {
+        "uk": "Повтори не рахуються: це множина $\\{a, b, c\\}$ з трьома елементами.",
+        "en": "Repeats do not count: this is the set $\\{a, b, c\\}$ with three elements."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Нехай $A = \\{1, 2, 3, 4\\}$, $B = \\{3, 4, 5, 6\\}$.\n\n- **об’єднання** $A \\cup B = \\{1, \\dots, 6\\}$ — хоча б в одній;\n- **перетин** $A \\cap B = \\{3, 4\\}$ — в обох;\n- **різниця** $A \\setminus B = \\{1, 2\\}$ — в $A$, але не в $B$;\n- **симетрична різниця** $A \\,\\Delta\\, B = \\{1, 2, 5, 6\\}$ — рівно в одній.",
+        "en": "Let $A = \\{1, 2, 3, 4\\}$, $B = \\{3, 4, 5, 6\\}$.\n\n- **union** $A \\cup B = \\{1, \\dots, 6\\}$: in at least one;\n- **intersection** $A \\cap B = \\{3, 4\\}$: in both;\n- **difference** $A \\setminus B = \\{1, 2\\}$: in $A$ but not in $B$;\n- **symmetric difference** $A \\,\\Delta\\, B = \\{1, 2, 5, 6\\}$: in exactly one."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "diff-order",
+      "q": {
+        "uk": "Для тих самих $A = \\{1, 2, 3, 4\\}$, $B = \\{3, 4, 5, 6\\}$ знайдіть $B \\setminus A$.",
+        "en": "For the same $A = \\{1, 2, 3, 4\\}$, $B = \\{3, 4, 5, 6\\}$ find $B \\setminus A$."
+      },
+      "options": {
+        "uk": ["$\\{5, 6\\}$", "$\\{1, 2\\}$", "$\\{3, 4\\}$", "$\\{1, 2, 5, 6\\}$"],
+        "en": ["$\\{5, 6\\}$", "$\\{1, 2\\}$", "$\\{3, 4\\}$", "$\\{1, 2, 5, 6\\}$"]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Беремо елементи $B$, яких немає в $A$: $5$ і $6$. $\\{1, 2\\}$ — це $A \\setminus B$: різниця не комутативна.",
+        "en": "Take the elements of $B$ that are not in $A$: $5$ and $6$. $\\{1, 2\\}$ is $A \\setminus B$: difference is not commutative."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Доповнення** (complement) $\\overline{A} = U \\setminus A$ має сенс лише при заданому універсумі $U$.\n\n**Закони де Моргана:** $\\overline{A \\cup B} = \\overline{A} \\cap \\overline{B}$ і $\\overline{A \\cap B} = \\overline{A} \\cup \\overline{B}$ — під рискою $\\cup$ змінюється на $\\cap$ і навпаки.",
+        "en": "The **complement** $\\overline{A} = U \\setminus A$ only makes sense once the universe $U$ is given.\n\n**De Morgan's laws:** $\\overline{A \\cup B} = \\overline{A} \\cap \\overline{B}$ and $\\overline{A \\cap B} = \\overline{A} \\cup \\overline{B}$: under the bar $\\cup$ turns into $\\cap$ and vice versa."
+      }
+    },
+    {
+      "t": "tool",
+      "tool": "venn",
+      "props": { "expr": "(A ∪ B)'", "compare": "A' ∩ B'" },
+      "task": {
+        "uk": "Діаграма підтверджує закон де Моргана: області збігаються. Змініть другий вираз на `A' ∪ B'` і подивіться, які області тепер відрізняються.",
+        "en": "The diagram confirms De Morgan's law: the regions match. Change the second expression to `A' ∪ B'` and see which regions now differ."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "de-morgan",
+      "q": {
+        "uk": "Чому дорівнює $\\overline{A \\cap B}$?",
+        "en": "What is $\\overline{A \\cap B}$ equal to?"
+      },
+      "options": {
+        "uk": ["$\\overline{A} \\cup \\overline{B}$", "$\\overline{A} \\cap \\overline{B}$", "$A \\cup B$", "$\\overline{A} \\setminus B$"],
+        "en": ["$\\overline{A} \\cup \\overline{B}$", "$\\overline{A} \\cap \\overline{B}$", "$A \\cup B$", "$\\overline{A} \\setminus B$"]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "За законом де Моргана риска «розходиться» на обидві множини, а $\\cap$ змінюється на $\\cup$. Варіант з $\\cap$ — типова помилка: знак забули змінити.",
+        "en": "By De Morgan's law the bar spreads over both sets and $\\cap$ turns into $\\cup$. The option with $\\cap$ is the typical mistake: the sign was not flipped."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Булеан** (power set) $P(A)$ — множина всіх підмножин $A$, і $|P(A)| = 2^{|A|}$.\n\n**Формула включень-виключень** (inclusion–exclusion):\n$$|A \\cup B| = |A| + |B| - |A \\cap B|$$\nДля трьох множин віднімаємо три попарні перетини й **додаємо** потрійний.",
+        "en": "The **power set** $P(A)$ is the set of all subsets of $A$, and $|P(A)| = 2^{|A|}$.\n\n**Inclusion–exclusion:**\n$$|A \\cup B| = |A| + |B| - |A \\cap B|$$\nFor three sets subtract the three pairwise intersections and **add** the triple one."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "power-set",
+      "q": {
+        "uk": "$|A| = 5$, тоді $|P(A)| =$ ___",
+        "en": "$|A| = 5$, so $|P(A)| =$ ___"
+      },
+      "answers": { "uk": ["32"], "en": ["32"] },
+      "why": {
+        "uk": "Кожен з 5 елементів або входить у підмножину, або ні: $2^5 = 32$ (разом з $\\varnothing$ і самою $A$).",
+        "en": "Each of the 5 elements is either in the subset or not: $2^5 = 32$ (including $\\varnothing$ and $A$ itself)."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "incl-excl-3",
+      "q": {
+        "uk": "$|A| = 12$, $|B| = 10$, $|C| = 8$, попарні перетини $5, 4, 3$, потрійний $2$. Тоді $|A \\cup B \\cup C| =$ ___",
+        "en": "$|A| = 12$, $|B| = 10$, $|C| = 8$, pairwise intersections $5, 4, 3$, triple $2$. Then $|A \\cup B \\cup C| =$ ___"
+      },
+      "answers": { "uk": ["20"], "en": ["20"] },
+      "why": {
+        "uk": "$30 - 12 + 2 = 20$. Якщо забути потрійний перетин, вийде $18$: його спершу тричі додали, потім тричі відняли.",
+        "en": "$30 - 12 + 2 = 20$. Forgetting the triple intersection gives $18$: it was added three times and then subtracted three times."
+      }
+    }
+  ]
+}

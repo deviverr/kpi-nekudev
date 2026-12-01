@@ -1,0 +1,119 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Правило суми**: обрати одну з 5 книжок з математики **або** одну з 3 з C — $5 + 3 = 8$ способів (варіанти не перетинаються).\n\n**Правило добутку**: одну з математики **і** одну з C — $5 \\cdot 3 = 15$ способів.",
+        "en": "**Sum rule**: pick one of 5 maths books **or** one of 3 C books: $5 + 3 = 8$ ways (the options do not overlap).\n\n**Product rule**: one maths book **and** one C book: $5 \\cdot 3 = 15$ ways."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "pin",
+      "q": {
+        "uk": "Скільки існує PIN-кодів з 4 цифр (цифри можуть повторюватися)? ___",
+        "en": "How many 4-digit PIN codes are there (digits may repeat)? ___"
+      },
+      "answers": { "uk": ["10000", "10 000", "10^4"], "en": ["10000", "10,000", "10^4"] },
+      "why": {
+        "uk": "Кожна з 4 позицій — одна з 10 цифр, за правилом добутку $10^4 = 10\\,000$.",
+        "en": "Each of the 4 positions is one of 10 digits; by the product rule $10^4 = 10\\,000$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Два питання: **чи важливий порядок** і **чи можна повторювати**.\n\n- порядок важливий: **розміщення** $A_n^k = \\frac{n!}{(n-k)!}$, усі $n$ — **перестановки** $P_n = n!$;\n- порядок не важливий: **комбінації** $C_n^k = \\frac{n!}{k!\\,(n-k)!}$.\n\n$C_n^k = A_n^k / k!$: кожну групу з $k$ розміщення рахують $k!$ разів.",
+        "en": "Two questions: **does order matter** and **are repeats allowed**.\n\n- order matters: **arrangements** $A_n^k = \\frac{n!}{(n-k)!}$, all $n$: **permutations** $P_n = n!$;\n- order does not matter: **combinations** $C_n^k = \\frac{n!}{k!\\,(n-k)!}$.\n\n$C_n^k = A_n^k / k!$: arrangements count each group of $k$ exactly $k!$ times."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "posts",
+      "q": {
+        "uk": "У групі 10 студентів. Скількома способами обрати старосту, заступника й секретаря?",
+        "en": "A group has 10 students. In how many ways can you choose a head, a deputy and a secretary?"
+      },
+      "options": {
+        "uk": ["720", "120", "1000", "30"],
+        "en": ["720", "120", "1000", "30"]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Посади різні, тому порядок важливий: $A_{10}^3 = 10 \\cdot 9 \\cdot 8 = 720$. $120 = C_{10}^3$ — це три однакові делегати.",
+        "en": "The posts differ, so order matters: $A_{10}^3 = 10 \\cdot 9 \\cdot 8 = 720$. $120 = C_{10}^3$ counts three equal delegates."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "delegates",
+      "q": {
+        "uk": "Скількома способами обрати з 10 студентів трьох делегатів (порядок не важливий)? ___",
+        "en": "In how many ways can 3 delegates be chosen from 10 students (order does not matter)? ___"
+      },
+      "answers": { "uk": ["120"], "en": ["120"] },
+      "why": {
+        "uk": "$C_{10}^3 = \\frac{720}{3!} = 120$: кожну трійку в $A_{10}^3$ пораховано $6$ разів.",
+        "en": "$C_{10}^3 = \\frac{720}{3!} = 120$: each trio is counted $6$ times in $A_{10}^3$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "З повтореннями:\n\n- **перестановки з повтореннями**: $\\frac{n!}{n_1! \\cdots n_m!}$; слова з «МАМА»: $\\frac{4!}{2!\\,2!} = 6$;\n- **комбінації з повтореннями**: $\\overline{C}_n^k = C_{n+k-1}^k$ ($k$ предметів $n$ видів).",
+        "en": "With repetition:\n\n- **permutations with repetition**: $\\frac{n!}{n_1! \\cdots n_m!}$; words from \"MAMA\": $\\frac{4!}{2!\\,2!} = 6$;\n- **combinations with repetition**: $\\overline{C}_n^k = C_{n+k-1}^k$ ($k$ items of $n$ kinds)."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "cakes",
+      "q": {
+        "uk": "Скількома способами купити 5 тістечок трьох видів (порядок не важливий)?",
+        "en": "In how many ways can you buy 5 cakes of three kinds (order does not matter)?"
+      },
+      "options": {
+        "uk": ["21", "243", "10", "15"],
+        "en": ["21", "243", "10", "15"]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "$\\overline{C}_3^5 = C_{3+5-1}^5 = C_7^5 = 21$. $243 = 3^5$ рахує впорядковані покупки, а $C_5^3 = 10$ не враховує повторів.",
+        "en": "$\\overline{C}_3^5 = C_{3+5-1}^5 = C_7^5 = 21$. $243 = 3^5$ counts ordered purchases, and $C_5^3 = 10$ ignores repeats."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Біном Ньютона**: $(a + b)^n = \\sum_{k=0}^{n} C_n^k a^{n-k} b^k$. Коефіцієнти — рядок **трикутника Паскаля**, де кожне число — сума двох над ним: $C_n^k = C_{n-1}^{k-1} + C_{n-1}^k$.\n\n$$(a + b)^4 = a^4 + 4a^3 b + 6a^2 b^2 + 4a b^3 + b^4$$",
+        "en": "**Binomial theorem**: $(a + b)^n = \\sum_{k=0}^{n} C_n^k a^{n-k} b^k$. The coefficients are a row of **Pascal's triangle**, where each number is the sum of the two above it: $C_n^k = C_{n-1}^{k-1} + C_{n-1}^k$.\n\n$$(a + b)^4 = a^4 + 4a^3 b + 6a^2 b^2 + 4a b^3 + b^4$$"
+      }
+    },
+    {
+      "t": "gap",
+      "id": "binom5",
+      "q": {
+        "uk": "Коефіцієнт при $a^3 b^2$ у $(a + b)^5$ дорівнює ___",
+        "en": "The coefficient of $a^3 b^2$ in $(a + b)^5$ is ___"
+      },
+      "answers": { "uk": ["10"], "en": ["10"] },
+      "why": {
+        "uk": "$C_5^2 = \\frac{5 \\cdot 4}{2} = 10$; рядок Паскаля: $1, 5, 10, 10, 5, 1$.",
+        "en": "$C_5^2 = \\frac{5 \\cdot 4}{2} = 10$; Pascal's row: $1, 5, 10, 10, 5, 1$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "div2or3",
+      "q": {
+        "uk": "Скільки чисел від 1 до 100 діляться на 2 або на 3? ___",
+        "en": "How many numbers from 1 to 100 are divisible by 2 or by 3? ___"
+      },
+      "answers": { "uk": ["67"], "en": ["67"] },
+      "why": {
+        "uk": "Варіанти перетинаються, тож правило суми не працює: $50 + 33 - 16 = 67$, де $16$ — кратні 6.",
+        "en": "The options overlap, so the sum rule fails: $50 + 33 - 16 = 67$, where $16$ are the multiples of 6."
+      }
+    }
+  ]
+}

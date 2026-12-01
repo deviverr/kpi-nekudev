@@ -1,0 +1,115 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Висловлення** (proposition) — твердження, яке або істинне (1), або хибне (0): «$7$ — просте число» — це 1. «Котра година?» — не висловлення.\n\nФормула від $n$ змінних має $2^n$ наборів значень — рядків таблиці істинності.",
+        "en": "A **proposition** is a statement that is either true (1) or false (0): \"$7$ is prime\" is 1. \"What time is it?\" is not a proposition.\n\nA formula in $n$ variables has $2^n$ value assignments: the rows of its truth table."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "rows3",
+      "q": {
+        "uk": "Скільки рядків у таблиці істинності формули від 3 змінних? ___",
+        "en": "How many rows does the truth table of a 3-variable formula have? ___"
+      },
+      "answers": { "uk": ["8"], "en": ["8"] },
+      "why": {
+        "uk": "$2^3 = 8$: кожна змінна незалежно дорівнює 0 або 1.",
+        "en": "$2^3 = 8$: each variable is independently 0 or 1."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Основні операції:\n\n- $\\neg a$ — **заперечення**: 1, коли $a = 0$;\n- $a \\land b$ — **кон’юнкція** («і»): 1, коли обидва 1;\n- $a \\lor b$ — **диз’юнкція** («або»): 1, коли хоча б один 1;\n- $a \\oplus b$ — **сума за модулем 2** (XOR): 1, коли $a \\ne b$;\n- $a \\leftrightarrow b$ — **еквіваленція**: 1, коли $a = b$.",
+        "en": "Basic operations:\n\n- $\\neg a$, **negation**: 1 when $a = 0$;\n- $a \\land b$, **conjunction** (\"and\"): 1 when both are 1;\n- $a \\lor b$, **disjunction** (\"or\"): 1 when at least one is 1;\n- $a \\oplus b$, **XOR** (sum mod 2): 1 when $a \\ne b$;\n- $a \\leftrightarrow b$, **equivalence**: 1 when $a = b$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Імплікація** $a \\to b$ («якщо $a$, то $b$») хибна **лише** на наборі $a = 1$, $b = 0$. З хибного засновку випливає будь-що: $0 \\to b = 1$.\n\n**Штрих Шеффера** $a \\mid b$ (NAND) — 0 лише на $11$; **стрілка Пірса** $a \\downarrow b$ (NOR) — 1 лише на $00$.",
+        "en": "**Implication** $a \\to b$ (\"if $a$ then $b$\") is false **only** for $a = 1$, $b = 0$. Anything follows from a false premise: $0 \\to b = 1$.\n\nThe **Sheffer stroke** $a \\mid b$ (NAND) is 0 only on $11$; **Peirce's arrow** $a \\downarrow b$ (NOR) is 1 only on $00$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "impl-false",
+      "q": {
+        "uk": "На якому наборі $a \\to b = 0$?",
+        "en": "For which assignment is $a \\to b = 0$?"
+      },
+      "options": {
+        "uk": ["$a = 1$, $b = 0$", "$a = 0$, $b = 1$", "$a = 0$, $b = 0$", "$a = 1$, $b = 1$"],
+        "en": ["$a = 1$, $b = 0$", "$a = 0$, $b = 1$", "$a = 0$, $b = 0$", "$a = 1$, $b = 1$"]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Імплікація хибна, лише коли з істини виходить хиба. $0 \\to 1 = 1$: хибний засновок робить імплікацію істинною.",
+        "en": "An implication is false only when truth leads to falsehood. $0 \\to 1 = 1$: a false premise makes the implication true."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "xor-or",
+      "q": {
+        "uk": "При $a = b = 1$ маємо…",
+        "en": "With $a = b = 1$ we get…"
+      },
+      "options": {
+        "uk": ["$a \\lor b = 1$, $a \\oplus b = 0$", "$a \\lor b = 1$, $a \\oplus b = 1$", "$a \\lor b = 0$, $a \\oplus b = 0$", "$a \\mid b = 1$, $a \\downarrow b = 0$"],
+        "en": ["$a \\lor b = 1$, $a \\oplus b = 0$", "$a \\lor b = 1$, $a \\oplus b = 1$", "$a \\lor b = 0$, $a \\oplus b = 0$", "$a \\mid b = 1$, $a \\downarrow b = 0$"]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Диз’юнкція — «хоча б один», тому 1; XOR — «рівно один», тому 0. $a \\mid b$ на $11$ дорівнює 0.",
+        "en": "Disjunction means \"at least one\", so 1; XOR means \"exactly one\", so 0. $a \\mid b$ on $11$ is 0."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Пріоритет** (від найвищого): $\\neg$; потім $\\land$, $\\mid$; потім $\\lor$, $\\oplus$, $\\downarrow$; потім $\\to$; потім $\\leftrightarrow$.\n\nТому $a \\lor b \\land c = a \\lor (b \\land c)$. Імплікація правоасоціативна: $a \\to b \\to c = a \\to (b \\to c)$.",
+        "en": "**Precedence** (highest first): $\\neg$; then $\\land$, $\\mid$; then $\\lor$, $\\oplus$, $\\downarrow$; then $\\to$; then $\\leftrightarrow$.\n\nSo $a \\lor b \\land c = a \\lor (b \\land c)$. Implication is right-associative: $a \\to b \\to c = a \\to (b \\to c)$."
+      }
+    },
+    {
+      "t": "tool",
+      "tool": "truth-table",
+      "props": { "expr": "a ∨ b ∧ ¬c" },
+      "task": {
+        "uk": "Знайдіть у таблиці рядок $a = 1$, $b = 0$, $c = 0$: формула дорівнює 1. Потім введіть `(a ∨ b) ∧ ¬c` і порівняйте стовпці.",
+        "en": "Find the row $a = 1$, $b = 0$, $c = 0$ in the table: the formula is 1. Then enter `(a ∨ b) ∧ ¬c` and compare the columns."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "precedence",
+      "q": {
+        "uk": "$a = 0$, $b = 1$, $c = 0$. Значення $a \\lor b \\land c$ дорівнює ___",
+        "en": "$a = 0$, $b = 1$, $c = 0$. The value of $a \\lor b \\land c$ is ___"
+      },
+      "answers": { "uk": ["0"], "en": ["0"] },
+      "why": {
+        "uk": "Спершу $b \\land c = 1 \\land 0 = 0$, потім $a \\lor 0 = 0 \\lor 0 = 0$.",
+        "en": "First $b \\land c = 1 \\land 0 = 0$, then $a \\lor 0 = 0 \\lor 0 = 0$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "eval-f",
+      "q": {
+        "uk": "$F = (a \\to b) \\land \\neg c$ на наборі $a = 1$, $b = 0$, $c = 0$ дорівнює ___",
+        "en": "$F = (a \\to b) \\land \\neg c$ for $a = 1$, $b = 0$, $c = 0$ equals ___"
+      },
+      "answers": { "uk": ["0"], "en": ["0"] },
+      "why": {
+        "uk": "$a \\to b = 1 \\to 0 = 0$, тому кон’юнкція $0 \\land \\neg 0 = 0 \\land 1 = 0$.",
+        "en": "$a \\to b = 1 \\to 0 = 0$, so the conjunction $0 \\land \\neg 0 = 0 \\land 1 = 0$."
+      }
+    }
+  ]
+}

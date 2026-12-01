@@ -7,7 +7,7 @@ services:
     image: caddy:2-alpine
     restart: unless-stopped
     volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./caddy:/etc/caddy:ro
       - ./releases:/releases:ro
     ports:
       - "127.0.0.1:8197:8080"

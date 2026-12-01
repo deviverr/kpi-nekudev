@@ -158,7 +158,7 @@
         {/if}
       {/if}
 
-      <h4>{T.regions}</h4>
+      <h2 class="sub">{T.regions}</h2>
       {#if m1 === 0}<p class="muted">∅ — {T.none}</p>{:else}
         <ul class="regs">
           {#each regionList(m1, k) as r}<li><span class="num">{r + 1}</span> {@html regionLabel(r, k, 'html')}</li>{/each}
@@ -200,7 +200,7 @@
   .venn .shade { fill: var(--accent); fill-opacity: 0.45; }
   .venn .setl { fill: currentColor; font: 600 18px var(--sans); }
   .venn .rn { fill: var(--muted); font: 12px var(--mono); }
-  h4 { font-size: 0.95rem; margin: 0.8rem 0 0.2rem; }
+  h2.sub { font-size: 0.95rem; margin: 0.8rem 0 0.2rem; }
   .regs { list-style: none; padding: 0; margin: 0.2rem 0; }
   .regs li { margin: 0.15rem 0; }
   .num { display: inline-block; min-width: 1.4rem; font: 0.8rem var(--mono); color: var(--muted); }
@@ -209,5 +209,8 @@
   .els label { display: flex; flex-direction: column; font-size: 0.82rem; color: var(--muted); }
   .els input { color: var(--fg); font-family: var(--mono); }
   details summary { cursor: pointer; margin: 0.8rem 0 0.4rem; }
+  @media (pointer: coarse) {
+    .vn button { min-height: 44px; min-width: 44px; }
+  }
   .vn :global(.ov) { text-decoration: overline; text-decoration-thickness: 1px; }
 </style>

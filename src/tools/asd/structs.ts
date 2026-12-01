@@ -227,7 +227,7 @@ TNode *delete_node(TNode *root, int key) {
         root->key = s->key;                        //@dcopy
         root->right = delete_node(root->right, s->key); //@ddel
     }
-    return root;
+    return root;                                   //@dret
 }
 
 void inorder(const TNode *t) {
@@ -500,7 +500,7 @@ function listOp(s0: ListS, op: string, x: number, y: number): OpResult {
     }
     case 'search': {
       const i = searchFrames(x);
-      r.f('sret', i >= 0 ? m(`Повертаємо вузол ${x}`, `Return node ${x}`) : m(`${x} немає у списку, повертаємо NULL`, `${x} is not in the list: return NULL`),
+      r.f('sret', i >= 0 ? m(`Готово: ${x} знайдено`, `Done: ${x} found`) : m(`${x} не знайдено: у списку його немає`, `${x} not found: it is not in the list`),
         { ptr: { cur: id(i) }, mark: i >= 0 ? { [N[i]!.id]: 'ok' } : {} }, { ok: i >= 0 });
       return { frames: r.frames, state: s, res: i >= 0 ? '1' : '0' };
     }
@@ -527,12 +527,12 @@ function listOp(s0: ListS, op: string, x: number, y: number): OpResult {
         r.f('rstep', m('prev = cur, cur = cur->next', 'prev = cur, cur = cur->next'), { ptr: { prev: id(i - 1), cur: id(i) } });
       }
       r.f('rchk', m(i < N.length ? `Знайдено ${x}` : 'cur == NULL', i < N.length ? `Found ${x}` : 'cur == NULL'), { ptr: { prev: id(i - 1), cur: id(i) }, mark: i < N.length ? { [N[i]!.id]: 'bad' } : {} });
-      if (i >= N.length) { r.f('rnone', m(`${x} немає у списку`, `${x} is not in the list`), { ptr: { cur: null } }, { ok: false }); return { frames: r.frames, state: s, res: '0' }; }
+      if (i >= N.length) { r.f('rnone', m(`${x} не знайдено, список не змінився`, `${x} not found, the list is unchanged`), { ptr: { cur: null } }, { ok: false }); return { frames: r.frames, state: s, res: '0' }; }
       const victim = N[i]!.id;
       r.f('rfirst', m(i === 0 ? 'prev == NULL — видаляємо перший вузол' : 'prev ≠ NULL', i === 0 ? 'prev == NULL: removing the first node' : 'prev ≠ NULL'), { ptr: { prev: id(i - 1), cur: victim }, mark: { [victim]: 'bad' } });
       r.f(i === 0 ? 'rhead' : 'rlink', m(i === 0 ? 'head = cur->next' : 'prev->next = cur->next', i === 0 ? 'head = cur->next' : 'prev->next = cur->next'), { ptr: { prev: id(i - 1), cur: victim }, mark: { [victim]: 'bad' } });
       N.splice(i, 1);
-      r.f('rfree', m(`free(cur): вузол ${x} видалено`, `free(cur): node ${x} removed`), { ptr: { prev: id(i - 1) } }, { ok: true });
+      r.f('rfree', m(`Готово: ${x} видалено`, `Done: ${x} deleted`), { ptr: { prev: id(i - 1) } }, { ok: true });
       return { frames: r.frames, state: s, res: '1' };
     }
   }
@@ -563,7 +563,7 @@ function bstOp(s0: BstS, op: string, x: number): OpResult {
     };
     const before = s.nextId;
     s.root = ins(s.root);
-    if (s.nextId > before) r.f('inew', m(`Новий вузол ${x}`, `New node ${x}`), { mark: { [before]: 'new' } }, { ok: true });
+    if (s.nextId > before) r.f('inew', m(`Готово: ${x} вставлено`, `Done: ${x} inserted`), { mark: { [before]: 'new' } }, { ok: true });
     return { frames: r.frames, state: s, res };
   }
   if (op === 'search') {
@@ -576,12 +576,13 @@ function bstOp(s0: BstS, op: string, x: number): OpResult {
       else { id = t.right; r.f('sr', m('root = root->right', 'root = root->right'), at(id)); }
     }
     if (id !== null) r.f('sloop', m(`Знайдено ${x}`, `Found ${x}`), { ptr: { root: id }, mark: { [id]: 'ok' } });
-    r.f('sret', id !== null ? m(`Повертаємо вузол ${x}`, `Return node ${x}`) : m(`${x} немає в дереві (NULL)`, `${x} is not in the tree (NULL)`),
-      id !== null ? { ptr: { root: id }, mark: { [id]: 'ok' } } : { ptr: { root: null } }, { ok: id !== null });
+    r.f('sret', id !== null ? m(`Готово: ${x} знайдено`, `Done: ${x} found`) : m(`${x} не знайдено: такого ключа в дереві немає`, `${x} not found: there is no such key in the tree`),
+      id !== null ? { mark: { [id]: 'ok' } } : {}, { ok: id !== null });
     return { frames: r.frames, state: s, res: id !== null ? '1' : '0' };
   }
   if (op === 'remove') {
     let found = false;
+    let succ: number | null = null;
     const del = (id: number | null, key: number, link: (v: number | null) => void): number | null => {
       r.f('dnull', m(id === null ? 'root == NULL' : `Порівнюємо ${key} з ${T[id]!.key}`, id === null ? 'root == NULL' : `Compare ${key} with ${T[id]!.key}`), at(id));
       if (id === null) { r.f('dnone', m(`${key} немає в дереві`, `${key} is not in the tree`), {}, { ok: false }); return null; }
@@ -594,9 +595,9 @@ function bstOp(s0: BstS, op: string, x: number): OpResult {
       const kind = t.left === null && t.right === null ? 0 : t.left === null || t.right === null ? 1 : 2;
       const caseMsg = [m('Випадок 1: листок — просто видаляємо', 'Case 1: a leaf, just remove it'), m('Випадок 2: один нащадок — він заступає вузол', 'Case 2: one child replaces the node'), m('Випадок 3: два нащадки — шукаємо наступника (мінімум правого піддерева)', 'Case 3: two children, find the successor (minimum of the right subtree)')][kind]!;
       r.f('dnoleft', caseMsg, { ptr: { root: id }, mark: { [id]: 'bad' } });
-      if (t.left === null) { const rr = t.right; delete T[id]; link(rr); r.f('dfreer', m(rr === null ? 'free(root), повертаємо NULL' : 'free(root), повертаємо правого нащадка', rr === null ? 'free(root), return NULL' : 'free(root), return the right child'), { ptr: { root: rr }, mark: rr !== null ? { [rr]: 'ok' } : {} }); return rr; }
+      if (t.left === null) { const rr = t.right; delete T[id]; link(rr); r.f('dfreer', m(rr === null ? `Вузол ${key} звільнено (free); батько отримує NULL замість нього` : `Вузол ${key} звільнено (free); його місце займає правий нащадок`, rr === null ? `Node ${key} is freed; its parent gets NULL instead` : `Node ${key} is freed; its right child takes its place`), { ptr: { root: rr }, mark: rr !== null ? { [rr]: 'ok' } : {} }); return rr; }
       r.f('dnoright', t.right === null ? m('Лівий нащадок є, правого немає', 'Left child only') : m('Обидва нащадки є', 'Both children exist'), { ptr: { root: id }, mark: { [id]: 'bad' } });
-      if (t.right === null) { const ll = t.left; delete T[id]; link(ll); r.f('dfreel', m('free(root), повертаємо лівого нащадка', 'free(root), return the left child'), { ptr: { root: ll }, mark: { [ll]: 'ok' } }); return ll; }
+      if (t.right === null) { const ll = t.left; delete T[id]; link(ll); r.f('dfreel', m(`Вузол ${key} звільнено (free); його місце займає лівий нащадок`, `Node ${key} is freed; its left child takes its place`), { ptr: { root: ll }, mark: { [ll]: 'ok' } }); return ll; }
       let sid = t.right;
       r.f('dsucc', m('s = root->right', 's = root->right'), { ptr: { root: id, s: sid }, mark: { [id]: 'bad', [sid]: 'hot' } });
       while (T[sid]!.left !== null) {
@@ -606,6 +607,7 @@ function bstOp(s0: BstS, op: string, x: number): OpResult {
       }
       r.f('dsloop', m(`Наступник: ${T[sid]!.key}`, `Successor: ${T[sid]!.key}`), { ptr: { root: id, s: sid }, mark: { [id]: 'bad', [sid]: 'ok' } });
       const sk = T[sid]!.key;
+      if (succ === null) succ = sk;
       t.key = sk;
       r.f('dcopy', m(`root->key = ${sk}`, `root->key = ${sk}`), { ptr: { root: id, s: sid }, mark: { [id]: 'new', [sid]: 'bad' } });
       r.f('ddel', m(`Видаляємо ${sk} з правого піддерева`, `Delete ${sk} from the right subtree`), { ptr: { root: t.right }, mark: { [sid]: 'bad' } });
@@ -613,7 +615,11 @@ function bstOp(s0: BstS, op: string, x: number): OpResult {
       return id;
     };
     s.root = del(s.root, x, (v) => { s.root = v; });
-    if (found) r.frames[r.frames.length - 1]!.ok = true;
+    const repl = succ !== null ? Object.keys(T).map(Number).find((k) => T[k]!.key === succ) : undefined;
+    r.f('dret', found
+      ? (succ !== null ? m(`Готово: ${x} видалено, на його місці ${succ}`, `Done: ${x} deleted, ${succ} took its place`) : m(`Готово: ${x} видалено`, `Done: ${x} deleted`))
+      : m(`${x} не знайдено, дерево не змінилося`, `${x} not found, the tree is unchanged`),
+      repl !== undefined ? { mark: { [repl]: 'ok' } } : {}, { ok: found });
     return { frames: r.frames, state: s, res: found ? '1' : '0' };
   }
   // traversals
@@ -720,7 +726,9 @@ function hashOp(s0: HashS, op: string, x: number): OpResult {
   };
   if (op === 'search') {
     const i = lookup();
-    r.frames[r.frames.length - 1]!.ok = i >= 0;
+    const lf = r.frames[r.frames.length - 1]!;
+    lf.ok = i >= 0;
+    lf.msg = i >= 0 ? m(`Готово: ${x} знайдено в ланцюжку ${h}`, `Done: ${x} found in chain ${h}`) : m(`${x} не знайдено`, `${x} not found`);
     return { frames: r.frames, state: s, res: i >= 0 ? '1' : '0' };
   }
   if (op === 'insert') {
@@ -748,12 +756,12 @@ function hashOp(s0: HashS, op: string, x: number): OpResult {
     r.f('dstep', m('prev = cur, cur = cur->next', 'prev = cur, cur = cur->next'), { bucket: h, ptr: { prev: chain[i - 1]?.id ?? null, cur: chain[i]?.id ?? null } });
   }
   r.f('dchk', m(i < chain.length ? `Знайдено ${x}` : 'cur == NULL', i < chain.length ? `Found ${x}` : 'cur == NULL'), { bucket: h, mark: i < chain.length ? { [chain[i]!.id]: 'bad' } : {} });
-  if (i >= chain.length) { r.f('dnone', m(`${x} немає в таблиці`, `${x} is not in the table`), { bucket: h }, { ok: false }); return { frames: r.frames, state: s, res: '0' }; }
+  if (i >= chain.length) { r.f('dnone', m(`${x} не знайдено, таблиця не змінилася`, `${x} not found, the table is unchanged`), { bucket: h }, { ok: false }); return { frames: r.frames, state: s, res: '0' }; }
   const victim = chain[i]!.id;
   r.f('dfirst', m(i === 0 ? 'Вузол перший у ланцюжку' : 'Вузол не перший', i === 0 ? 'The node is first in the chain' : 'The node is not first'), { bucket: h, mark: { [victim]: 'bad' } });
   r.f(i === 0 ? 'dhead' : 'dlink', m(i === 0 ? `table[${h}] = cur->next` : 'prev->next = cur->next', i === 0 ? `table[${h}] = cur->next` : 'prev->next = cur->next'), { bucket: h, mark: { [victim]: 'bad' } });
   chain.splice(i, 1);
-  r.f('dfree', m(`free(cur): ${x} видалено`, `free(cur): ${x} removed`), { bucket: h }, { ok: true });
+  r.f('dfree', m(`Готово: ${x} видалено`, `Done: ${x} deleted`), { bucket: h }, { ok: true });
   return { frames: r.frames, state: s, res: '1' };
 }
 

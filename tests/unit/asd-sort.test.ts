@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll } from 'vitest';
 import { runClang } from '@yowasp/clang';
 import { compileC } from '../../src/tools/c/compile-core';
 import { runWasm, normalize } from '../../src/tools/c/run-core';
-import { ALGOS, SORTS, SEARCHES, C, steps, replay, cProgram, parseArray, randomArray, type AlgoId } from '../../src/tools/asd/sort';
+import { ALGOS, SORTS, SEARCHES, C, INFO, steps, replay, explain, cProgram, parseArray, randomArray, type AlgoId } from '../../src/tools/asd/sort';
 import { realLine, tagged, highlight } from '../../src/tools/asd/ccode';
 
 // deterministic PRNG (mulberry32)
@@ -129,7 +129,9 @@ describe('highlighted lines', () => {
     expect(at('quick', 'pivot')).toBe('int pivot = a[hi];');
     expect(at('merge', 'copy')).toBe('a[l + k] = tmp[k];');
     expect(at('heap', 'extract')).toBe('swap(&a[0], &a[i]);');
-    expect(at('counting', 'write')).toBe('a[idx++] = v + min;');
+    expect(at('counting', 'prefix')).toBe('count[v] += count[v - 1];');
+    expect(at('counting', 'place')).toBe('out[--count[a[i] - min]] = a[i];');
+    expect(at('counting', 'copy')).toBe('a[i] = out[i];');
     expect(at('binary', 'mid')).toBe('int mid = lo + (hi - lo) / 2;');
   });
   it('tagged() strips markers and rejects duplicates', () => {
@@ -144,6 +146,52 @@ describe('highlighted lines', () => {
   });
 });
 
+describe('explanations', () => {
+  it('every step of every algorithm has a non-empty explanation in both languages', () => {
+    const inputs = [[4, 10, 3, 5, 1, 8, 7, 2], [5, 1, 4, 2, 8], [7], [2, 2, 1], [3, -2, 3, -2, 0], ...CASES.slice(0, 30)];
+    for (const algo of ALGOS) for (const a0 of inputs) {
+      const a = algo === 'binary' ? asc(a0) : a0;
+      for (const x of [a[0]!, 12345]) {
+        for (const f of replay(a, steps(algo, a, x))) for (const lang of ['uk', 'en'] as const) {
+          const t = explain(algo, f, lang);
+          expect(t.trim().length, `${algo} ${f.kind} line ${f.line}`).toBeGreaterThan(3);
+          expect(t).not.toMatch(/undefined|NaN/);
+        }
+      }
+    }
+  });
+  it('hand-checked wording', () => {
+    const fr = replay([5, 1], steps('bubble', [5, 1]));
+    expect(explain('bubble', fr[1]!, 'uk')).toBe('Порівнюємо a[0] = 5 і a[1] = 1');
+    expect(explain('bubble', fr[2]!, 'uk')).toBe('Більший праворуч: обмін a[0] ↔ a[1]');
+    expect(explain('bubble', last(fr), 'uk')).toBe('Готово: масив відсортовано');
+    const m = replay([4, 10, 3, 5], steps('merge', [4, 10, 3, 5]));
+    expect(explain('merge', m[1]!, 'uk')).toBe('Ділимо a[0..3] навпіл: m = 1');
+  });
+});
+
+describe('counting sort is the stable variant', () => {
+  it('prefix sums and right-to-left placement on 4 2 2 8 3 3 1 (hand-checked)', () => {
+    const a = [4, 2, 2, 8, 3, 3, 1];
+    const fr = replay(a, steps('counting', a));
+    const pre = fr.filter((f) => f.kind === 'aux' && f.line === C.counting.L.prefix).at(-1)!;
+    expect(pre.aux).toEqual([1, 3, 5, 6, 6, 6, 6, 7]);
+    const outs = fr.filter((f) => f.kind === 'out');
+    expect(outs.map((f) => f.outHit)).toEqual([0, 4, 3, 6, 2, 1, 5]); // i = 6..0
+    expect(outs.at(-1)!.out).toEqual([1, 2, 2, 3, 3, 4, 8]);
+    expect(last(fr).a).toEqual([1, 2, 2, 3, 3, 4, 8]);
+    expect(INFO.counting.stable).toBe(true);
+  });
+  it('equal keys keep their order (positions of equal values in out)', () => {
+    const a = [2, 1, 2, 1, 2];
+    const outs = replay(a, steps('counting', a)).filter((f) => f.kind === 'out');
+    // a[4] (last 2) lands right of a[2], which lands right of a[0]
+    const pos = (i: number) => outs.find((f) => f.cmp![0] === i)!.outHit;
+    expect(pos(0) < pos(2) && pos(2) < pos(4)).toBe(true);
+    expect(pos(1) < pos(3)).toBe(true);
+  });
+});
+
 describe('parseArray', () => {
   it('parses and validates', () => {
     expect(parseArray('5 1 4 2 8')).toEqual([5, 1, 4, 2, 8]);
@@ -151,6 +199,7 @@ describe('parseArray', () => {
     expect(parseArray('1 x 2')).toBeNull();
     expect(parseArray('')).toBeNull();
     expect(parseArray('1000')).toBeNull();
+    expect(parseArray('7')).toEqual([7]);
     expect(parseArray(Array(41).fill('1').join(' '))).toBeNull();
   });
 });

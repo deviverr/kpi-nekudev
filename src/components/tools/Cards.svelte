@@ -3,13 +3,14 @@
   Props:
     lang: 'uk' | 'en'
     deck?: string   deck id from src/tools/cards/decks.ts (zszh-basics, ons-basics); without it a deck picker is shown
-  Leitner boxes 1–5 are stored in localStorage under `kpi-cards`.
+  Leitner boxes 1–5 are stored in localStorage under `kpi-cards`; new cards are due immediately.
+  The counter shows «Нові · До повторення сьогодні · Вивчено» instead of the box numbers.
   Keys: Space / Enter flips the card; 1 = «знаю», 2 = «не знаю» after flipping.
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
   import { DECKS, deckById, type Deck } from '../../tools/cards/decks';
-  import { STORAGE_KEY, sanitizeStore, emptyStore, grade, pickNext, boxCounts, dueCount, makeQuiz, BOXES, type Store, type QuizQ } from '../../tools/cards/leitner';
+  import { STORAGE_KEY, sanitizeStore, emptyStore, grade, pickNext, deckStats, makeQuiz, type Store, type QuizQ } from '../../tools/cards/leitner';
   import { toolUsed } from '../../lib/progress';
 
   let { lang, deck }: { lang: 'uk' | 'en'; deck?: string } = $props();
@@ -17,17 +18,17 @@
   const T = {
     uk: {
       deck: 'Колода', cards: 'Картки', quiz: 'Тест', flip: 'Перевернути', know: 'Знаю', dont: 'Не знаю', source: 'Джерело',
-      boxes: 'Коробки', due: 'до повторення', allDone: 'На сьогодні все повторено.', again: 'Повторити все одно',
+      fresh: 'Нові', dueToday: 'До повторення сьогодні', learned: 'Вивчено', allDone: 'На сьогодні все повторено.', again: 'Повторити все одно',
       reset: 'Скинути прогрес колоди', note: 'Для самоперевірки: це тренування, а не завдання курсу.', start: 'Почати тест',
       q: 'Питання', of: 'з', next: 'Далі', ok: 'Правильно.', bad: 'Неправильно. Правильна відповідь:', result: 'Результат', more: 'Ще раз',
-      hint: 'Пробіл або Enter — перевернути; 1 — знаю, 2 — не знаю.', box: 'коробка', front: 'Питання', back: 'Відповідь',
+      hint: 'Пробіл або Enter — перевернути; 1 — знаю, 2 — не знаю.', front: 'Питання', back: 'Відповідь',
     },
     en: {
       deck: 'Deck', cards: 'Cards', quiz: 'Quiz', flip: 'Flip', know: 'I know it', dont: 'I don’t know', source: 'Source',
-      boxes: 'Boxes', due: 'due', allDone: 'Everything due today is reviewed.', again: 'Review anyway',
+      fresh: 'New', dueToday: 'Due today', learned: 'Learned', allDone: 'Everything due today is reviewed.', again: 'Review anyway',
       reset: 'Reset deck progress', note: 'For self-check only: practice, not a course assignment.', start: 'Start quiz',
       q: 'Question', of: 'of', next: 'Next', ok: 'Correct.', bad: 'Wrong. The correct answer is', result: 'Score', more: 'Again',
-      hint: 'Space or Enter flips; 1 = know, 2 = don’t know.', box: 'box', front: 'Question', back: 'Answer',
+      hint: 'Space or Enter flips; 1 = know, 2 = don’t know.', front: 'Question', back: 'Answer',
     },
   }[lang];
 
@@ -39,7 +40,8 @@
   let store = $state<Store>(emptyStore());
   let now = $state(Date.now());
   let anyway = $state(false);
-  let curId = $state<string | null>(null);
+  // first due card right away (also in the server render), so the deck never claims «all done» while cards are due
+  let curId = $state<string | null>(pickNext(deckById(did)?.cards.map((x) => x.id) ?? [], {}, Date.now()));
   let flipped = $state(false);
   let used = false;
 
@@ -50,9 +52,10 @@
   });
 
   const st = $derived(store.decks[did] ?? {});
-  const counts = $derived(boxCounts(ids, st));
-  const due = $derived(dueCount(ids, st, now));
+  const stats = $derived(deckStats(ids, st, now));
   const card = $derived(d.cards.find((x) => x.id === curId));
+  // safety net: never show «all done» while new or due cards remain
+  $effect(() => { if (!curId && stats.fresh + stats.due > 0) curId = choose(); });
 
   function choose(avoid?: string) { return pickNext(ids, store.decks[did] ?? {}, anyway ? Infinity : now, avoid); }
   function persist() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch { /* storage blocked */ } }
@@ -89,7 +92,7 @@
   let qPick = $state<number | null>(null);
   let qScore = $state(0);
   function startQuiz() {
-    quiz = makeQuiz(d.cards.map((x) => ({ id: x.id, q: x.q[lang], a: x.a[lang] })), 10);
+    quiz = makeQuiz(d.cards.map((x) => ({ id: x.id, q: x.q[lang], a: x.a[lang], source: x.source })), 10);
     qi = 0; qPick = null; qScore = 0;
   }
   function pickQ(i: number) {
@@ -119,12 +122,11 @@
 
   {#if mode === 'cards'}
     <p class="muted small">
-      {T.boxes}: {#each counts as n, i}<span class="box" title={`${T.box} ${i + 1}`}>{i + 1}: {n}</span>{/each}
-      · {due} {T.due}
+      {T.fresh}: {stats.fresh} · {T.dueToday}: {stats.due} · {T.learned}: {stats.learned}
     </p>
     {#if card}
       <button class="card" class:flipped onclick={() => (flipped = !flipped)} aria-label={flipped ? T.back : T.front} aria-live="polite">
-        <span class="side muted">{flipped ? T.back : T.front} · {T.box} {st[card.id]?.b ?? 1}/{BOXES}</span>
+        <span class="side muted">{flipped ? T.back : T.front}</span>
         <span class="txt">{flipped ? card.a[lang] : card.q[lang]}</span>
       </button>
       {#if flipped}
@@ -179,7 +181,6 @@
   .seg button:last-child { border-radius: 0 var(--radius) var(--radius) 0; }
   .seg button[aria-pressed='true'] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
   .small { font-size: 0.85rem; }
-  .box { margin-right: 0.5rem; font-variant-numeric: tabular-nums; }
   .card {
     display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; width: 100%; min-height: 9rem;
     padding: 1rem; margin: 0.4rem 0 0.6rem; text-align: left; background: var(--bg); border: 1px solid var(--line);
@@ -196,4 +197,8 @@
   .opt.right { border-color: var(--ok); box-shadow: inset 3px 0 0 var(--ok); }
   .opt.wrong { border-color: var(--bad); box-shadow: inset 3px 0 0 var(--bad); }
   .score { font-size: 1.15rem; }
+  @media (pointer: coarse) {
+    button, select { min-height: 44px; min-width: 44px; }
+    .link { min-height: 44px; padding: 0 0.25rem; }
+  }
 </style>

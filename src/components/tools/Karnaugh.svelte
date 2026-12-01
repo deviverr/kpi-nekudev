@@ -21,7 +21,7 @@
   const T = {
     uk: {
       vars: 'Кількість змінних', dnf: 'МДНФ', cnf: 'МКНФ', ones: 'Одиниці (номери наборів)', dcs: 'Байдужі «×»',
-      formula: 'Формула або вектор', apply: 'Застосувати', clear: 'Очистити', hint: 'Натискання на клітинку змінює значення: 0 → 1 → × → 0.',
+      formula: 'Формула або вектор', apply: 'Застосувати', clear: 'Очистити', hint: 'Натискання на клітинку змінює значення: 0 → 1 → × → 0. Стрілки — перехід між клітинками, пробіл або Enter — зміна.',
       groups: 'Групи (контури на карті)', primes: 'Прості імпліканти', ess: 'ядрова', lits: 'літералів', cells: 'клітинки',
       map: 'Карта Карно', cell: 'Набір', value: 'значення', err: 'Помилка', need: 'Потрібно 2–4 змінні.',
       cnfNote: 'Для МКНФ групуємо нулі; кожна група дає диз’юнкцію з інвертованими змінними.',
@@ -30,7 +30,7 @@
     },
     en: {
       vars: 'Number of variables', dnf: 'Minimal DNF', cnf: 'Minimal CNF', ones: 'Ones (minterm numbers)', dcs: 'Don’t-cares «×»',
-      formula: 'Formula or vector', apply: 'Apply', clear: 'Clear', hint: 'Clicking a cell cycles 0 → 1 → × → 0.',
+      formula: 'Formula or vector', apply: 'Apply', clear: 'Clear', hint: 'Clicking a cell cycles 0 → 1 → × → 0. Arrow keys move between cells, Space or Enter toggles.',
       groups: 'Groups (outlines on the map)', primes: 'Prime implicants', ess: 'essential', lits: 'literals', cells: 'cells',
       map: 'Karnaugh map', cell: 'Set', value: 'value', err: 'Error', need: 'Use 2–4 variables.',
       cnfNote: 'For the minimal CNF we group zeros; each group gives a disjunction of inverted variables.',
@@ -103,6 +103,27 @@
   const label = (vs: string[]) => vs.map((v) => varStr(v, 'html')).join('');
   const show = (v: number) => (v === 2 ? '×' : String(v));
   const uid = Math.random().toString(36).slice(2, 8);
+
+  // Roving tabindex: one Tab stop for the whole map, arrows move between cells.
+  let fr = $state(0), fc = $state(0);
+  let gridEl: HTMLDivElement | undefined = $state();
+  $effect(() => { if (fr >= L.rowCodes.length) fr = 0; if (fc >= L.colCodes.length) fc = 0; });
+  function gridKey(e: KeyboardEvent, r: number, c: number) {
+    const R = L.rowCodes.length, C = L.colCodes.length;
+    let nr = r, nc = c;
+    switch (e.key) {
+      case 'ArrowRight': nc = Math.min(C - 1, c + 1); break;
+      case 'ArrowLeft': nc = Math.max(0, c - 1); break;
+      case 'ArrowDown': nr = Math.min(R - 1, r + 1); break;
+      case 'ArrowUp': nr = Math.max(0, r - 1); break;
+      case 'Home': nc = 0; if (e.ctrlKey) nr = 0; break;
+      case 'End': nc = C - 1; if (e.ctrlKey) nr = R - 1; break;
+      default: return;
+    }
+    e.preventDefault();
+    fr = nr; fc = nc;
+    gridEl?.querySelector<HTMLButtonElement>(`[data-rc="${nr}-${nc}"]`)?.focus();
+  }
 </script>
 
 <div class="km">
@@ -138,12 +159,14 @@
     <div class="rowhead">
       {#each L.rowCodes as code}<span>{bits(code, L.rowBits)}</span>{/each}
     </div>
-    <div class="grid" role="grid" aria-label={T.map} style="grid-template-columns: repeat({L.colCodes.length}, var(--cell))">
+    <div class="grid" role="grid" aria-label={T.map} bind:this={gridEl} style="grid-template-columns: repeat({L.colCodes.length}, var(--cell))">
       {#each L.rowCodes as _, r}
         <div role="row" class="r">
           {#each L.colCodes as _, c}
             {@const m = cellMinterm(L, r, c)}
-            <button type="button" role="gridcell" class="cell v{cells[m]}" onclick={() => toggle(m)}
+            <button type="button" role="gridcell" class="cell v{cells[m]}" data-rc="{r}-{c}"
+              tabindex={r === fr && c === fc ? 0 : -1}
+              onclick={() => { fr = r; fc = c; toggle(m); }} onkeydown={(e) => gridKey(e, r, c)}
               aria-label="{T.cell} {m} ({bits(m, n)}): {T.value} {show(cells[m]!)}">
               <span class="mn">{m}</span>{show(cells[m]!)}
             </button>
@@ -171,7 +194,7 @@
     </p>
     <p class="muted small">{mode === 'dnf' ? T.dnfNote : T.cnfNote}</p>
     {#if res.cover.length}
-      <h4>{T.groups}</h4>
+      <h2 class="sub">{T.groups}</h2>
       <ol class="groups">
         {#each res.cover as cube, i}
           <li>
@@ -224,7 +247,11 @@
   .grp { fill: none; stroke-width: 2.5; }
   .g0 { stroke: var(--g0); } .g1 { stroke: var(--g1); } .g2 { stroke: var(--g2); } .g3 { stroke: var(--g3); } .g4 { stroke: var(--g4); } .g5 { stroke: var(--g5); }
   .form { font-size: 1.05rem; overflow-wrap: anywhere; margin: 0.4rem 0 0.2rem; }
-  h4 { font-size: 0.95rem; margin: 0.8rem 0 0.2rem; }
+  h2.sub { font-size: 0.95rem; margin: 0.8rem 0 0.2rem; }
+  .km :global(.sr-neg) { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  @media (pointer: coarse) {
+    .seg button, .inputs button { min-height: 44px; min-width: 44px; }
+  }
   .groups { padding-left: 1.4rem; margin: 0.2rem 0; }
   .groups li { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
   .primes { padding-left: 1.2rem; margin: 0.2rem 0; }

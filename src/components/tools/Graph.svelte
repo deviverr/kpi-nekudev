@@ -38,7 +38,7 @@
       vertex: 'Вершина', edge: 'Ребро', graph: 'Граф', in: 'вх', out: 'вих', canvas: 'Полотно графа',
       names: { bfs: 'Пошук у ширину (BFS)', dfs: 'Пошук у глибину (DFS)', dijkstra: 'Алгоритм Дейкстри', prim: 'Алгоритм Прима', kruskal: 'Алгоритм Крускала' },
       presets: { dijkstra: 'Дейкстра', mst: 'Остовне дерево', bfs: 'Обхід', euler: 'Конверт (Ейлер)', bipartite: 'Дводольний', directed: 'Орграф' },
-      legend: 'поточна · опрацьована · у черзі/стеку', yes: 'так', no: 'ні',
+      keys: 'Клавіші: → крок, ← назад, пробіл — відтворення/пауза.', legend: 'поточна · опрацьована · у черзі/стеку', yes: 'так', no: 'ні',
     },
     en: {
       directed: 'Directed', example: 'Example', list: 'Edge list: "u v weight" per line', apply: 'Apply', clear: 'Clear',
@@ -54,7 +54,7 @@
       vertex: 'Vertex', edge: 'Edge', graph: 'Graph', in: 'in', out: 'out', canvas: 'Graph canvas',
       names: { bfs: 'Breadth-first search (BFS)', dfs: 'Depth-first search (DFS)', dijkstra: 'Dijkstra’s algorithm', prim: 'Prim’s algorithm', kruskal: 'Kruskal’s algorithm' },
       presets: { dijkstra: 'Dijkstra', mst: 'Spanning tree', bfs: 'Traversal', euler: 'Envelope (Euler)', bipartite: 'Bipartite', directed: 'Digraph' },
-      legend: 'current · processed · in queue/stack', yes: 'yes', no: 'no',
+      keys: 'Keys: → step, ← back, Space play/pause.', legend: 'current · processed · in queue/stack', yes: 'yes', no: 'no',
     },
   }[lang];
   const tr = (m: Msg) => m[lang];
@@ -261,6 +261,17 @@
     }, 900);
   }
   onDestroy(stop);
+  const stepFwd = () => { if (result) { stop(); si = Math.min(result.steps.length - 1, si + 1); } };
+  const stepBack = () => { if (result) { stop(); si = Math.max(0, si - 1); } };
+  // Shortcuts while focus is inside the tool (not in a field, not on a vertex/edge which use arrows to move).
+  function toolKey(e: KeyboardEvent) {
+    if (!result || !step || e.altKey || e.ctrlKey || e.metaKey) return;
+    const t = e.target as HTMLElement;
+    if (t.closest('input, textarea, select, [contenteditable="true"], .vx, .edge')) return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); stepFwd(); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); stepBack(); }
+    else if (e.key === ' ' && !t.closest('button, summary')) { e.preventDefault(); play(); }
+  }
 
   const vClass = (id: number) => {
     const s = step?.vstate[id];
@@ -287,7 +298,8 @@
   const uid = Math.random().toString(36).slice(2, 8);
 </script>
 
-<div class="gr">
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div class="gr" onkeydown={toolKey}>
   <div class="row top">
     <label class="inl">{T.example}
       <select bind:value={presetName} onchange={() => loadPreset(presetName)}>
@@ -298,6 +310,8 @@
     <label class="inl chk"><input type="checkbox" checked={directed} onchange={(e) => setDirected(e.currentTarget.checked)} /> {T.directed}</label>
   </div>
 
+  <div class="work">
+  <div class="left">
   <svg bind:this={svgEl} class="canvas" viewBox="0 0 {W} {H}" role="application" aria-label={T.canvas}
     onpointermove={vMove} onpointerup={vUp}>
     <defs>
@@ -355,6 +369,8 @@
     {#if textErr.length}<ul class="bad errs" role="alert">{#each textErr as m}<li>{m}</li>{/each}</ul>{/if}
   </details>
 
+  </div>
+  <div class="right">
   <div class="row algo">
     <label class="inl">{T.algo}
       <select bind:value={algo} onchange={() => { stop(); result = null; }}>
@@ -375,9 +391,9 @@
     {:else if step}
       <div class="row ctl" role="group" aria-label={T.names[algo]}>
         <button type="button" onclick={() => { stop(); si = 0; }} disabled={si === 0} aria-label={T.first}>⏮</button>
-        <button type="button" onclick={() => { stop(); si = Math.max(0, si - 1); }} disabled={si === 0}>◀ {T.back}</button>
-        <button type="button" class="primary" onclick={() => { stop(); si = Math.min(result!.steps.length - 1, si + 1); }} disabled={si >= result.steps.length - 1}>{T.step} ▶</button>
-        <button type="button" onclick={play} aria-pressed={playing}>{playing ? `⏸ ${T.pause}` : `▶ ${T.play}`}</button>
+        <button type="button" onclick={stepBack} disabled={si === 0} aria-keyshortcuts="ArrowLeft">◀ {T.back}</button>
+        <button type="button" class="primary" onclick={stepFwd} disabled={si >= result.steps.length - 1} aria-keyshortcuts="ArrowRight">{T.step} ▶</button>
+        <button type="button" onclick={play} aria-pressed={playing} aria-keyshortcuts="Space">{playing ? `⏸ ${T.pause}` : `▶ ${T.play}`}</button>
         <button type="button" onclick={() => { stop(); si = result!.steps.length - 1; }} disabled={si >= result.steps.length - 1} aria-label={T.last}>⏭</button>
         <span class="muted note">{T.stepN} {si + 1} {T.of} {result.steps.length}</span>
       </div>
@@ -400,40 +416,43 @@
       {#if si === result.steps.length - 1}
         <ul class="sum">{#each result.summary as s}<li>{tr(s)}</li>{/each}</ul>
       {/if}
+      <p class="muted note">{T.keys}</p>
     {/if}
   {/if}
+  </div>
+  </div>
 
   <details class="an" bind:open={analysisOpen}>
     <summary>{T.analysis}</summary>
     {#if an}
-      <h4>{T.adj}</h4>
+      <h3 class="sub">{T.adj}</h3>
       <table class="mx"><thead><tr><th></th>{#each V as v}<th scope="col">{v}</th>{/each}</tr></thead>
         <tbody>{#each an.adj as row, i}<tr><th scope="row">{V[i]}</th>{#each row as x}<td>{x}</td>{/each}</tr>{/each}</tbody></table>
       {#if weighted}
-        <h4>{T.wm}</h4>
+        <h3 class="sub">{T.wm}</h3>
         <table class="mx"><thead><tr><th></th>{#each V as v}<th scope="col">{v}</th>{/each}</tr></thead>
           <tbody>{#each an.wm as row, i}<tr><th scope="row">{V[i]}</th>{#each row as x, j}<td>{x === null ? (i === j ? '0' : '∞') : x}</td>{/each}</tr>{/each}</tbody></table>
       {/if}
       {#if edgeList.length}
-        <h4>{T.inc}</h4>
+        <h3 class="sub">{T.inc}</h3>
         <table class="mx"><thead><tr><th></th>{#each edgeList as e, j}<th scope="col" title="{e.u}{directed ? '→' : '–'}{e.v}">e<sub>{j + 1}</sub></th>{/each}</tr></thead>
           <tbody>{#each an.inc as row, i}<tr><th scope="row">{V[i]}</th>{#each row as x}<td>{x === -1 ? '−1' : x}</td>{/each}</tr>{/each}</tbody></table>
         <p class="muted note">{edgeList.map((e, j) => `e${j + 1} = (${e.u},${e.v})`).join(', ')}. {directed ? T.incNote : ''}</p>
       {/if}
-      <h4>{T.deg}</h4>
+      <h3 class="sub">{T.deg}</h3>
       <p class="mono">{V.map((v) => directed ? `${v}: ${T.in} ${an.deg[v]!.in}, ${T.out} ${an.deg[v]!.out}` : `deg(${v}) = ${an.deg[v]!.deg}`).join('; ')}</p>
-      <h4>{directed ? T.weak : T.comps} ({an.comps.length})</h4>
+      <h3 class="sub">{directed ? T.weak : T.comps} ({an.comps.length})</h3>
       <p class="mono">{an.comps.map((c) => `{${c.join(', ')}}`).join(' ')}</p>
-      {#if an.strong}<h4>{T.strong} ({an.strong.length})</h4><p class="mono">{an.strong.map((c) => `{${c.join(', ')}}`).join(' ')}</p>{/if}
-      <h4>{T.eul}</h4>
+      {#if an.strong}<h3 class="sub">{T.strong} ({an.strong.length})</h3><p class="mono">{an.strong.map((c) => `{${c.join(', ')}}`).join(' ')}</p>{/if}
+      <h3 class="sub">{T.eul}</h3>
       <p>{an.eul.kind === 'cycle' ? T.eCycle : an.eul.kind === 'path' ? T.ePath : T.eNone}. <span class="muted">{tr(an.eul.reason)}</span>
         {#if an.eul.walk.length}<br /><span class="mono">{an.eul.walk.join(' → ')}</span>{/if}</p>
-      <h4>{T.ham}</h4>
+      <h3 class="sub">{T.ham}</h3>
       {#if an.ham}
         <p>{T.hCycle}: <span class="mono">{an.ham.cycle ? an.ham.cycle.join(' → ') : T.hNone}</span><br />
           {T.hPath}: <span class="mono">{an.ham.path ? an.ham.path.join(' → ') : T.hNone}</span></p>
       {:else}<p class="muted">{T.tooBig}</p>{/if}
-      <h4>{T.bip}</h4>
+      <h3 class="sub">{T.bip}</h3>
       <p>{#if an.bip.ok}{T.bipYes}: <span class="mono">{`{${an.bip.parts[0].join(', ')}}`}, {`{${an.bip.parts[1].join(', ')}}`}</span>
         {:else}{T.bipNo} <span class="mono">({an.bip.conflict?.[0]}, {an.bip.conflict?.[1]})</span>{/if}</p>
     {/if}
@@ -441,12 +460,24 @@
 </div>
 
 <style>
-  .gr { margin: 1rem 0; }
+  .gr { margin: 1rem 0; container-type: inline-size; }
+  .work { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 1.2rem; align-items: start; }
+  .left, .right { min-width: 0; }
+  @container (min-width: 900px) {
+    .work { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+    .right .algo { margin-top: 0; }
+  }
+  @media (pointer: coarse) {
+    .gr button, .gr select { min-height: 44px; min-width: 44px; }
+    .chk { min-height: 44px; }
+    .chk input { width: 24px; height: 24px; }
+    details summary { min-height: 44px; display: flex; align-items: center; }
+  }
   .top, .algo { margin: 0.4rem 0; }
   .inl { display: inline-flex; gap: 0.4rem; align-items: center; font-size: 0.92rem; flex-wrap: wrap; }
   .chk { cursor: pointer; }
   .note { font-size: 0.85rem; margin: 0.3rem 0; }
-  .canvas { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); touch-action: none; user-select: none; color: var(--fg); }
+  .canvas { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); touch-action: none; user-select: none; color: var(--fg); max-height: 60vh; }
   .bg { fill: transparent; cursor: crosshair; }
   .edge { cursor: pointer; outline: none; }
   .edge .hit { stroke: transparent; stroke-width: 16; fill: none; }
@@ -488,7 +519,7 @@
   .dtab caption { text-align: left; color: var(--muted); font-size: 0.85rem; }
   .dtab td.mark { background: var(--accent); color: var(--accent-fg); font-weight: 700; }
   .sum { margin: 0.4rem 0; padding-left: 1.2rem; font-family: var(--mono); font-size: 0.9rem; }
-  h4 { font-size: 0.95rem; margin: 0.8rem 0 0.2rem; }
+  h3.sub { font-size: 0.95rem; margin: 0.8rem 0 0.2rem; }
   .mono { font-family: var(--mono); font-size: 0.9rem; overflow-wrap: anywhere; }
   @media (max-width: 480px) { .info { grid-template-columns: 1fr; } }
 </style>

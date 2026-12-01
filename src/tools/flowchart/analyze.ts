@@ -1,6 +1,6 @@
 // Static facts about a program tree: declared variables, undeclared ones with an inferred type, math.h use.
 import { parseFragment, walk, type Expr, type Simple } from './c-ast';
-import { walkNodes, type Program } from './tree';
+import { walkNodes, type Node, type Program } from './tree';
 
 export const MATH = new Set(['sqrt', 'pow', 'fabs', 'sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'atan2', 'exp', 'log', 'log10', 'log2', 'floor', 'ceil', 'round', 'fmod', 'trunc', 'hypot', 'cbrt']);
 export const LIB = new Set([...MATH, 'abs', 'labs', 'printf', 'scanf', 'puts', 'putchar', 'getchar']);
@@ -18,15 +18,19 @@ const tryParse = (s: string, w: 'simple' | 'expr' | 'opt-expr'): Simple | null =
 
 /** All fragments of a program in execution-ish order. */
 export function fragments(p: Program): Simple[] {
+  return bodyFragments(p.body, [...p.globals, ...p.decls]);
+}
+/** Fragments of one body (main or a function) preceded by declarations. */
+export function bodyFragments(body: Node[], decls: string[] = []): Simple[] {
   const out: Simple[] = [];
   const add = (s: string, w: 'simple' | 'expr' | 'opt-expr') => { const r = tryParse(s, w); if (r) out.push(r); };
-  p.globals.forEach((g) => add(g, 'simple'));
-  p.decls.forEach((g) => add(g, 'simple'));
-  walkNodes(p.body, (n) => {
+  decls.forEach((g) => add(g, 'simple'));
+  walkNodes(body, (n) => {
     if (n.k === 'stmt') add(n.code, 'simple');
     else if (n.k === 'ret') add(n.code, 'opt-expr');
     else if (n.k === 'for') { add(n.init, 'simple'); add(n.cond, 'opt-expr'); add(n.step, 'opt-expr'); }
-    else add(n.cond, 'expr');
+    else if (n.k === 'switch') { add(n.cond, 'expr'); n.cases.forEach((c) => c.vals.forEach((v) => add(v, 'expr'))); }
+    else if (n.k !== 'jump') add(n.cond, 'expr');
   });
   return out;
 }
@@ -75,6 +79,7 @@ export function analyze(p: Program) {
     changed = false;
     for (const [nm, e] of assigns) { const u = used.get(nm); if (u && !u.dbl && isDbl(e)) { u.dbl = true; changed = true; } }
   }
+  for (const f of p.funcs ?? []) for (const s of bodyFragments(f.body, f.decls)) for (const e of exprsOf(s)) walk(e, (x) => { if (x.k === 'call' && MATH.has(x.name)) usesMath = true; });
   const funcs = calls;
   const undeclared: Inferred[] = [...used].filter(([nm]) => !funcs.has(nm) || used.get(nm)!.array)
     .map(([name, u]) => ({ name, type: u.dbl ? 'double' : u.chr ? 'char' : 'int', array: u.array }));

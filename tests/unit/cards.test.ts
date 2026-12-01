@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { DECKS, deckById } from '../../src/tools/cards/decks';
-import { grade, pickNext, boxCounts, dueCount, sanitizeStore, makeQuiz, INTERVAL_DAYS, BOXES } from '../../src/tools/cards/leitner';
+import { grade, pickNext, boxCounts, dueCount, deckStats, sanitizeStore, makeQuiz, distractorScore, topicOf, INTERVAL_DAYS, BOXES } from '../../src/tools/cards/leitner';
 
 const DAY = 86_400_000;
 const seeded = (s: number) => () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
@@ -58,6 +58,13 @@ describe('Leitner boxes', () => {
     expect(boxCounts(ids, st)).toEqual([1, 1, 1, 1, 0]);
     expect(dueCount(ids, st, now)).toBe(3);
   });
+  it('new cards are due immediately; stats split new / due today / learned', () => {
+    const ids = DECKS[1]!.cards.map((c) => c.id);
+    expect(deckStats(ids, {}, now)).toEqual({ fresh: ids.length, due: 0, learned: 0 });
+    expect(pickNext(ids, {}, now)).toBe(ids[0]);
+    const st = { a: { b: 1, d: now }, b: { b: 3, d: now + 3 * DAY }, c: { b: 2, d: now - DAY } };
+    expect(deckStats(['a', 'b', 'c', 'd'], st, now)).toEqual({ fresh: 1, due: 2, learned: 1 });
+  });
   it('sanitizes stored data', () => {
     expect(sanitizeStore(null)).toEqual({ v: 1, decks: {} });
     expect(sanitizeStore({ decks: { x: { a: { b: 2, d: 5 }, bad: { b: 9, d: 1 }, s: 'x' } } })).toEqual({ v: 1, decks: { x: { a: { b: 2, d: 5 } } } });
@@ -83,4 +90,32 @@ describe('quiz', () => {
     expect(qs.length).toBe(2);
     for (const q of qs) expect(q.options.length).toBe(2);
   });
+  it('prefers distractors from the same topic and source', () => {
+    const pool = [
+      { id: 'aid-cpr-rate', q: 'Темп компресій?', a: '100–120 за хвилину', source: 'erc' },
+      { id: 'aid-cpr-ratio', q: 'Співвідношення?', a: '30 компресій : 2 вдихи', source: 'erc' },
+      { id: 'aid-burn', q: 'Опік?', a: 'Охолоджувати проточною водою 20 хв', source: 'erc' },
+      { id: 'aid-112', q: 'Номер?', a: '112', source: 'law' },
+      { id: 'w-theses', q: 'Тези?', a: 'Короткий виклад основних положень доповіді', source: 'x' },
+      { id: 'doi', q: 'DOI?', a: 'Постійний цифровий ідентифікатор публікації', source: 'y' },
+    ];
+    expect(topicOf(pool[0]!)).toBe('aid');
+    expect(topicOf({ id: 'doi', q: '', a: '' })).toBe('doi');
+    // same topic + source + digits: 4 + 3 + 2·(18/22) + 1
+    expect(distractorScore(pool[0]!, pool[1]!)).toBeCloseTo(4 + 3 + 2 * (18 / 22) + 1, 6);
+    expect(distractorScore(pool[0]!, pool[4]!)).toBeLessThan(3);
+    for (let seed = 1; seed < 20; seed++) {
+      const q = makeQuiz(pool, 6, seeded(seed)).find((x) => x.id === 'aid-cpr-rate')!;
+      const wrong = q.options.filter((_, i) => i !== q.answer);
+      expect(wrong.sort()).toEqual(['112', '30 компресій : 2 вдихи', 'Охолоджувати проточною водою 20 хв'].sort());
+    }
+  });
+  it('real decks: most distractors share the topic when the topic has enough cards', () => {
+    const ons = DECKS[1]!.cards.map((c) => ({ id: c.id, q: c.q.uk, a: c.a.uk, source: c.source }));
+    const q = makeQuiz(ons, ons.length, seeded(7)).find((x) => x.id === 'ai-plag')!;
+    const byA = new Map(ons.map((c) => [c.a, c.id]));
+    const wrong = q.options.filter((_, i) => i !== q.answer).map((a) => byA.get(a)!);
+    expect(wrong.every((id) => id.startsWith('ai-'))).toBe(true);
+  });
 });
+

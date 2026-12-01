@@ -101,4 +101,18 @@ describe('memory scenarios', () => {
     const q = s.find((x) => x.line === 11)!;
     expect(cellsOf(q).find((c) => c.id.endsWith('.x') && c.id.startsWith('heap'))!.value).toBe('11');
   });
+
+  it('swap: a and b in the swap frame point across frames to x and y in main (one arrow per source cell)', () => {
+    const sw = scenarioById('swap')!.steps;
+    const st = sw.find((x) => x.stack.length === 2)!;
+    const ptrs = cellsOf(st).filter((c) => c.ptr);
+    expect(ptrs.map((c) => [c.id, c.ptr])).toEqual([['swap.a', 'main.x'], ['swap.b', 'main.y']]);
+    for (const sc of SCENARIOS) for (const s of sc.steps) {
+      const src = cellsOf(s).filter((c) => c.ptr).map((c) => c.id);
+      expect(new Set(src).size).toBe(src.length);
+      const ids = new Set(cellsOf(s).map((c) => c.id));
+      for (const c of cellsOf(s)) if (c.ptr) expect(ids.has(c.ptr), `${sc.id}: ${c.id} -> ${c.ptr}`).toBe(true);
+    }
+    expect(scenarioById('heap')!.steps.some((s) => cellsOf(s).some((c) => c.ptr?.startsWith('heap') && c.id.startsWith('main')))).toBe(true);
+  });
 });

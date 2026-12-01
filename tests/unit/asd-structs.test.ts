@@ -364,3 +364,44 @@ describe('C snippets compile and behave like the visualizer', () => {
     });
   }
 });
+
+describe('final messages say the result in plain words', () => {
+  const build = (keys: number[]) => { let s: State = initial('bst'); for (const k of keys) s = apply('bst', s, 'insert', k).state; return s; };
+  const lastMsg = (id: StructId, s: State, op: string, x: number) => { const fr = apply(id, s, op, x).frames; return fr[fr.length - 1]!; };
+  const t = build([50, 30, 70, 20, 40, 60, 80, 35, 45]);
+  it('BST delete / search', () => {
+    const d = lastMsg('bst', t, 'remove', 30);
+    expect(d.msg.uk).toBe('Готово: 30 видалено, на його місці 35');
+    expect(d.msg.en).toBe('Done: 30 deleted, 35 took its place');
+    expect(d.ok).toBe(true);
+    expect(lastMsg('bst', t, 'remove', 20).msg.uk).toBe('Готово: 20 видалено');
+    const n = lastMsg('bst', t, 'remove', 99);
+    expect(n.msg.uk).toBe('99 не знайдено, дерево не змінилося');
+    expect(n.ok).toBe(false);
+    expect(lastMsg('bst', t, 'search', 99).msg.uk).toBe('99 не знайдено: такого ключа в дереві немає');
+    expect(lastMsg('bst', t, 'search', 45).msg.uk).toBe('Готово: 45 знайдено');
+    for (const x of [30, 99]) for (const op of ['remove', 'search']) {
+      const f = lastMsg('bst', t, op, x);
+      expect(f.msg.uk).not.toMatch(/free|NULL/);
+      expect(f.hl.ptr?.root).toBeUndefined();
+    }
+  });
+  it('list and hash', () => {
+    let l: State = initial('list');
+    for (const v of [1, 2, 3]) l = apply('list', l, 'back', v).state;
+    expect(lastMsg('list', l, 'remove', 2).msg.uk).toBe('Готово: 2 видалено');
+    expect(lastMsg('list', l, 'search', 9).msg.uk).toBe('9 не знайдено: у списку його немає');
+    let h: State = initial('hash', 7);
+    for (const v of [3, 10]) h = apply('hash', h, 'insert', v).state;
+    expect(lastMsg('hash', h, 'search', 10).msg.uk).toBe('Готово: 10 знайдено в ланцюжку 3');
+    expect(lastMsg('hash', h, 'remove', 4).msg.uk).toBe('4 не знайдено, таблиця не змінилася');
+  });
+  it('a chain of 15 sorted keys lays out with distinct x for every node', () => {
+    const c = build(Array.from({ length: 15 }, (_, i) => i + 1)) as BstS;
+    const pos = bstLayout(c);
+    expect(pos.size).toBe(15);
+    expect(new Set([...pos.values()].map((p) => p.x)).size).toBe(15);
+    expect(Math.max(...[...pos.values()].map((p) => p.y))).toBe(14);
+  });
+});
+

@@ -31,7 +31,8 @@ function arrowHead(x1: number, y1: number, x2: number, y2: number, at: number): 
   return `<polygon class="ah" points="${pts([[tx, ty], [bx - uy * W, by + ux * W], [bx + uy * W, by - ux * W]])}"/>`;
 }
 
-export interface SvgOpts { current?: { node: string; step?: boolean } | null; selected?: string | null; error?: string | null; interactive?: boolean; title?: string }
+/** current.part: 'step' (loop-limit end) or 'case<i>' (a switch decision); other parts highlight the main shape. */
+export interface SvgOpts { current?: { node: string; step?: boolean; part?: string } | null; selected?: string | null; error?: string | null; interactive?: boolean; title?: string }
 
 export function toSvg(L: Layout, o: SvgOpts = {}): string {
   const W = Math.ceil(L.w), H = Math.ceil(L.h);
@@ -57,9 +58,10 @@ export function toSvg(L: Layout, o: SvgOpts = {}): string {
   out.push(`<g class="heads" fill="#000" stroke="none">${heads.join('')}</g>`);
   // shapes
   const cur = o.current;
-  const stepShape = !!cur?.step && L.shapes.some((s) => s.node === cur.node && s.part === 'step');
+  const want = cur ? (cur.part ?? (cur.step ? 'step' : undefined)) : undefined;
+  const part = cur && want && L.shapes.some((s) => s.node === cur.node && s.part === want) ? want : undefined;
   for (const s of L.shapes) {
-    const isCur = !!cur && s.node === cur.node && (s.part === 'step') === stepShape;
+    const isCur = !!cur && s.node === cur.node && s.part === part;
     const cls = ['shape', isCur ? 'cur' : '', s.node === o.selected ? 'sel' : '', s.node === o.error ? 'err' : ''].filter(Boolean).join(' ');
     const attrs = o.interactive && s.node !== 'conn' ? ` tabindex="0" role="button" data-node="${esc(s.node)}" aria-label="${esc(s.desc)}"${s.node === o.selected ? ' aria-pressed="true"' : ''}` : '';
     out.push(`<g class="${cls}"${attrs}>`);

@@ -203,7 +203,7 @@ export function varStr(name: string, style: Style): string {
 
 export function negStr(inner: string, style: Style, atomic: boolean): string {
   if (style === 'latex') return `\\overline{${inner}}`;
-  if (style === 'html') return atomic ? `<span class="ov">${inner}</span>` : `¬(${inner})`;
+  if (style === 'html') return atomic ? `<span class="ov"><span class="sr-only sr-neg">¬</span>${inner}</span>` : `¬(${inner})`;
   return atomic ? `¬${inner}` : `¬(${inner})`;
 }
 

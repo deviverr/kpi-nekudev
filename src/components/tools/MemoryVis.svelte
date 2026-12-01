@@ -26,7 +26,7 @@
   const labelOf = $derived(new Map([...snap.stack.flatMap((f) => f.vars.flatMap((v) => v.cells.map((c) => [c.id, v.cells.length > 1 ? v.name + c.label : v.name] as const))), ...snap.heap.flatMap((b) => b.cells.map((c) => [c.id, `${hex(b.addr)}${c.label}`] as const))]));
 
   let mem: HTMLDivElement;
-  let arrows = $state<{ d: string; dangling: boolean; key: string }[]>([]);
+  let arrows = $state<{ d: string; sx: number; sy: number; dangling: boolean; key: string }[]>([]);
   let box = $state({ w: 0, h: 0 });
 
   function draw() {
@@ -50,16 +50,23 @@
         const bulge = Math.min(base.width - 4, Math.max(sx, tx) + 18 + Math.min(40, Math.abs(ty - sy) / 6));
         d = `M${sx} ${sy} C${bulge} ${sy} ${bulge} ${ty} ${tx} ${ty}`;
       }
-      out.push({ d, dangling: el.dataset.dangling === '1', key: el.dataset.cell! });
+      // key must be unique per source cell (the value span itself has no data-cell; its row does)
+      const key = el.closest<HTMLElement>('[data-cell]')?.dataset.cell ?? el.dataset.ptr! + out.length;
+      out.push({ d, sx, sy, dangling: el.dataset.dangling === '1', key });
     }
     arrows = out;
   }
 
   $effect(() => { void snap; void tick().then(draw); });
   onMount(() => {
-    const ro = new ResizeObserver(() => draw());
+    let raf = 0;
+    const later = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); };
+    const ro = new ResizeObserver(later);
     ro.observe(mem);
-    return () => ro.disconnect();
+    window.addEventListener('resize', later);
+    window.addEventListener('orientationchange', later);
+    void document.fonts?.ready.then(later);
+    return () => { ro.disconnect(); cancelAnimationFrame(raf); window.removeEventListener('resize', later); window.removeEventListener('orientationchange', later); };
   });
 
   function go(d: number) {
@@ -140,7 +147,7 @@
       </defs>
       {#each arrows as a (a.key)}
         <path d={a.d} class="arr" class:dang={a.dangling} marker-end={a.dangling ? 'url(#mv-ahd)' : 'url(#mv-ah)'} />
-        <circle cx={a.d.split(' ')[0]!.slice(1)} cy={a.d.split(' ')[1]} r="3" class:dang={a.dangling} />
+        <circle cx={a.sx} cy={a.sy} r="3" class:dang={a.dangling} />
       {/each}
     </svg>
   </div>
@@ -164,7 +171,8 @@
   .fname { font: 600 0.82rem var(--mono); margin-bottom: 0.2rem; }
   .vtype { font: 0.75rem var(--mono); color: var(--muted); margin-top: 0.25rem; }
   .cell { display: grid; grid-template-columns: auto 1fr auto; gap: 0.4rem; align-items: center; font: 0.8rem var(--mono); padding: 1px 0; }
-  .addr { color: var(--muted); font-size: 0.72rem; }
+  .addr { color: var(--muted); font-size: 0.62rem; opacity: 0.8; letter-spacing: -0.02em; }
+  @media (max-width: 420px) { .addr { font-size: 0.58rem; } }
   .nm { text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .v { min-width: 4.2rem; padding: 0.15rem 0.4rem; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); text-align: center; transition: background 0.3s; }
   .v.uninit { color: var(--muted); }
@@ -179,5 +187,6 @@
   .ahp { fill: var(--accent); }
   .ahd { fill: var(--bad); }
   .outp { margin-top: 0.2rem; white-space: pre-wrap; }
+  @media (pointer: coarse) { button, select { min-height: 44px; } }
   @media (prefers-reduced-motion: reduce) { .v { transition: none; } }
 </style>

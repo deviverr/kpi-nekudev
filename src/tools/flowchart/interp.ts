@@ -1,10 +1,12 @@
 // Step-by-step interpreter of the program tree. Produces a full trace of snapshots (history for "back").
 import { parseFragment, CError, show, type Expr, type Simple, type Msg } from './c-ast';
 import { analyze, baseType, type VType } from './analyze';
-import type { Node, Program } from './tree';
+import type { Func, Node, Program } from './tree';
 
-export type Part = 'init' | 'cond' | 'step' | undefined;
-export interface VarView { name: string; type: string; value: string; changed: boolean }
+/** Part of a node a snapshot points at: loop parts, or `case<i>` for the i-th decision of a switch. */
+export type Part = 'init' | 'cond' | 'step' | `case${number}` | undefined;
+/** `frame`: -1 for globals, 0 for main, 1… for nested calls; `fname` is the frame title ("main", "sq(3)"). */
+export interface VarView { name: string; type: string; value: string; changed: boolean; frame: number; fname: string }
 export interface Snap { node: string; part?: Part; branch?: boolean; note?: string; vars: VarView[]; out: string }
 export interface Trace { snaps: Snap[]; error?: { msg: Msg; node: string }; done: boolean }
 
@@ -16,6 +18,11 @@ type Var = Cell | Arr;
 
 class RunErr extends Error { constructor(public msg: Msg) { super(msg.en); } }
 class Stop extends Error {}
+class Brk extends Error {}
+class Cont extends Error {}
+class Ret extends Error { constructor(public v: Val | null) { super('return'); } }
+interface Frame { title: string; scopes: Map<string, Var>[]; func: Func | null }
+const MAX_DEPTH = 200;
 const E = (uk: string, en: string) => new RunErr({ uk, en });
 
 const cache = new Map<string, Simple>();
@@ -46,7 +53,9 @@ export function trace(p: Program, stdin: string, maxSteps = 5000): Trace {
 }
 
 class Machine {
-  scopes: Map<string, Var>[] = [new Map()];
+  globals = new Map<string, Var>();
+  frames: Frame[] = [];
+  funcs = new Map<string, Func>();
   out = '';
   inPos = 0;
   snaps: Snap[] = [];
@@ -55,15 +64,21 @@ class Machine {
   defs = new Map<string, string>();
   constructor(public p: Program, public stdin: string, public max: number) {
     for (const d of p.defines) this.defs.set(d.name, d.value);
+    for (const f of p.funcs ?? []) this.funcs.set(f.name, f);
   }
 
   run(): Trace {
     try {
       for (const g of this.p.globals) this.simple(frag(g, 'simple'));
+      this.frames.push({ title: 'main', scopes: [new Map()], func: null });
       for (const d of this.p.decls) this.simple(frag(d, 'simple'));
       for (const u of analyze(this.p).undeclared) this.top().set(u.name, u.array ? { type: u.type, arr: Array(100).fill(null) } : { type: u.type, v: null });
       this.snap('start');
-      try { for (const n of this.p.body) this.node(n); } catch (e) { if (!(e instanceof Stop)) throw e; }
+      try { for (const n of this.p.body) this.node(n); }
+      catch (e) {
+        if (e instanceof Brk || e instanceof Cont) throw E('break або continue поза циклом', 'break or continue outside a loop');
+        if (!(e instanceof Stop) && !(e instanceof Ret)) throw e;
+      }
       this.snap('end');
       return { snaps: this.snaps, done: true };
     } catch (e) {
@@ -72,72 +87,159 @@ class Machine {
     }
   }
 
-  top() { return this.scopes[this.scopes.length - 1]!; }
+  frame() { return this.frames[this.frames.length - 1]; }
+  top() { const f = this.frame(); return f ? f.scopes[f.scopes.length - 1]! : this.globals; }
   find(name: string): Var | undefined {
-    for (let i = this.scopes.length - 1; i >= 0; i--) { const v = this.scopes[i]!.get(name); if (v) return v; }
-    return undefined;
+    const f = this.frame();
+    if (f) for (let i = f.scopes.length - 1; i >= 0; i--) { const v = f.scopes[i]!.get(name); if (v) return v; }
+    return this.globals.get(name);
   }
 
   snap(node: string, extra: Partial<Snap> = {}) {
     if (this.snaps.length >= this.max) throw E(`Перевищено ліміт у ${this.max} кроків — можливо, нескінченний цикл`, `Step limit of ${this.max} exceeded: possibly an infinite loop`);
-    const seen = new Map<string, VarView>();
-    for (const sc of this.scopes) for (const [name, v] of sc) {
+    const view = (name: string, v: Var, frame: number, fname: string): VarView => {
       const value = isArr(v) ? `{${v.arr.slice(0, 20).map((x) => fmtNum(v.type, x)).join(', ')}${v.arr.length > 20 ? ', …' : ''}}` : fmtNum(v.type, v.v);
       const type = isArr(v) ? `${v.type}[${v.arr.length}]` : v.type;
-      seen.set(name, { name, type, value, changed: false });
-    }
-    const vars = [...seen.values()];
-    for (const vv of vars) { vv.changed = this.prev.has(vv.name) ? this.prev.get(vv.name) !== vv.value : this.snaps.length > 0; }
-    this.prev = new Map(vars.map((v) => [v.name, v.value]));
+      return { name, type, value, changed: false, frame, fname };
+    };
+    const vars: VarView[] = [];
+    for (const [name, v] of this.globals) vars.push(view(name, v, -1, ''));
+    this.frames.forEach((f, fi) => {
+      const seen = new Map<string, VarView>();
+      for (const sc of f.scopes) for (const [name, v] of sc) seen.set(name, view(name, v, fi, f.title));
+      vars.push(...seen.values());
+    });
+    const key = (v: VarView) => `${v.frame}:${v.name}`;
+    for (const vv of vars) { vv.changed = this.prev.has(key(vv)) ? this.prev.get(key(vv)) !== vv.value : this.snaps.length > 0; }
+    this.prev = new Map(vars.map((v) => [key(v), v.value]));
     this.snaps.push({ node, vars, out: this.out, ...extra });
   }
 
   list(ns: Node[]) {
-    this.scopes.push(new Map());
-    try { for (const n of ns) this.node(n); } finally { this.scopes.pop(); }
+    const f = this.frame()!;
+    f.scopes.push(new Map());
+    try { for (const n of ns) this.node(n); } finally { f.scopes.pop(); }
+  }
+
+  /** Run a loop body; returns false when the loop must stop (break). */
+  loopBody(ns: Node[]): boolean {
+    try { this.list(ns); } catch (e) { if (e instanceof Brk) return false; if (!(e instanceof Cont)) throw e; }
+    return true;
   }
 
   node(n: Node) {
     this.cur = n.id;
     switch (n.k) {
-      case 'stmt': { const note = this.simple(frag(n.code, 'simple')); this.snap(n.id, note ? { note } : {}); return; }
-      case 'ret': { const s = frag(n.code, 'opt-expr'); if (s.k === 'expr') this.eval(s.e); this.snap(n.id); throw new Stop(); }
+      case 'stmt': { const note = this.simple(frag(n.code, 'simple')); this.cur = n.id; this.snap(n.id, note ? { note } : {}); return; }
+      case 'ret': {
+        const s = frag(n.code, 'opt-expr');
+        const v = s.k === 'expr' ? this.eval(s.e) : null;
+        this.cur = n.id;
+        const fn = this.frame()?.func;
+        if (fn) { this.snap(n.id, v ? { note: `${n.code} = ${v.t === 'str' ? v.s : fmtNum(v.t === 'double' ? 'double' : 'int', v.v)}` } : {}); throw new Ret(v); }
+        this.snap(n.id); throw new Stop();
+      }
+      case 'jump': this.snap(n.id, { note: n.kind }); throw n.kind === 'break' ? new Brk() : new Cont();
       case 'if': {
-        const b = this.truth(n.cond); this.snap(n.id, { branch: b, note: n.cond });
+        const b = this.truth(n.cond); this.cur = n.id; this.snap(n.id, { branch: b, note: n.cond });
         this.list(b ? n.then : n.else); return;
+      }
+      case 'switch': {
+        const v = { t: 'int' as const, v: this.int(this.eval(this.exprOf(n.cond))) };
+        let start = -1;
+        for (let i = 0; i < n.cases.length && start < 0; i++) {
+          const c = n.cases[i]!;
+          if (c.isDefault) { start = i; break; }
+          let hit = false;
+          for (const val of c.vals) { const s = frag(val, 'expr'); if (s.k === 'expr' && this.num(this.eval(s.e)).v === v.v) hit = true; }
+          this.cur = n.id;
+          this.snap(n.id, { part: `case${i}`, branch: hit, note: `${n.cond} = ${c.vals.join(', ')}` });
+          if (hit) start = i;
+        }
+        if (start < 0) return;
+        try {
+          for (let i = start; i < n.cases.length; i++) { this.list(n.cases[i]!.body); if (n.cases[i]!.brk) break; }
+        } catch (e) { if (!(e instanceof Brk)) throw e; }
+        return;
       }
       case 'while':
         for (;;) {
           this.cur = n.id;
-          const b = this.truth(n.cond); this.snap(n.id, { branch: b, note: n.cond });
+          const b = this.truth(n.cond); this.cur = n.id; this.snap(n.id, { branch: b, note: n.cond });
           if (!b) return;
-          this.list(n.body);
+          if (!this.loopBody(n.body)) return;
         }
       case 'do':
         for (;;) {
-          this.list(n.body);
+          if (!this.loopBody(n.body)) return;
           this.cur = n.id;
-          const b = this.truth(n.cond); this.snap(n.id, { branch: b, note: n.cond });
+          const b = this.truth(n.cond); this.cur = n.id; this.snap(n.id, { branch: b, note: n.cond });
           if (!b) return;
         }
       case 'for': {
-        this.scopes.push(new Map());
+        const f = this.frame()!;
+        f.scopes.push(new Map());
         try {
           this.simple(frag(n.init, 'simple'));
+          this.cur = n.id;
           if (n.init.trim()) this.snap(n.id, { part: 'init', note: n.init });
           for (;;) {
             this.cur = n.id;
             const b = n.cond.trim() ? this.truth(n.cond) : true;
+            this.cur = n.id;
             this.snap(n.id, { part: 'cond', branch: b, note: n.cond || '1' });
             if (!b) return;
-            this.list(n.body);
+            if (!this.loopBody(n.body)) return;
             this.cur = n.id;
             const st = frag(n.step, 'opt-expr');
-            if (st.k === 'expr') { this.eval(st.e); this.snap(n.id, { part: 'step', note: n.step }); }
+            if (st.k === 'expr') { this.eval(st.e); this.cur = n.id; this.snap(n.id, { part: 'step', note: n.step }); }
           }
-        } finally { this.scopes.pop(); }
+        } finally { f.scopes.pop(); }
       }
     }
+  }
+
+  /** Call a user function: new frame with parameters, run its body, return its value. */
+  callUser(f: Func, args: Expr[]): Val {
+    if (args.length !== f.params.length) throw E(`${f.name} очікує ${f.params.length} аргумент(и), а передано ${args.length}`, `${f.name} expects ${f.params.length} argument(s) but got ${args.length}`);
+    if (this.frames.length > MAX_DEPTH) throw E(`Занадто глибока рекурсія (понад ${MAX_DEPTH} викликів)`, `Recursion is too deep (over ${MAX_DEPTH} calls)`);
+    const scope = new Map<string, Var>();
+    const shown: string[] = [];
+    f.params.forEach((p, i) => {
+      const a = args[i]!;
+      if (p.array) {
+        const v = a.k === 'id' ? this.find(a.name) : undefined;
+        if (!v || !isArr(v)) throw E(`Параметр ${p.name} функції ${f.name} очікує масив`, `Parameter ${p.name} of ${f.name} expects an array`);
+        scope.set(p.name, v); shown.push(a.k === 'id' ? a.name : '…');
+      } else {
+        const t = baseType(p.type);
+        const v = this.conv(t, this.num(this.eval(a)));
+        scope.set(p.name, { type: t, v }); shown.push(fmtNum(t, v).split(' ')[0]!);
+      }
+    });
+    const caller = this.cur;
+    const title = `${f.name}(${shown.join(', ')})`;
+    this.frames.push({ title, scopes: [scope], func: f });
+    let rv: Val | null = null;
+    try {
+      for (const d of f.decls) this.simple(frag(d, 'simple'));
+      this.cur = `fstart:${f.name}`;
+      this.snap(`fstart:${f.name}`, { note: title });
+      try { for (const n of f.body) this.node(n); this.cur = `fend:${f.name}`; this.snap(`fend:${f.name}`); }
+      catch (e) { if (e instanceof Ret) rv = e.v; else throw e; }
+    } finally { this.frames.pop(); }
+    this.cur = caller;
+    const rt = baseType(f.ret);
+    if (/^(static\s+)?void$/.test(f.ret.trim())) return { t: 'int', v: 0 };
+    if (!rv) throw E(`Функція ${f.name} завершилася без return`, `Function ${f.name} ended without return`);
+    const x = this.num(rv);
+    return rt === 'double' ? { t: 'double', v: x.v } : { t: 'int', v: this.conv(rt, x) };
+  }
+
+  exprOf(s: string): Expr {
+    const f = frag(s, 'expr');
+    if (f.k !== 'expr') throw E('Порожній вираз', 'Empty expression');
+    return f.e;
   }
 
   truth(cond: string): boolean {
@@ -295,6 +397,8 @@ class Machine {
   }
 
   call(name: string, args: Expr[]): Val {
+    const uf = this.funcs.get(name);
+    if (uf) return this.callUser(uf, args);
     const d = (i: number) => this.num(this.eval(args[i] ?? { k: 'num', v: 0, f: false, raw: '0' })).v;
     const need = (n: number) => { if (args.length !== n) throw E(`${name} очікує ${n} аргумент(и)`, `${name} expects ${n} argument(s)`); };
     const dbl = (v: number): Num => ({ t: 'double', v });

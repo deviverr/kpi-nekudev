@@ -1,5 +1,5 @@
 // Structured program tree (source of truth of the flowchart) and the C → tree parser.
-import { lex, Cursor, CError, showSimple, show, parseFragment, type Msg, type Simple, type Comment } from './c-ast';
+import { lex, Cursor, CError, showSimple, show, parseFragment, walk, type Msg, type Simple, type Comment, type Tok } from './c-ast';
 
 export type StmtKind = 'proc' | 'in' | 'out' | 'call';
 export type Node =
@@ -8,16 +8,25 @@ export type Node =
   | { k: 'if'; id: string; cond: string; then: Node[]; else: Node[]; comment?: string }
   | { k: 'while'; id: string; cond: string; body: Node[]; comment?: string }
   | { k: 'do'; id: string; cond: string; body: Node[]; comment?: string }
-  | { k: 'for'; id: string; init: string; cond: string; step: string; body: Node[]; comment?: string };
+  | { k: 'for'; id: string; init: string; cond: string; step: string; body: Node[]; comment?: string }
+  | { k: 'switch'; id: string; cond: string; cases: Case[]; comment?: string }
+  | { k: 'jump'; id: string; kind: 'break' | 'continue'; comment?: string };
 export type NodeK = Node['k'];
+/** One group of `case` labels of a switch. `brk`: the group ends with `break` (otherwise control falls through). */
+export interface Case { vals: string[]; isDefault: boolean; body: Node[]; brk: boolean }
+export interface Param { type: string; name: string; array: boolean }
+/** A user function other than main, drawn as its own flowchart. */
+export interface Func { name: string; ret: string; params: Param[]; decls: string[]; body: Node[] }
 
 export interface Program {
   includes: string[];            // extra #include lines (stdio.h is always emitted)
   defines: { name: string; value: string }[];
   globals: string[];             // global declarations, executed before main
-  prelude: string;               // other functions and prototypes, kept verbatim
+  prelude: string;               // prototypes, typedefs and functions that could not be charted, kept verbatim
   decls: string[];               // declarations without initializers, hoisted out of the chart ("int n", "double a[10]")
   body: Node[];
+  funcs?: Func[];                // user functions, each gets its own flowchart
+  skipped?: { name: string; line: number; msg: Msg }[]; // functions kept verbatim because they use unsupported syntax
 }
 
 let seq = 0, pseq = 0;
@@ -31,25 +40,35 @@ export type ParseResult = { ok: true; prog: Program } | { ok: false; line: numbe
 const OUT_FUNCS = new Set(['printf', 'puts', 'putchar']);
 const IN_FUNCS = new Set(['scanf', 'getchar']);
 
-/** Classify an expression statement into a flowchart block kind. */
-export function classify(s: Simple): StmtKind {
+/** Classify a statement into a flowchart block kind. A statement that calls a user function is a predefined process. */
+export function classify(s: Simple, user: Set<string> = new Set()): StmtKind {
   if (s.k === 'expr' && s.e.k === 'call') {
     if (IN_FUNCS.has(s.e.name)) return 'in';
     if (OUT_FUNCS.has(s.e.name)) return 'out';
     return 'call';
   }
-  return 'proc';
+  let calls = false;
+  const exprs = s.k === 'expr' ? [s.e] : s.k === 'decl' ? s.items.map((i) => i.init) : [];
+  for (const e of exprs) walk(e, (x) => { if (x.k === 'call' && user.has(x.name)) calls = true; });
+  return calls ? 'call' : 'proc';
 }
+
+/** Parameter list text as written in C ("int x, double a[]"). */
+export const paramsC = (f: Func) => f.params.length ? f.params.map((p) => `${p.type} ${p.name}${p.array ? '[]' : ''}`).join(', ') : 'void';
+/** Header shown in the start terminal of a function chart ("sq(x)"). */
+export const funcTitle = (f: Func) => `${f.name}(${f.params.map((p) => p.name).join(', ')})`;
 
 export function parseProgram(src: string): ParseResult {
   try { return { ok: true, prog: parse(src) }; }
   catch (e) { if (e instanceof CError) return { ok: false, line: e.line, msg: e.msg }; throw e; }
 }
 
+interface Ctx { decls: string[]; user: Set<string>; trailing: Map<number, string>; loop: number; sw: number }
+
 function parse(src: string): Program {
   pseq = 0;
   const { toks, comments, pre } = lex(src);
-  const prog: Program = { includes: [], defines: [], globals: [], prelude: '', decls: [], body: [] };
+  const prog: Program = { includes: [], defines: [], globals: [], prelude: '', decls: [], body: [], funcs: [], skipped: [] };
   for (const p of pre) {
     let m: RegExpMatchArray | null;
     if ((m = p.text.match(/^#\s*include\s*([<"][^>"]+[>"])/))) { if (m[1] !== '<stdio.h>' && !prog.includes.includes(m[1]!)) prog.includes.push(m[1]!); }
@@ -63,8 +82,11 @@ function parse(src: string): Program {
   for (const c of comments as Comment[]) if (c.trailing && c.text) trailing.set(c.line, c.text);
 
   const c = new Cursor(toks);
-  const prelude: string[] = [];
-  let found = false;
+  // first pass: top-level items; function bodies are only located here and parsed once all user function names are known
+  type Def = { type: string; ptr: boolean; name: Tok; params: number; body: number; srcStart: number; srcEnd: number; slot: number };
+  const prelude: (string | null)[] = [];
+  const defs: Def[] = [];
+  let mainDef: Def | null = null;
   while (!c.atEof()) {
     const start = c.cur;
     if (c.is('typedef') || c.is('struct') || c.is('enum') || c.is('union')) {
@@ -79,22 +101,19 @@ function parse(src: string): Program {
     const nameTok = c.cur;
     if (nameTok.t !== 'id') c.fail('Очікувалося ім’я функції або змінної', 'Expected a function or variable name');
     if (c.peek().v === '(' && c.peek().t === 'op') {
-      c.next(); c.next();
+      c.next(); const params = c.i; c.next();
       let depth = 1;
       while (depth && !c.atEof()) { const t = c.next(); if (t.v === '(') depth++; else if (t.v === ')') depth--; }
       if (c.eat(';')) { prelude.push(src.slice(start.pos, c.toks[c.i - 1]!.end)); continue; }
       if (!c.is('{')) c.fail('Очікувалося тіло функції { … }', 'Expected a function body { … }');
+      const body = c.i;
+      let d = 0; const b0 = c.cur;
+      do { const t = c.next(); if (t.v === '{') d++; else if (t.v === '}') d--; if (t.t === 'eof') c.fail(nameTok.v === 'main' ? 'Не вистачає «}»' : 'Незакрита функція', nameTok.v === 'main' ? "Missing '}'" : 'Unclosed function', b0); } while (d);
+      const def: Def = { type, ptr, name: nameTok, params, body, srcStart: start.pos, srcEnd: c.toks[c.i - 1]!.end, slot: prelude.length };
       if (nameTok.v === 'main') {
-        if (found) c.fail('Функцію main оголошено двічі', 'main is defined twice', nameTok);
-        found = true;
-        c.next();
-        prog.body = block(c, prog, trailing, '}', true);
-        c.expect('}');
-      } else {
-        let d = 0; const b0 = c.cur;
-        do { const t = c.next(); if (t.v === '{') d++; else if (t.v === '}') d--; if (t.t === 'eof') c.fail('Незакрита функція', 'Unclosed function', b0); } while (d);
-        prelude.push(src.slice(start.pos, c.toks[c.i - 1]!.end));
-      }
+        if (mainDef) c.fail('Функцію main оголошено двічі', 'main is defined twice', nameTok);
+        mainDef = def;
+      } else { defs.push(def); prelude.push(null); }
       continue;
     }
     if (ptr) c.fail('Глобальні вказівники не підтримуються', 'Global pointers are not supported', nameTok);
@@ -102,17 +121,61 @@ function parse(src: string): Program {
     c.expect(';');
     prog.globals.push(showSimple({ k: 'decl', type, items }));
   }
-  if (!found) throw new CError(toks[toks.length - 1]!.line, { uk: 'Не знайдено функцію main', en: 'Function main was not found' });
-  prog.prelude = prelude.join('\n\n');
+  if (!mainDef) throw new CError(toks[toks.length - 1]!.line, { uk: 'Не знайдено функцію main', en: 'Function main was not found' });
+  const user = new Set(defs.map((d) => d.name.v));
+  const ctx = (decls: string[]): Ctx => ({ decls, user, trailing, loop: 0, sw: 0 });
+
+  c.i = mainDef.body + 1;
+  prog.body = block(c, ctx(prog.decls), '}');
   // the final `return 0;` of main is the "End" terminator
   const last = prog.body[prog.body.length - 1];
   if (last && last.k === 'ret' && !last.comment) prog.body.pop();
+
+  for (const d of defs) {
+    const f: Func = { name: d.name.v, ret: d.type, params: [], decls: [], body: [] };
+    const save = pseq;
+    try {
+      if (d.ptr) c.fail('Функції, що повертають вказівник, не підтримуються', 'Functions returning a pointer are not supported', d.name);
+      c.i = d.params + 1;
+      f.params = params(c);
+      c.i = d.body + 1;
+      f.body = block(c, ctx(f.decls), '}');
+      const l = f.body[f.body.length - 1];
+      if (l && l.k === 'ret' && !l.code && !l.comment) f.body.pop();
+      prog.funcs!.push(f);
+    } catch (e) {
+      if (!(e instanceof CError)) throw e;
+      pseq = save;
+      prelude[d.slot] = src.slice(d.srcStart, d.srcEnd);
+      prog.skipped!.push({ name: d.name.v, line: e.line, msg: e.msg });
+    }
+  }
+  prog.prelude = prelude.filter((x): x is string => x !== null).join('\n\n');
   return prog;
 }
 
-function block(c: Cursor, prog: Program, trailing: Map<number, string>, close: string, top: boolean): Node[] {
+/** Parameter list after '(' up to and including ')'. */
+function params(c: Cursor): Param[] {
+  const out: Param[] = [];
+  if (c.is('void') && c.is(')', 1)) { c.next(); c.next(); return out; }
+  if (c.eat(')')) return out;
+  do {
+    const type = c.typeName();
+    if (c.is('*')) c.fail('Параметри-вказівники не підтримуються в блок-схемах цього інструмента', 'Pointer parameters are not supported by this flowchart tool');
+    const t = c.cur;
+    if (t.t !== 'id') c.fail('Очікувалося ім’я параметра', 'Expected a parameter name');
+    c.next();
+    let array = false;
+    if (c.eat('[')) { while (!c.is(']') && !c.atEof()) c.next(); c.expect(']'); array = true; if (c.is('[')) c.fail('Багатовимірні масиви не підтримуються', 'Multidimensional arrays are not supported'); }
+    out.push({ type, name: t.v, array });
+  } while (c.eat(','));
+  c.expect(')');
+  return out;
+}
+
+function block(c: Cursor, x: Ctx, close: string): Node[] {
   const out: Node[] = [];
-  while (!c.is(close) && !c.atEof()) stmt(c, prog, trailing, out, top);
+  while (!c.is(close) && !c.atEof()) stmt(c, x, out);
   if (c.atEof()) c.fail('Не вистачає «}»', "Missing '}'");
   return out;
 }
@@ -124,15 +187,17 @@ function withComment<T extends Node>(n: T, trailing: Map<number, string>, line: 
 }
 
 /** Parse one statement into `out` (blocks are flattened). */
-function stmt(c: Cursor, prog: Program, trailing: Map<number, string>, out: Node[], top: boolean) {
+function stmt(c: Cursor, x: Ctx, out: Node[]) {
   const t = c.cur;
-  const body = (): Node[] => {
-    if (c.is('{')) { c.next(); const b = block(c, prog, trailing, '}', false); c.expect('}'); return b; }
-    const b: Node[] = []; stmt(c, prog, trailing, b, false); return b;
+  const trailing = x.trailing;
+  const body = (inner: Ctx = x): Node[] => {
+    if (c.is('{')) { c.next(); const b = block(c, inner, '}'); c.expect('}'); return b; }
+    const b: Node[] = []; stmt(c, inner, b); return b;
   };
+  const loopCtx = (): Ctx => ({ ...x, loop: x.loop + 1 });
   const cond = (): string => { c.expect('('); const e = c.expr(); c.expect(')'); return show(e); };
   if (t.t === 'op' && t.v === ';') { c.next(); return; }
-  if (t.t === 'op' && t.v === '{') { c.next(); out.push(...block(c, prog, trailing, '}', false)); c.expect('}'); return; }
+  if (t.t === 'op' && t.v === '{') { c.next(); out.push(...block(c, x, '}')); c.expect('}'); return; }
   if (t.t === 'kw') {
     switch (t.v) {
       case 'if': {
@@ -146,11 +211,11 @@ function stmt(c: Cursor, prog: Program, trailing: Map<number, string>, out: Node
       case 'while': {
         c.next(); const cnd = cond(); const hl = c.line(c.toks[c.i - 1]);
         const n: Node = withComment({ k: 'while', id: pid(), cond: cnd, body: [] }, trailing, hl);
-        n.body = body(); out.push(n); return;
+        n.body = body(loopCtx()); out.push(n); return;
       }
       case 'do': {
-        c.next(); const b = body(); c.expect('while'); const cnd = cond(); c.expect(';');
-        out.push(withComment({ k: 'do', id: pid(), cond: cnd, body: b }, trailing, c.line(c.toks[c.i - 1]))); return;
+        c.next(); const id = pid(); const b = body(loopCtx()); c.expect('while'); const cnd = cond(); c.expect(';');
+        out.push(withComment({ k: 'do', id, cond: cnd, body: b }, trailing, c.line(c.toks[c.i - 1]))); return;
       }
       case 'for': {
         c.next(); c.expect('(');
@@ -158,20 +223,52 @@ function stmt(c: Cursor, prog: Program, trailing: Map<number, string>, out: Node
         const cnd = c.is(';') ? '' : show(c.expr()); c.expect(';');
         const step = c.is(')') ? '' : show(c.expr()); c.expect(')');
         const n: Node = withComment({ k: 'for', id: pid(), init, cond: cnd, step, body: [] }, trailing, c.line(c.toks[c.i - 1]));
-        n.body = body(); out.push(n); return;
+        n.body = body(loopCtx()); out.push(n); return;
+      }
+      case 'switch': {
+        c.next(); const cnd = cond(); const hl = c.line(c.toks[c.i - 1]);
+        const n: Extract<Node, { k: 'switch' }> = withComment({ k: 'switch', id: pid(), cond: cnd, cases: [] }, trailing, hl);
+        c.expect('{');
+        const inner: Ctx = { ...x, sw: x.sw + 1 };
+        let cur: Case | null = null;
+        while (!c.is('}') && !c.atEof()) {
+          if (c.is('case') || c.is('default')) {
+            const lt = c.next();
+            if (!cur || cur.body.length || cur.brk) { cur = { vals: [], isDefault: false, body: [], brk: false }; n.cases.push(cur); }
+            else if (cur.isDefault) c.fail('Мітка default має бути останньою в switch', 'default must be the last label in a switch', lt);
+            if (lt.v === 'case') cur.vals.push(show(c.ternary())); else cur.isDefault = true;
+            c.expect(':');
+            continue;
+          }
+          if (!cur) c.fail('Перед першим оператором у switch потрібна мітка case', 'A case label is needed before the first statement in a switch');
+          if (n.cases.some((k) => k.isDefault) && !cur.isDefault) c.fail('Мітка default має бути останньою в switch', 'default must be the last label in a switch');
+          stmt(c, inner, cur.body);
+        }
+        c.expect('}');
+        n.cases.forEach((k, i) => {
+          if (k.isDefault && i !== n.cases.length - 1) c.fail('Мітка default має бути останньою в switch', 'default must be the last label in a switch', t);
+          const l = k.body[k.body.length - 1];
+          if (l && l.k === 'jump' && l.kind === 'break' && !l.comment) { k.body.pop(); k.brk = true; }
+        });
+        if (!n.cases.length) c.fail('switch без жодної мітки case', 'switch without any case label', t);
+        out.push(n); return;
+      }
+      case 'break': case 'continue': {
+        c.next(); c.expect(';');
+        if (t.v === 'break' && !x.loop && !x.sw) c.fail('break поза циклом або switch', 'break outside a loop or switch', t);
+        if (t.v === 'continue' && !x.loop) c.fail('continue поза циклом', 'continue outside a loop', t);
+        out.push(withComment({ k: 'jump', id: pid(), kind: t.v }, trailing, c.line(c.toks[c.i - 1]))); return;
       }
       case 'return': {
         c.next(); const code = c.is(';') ? '' : show(c.expr()); c.expect(';');
         out.push(withComment({ k: 'ret', id: pid(), code }, trailing, c.line(c.toks[c.i - 1]))); return;
       }
-      case 'break': case 'continue':
-        return c.fail(`${t.v} не можна показати структурованою блок-схемою; перепишіть умову циклу`, `${t.v} cannot be shown in a structured flowchart; rewrite the loop condition`);
-      case 'switch': case 'case': case 'default':
-        return c.fail('switch не підтримується; використайте if / else if', 'switch is not supported; use if / else if');
+      case 'case': case 'default':
+        return c.fail(`${t.v} поза switch`, `${t.v} outside a switch`);
       case 'goto': return c.fail('goto не підтримується', 'goto is not supported');
       case 'else': return c.fail('else без відповідного if', 'else without a matching if');
       case 'typedef': case 'struct': case 'union': case 'enum':
-        return c.fail('Структури й typedef усередині main не підтримуються', 'Structs and typedef inside main are not supported');
+        return c.fail('Структури й typedef усередині функцій не підтримуються', 'Structs and typedef inside functions are not supported');
       default: break;
     }
   }
@@ -181,11 +278,10 @@ function stmt(c: Cursor, prog: Program, trailing: Map<number, string>, out: Node
   if (s.k === 'empty') return;
   if (s.k === 'decl' && s.items.every((it) => !it.init)) {
     const names = s.items.map((it) => it.name);
-    const hoisted = new Set(prog.decls.flatMap(declNames));
-    if (names.every((nm) => !hoisted.has(nm)) && !trailing.has(line)) { prog.decls.push(showSimple(s)); return; }
+    const hoisted = new Set(x.decls.flatMap(declNames));
+    if (names.every((nm) => !hoisted.has(nm)) && !trailing.has(line)) { x.decls.push(showSimple(s)); return; }
   }
-  void top;
-  out.push(withComment({ k: 'stmt', id: pid(), kind: classify(s), code: showSimple(s) }, trailing, line));
+  out.push(withComment({ k: 'stmt', id: pid(), kind: classify(s, x.user), code: showSimple(s) }, trailing, line));
 }
 
 /** Names declared by a declaration string ("int a, b[3]" → [a, b]). */
@@ -198,7 +294,21 @@ export function declNames(code: string): string[] {
 export function children(n: Node): Node[][] {
   if (n.k === 'if') return [n.then, n.else];
   if (n.k === 'while' || n.k === 'do' || n.k === 'for') return [n.body];
+  if (n.k === 'switch') return n.cases.map((c) => c.body);
   return [];
+}
+
+/** Bodies of main and of every user function. */
+export function bodies(p: Program): Node[][] { return [p.body, ...(p.funcs ?? []).map((f) => f.body)]; }
+/** The body (main or function) that contains the node `id`. */
+export function bodyOf(p: Program, id: string): Node[] | null {
+  for (const b of bodies(p)) if (locate(b, id)) return b;
+  return null;
+}
+/** Locate a node in main or in any function. */
+export function locateIn(p: Program, id: string) {
+  for (const b of bodies(p)) { const r = locate(b, id); if (r) return r; }
+  return null;
 }
 
 export function locate(list: Node[], id: string): { list: Node[]; index: number; node: Node } | null {
@@ -222,6 +332,8 @@ export function template(k: NodeK | StmtKind, lang: 'uk' | 'en'): Node {
     case 'do': return { k: 'do', id, cond: 'x > 0', body: [] };
     case 'for': return { k: 'for', id, init: 'int i = 0', cond: 'i < n', step: 'i++', body: [] };
     case 'ret': return { k: 'ret', id, code: '0' };
+    case 'switch': return { k: 'switch', id, cond: 'x', cases: [{ vals: ['1'], isDefault: false, body: [], brk: true }, { vals: [], isDefault: true, body: [], brk: true }] };
+    case 'jump': return { k: 'jump', id, kind: 'break' };
     default: return { k: 'stmt', id, kind: 'proc', code: 'x = 0' };
   }
 }
@@ -263,6 +375,8 @@ export function validate(n: Node): Msg | null {
       case 'stmt': if (!n.code.trim()) return { uk: 'Порожній блок', en: 'Empty block' }; chk(n.code, 'simple'); break;
       case 'ret': chk(n.code, 'opt-expr'); break;
       case 'if': case 'while': case 'do': chk(n.cond, 'expr'); break;
+      case 'switch': chk(n.cond, 'expr'); n.cases.forEach((c) => c.vals.forEach((v) => chk(v, 'expr'))); break;
+      case 'jump': break;
       case 'for': chk(n.init, 'simple'); chk(n.cond, 'opt-expr'); chk(n.step, 'opt-expr'); break;
     }
     return null;

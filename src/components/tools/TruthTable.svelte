@@ -149,15 +149,15 @@
         </tbody>
       </table>
 
-      <h4>{T.sdnf}</h4>
+      <h2 class="sub">{T.sdnf}</h2>
       {#if pp.contra}<p class="muted">{T.noSdnf}</p>
       {:else}<p class="form">f = {@html sdnf(f.vec, f.vars, 'html')}</p><p class="muted mono">f = {sdnfNumbers(f.vec)}</p>{/if}
 
-      <h4>{T.sknf}</h4>
+      <h2 class="sub">{T.sknf}</h2>
       {#if pp.taut}<p class="muted">{T.noSknf}</p>
       {:else}<p class="form">f = {@html sknf(f.vec, f.vars, 'html')}</p><p class="muted mono">f = {sknfNumbers(f.vec)}</p>{/if}
 
-      <h4>{T.zh}</h4>
+      <h2 class="sub">{T.zh}</h2>
       <p class="form">f = {@html zhegalkin(f.vec, f.vars, 'html')}</p>
       <details open={f.vars.length <= 3}>
         <summary>{T.tri}</summary>
@@ -175,7 +175,7 @@
         </table>
       </details>
 
-      <h4>{T.post}</h4>
+      <h2 class="sub">{T.post}</h2>
       <table class="post">
         <thead><tr>{#each ['T0', 'T1', 'S', 'M', 'L'] as const as k}<th scope="col" title={T.cls[k]}>{k[0]}{#if k[1]}<sub>{k[1]}</sub>{/if}</th>{/each}</tr></thead>
         <tbody><tr>{#each ['T0', 'T1', 'S', 'M', 'L'] as const as k}<td class={pp[k] ? 'ok' : 'bad'}>{pp[k] ? '+' : '−'}<span class="sr-only"> {T.cls[k]}: {pp[k] ? T.yes : T.no}</span></td>{/each}</tr></tbody>
@@ -201,7 +201,13 @@
   .note { font-size: 0.85rem; margin: 0.3rem 0; }
   .chk { display: inline-flex; gap: 0.4rem; align-items: center; font-size: 0.92rem; margin: 0.2rem 0 0.4rem; }
   .sum { margin: 0.6rem 0 0.2rem; }
-  h4 { font-size: 0.95rem; margin: 1rem 0 0.2rem; }
+  h2.sub { font-size: 0.95rem; margin: 1rem 0 0.2rem; }
+  .tt :global(.sr-neg) { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  @media (pointer: coarse) {
+    .tt button { min-height: 44px; min-width: 44px; }
+    .chk { min-height: 44px; }
+    .chk input { width: 24px; height: 24px; }
+  }
   .form { font-size: 1.05rem; overflow-wrap: anywhere; margin: 0.2rem 0; }
   .mono { font-family: var(--mono); font-size: 0.88rem; }
   table { font-variant-numeric: tabular-nums; max-width: 100%; }

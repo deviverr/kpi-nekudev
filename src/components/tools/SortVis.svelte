@@ -10,14 +10,15 @@
   import { onDestroy } from 'svelte';
   import { toolUsed } from '../../lib/progress';
   import CodePanel from './asd/CodePanel.svelte';
-  import { ALGOS, SEARCHES, C, INFO, steps, replay, parseArray, randomArray, cProgram, type AlgoId, type Frame } from '../../tools/asd/sort';
+  import { ALGOS, SEARCHES, C, INFO, steps, replay, explain, parseArray, randomArray, cProgram, type AlgoId, type Frame } from '../../tools/asd/sort';
 
   let { lang, algo: algoProp = 'bubble', input: inputProp = '', target }: { lang: 'uk' | 'en'; algo?: string; input?: string; target?: number | string } = $props();
 
   const T = {
     uk: {
       algo: 'Алгоритм', n: 'Кількість елементів', random: 'Новий масив', custom: 'Свій масив', apply: 'Застосувати', x: 'Шукане x',
-      start: 'На початок', back: 'Назад', play: 'Пуск', pause: 'Пауза', step: 'Крок', speed: 'Швидкість',
+      start: 'На початок', back: 'Назад', play: 'Пуск', pause: 'Пауза', step: 'Крок', end: 'В кінець', speed: 'Швидкість', perSec: 'кроків/с',
+      keys: 'Клавіші: → крок, ← назад, пробіл — пуск/пауза, Home — на початок, End — в кінець', out: 'Масив out',
       cmp: 'Порівняння', swaps: 'Обміни', writes: 'Присвоєння', stepN: 'Крок', bad: 'Введіть від 1 до 40 цілих чисел від −999 до 999 через пробіл.',
       best: 'Найкращий', avg: 'Середній', worst: 'Найгірший', mem: 'Додаткова пам’ять', stable: 'Стійке', inPlace: 'На місці', yes: 'так', no: 'ні',
       kNote: 'k = max − min + 1 (діапазон значень)', sortedNote: 'Для бінарного пошуку масив спершу відсортовано.', code: 'Код C', copy: 'Копіювати програму', copied: 'Скопійовано',
@@ -29,7 +30,8 @@
     },
     en: {
       algo: 'Algorithm', n: 'Number of elements', random: 'New array', custom: 'Your array', apply: 'Apply', x: 'Search for x',
-      start: 'Start', back: 'Back', play: 'Play', pause: 'Pause', step: 'Step', speed: 'Speed',
+      start: 'Start', back: 'Back', play: 'Play', pause: 'Pause', step: 'Step', end: 'To the end', speed: 'Speed', perSec: 'steps/s',
+      keys: 'Keys: → step, ← back, Space play/pause, Home start, End to the end', out: 'Array out',
       cmp: 'Comparisons', swaps: 'Swaps', writes: 'Assignments', stepN: 'Step', bad: 'Enter 1 to 40 integers from −999 to 999 separated by spaces.',
       best: 'Best', avg: 'Average', worst: 'Worst', mem: 'Extra memory', stable: 'Stable', inPlace: 'In place', yes: 'yes', no: 'no',
       kNote: 'k = max − min + 1 (value range)', sortedNote: 'Binary search needs a sorted array, so it was sorted first.', code: 'C code', copy: 'Copy program', copied: 'Copied',
@@ -53,8 +55,8 @@
   let pos = $state(0);
   let playing = $state(false);
   let copied = $state(false);
-  let timer: ReturnType<typeof setTimeout> | undefined;
   let usedKey = '';
+  const uid = Math.random().toString(36).slice(2, 8);
 
   const search = $derived(SEARCHES.includes(algo));
   const base = $derived(algo === 'binary' ? [...arr].sort((p, q) => p - q) : arr);
@@ -67,28 +69,54 @@
 
   // reset playback whenever the inputs change
   $effect(() => { void frames; pos = 0; stop(); });
-  onDestroy(() => clearTimeout(timer));
+  onDestroy(() => { if (typeof cancelAnimationFrame !== 'undefined') cancelAnimationFrame(raf); });
 
   function used() {
     const key = `${algo}|${arr.join(',')}|${xv}`;
     if (key !== usedKey) { usedKey = key; toolUsed(); }
   }
-  function stop() { playing = false; clearTimeout(timer); }
-  function tick() {
+  // speed slider 1…20 → 1.5…200 steps per second (exponential); fast speeds skip frames visually
+  const rate = $derived(Math.round(1.5 * Math.pow(200 / 1.5, (speed - 1) / 19) * 10) / 10);
+  let raf = 0, lastT = 0, acc = 0;
+  function stop() { playing = false; if (typeof cancelAnimationFrame !== 'undefined') cancelAnimationFrame(raf); }
+  function loop(t: number) {
+    if (!playing) return;
+    if (!lastT) lastT = t;
+    acc += ((t - lastT) / 1000) * rate;
+    lastT = t;
+    const k = Math.floor(acc);
+    if (k > 0) { acc -= k; pos = Math.min(last, pos + k); }
     if (pos >= last) { stop(); return; }
-    pos++;
-    timer = setTimeout(tick, Math.round(1500 / speed));
+    raf = requestAnimationFrame(loop);
   }
   function togglePlay() {
     if (playing) { stop(); return; }
     used();
     if (pos >= last) pos = 0;
     playing = true;
-    timer = setTimeout(tick, 0);
+    lastT = 0; acc = 1; // first step right away
+    raf = requestAnimationFrame(loop);
   }
   function stepFwd() { stop(); used(); if (pos < last) pos++; }
   function stepBack() { stop(); if (pos > 0) pos--; }
   function toStart() { stop(); pos = 0; }
+  function toEnd() { stop(); used(); pos = last; }
+  function onKey(e: KeyboardEvent) {
+    const t = e.target as HTMLElement;
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (t.closest('input, select, textarea, [contenteditable="true"]')) return;
+    switch (e.key) {
+      case 'ArrowRight': stepFwd(); break;
+      case 'ArrowLeft': stepBack(); break;
+      case 'Home': toStart(); break;
+      case 'End': toEnd(); break;
+      case ' ': case 'Spacebar':
+        if (t.closest('button, a')) return; // keep native button activation
+        togglePlay(); break;
+      default: return;
+    }
+    e.preventDefault();
+  }
 
   function newRandom() {
     arr = randomArray(n);
@@ -101,7 +129,7 @@
     e.preventDefault();
     const a = parseArray(custom);
     customErr = !a;
-    if (a) { arr = a; n = Math.max(5, Math.min(40, a.length)); }
+    if (a) { arr = a; n = a.length; }
   }
   function onAlgo() { if (search && !arr.includes(x)) x = arr[Math.floor(arr.length / 2)]!; }
   async function copyProgram() {
@@ -127,29 +155,13 @@
   }
   const dim = (i: number, fr: Frame) => !!fr.range && (i < fr.range[0] || i > fr.range[1]);
 
-  const el = (i: number) => `a[${i}] = ${f.a[i]}`;
-  const describe = $derived.by(() => {
-    const fr = f;
-    switch (fr.kind) {
-      case 'start': return T.ready;
-      case 'cmp': {
-        const [i, j] = fr.cmp!;
-        const other = j >= 0 ? el(j) : algo === 'insertion' ? `key = ${fr.vars.key}` : algo === 'counting' ? (fr.line === C.counting.L.cmpmin ? `min = ${fr.vars.min}` : `max = ${fr.vars.max}`) : `x = ${fr.vars.x}`;
-        return T.compare(el(i), other);
-      }
-      case 'swap': return `${T.swap}: a[${fr.swap![0]}] ↔ a[${fr.swap![1]}]`;
-      case 'set': return `${T.set}: a[${fr.set}] = ${fr.a[fr.set!]}`;
-      case 'aux': return `count[${fr.auxHit}] = ${fr.aux![fr.auxHit]}`;
-      case 'found': return fr.found! >= 0 ? T.found(fr.found!) : T.notFound;
-      case 'sorted': return fr.sorted.every(Boolean) ? T.done : T.sorted;
-      default: return '';
-    }
-  });
+  const describe = $derived(explain(algo, f, lang));
   const varsText = $derived(Object.entries(f.vars).map(([k, v]) => `${k} = ${v}`).join(', '));
   const auxMin = $derived(algo === 'counting' ? Math.min(...base) : 0);
 </script>
 
-<div class="sv">
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div class="sv" onkeydown={onKey}>
   <div class="row ctl">
     <label>{T.algo}
       <select bind:value={algo} onchange={onAlgo}>
@@ -157,9 +169,10 @@
         <optgroup label={T.groupSearch}>{#each SEARCHES as a}<option value={a}>{T.names[a]}</option>{/each}</optgroup>
       </select>
     </label>
-    <label class="n">{T.n}: <output>{n}</output>
-      <input type="range" min="5" max="40" bind:value={n} onchange={onN} />
-    </label>
+    <div class="n lab">
+      <label for="sv-n-{uid}">{T.n}: <span aria-hidden="true">{n}</span></label>
+      <input id="sv-n-{uid}" type="range" min="1" max="40" bind:value={n} onchange={onN} aria-valuetext={String(n)} />
+    </div>
     <button onclick={newRandom}>{T.random}</button>
   </div>
   <form class="row ctl" onsubmit={applyCustom}>
@@ -180,14 +193,17 @@
     <button onclick={stepBack} disabled={pos === 0}>{T.back}</button>
     <button class="primary" onclick={togglePlay} aria-pressed={playing}>{playing ? T.pause : T.play}</button>
     <button onclick={stepFwd} disabled={pos >= last}>{T.step}</button>
-    <label class="speed">{T.speed}
-      <input type="range" min="1" max="20" bind:value={speed} />
-    </label>
+    <button onclick={toEnd} disabled={pos >= last}>{T.end}</button>
+    <div class="speed lab">
+      <label for="sv-sp-{uid}">{T.speed}: <span aria-hidden="true">{rate} {T.perSec}</span></label>
+      <input id="sv-sp-{uid}" type="range" min="1" max="20" bind:value={speed} aria-valuetext="{rate} {T.perSec}" />
+    </div>
   </div>
 
   <div class="grid">
     <div class="vis">
-      <div class="plot" bind:clientWidth={cw}>
+      <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+      <div class="plot" bind:clientWidth={cw} tabindex="0" aria-describedby="sv-keys-{uid}">
       <svg viewBox="0 0 {W} {H}" width={W} height={H} role="img" aria-label="{T.bars}: {f.a.join(', ')}">
         {#each f.a as v, i}
           {@const h = hOf(v)}
@@ -205,6 +221,13 @@
         <div class="aux" aria-label={T.aux}>
           {#each f.aux as c, i}
             <span class="cell" class:hit={f.auxHit === i}><small>{i + auxMin}</small>{c}</span>
+          {/each}
+        </div>
+      {/if}
+      {#if f.out}
+        <div class="aux" aria-label={T.out}>
+          {#each f.out as c, i}
+            <span class="cell" class:hit={f.outHit === i}><small>{i}</small>{c ?? '·'}</span>
           {/each}
         </div>
       {/if}
@@ -226,6 +249,7 @@
         </tbody>
       </table>
       {#if algo === 'counting'}<p class="muted small">{T.kNote}</p>{/if}
+      <p class="muted small" id="sv-keys-{uid}">{T.keys}</p>
     </div>
     <div class="src">
       <CodePanel {code} line={f.line} label="{T.code}: {T.names[algo]}" />
@@ -237,8 +261,9 @@
 <style>
   .sv { container-type: inline-size; }
   .ctl { margin-bottom: 0.5rem; }
-  .ctl label { display: flex; flex-direction: column; font-size: 0.82rem; color: var(--muted); gap: 0.15rem; }
-  .ctl label > :global(input), .ctl label > select { color: var(--fg); }
+  .ctl label, .ctl .lab { display: flex; flex-direction: column; font-size: 0.82rem; color: var(--muted); gap: 0.15rem; }
+  .ctl label > :global(input), .ctl label > select, .lab input { color: var(--fg); }
+  .lab label { font-size: inherit; }
   .grow { flex: 1 1 12rem; }
   .grow input { width: 100%; font-family: var(--mono); }
   .xin input { width: 6rem; }
@@ -270,4 +295,7 @@
   .cx td { font-family: var(--mono); }
   .small { font-size: 0.82rem; margin: 0.2rem 0; }
   .copy { margin-top: 0.4rem; font-size: 0.85rem; }
+  .plot:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (pointer: coarse) { button, select, .ctl input[type='text'], .ctl input[type='number'] { min-height: 44px; } input[type='range'] { min-height: 44px; } }
+  @media (prefers-reduced-motion: reduce) { .bar rect { transition: none; } }
 </style>

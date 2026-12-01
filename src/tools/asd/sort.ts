@@ -20,6 +20,8 @@ export type Step =
   | { t: 'range'; lo: number; hi: number; line?: number; v?: Vars }   // active part; lo = -1 clears
   | { t: 'aux'; i: number; val: number; line: number; v?: Vars }      // counting sort: count[i] = val
   | { t: 'auxInit'; size: number; line: number; v?: Vars }
+  | { t: 'outInit'; size: number; line: number; v?: Vars }           // counting sort: out = malloc(n)
+  | { t: 'out'; i: number; pos: number; val: number; ci: number; cv: number; line: number; v?: Vars } // count[ci] = cv; out[pos] = a[i]
   | { t: 'found'; i: number; line: number; v?: Vars }                 // search result, -1 = not found
   | { t: 'line'; line: number; v?: Vars };
 
@@ -34,6 +36,9 @@ export interface Frame {
   range: [number, number] | null;
   aux: number[] | null;
   auxHit: number;
+  out: (number | null)[] | null;
+  outHit: number;
+  fixed: number[];          // indices marked sorted by this step
   found: number | null;
   vars: Vars;
   comparisons: number;
@@ -148,10 +153,14 @@ void quick_sort(int a[], int lo, int hi) {
     int *count = calloc(k, sizeof(int));      //@alloc
     for (int i = 0; i < n; i++)
         count[a[i] - min]++;                  //@count
-    int idx = 0;
-    for (int v = 0; v < k; v++)
-        for (int c = 0; c < count[v]; c++)
-            a[idx++] = v + min;               //@write
+    for (int v = 1; v < k; v++)
+        count[v] += count[v - 1];             //@prefix
+    int *out = malloc(n * sizeof(int));       //@outalloc
+    for (int i = n - 1; i >= 0; i--)
+        out[--count[a[i] - min]] = a[i];      //@place
+    for (int i = 0; i < n; i++)
+        a[i] = out[i];                        //@copy
+    free(out);
     free(count);
 }`,
   heap: `${SWAP}
@@ -244,7 +253,7 @@ export const INFO: Record<AlgoId, Info> = {
   insertion: { best: 'O(n)', avg: 'O(n²)', worst: 'O(n²)', stable: true, inPlace: true, memory: 'O(1)' },
   merge: { best: 'O(n log n)', avg: 'O(n log n)', worst: 'O(n log n)', stable: true, inPlace: false, memory: 'O(n)' },
   quick: { best: 'O(n log n)', avg: 'O(n log n)', worst: 'O(n²)', stable: false, inPlace: true, memory: 'O(log n)…O(n)' },
-  counting: { best: 'O(n + k)', avg: 'O(n + k)', worst: 'O(n + k)', stable: null, inPlace: false, memory: 'O(k)' },
+  counting: { best: 'O(n + k)', avg: 'O(n + k)', worst: 'O(n + k)', stable: true, inPlace: false, memory: 'O(n + k)' },
   heap: { best: 'O(n log n)', avg: 'O(n log n)', worst: 'O(n log n)', stable: false, inPlace: true, memory: 'O(1)' },
   linear: { best: 'O(1)', avg: 'O(n)', worst: 'O(n)', stable: null, inPlace: true, memory: 'O(1)' },
   binary: { best: 'O(1)', avg: 'O(log n)', worst: 'O(log n)', stable: null, inPlace: true, memory: 'O(1)' },
@@ -381,13 +390,21 @@ function* counting(a: number[]): Gen {
     count[c]!++;
     yield { t: 'aux', i: c, val: count[c]!, line: L.count!, v: { min, k, i } };
   }
-  let idx = 0;
-  for (let v = 0; v < k; v++) {
-    for (let c = 0; c < count[v]!; c++) {
-      a[idx] = v + min;
-      yield { t: 'set', i: idx, val: v + min, line: L.write!, v: { min, k, v, c, idx } };
-      idx++;
-    }
+  for (let v = 1; v < k; v++) {
+    count[v]! += count[v - 1]!;
+    yield { t: 'aux', i: v, val: count[v]!, line: L.prefix!, v: { min, k, v } };
+  }
+  const out = new Array<number>(n).fill(0);
+  yield { t: 'outInit', size: n, line: L.outalloc!, v: { min, k, n } };
+  for (let i = n - 1; i >= 0; i--) {
+    const c = a[i]! - min;
+    const p = --count[c]!;
+    out[p] = a[i]!;
+    yield { t: 'out', i, pos: p, val: a[i]!, ci: c, cv: count[c]!, line: L.place!, v: { min, i, pos: p } };
+  }
+  for (let i = 0; i < n; i++) {
+    a[i] = out[i]!;
+    yield { t: 'set', i, val: out[i]!, line: L.copy!, v: { i } };
   }
   yield { t: 'sorted', idx: all(n) };
 }
@@ -461,22 +478,24 @@ export function steps(algo: AlgoId, input: number[], x = 0): Step[] {
 export function replay(input: number[], st: Step[]): Frame[] {
   let f: Frame = {
     a: [...input], line: 0, cmp: null, swap: null, set: null, sorted: input.map(() => false), mark: -1, range: null,
-    aux: null, auxHit: -1, found: null, vars: {}, comparisons: 0, swaps: 0, writes: 0, kind: 'start',
+    aux: null, auxHit: -1, out: null, outHit: -1, fixed: [], found: null, vars: {}, comparisons: 0, swaps: 0, writes: 0, kind: 'start',
   };
   const frames = [f];
   for (const s of st) {
-    const g: Frame = { ...f, cmp: null, swap: null, set: null, auxHit: -1, kind: s.t };
+    const g: Frame = { ...f, cmp: null, swap: null, set: null, auxHit: -1, outHit: -1, fixed: [], kind: s.t };
     if ('line' in s && s.line !== undefined) g.line = s.line;
     if (s.v) g.vars = s.v;
     switch (s.t) {
       case 'cmp': g.cmp = [s.i, s.j]; g.comparisons++; break;
       case 'swap': g.a = [...f.a]; sw(g.a, s.i, s.j); g.swap = [s.i, s.j]; g.swaps++; break;
       case 'set': g.a = [...f.a]; g.a[s.i] = s.val; g.set = s.i; g.writes++; break;
-      case 'sorted': g.sorted = [...f.sorted]; for (const i of s.idx) g.sorted[i] = true; break;
+      case 'sorted': g.sorted = [...f.sorted]; for (const i of s.idx) g.sorted[i] = true; g.fixed = s.idx; break;
       case 'mark': g.mark = s.i; break;
       case 'range': g.range = s.lo < 0 ? null : [s.lo, s.hi]; break;
       case 'auxInit': g.aux = new Array<number>(s.size).fill(0); break;
       case 'aux': g.aux = [...(f.aux ?? [])]; g.aux[s.i] = s.val; g.auxHit = s.i; break;
+      case 'outInit': g.out = new Array<number | null>(s.size).fill(null); break;
+      case 'out': g.out = [...(f.out ?? [])]; g.out[s.pos] = s.val; g.outHit = s.pos; g.aux = [...(f.aux ?? [])]; g.aux[s.ci] = s.cv; g.auxHit = s.ci; g.cmp = [s.i, -1]; break;
       case 'found': g.found = s.i; g.mark = s.i; break;
       case 'line': break;
     }
@@ -503,3 +522,106 @@ export function parseArray(s: string, min = -999, max = 999, maxLen = 40): numbe
 export function randomArray(n: number, rnd: () => number = Math.random, lo = 1, hi = 99): number[] {
   return Array.from({ length: n }, () => lo + Math.floor(rnd() * (hi - lo + 1)));
 }
+
+// ---------------------------------------------------------------- explanations
+
+/** One plain-language line for a frame (never empty). `algo` selects the wording; the frame's line tag tells which statement ran. */
+export function explain(algo: AlgoId, fr: Frame, lang: 'uk' | 'en'): string {
+  const uk = lang === 'uk';
+  const L = C[algo].L;
+  const at = (tag: string) => L[tag] !== undefined && fr.line === L[tag];
+  const v = fr.vars;
+  const el = (i: number) => `a[${i}] = ${fr.a[i]}`;
+  const rng = (lo: number, hi: number) => `a[${lo}..${hi}]`;
+  const done = fr.sorted.length > 0 && fr.sorted.every(Boolean);
+  switch (fr.kind) {
+    case 'start':
+      return uk ? 'Початковий стан масиву' : 'Initial state of the array';
+    case 'cmp': {
+      const [i, j] = fr.cmp!;
+      let other: string;
+      if (j >= 0) other = el(j);
+      else if (algo === 'insertion') other = `key = ${v.key}`;
+      else if (algo === 'counting') other = at('cmpmin') ? `min = ${v.min}` : `max = ${v.max}`;
+      else other = `x = ${v.x}`;
+      let tail = '';
+      if (algo === 'quick') tail = uk ? ' (опорний)' : ' (pivot)';
+      else if (algo === 'merge') tail = uk ? ' (менший іде в tmp)' : ' (the smaller goes to tmp)';
+      else if (algo === 'heap') tail = uk ? ' (шукаємо більшого з батька й дітей)' : ' (looking for the largest of parent and children)';
+      else if (algo === 'binary' && at('cmplt')) return uk ? `Чи ${el(i)} < x = ${v.x}?` : `Is ${el(i)} < x = ${v.x}?`;
+      else if (algo === 'binary' || algo === 'linear') return uk ? `Чи ${el(i)} дорівнює x = ${v.x}?` : `Is ${el(i)} equal to x = ${v.x}?`;
+      return (uk ? `Порівнюємо ${el(i)} і ${other}` : `Compare ${el(i)} and ${other}`) + tail;
+    }
+    case 'swap': {
+      const [i, j] = fr.swap!;
+      if (algo === 'quick' && at('place')) return uk ? `Ставимо опорний елемент на його місце: a[${i}] ↔ a[${j}]` : `Put the pivot into its final place: a[${i}] ↔ a[${j}]`;
+      if (algo === 'heap' && at('extract')) return uk ? `Найбільший елемент a[0] переносимо в кінець: a[0] ↔ a[${j}]` : `Move the largest element a[0] to the end: a[0] ↔ a[${j}]`;
+      if (algo === 'heap') return uk ? `Дитина більша за батька: обмін a[${i}] ↔ a[${j}], просіюємо далі` : `A child is larger than its parent: swap a[${i}] ↔ a[${j}] and keep sifting`;
+      if (algo === 'quick') return uk ? `a[${j}] ≤ pivot: переносимо його в ліву частину, a[${i}] ↔ a[${j}]` : `a[${j}] ≤ pivot: move it to the left part, a[${i}] ↔ a[${j}]`;
+      if (algo === 'selection') return uk ? `Міняємо a[${i}] і мінімум a[${j}]` : `Swap a[${i}] with the minimum a[${j}]`;
+      return uk ? `Більший праворуч: обмін a[${i}] ↔ a[${j}]` : `The larger goes right: swap a[${i}] ↔ a[${j}]`;
+    }
+    case 'set': {
+      const i = fr.set!;
+      if (algo === 'insertion' && at('shift')) return uk ? `${fr.a[i]} > key: зсуваємо його праворуч у a[${i}]` : `${fr.a[i]} > key: shift it right into a[${i}]`;
+      if (algo === 'insertion') return uk ? `Вставляємо key = ${fr.a[i]} у a[${i}]` : `Insert key = ${fr.a[i]} into a[${i}]`;
+      if (algo === 'merge') return uk ? `Копіюємо tmp[${v.k}] = ${fr.a[i]} назад у a[${i}]` : `Copy tmp[${v.k}] = ${fr.a[i]} back into a[${i}]`;
+      if (algo === 'counting') return uk ? `Копіюємо out[${i}] = ${fr.a[i]} у a[${i}]` : `Copy out[${i}] = ${fr.a[i]} into a[${i}]`;
+      return uk ? `Запис: a[${i}] = ${fr.a[i]}` : `Write: a[${i}] = ${fr.a[i]}`;
+    }
+    case 'sorted': {
+      if (done) return uk ? 'Готово: масив відсортовано' : 'Done: the array is sorted';
+      if (algo === 'bubble' && v.swapped === 0) return uk ? 'За прохід не було жодного обміну: масив відсортовано' : 'No swaps in this pass: the array is sorted';
+      const i = fr.fixed[0] ?? 0;
+      return uk ? `${el(i)} стоїть на своєму остаточному місці` : `${el(i)} is in its final place`;
+    }
+    case 'mark': {
+      const i = fr.mark;
+      if (i < 0) {
+        if (algo === 'quick') return uk ? 'Розбиття завершено: ліворуч від опорного менші або рівні, праворуч — більші' : 'Partition done: smaller or equal elements are left of the pivot, larger ones right';
+        if (algo === 'binary') return uk ? 'Діапазон пошуку порожній (lo > hi)' : 'The search range is empty (lo > hi)';
+        return uk ? 'Зовнішній цикл завершено' : 'The outer loop is finished';
+      }
+      if (algo === 'selection' && at('min0')) return uk ? `Новий прохід: вважаємо мінімумом ${el(i)}` : `New pass: take ${el(i)} as the minimum`;
+      if (algo === 'selection') return uk ? `Знайдено менший: тепер min = ${i} (${el(i)})` : `Found a smaller one: min = ${i} now (${el(i)})`;
+      if (algo === 'insertion') return uk ? `Беремо key = ${el(i)} і шукаємо йому місце ліворуч` : `Take key = ${el(i)} and find its place on the left`;
+      if (algo === 'quick') return uk ? `Опорний елемент pivot = ${el(i)} (останній у частині)` : `Pivot = ${el(i)} (the last one in the part)`;
+      if (algo === 'binary') return uk ? `Середина: mid = ${i}, ${el(i)}` : `Middle: mid = ${i}, ${el(i)}`;
+      return uk ? `Позначаємо ${el(i)}` : `Mark ${el(i)}`;
+    }
+    case 'range': {
+      const r = fr.range;
+      if (!r) return done ? (uk ? 'Готово' : 'Done') : uk ? 'Усі частини оброблено' : 'All parts are processed';
+      if (algo === 'merge' && at('mid')) return uk ? `Ділимо ${rng(r[0], r[1])} навпіл: m = ${v.m}` : `Split ${rng(r[0], r[1])} in half: m = ${v.m}`;
+      if (algo === 'merge') return uk ? `Зливаємо відсортовані ${rng(v.l!, v.m!)} і ${rng(v.m! + 1, v.r!)}` : `Merge the sorted ${rng(v.l!, v.m!)} and ${rng(v.m! + 1, v.r!)}`;
+      if (algo === 'quick') return r[0] === r[1] ? (uk ? `Частина ${rng(r[0], r[1])} з одного елемента вже відсортована` : `The part ${rng(r[0], r[1])} has one element and is already sorted`) : uk ? `Сортуємо частину ${rng(r[0], r[1])}` : `Sort the part ${rng(r[0], r[1])}`;
+      if (algo === 'heap' && at('build')) return uk ? `Будуємо купу: просіюємо вниз вузол i = ${v.i}` : `Build the heap: sift down node i = ${v.i}`;
+      if (algo === 'heap') return uk ? `Купа тепер ${rng(r[0], r[1])}: відновлюємо її від кореня` : `The heap is now ${rng(r[0], r[1])}: restore it from the root`;
+      if (algo === 'binary') return uk ? `Шукаємо x = ${v.x} у ${rng(r[0], r[1])}` : `Search for x = ${v.x} in ${rng(r[0], r[1])}`;
+      return uk ? `Робоча частина ${rng(r[0], r[1])}` : `Working part ${rng(r[0], r[1])}`;
+    }
+    case 'line': {
+      if (algo === 'selection') return v.min === v.i ? (uk ? `Мінімум уже на позиції ${v.i}: обмін не потрібен` : `The minimum is already at ${v.i}: no swap needed`) : uk ? `Мінімум на позиції ${v.min}, а не ${v.i}: міняємо` : `The minimum is at ${v.min}, not ${v.i}: swap`;
+      if (algo === 'merge') return uk ? `Починаємо злиття: i = ${v.i}, j = ${v.j}, k = 0` : `Start merging: i = ${v.i}, j = ${v.j}, k = 0`;
+      if (algo === 'quick') return uk ? `lo = ${v.lo} > hi = ${v.hi}: порожня частина, нічого робити` : `lo = ${v.lo} > hi = ${v.hi}: empty part, nothing to do`;
+      if (algo === 'heap') return uk ? `a[${v.i}] не менший за своїх дітей: просіювання закінчено` : `a[${v.i}] is not smaller than its children: sifting is done`;
+      if (algo === 'binary' && at('right')) return uk ? `a[mid] < x: шукаємо праворуч, lo = ${v.lo}` : `a[mid] < x: search right, lo = ${v.lo}`;
+      if (algo === 'binary') return uk ? `a[mid] > x: шукаємо ліворуч, hi = ${v.hi}` : `a[mid] > x: search left, hi = ${v.hi}`;
+      return uk ? 'Перевірка умови циклу' : 'Check the loop condition';
+    }
+    case 'auxInit':
+      return uk ? `min = ${v.min}, max = ${v.max}: виділяємо масив count з k = ${v.k} нулів` : `min = ${v.min}, max = ${v.max}: allocate count with k = ${v.k} zeros`;
+    case 'aux': {
+      const c = fr.auxHit;
+      if (algo === 'counting' && at('prefix')) return uk ? `Префіксна сума: count[${c}] = ${fr.aux![c]} (скільки елементів ≤ ${c + (v.min ?? 0)})` : `Prefix sum: count[${c}] = ${fr.aux![c]} (how many elements are ≤ ${c + (v.min ?? 0)})`;
+      return uk ? `Рахуємо a[${v.i}] = ${fr.a[v.i!]}: count[${c}] = ${fr.aux![c]}` : `Count a[${v.i}] = ${fr.a[v.i!]}: count[${c}] = ${fr.aux![c]}`;
+    }
+    case 'outInit':
+      return uk ? `Виділяємо допоміжний масив out з ${v.n} елементів і йдемо справа наліво` : `Allocate the helper array out of ${v.n} elements and go from right to left`;
+    case 'out':
+      return uk ? `a[${v.i}] = ${fr.out![v.pos!]} іде в out[${v.pos}] (count зменшено). Справа наліво — рівні елементи зберігають порядок` : `a[${v.i}] = ${fr.out![v.pos!]} goes to out[${v.pos}] (count decremented). Right to left keeps equal elements in order`;
+    case 'found':
+      return fr.found! >= 0 ? (uk ? `Знайдено: x = ${v.x} на індексі ${fr.found}` : `Found: x = ${v.x} at index ${fr.found}`) : uk ? `Не знайдено: x = ${v.x} у масиві немає, повертаємо −1` : `Not found: x = ${v.x} is not in the array, return −1`;
+  }
+}
+

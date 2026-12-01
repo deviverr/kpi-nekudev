@@ -139,7 +139,7 @@ export function regionLabel(r: number, k: 2 | 3, style: 'plain' | 'html' = 'plai
   return 'ABC'.slice(0, k).split('').map((s, j) => {
     const inS = (r >> (k - 1 - j)) & 1;
     if (inS) return s;
-    return style === 'html' ? `<span class="ov">${s}</span>` : `${s}'`;
+    return style === 'html' ? `<span class="ov"><span class="sr-only sr-neg">¬</span>${s}</span>` : `${s}'`;
   }).join(' ∩ ');
 }
 

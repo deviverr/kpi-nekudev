@@ -5,13 +5,15 @@
     code?      C source to start from (default: read n, sum 1..n with for, print)
     stdin?     input for step-by-step execution (default "5")
     forStyle?  'limit' (ISO 5807 loop limit pair, default) | 'hex' (модифікатор)
+  Supports if/else, loops, switch (chain of decisions), break/continue (jump lines to the loop exit / condition)
+  and user functions (one chart per function, calls drawn as predefined processes; the stepper enters them).
 -->
 <script lang="ts">
   import { tick } from 'svelte';
-  import { parseProgram, locate, template, insertAfter, insertInto, remove, move, validate, walkNodes, type Program, type Node, type NodeK, type StmtKind } from '../../tools/flowchart/tree';
+  import { parseProgram, locateIn, bodyOf, bodies, template, insertAfter, insertInto, remove, move, validate, walkNodes, type Program, type Node, type NodeK, type StmtKind } from '../../tools/flowchart/tree';
   import { generateC } from '../../tools/flowchart/gen';
   import { trace as runTrace, type Trace } from '../../tools/flowchart/interp';
-  import { layout, WORDS } from '../../tools/flowchart/layout';
+  import { layoutAll, combine, WORDS } from '../../tools/flowchart/layout';
   import { toSvg } from '../../tools/flowchart/svg';
   import { DEFAULT_CODE } from '../../tools/flowchart/example';
   import { toolUsed } from '../../lib/progress';
@@ -30,6 +32,8 @@
       input: 'Вхідні дані (stdin)', reset: 'Скинути', back: 'Назад', stepB: 'Крок', run: 'До кінця', stepN: 'Крок', of: 'з',
       out: 'Виведення', name: 'Змінна', type: 'Тип', value: 'Значення', yes: 'так', no: 'ні', finished: 'Програму завершено.',
       invalid: 'Помилки в блоках', fixFirst: 'Виправте помилки в блоках перед виконанням.', title: 'Блок-схема алгоритму', noSel: 'Виберіть блок на схемі, щоб змінити текст або додати новий.',
+      fixCode: 'Виправте помилку в коді й натисніть «C → блок-схема».', globals: 'глобальні змінні', funcChart: 'Блок-схема функції',
+      skipped: 'Функцію не показано на схемі', jump: 'Перехід', jumpHint: 'break — вихід із циклу або switch, continue — до наступної ітерації',
     },
     en: {
       code: 'C code', toChart: 'C → flowchart', toC: 'Flowchart → C', line: 'line',
@@ -42,11 +46,13 @@
       input: 'Input (stdin)', reset: 'Reset', back: 'Back', stepB: 'Step', run: 'To the end', stepN: 'Step', of: 'of',
       out: 'Output', name: 'Variable', type: 'Type', value: 'Value', yes: 'yes', no: 'no', finished: 'The program has finished.',
       invalid: 'Errors in blocks', fixFirst: 'Fix the errors in blocks before running.', title: 'Algorithm flowchart', noSel: 'Select a block in the chart to change its text or add a new one.',
+      fixCode: 'Fix the error in the code and press "C → flowchart".', globals: 'global variables', funcChart: 'Flowchart of function',
+      skipped: 'Function not shown in the chart', jump: 'Jump', jumpHint: 'break leaves the loop or switch, continue goes to the next iteration',
     },
   }[lang];
   const words = WORDS[lang];
 
-  const empty = (): Program => ({ includes: [], defines: [], globals: [], prelude: '', decls: [], body: [] });
+  const empty = (): Program => ({ includes: [], defines: [], globals: [], prelude: '', decls: [], body: [], funcs: [] });
   const first = parseProgram(code);
   let src = $state(code);
   let parseErr = $state<{ line: number; msg: string } | null>(first.ok ? null : { line: first.line, msg: first.msg[lang] });
@@ -62,15 +68,18 @@
   let used = false;
   let host: HTMLDivElement;
 
-  const L = $derived(layout(prog, { words, forStyle: style, pageH: split ? 900 : 0 }));
+  const charts = $derived(layoutAll(prog, { words, forStyle: style, pageH: split ? 900 : 0 }));
   const snap = $derived(tr ? tr.snaps[pos] ?? null : null);
   const atEnd = $derived(!!tr && pos === tr.snaps.length - 1);
   const errNode = $derived(tr?.error && atEnd ? tr.error.node : null);
-  const svg = $derived(toSvg(L, { interactive: true, selected, current: snap && !errNode ? { node: snap.node, step: snap.part === 'step' } : null, error: errNode }));
-  const sel = $derived(selected && selected !== 'start' && selected !== 'end' ? locate(prog.body, selected) : null);
+  const svgs = $derived(charts.map((c) => ({ key: c.key, title: c.title, svg: toSvg(c.L, { interactive: true, selected, current: snap && !errNode ? { node: snap.node, part: snap.part } : null, error: errNode }) })));
+  /** Start/end terminators of main ('start', 'end') and of functions ('fstart:f', 'fend:f'). */
+  const isTerm = (id: string | null) => !!id && (id === 'start' || id === 'end' || id.startsWith('fstart:') || id.startsWith('fend:'));
+  const sel = $derived(selected && !isTerm(selected) ? locateIn(prog, selected) : null);
   const selNode = $derived(sel?.node ?? null);
   const selErr = $derived(selNode ? validate(selNode) : null);
-  const problems = $derived.by(() => { const out: string[] = []; walkNodes(prog.body, (n) => { const e = validate(n); if (e) out.push(e[lang]); }); return out; });
+  const problems = $derived.by(() => { const out: string[] = []; for (const b of bodies(prog)) walkNodes(b, (n) => { const e = validate(n); if (e) out.push(e[lang]); }); return out; });
+  const frames = $derived(snap ? new Set(snap.vars.map((v) => v.frame)).size > 1 : false);
 
   function commit(keepTrace = false) {
     prog = { ...prog };
@@ -79,7 +88,11 @@
 
   function toChart() {
     const r = parseProgram(src);
-    if (!r.ok) { parseErr = { line: r.line, msg: r.msg[lang] }; return; }
+    if (!r.ok) {
+      // never keep showing (or stepping through) the previous program
+      parseErr = { line: r.line, msg: r.msg[lang] }; prog = empty(); selected = null; tr = null; pos = 0;
+      return;
+    }
     parseErr = null; prog = r.prog; selected = null; tr = null; pos = 0;
     toolUsed();
   }
@@ -101,7 +114,7 @@
     if (!g) return;
     const id = g.getAttribute('data-node')!;
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selected = id; void focusSel(); }
-    else if ((e.key === 'Delete' || e.key === 'Backspace') && id !== 'start' && id !== 'end') { e.preventDefault(); selected = id; del(); void focusSel(); }
+    else if ((e.key === 'Delete' || e.key === 'Backspace') && !isTerm(id)) { e.preventDefault(); selected = id; del(); void focusSel(); }
   }
 
   function setField(field: 'code' | 'cond' | 'init' | 'step' | 'comment', v: string) {
@@ -115,22 +128,25 @@
     prog.decls = v.split(';').map((s) => s.trim()).filter(Boolean);
     commit();
   }
+  const funcBody = (id: string) => prog.funcs?.find((f) => f.name === id.slice(id.indexOf(':') + 1))?.body ?? prog.body;
   function add(where: 'after' | 0 | 1) {
     const n = template(addKind, lang);
     if (where === 'after') {
       if (selected === 'start' || !selected) prog.body.unshift(n);
       else if (selected === 'end') prog.body.push(n);
-      else insertAfter(prog.body, selected, n);
-    } else if (selected) insertInto(prog.body, selected, where, n);
+      else if (selected.startsWith('fstart:')) funcBody(selected).unshift(n);
+      else if (selected.startsWith('fend:')) funcBody(selected).push(n);
+      else insertAfter(bodyOf(prog, selected) ?? prog.body, selected, n);
+    } else if (selected) insertInto(bodyOf(prog, selected) ?? prog.body, selected, where, n);
     selected = n.id;
     commit();
     void tick().then(() => host?.querySelector<HTMLInputElement>('.panel input')?.focus());
   }
-  function del() { if (!selected) return; selected = remove(prog.body, selected) ?? 'start'; commit(); }
-  function mv(d: -1 | 1) { if (selected && move(prog.body, selected, d)) commit(); }
+  function del() { if (!selected) return; const b = bodyOf(prog, selected); if (!b) return; selected = remove(b, selected) ?? (b === prog.body ? 'start' : null); commit(); }
+  function mv(d: -1 | 1) { const b = selected ? bodyOf(prog, selected) : null; if (b && selected && move(b, selected, d)) commit(); }
 
   function ensure(): Trace | null {
-    if (problems.length) return null;
+    if (problems.length || parseErr) return null;
     if (!tr) { tr = runTrace(prog, input); pos = 0; }
     if (!used) { used = true; toolUsed(); }
     return tr;
@@ -153,18 +169,21 @@
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
-  const exportSvg = () => toSvg(L, { title: T.title });
+  /** All charts side by side (main first), black on an opaque white background. */
+  const exportLayout = () => combine(charts.map((c) => c.L));
+  const exportSvg = () => toSvg(exportLayout(), { title: T.title });
   function saveSvg() { download(new Blob([exportSvg()], { type: 'image/svg+xml' }), 'flowchart.svg'); toolUsed(); }
   async function savePng() {
     const url = URL.createObjectURL(new Blob([exportSvg()], { type: 'image/svg+xml' }));
     try {
       const img = new Image();
       await new Promise((ok, fail) => { img.onload = ok; img.onerror = fail; img.src = url; });
-      const w = Math.ceil(L.w), h = Math.ceil(L.h);
-      const c = document.createElement('canvas'); c.width = w * 2; c.height = h * 2;
-      const ctx = c.getContext('2d')!;
+      const EL = exportLayout();
+      const w = Math.ceil(EL.w), h = Math.ceil(EL.h), k = 3; // 3× for print (≈ 290 dpi at the on-screen size)
+      const c = document.createElement('canvas'); c.width = w * k; c.height = h * k;
+      const ctx = c.getContext('2d', { alpha: false })!;
       ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
-      ctx.scale(2, 2); ctx.drawImage(img, 0, 0, w, h);
+      ctx.scale(k, k); ctx.drawImage(img, 0, 0, w, h);
       c.toBlob((b) => b && download(b, 'flowchart.png'), 'image/png');
       toolUsed();
     } finally { URL.revokeObjectURL(url); }
@@ -172,6 +191,7 @@
 
   const kinds = Object.keys(T.kinds) as (keyof typeof T.kinds)[];
   const compound = (n: Node | null) => !!n && (n.k === 'if' || n.k === 'while' || n.k === 'do' || n.k === 'for');
+  const blocked = $derived(!!parseErr);
 </script>
 
 <div class="fc">
@@ -180,9 +200,12 @@
   </label>
   <div class="row bar">
     <button class="primary" onclick={toChart}>{T.toChart}</button>
-    <button onclick={toC}>{T.toC}</button>
+    <button onclick={toC} disabled={blocked}>{T.toC}</button>
   </div>
   <p class="bad msg" role="alert">{#if parseErr}{T.line} {parseErr.line}: {parseErr.msg}{/if}</p>
+  {#if !parseErr && prog.skipped?.length}
+    {#each prog.skipped as sk}<p class="muted msg">{T.skipped} {sk.name}: {T.line} {sk.line}: {sk.msg[lang]}</p>{/each}
+  {/if}
 
   <div class="row opts">
     <label>{T.forStyle}
@@ -191,17 +214,25 @@
     <label class="chk"><input type="checkbox" bind:checked={split} /> {T.split}</label>
     <label class="chk"><input type="checkbox" bind:checked={fit} /> {T.fit}</label>
     <span class="grow"></span>
-    <button onclick={saveSvg}>{T.svg}</button>
-    <button onclick={savePng}>{T.png}</button>
+    <button onclick={saveSvg} disabled={blocked}>{T.svg}</button>
+    <button onclick={savePng} disabled={blocked}>{T.png}</button>
   </div>
 
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-  <div class="diagram" class:fit bind:this={host} onclick={pick} onkeydown={onKey} role="group" aria-label={T.diagram}>
-    {@html svg}
+  <div class="diagram" class:fit class:empty={blocked} bind:this={host} onclick={pick} onkeydown={onKey} role="group" aria-label={T.diagram}>
+    {#if blocked}
+      <p class="muted small">{T.fixCode}</p>
+    {:else}
+      {#each svgs as c (c.key)}
+        <div class="chart" role="group" aria-label={c.key === 'main' ? T.title : `${T.funcChart} ${c.title}`}>{@html c.svg}</div>
+      {/each}
+    {/if}
   </div>
 
   <div class="panel" aria-live="polite">
-    {#if selected === 'start' || selected === 'end' || selNode}
+    {#if blocked}
+      <span></span>
+    {:else if isTerm(selected) || selNode}
       {#if selected === 'start'}
         <label class="lbl">{T.vars} <span class="muted">({T.varsHint})</span>
           <input value={prog.decls.join('; ')} onchange={(e) => setDecls(e.currentTarget.value)} spellcheck="false" />
@@ -211,6 +242,8 @@
           <label class="lbl">{T.text}<input value={selNode.code} oninput={(e) => setField('code', e.currentTarget.value)} spellcheck="false" /></label>
         {:else if selNode.k === 'ret'}
           <label class="lbl">{T.ret}<input value={selNode.code} oninput={(e) => setField('code', e.currentTarget.value)} spellcheck="false" /></label>
+        {:else if selNode.k === 'jump'}
+          <p class="muted small">{T.jump}: <code>{selNode.kind}</code> ({T.jumpHint})</p>
         {:else if selNode.k === 'for'}
           <div class="three">
             <label class="lbl">{T.init}<input value={selNode.init} oninput={(e) => setField('init', e.currentTarget.value)} spellcheck="false" /></label>
@@ -232,7 +265,7 @@
         <label>{T.add}
           <select bind:value={addKind}>{#each kinds as k}<option value={k}>{T.kinds[k]}</option>{/each}</select>
         </label>
-        {#if selected !== 'end'}<button onclick={() => add('after')}>{selected === 'start' ? T.addAtStart : T.after}</button>{/if}
+        {#if !selected?.startsWith('fend:') && selected !== 'end'}<button onclick={() => add('after')}>{selected === 'start' || selected?.startsWith('fstart:') ? T.addAtStart : T.after}</button>{/if}
         {#if selNode && compound(selNode)}
           {#if selNode.k === 'if'}
             <button onclick={() => add(0)}>{T.inYes}</button>
@@ -251,13 +284,15 @@
     <textarea rows="2" bind:value={input} oninput={reset} spellcheck="false"></textarea>
   </label>
   <div class="row bar">
-    <button onclick={reset} disabled={!tr}>⏮ {T.reset}</button>
-    <button onclick={back} disabled={!tr || pos === 0}>◀ {T.back}</button>
-    <button class="primary" onclick={step} disabled={atEnd}>{T.stepB} ▶</button>
-    <button onclick={toEnd} disabled={atEnd}>{T.run} ⏭</button>
+    <button onclick={reset} disabled={!tr || blocked}>⏮ {T.reset}</button>
+    <button onclick={back} disabled={!tr || pos === 0 || blocked}>◀ {T.back}</button>
+    <button class="primary" onclick={step} disabled={atEnd || blocked}>{T.stepB} ▶</button>
+    <button onclick={toEnd} disabled={atEnd || blocked}>{T.run} ⏭</button>
   </div>
   <div class="status" role="status" aria-live="polite">
-    {#if problems.length}
+    {#if blocked}
+      <p class="muted msg">{T.fixCode}</p>
+    {:else if problems.length}
       <p class="bad msg">{T.fixFirst} {problems[0]}</p>
     {:else if tr}
       <p class="msg">{T.stepN} {pos + 1} {T.of} {tr.snaps.length}{#if noteOf}: <code>{noteOf}</code>{/if}</p>
@@ -269,7 +304,10 @@
       <table class="vars">
         <thead><tr><th>{T.name}</th><th>{T.type}</th><th>{T.value}</th></tr></thead>
         <tbody>
-          {#each snap.vars as v (v.name)}
+          {#each snap.vars as v, i (`${v.frame}:${v.name}`)}
+            {#if frames && (i === 0 || snap.vars[i - 1]!.frame !== v.frame)}
+              <tr class="frame"><th colspan="3" scope="rowgroup">{v.frame < 0 ? T.globals : v.fname}</th></tr>
+            {/if}
             <tr class:changed={v.changed}><td><code>{v.name}</code></td><td class="muted">{v.type}</td><td><code>{v.value}</code></td></tr>
           {/each}
         </tbody>
@@ -312,4 +350,12 @@
   .vars { font-size: 0.88rem; margin: 0.4rem 0; }
   .vars tr.changed td { background: color-mix(in srgb, var(--accent) 16%, transparent); }
   .out { margin-top: 0.2rem; white-space: pre-wrap; }
+  .chart + .chart { border-top: 1px dashed var(--line); }
+  .diagram.empty { padding: 0.6rem; }
+  .vars tr.frame th { text-align: left; font-weight: 600; font-family: var(--mono); padding-top: 0.4rem; border-bottom: 1px solid var(--line); }
+  @media (pointer: coarse) {
+    .fc button, .fc select { min-height: 44px; min-width: 44px; }
+    .opts label.chk { min-height: 44px; padding: 0 0.3rem; }
+    .chk input[type='checkbox'] { width: 22px; height: 22px; }
+  }
 </style>

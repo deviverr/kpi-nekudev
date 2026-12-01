@@ -294,7 +294,8 @@
         {:else if tree}
           {@const tv = tree}
           {#if tv.nodes.length}
-            <svg width={tv.w} height={tv.h} role="img" aria-label={T.names[sid]}>
+            <!-- scales down to the canvas width (viewBox); below 55 % it stops shrinking and the canvas scrolls instead -->
+            <svg class="fit" viewBox="0 0 {tv.w} {tv.h}" width={tv.w} height={tv.h} style:min-width="{Math.min(tv.w, Math.round(tv.w * 0.55))}px" role="img" aria-label="{T.names[sid]}: {tv.nodes.map((n) => n.key).join(', ')}">
               {#each tv.edges as e}<line x1={e.x1} y1={e.y1} x2={e.x2} y2={e.y2} class="edge" />{/each}
               {#each tv.nodes as nd (nd.id)}
                 {@const p = ptrsAt(f.hl, nd.id)}
@@ -378,6 +379,7 @@
   @container (min-width: 760px) { .grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
   .canvas { overflow-x: auto; background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); padding: 0.4rem; min-height: 4rem; }
   svg { display: block; }
+  svg.fit { max-width: 100%; height: auto; }
   .msg { min-height: 1.6em; margin: 0 0 0.4rem; font-weight: 600; }
   .small { font-size: 0.85rem; margin: 0.3rem 0; }
   text { font-family: var(--mono); }
@@ -394,4 +396,6 @@
   .bad:is(rect, circle) { fill: color-mix(in srgb, var(--bad) 22%, var(--bg2)); stroke: var(--bad); stroke-width: 2; }
   .new { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 4 3; }
   .pend { fill: var(--bg2); }
+  @media (pointer: coarse) { button, select, .ctl input { min-height: 44px; } }
+  @media (prefers-reduced-motion: reduce) { .cell, .node { transition: none; } }
 </style>

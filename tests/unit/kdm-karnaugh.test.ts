@@ -105,3 +105,14 @@ describe('Karnaugh geometry', () => {
     expect(cubeRects({ mask: 0, val: 0 }, L)).toHaveLength(1);
   });
 });
+
+describe('accessible negation in HTML output', () => {
+  const textOf = (html: string) => html.replace(/<[^>]+>/g, '');
+  it('overline terms carry a hidden ¬ so screen readers read the negation', () => {
+    const r = minimize(4, [0, 2, 5, 7, 8, 10, 13, 15], []);
+    const html = formDnf(r.cover, ['x1', 'x2', 'x3', 'x4'], 'html');
+    expect(html).toContain('sr-neg');
+    const t = textOf(html).replace(/\s+/g, '');
+    expect(t.split('∨').sort()).toEqual(['x2x4', '¬x2¬x4']);
+  });
+});

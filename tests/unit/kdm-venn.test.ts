@@ -74,3 +74,10 @@ describe('elements mode', () => {
     expect(evalElements(parseSet("A'"), A, B, C, parseList('1 2 3 4 5 6 7'))).toEqual(['5', '6', '7']);
   });
 });
+
+describe('accessible complement labels', () => {
+  it('html label has hidden ¬ for complemented sets', () => {
+    const h = regionLabel(0b10, 2, 'html');
+    expect(h.replace(/<[^>]+>/g, '')).toBe('A ∩ ¬B');
+  });
+});

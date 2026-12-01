@@ -5,7 +5,7 @@ import { runWasm, normalize } from '../../src/tools/c/run-core';
 import { parseProgram, insertAfter, insertInto, remove, move, template, locate, validate, type Program, type Node } from '../../src/tools/flowchart/tree';
 import { generateC } from '../../src/tools/flowchart/gen';
 import { trace, formatC } from '../../src/tools/flowchart/interp';
-import { layout, boxes, WORDS, labelOf } from '../../src/tools/flowchart/layout';
+import { layout, layoutFunc, layoutAll, combine, boxes, WORDS, labelOf, type Layout } from '../../src/tools/flowchart/layout';
 import { toSvg } from '../../src/tools/flowchart/svg';
 import { DEFAULT_CODE } from '../../src/tools/flowchart/example';
 
@@ -91,6 +91,85 @@ int main(void) {
     return 0;
 }`, stdin: '', out: '12 ok k\n',
   },
+  switch: {
+    src: `#include <stdio.h>
+int main(void) {
+    int x, r = 0;
+    scanf("%d", &x);
+    switch (x) {
+        case 1: r = 10; break;
+        case 2:
+        case 3: r = 20;
+        case 4: r += 1; break;
+        default: r = -1;
+    }
+    printf("%d\\n", r);
+    return 0;
+}`, stdin: '3', out: '21\n',
+  },
+  jumps: {
+    src: `#include <stdio.h>
+int main(void) {
+    int s = 0;
+    for (int i = 1; i <= 10; i++) {
+        if (i % 2 == 0) continue;
+        if (i > 7) break;
+        s += i;
+    }
+    printf("%d\\n", s);
+    int k = 0;
+    while (1) {
+        k++;
+        if (k == 5) break;
+    }
+    printf("%d\\n", k);
+    int j = 0, c = 0;
+    do {
+        j++;
+        if (j == 2) continue;
+        c += j;
+    } while (j < 4);
+    printf("%d\\n", c);
+    int t = 0;
+    for (int m = 0; m < 5; m++) {
+        switch (m) {
+            case 1: continue;
+            case 3: break;
+            default: t += m;
+        }
+        t += 100;
+    }
+    printf("%d\\n", t);
+    return 0;
+}`, stdin: '', out: '16\n5\n8\n406\n',
+  },
+  funcs: {
+    src: `#include <stdio.h>
+int square(int x) {
+    return x * x;
+}
+void show(int v) {
+    printf("v=%d\\n", v);
+}
+int fact(int n) {
+    if (n <= 1) return 1;
+    return n * fact(n - 1);
+}
+int sum(int a[], int n) {
+    int s = 0;
+    for (int i = 0; i < n; i++) s += a[i];
+    return s;
+}
+int main(void) {
+    int x;
+    scanf("%d", &x);
+    int y = square(x);
+    show(y);
+    int a[3] = {1, 2, 3};
+    printf("%d %d\\n", fact(5), sum(a, 3));
+    return 0;
+}`, stdin: '4', out: 'v=16\n120 6\n',
+  },
 };
 
 describe('flowchart: C parser', () => {
@@ -117,17 +196,44 @@ describe('flowchart: C parser', () => {
     const dw = w.body[2]!;
     expect(dw.k === 'do' && dw.body.length).toBe(2);
   });
-  it('keeps other functions verbatim and classifies calls as predefined processes', () => {
-    const p = P(`#include <stdio.h>
-int sq(int x) { return x * x; }
-int main(void) { int y = sq(3); show(y); return 0; }`);
-    expect(p.prelude).toBe('int sq(int x) { return x * x; }');
-    expect(p.body.map(shapeOf)).toEqual(['proc:int y = sq(3)', 'call:show(y)']);
+  it('parses user functions into their own trees; calls to them are predefined processes', () => {
+    const p = P(PROGS.funcs!.src);
+    expect(p.prelude).toBe('');
+    expect(p.funcs!.map((f) => [f.ret, f.name, f.params.map((q) => `${q.type} ${q.name}${q.array ? '[]' : ''}`).join(', ')])).toEqual([
+      ['int', 'square', 'int x'], ['void', 'show', 'int v'], ['int', 'fact', 'int n'], ['int', 'sum', 'int a[], int n']]);
+    expect(p.body.map(shapeOf)).toEqual(['in:scanf("%d", &x)', 'call:int y = square(x)', 'call:show(y)', 'proc:int a[3] = {1, 2, 3}', 'out:printf("%d %d\\n", fact(5), sum(a, 3))']);
+    expect(p.funcs![0]!.body).toMatchObject([{ k: 'ret', code: 'x * x' }]);
+    expect(p.funcs![2]!.body.map((n) => n.k)).toEqual(['if', 'ret']);
+    expect(p.funcs![3]!.body.map(shapeOf)).toEqual(['proc:int s = 0', 'for', 'ret']);
+    // a function the tool cannot chart is kept verbatim and reported
+    const q = P(`void swap(int *a, int *b) { int t = *a; *a = *b; *b = t; }
+int main(void) { int y = 1; return 0; }`);
+    expect(q.funcs).toEqual([]);
+    expect(q.prelude).toMatch(/^void swap/);
+    expect(q.skipped).toMatchObject([{ name: 'swap', line: 1 }]);
+  });
+  it('parses switch into case groups with break and fall-through', () => {
+    const sw = P(PROGS.switch!.src).body[2]!;
+    expect(sw.k).toBe('switch');
+    if (sw.k !== 'switch') return;
+    expect(sw.cond).toBe('x');
+    expect(sw.cases.map((c) => [c.vals, c.isDefault, c.brk, c.body.map(shapeOf)])).toEqual([
+      [['1'], false, true, ['proc:r = 10']],
+      [['2', '3'], false, false, ['proc:r = 20']],
+      [['4'], false, true, ['proc:r += 1']],
+      [[], true, false, ['proc:r = -1']],
+    ]);
+  });
+  it('parses break and continue as jumps', () => {
+    const p = P(PROGS.jumps!.src);
+    const f = p.body[1]!;
+    expect(f.k === 'for' && f.body.map((n) => n.k === 'if' ? `if:${n.then.map((t) => t.k === 'jump' ? t.kind : t.k).join()}` : shapeOf(n))).toEqual(['if:continue', 'if:break', 'proc:s += i']);
   });
   it('reports unsupported syntax with the line number', () => {
     const bad = (src: string) => { const r = parseProgram(src); return r.ok ? null : [r.line, r.msg.uk]; };
-    expect(bad('int main(void) {\n  int x = 1;\n  switch (x) { }\n}')).toEqual([3, expect.stringContaining('switch')]);
-    expect(bad('int main(void) {\n  while (1) {\n    break;\n  }\n}')?.[0]).toBe(3);
+    expect(bad('int main(void) {\n  int x = 1;\n  break;\n}')).toEqual([3, expect.stringContaining('break')]);
+    expect(bad('int main(void) {\n  int x = 1;\n  switch (x) { case 1: x++; }\n  continue;\n}')).toEqual([4, expect.stringContaining('continue')]);
+    expect(bad('int main(void) {\n  int x = 1;\n  switch (x) {\n  default: x = 0;\n  case 1: x++;\n  }\n}')).toEqual([5, expect.stringContaining('default')]);
     expect(bad('int main(void) {\n  int *p;\n}')?.[0]).toBe(2);
     expect(bad('int main(void) {\n  int x = 1\n  x++;\n}')?.[0]).toBe(3);
     expect(bad('int f(void) { return 1; }')?.[1]).toMatch(/main/);
@@ -163,6 +269,37 @@ describe('flowchart: interpreter', () => {
     expect(trace(P('int main(void){ int a[3]; a[3] = 1; }'), '').error?.msg.en).toMatch(/out of bounds/);
     expect(trace(P('int main(void){ double x; scanf("%d", &x); }'), '1').error?.msg.en).toMatch(/%lf/);
   });
+  it('switch: every branch, fall-through and default (hand-checked)', () => {
+    const p = P(PROGS.switch!.src);
+    expect(['1', '2', '3', '4', '7'].map((x) => outOf(p, x))).toEqual(['10\n', '21\n', '21\n', '1\n', '-1\n']);
+    const t = trace(p, '3');
+    const sw = p.body[2]!;
+    expect(t.snaps.filter((s) => s.node === sw.id).map((s) => `${s.part}${s.branch ? '+' : '-'}`)).toEqual(['case0-', 'case1+']);
+  });
+  it('steps into user functions with a call stack (frames in the variable table)', () => {
+    const p = P(PROGS.funcs!.src);
+    const t = trace(p, '4');
+    expect(t.done).toBe(true);
+    const enter = t.snaps.find((s) => s.node === 'fstart:square')!;
+    expect(enter.note).toBe('square(4)');
+    expect(enter.vars.filter((v) => v.name === 'x').map((v) => [v.frame, v.fname, v.value])).toEqual([[0, 'main', '4'], [1, 'square(4)', '4']]);
+    const ret = t.snaps[t.snaps.indexOf(enter) + 1]!;
+    expect(ret.node).toBe(p.funcs![0]!.body[0]!.id);
+    expect(ret.note).toBe('x * x = 16');
+    // after the return the caller's block is the current one and the frame is gone
+    const back = t.snaps[t.snaps.indexOf(enter) + 2]!;
+    expect(back.node).toBe(p.body[1]!.id);
+    expect(back.vars.some((v) => v.frame === 1)).toBe(false);
+    expect(back.vars.find((v) => v.name === 'y')?.value).toBe('16');
+    // void function falls off its end
+    expect(t.snaps.some((s) => s.node === 'fend:show')).toBe(true);
+    // recursion: fact(5) → fact(1) is five frames deep
+    expect(Math.max(...t.snaps.map((s) => Math.max(...s.vars.map((v) => v.frame))))).toBe(5);
+    const deep = t.snaps.find((s) => s.vars.some((v) => v.frame === 5))!;
+    expect(deep.vars.filter((v) => v.name === 'n').map((v) => v.value)).toEqual(['5', '4', '3', '2', '1']);
+    expect(trace(P('int f(int n) { return f(n + 1); }\nint main(void) { int y = f(0); return 0; }'), '').error?.msg.en).toMatch(/Recursion is too deep/);
+    expect(trace(P('int f(int n) { if (n) return 1; }\nint main(void) { int y = f(0); return 0; }'), '').error?.msg.en).toMatch(/without return/);
+  });
   it('scanf returns EOF when the input is exhausted', () => {
     expect(outOf(P('int main(void){ int n = 7, r; r = scanf("%d", &n); printf("%d %d", r, n); }'), '')).toBe('-1 7');
   });
@@ -185,10 +322,11 @@ describe('flowchart: generator round-trip', () => {
       // and the generated code parses back to the same tree shape
       const again = P(src);
       expect(JSON.stringify(strip(again.body))).toBe(JSON.stringify(strip(P(t.src).body)));
+      expect(JSON.stringify((again.funcs ?? []).map((f) => ({ ...f, body: strip(f.body) })))).toBe(JSON.stringify((P(t.src).funcs ?? []).map((f) => ({ ...f, body: strip(f.body) }))));
     });
   }
   it('infers declarations for a chart built by hand', async () => {
-    const p: Program = { includes: [], defines: [], globals: [], prelude: '', decls: [], body: [] };
+    const p: Program = { includes: [], defines: [], globals: [], prelude: '', decls: [], body: [], funcs: [] };
     const nodes: Node[] = [
       { k: 'stmt', id: 'x1', kind: 'in', code: 'scanf("%lf", &r)' },
       { k: 'stmt', id: 'x2', kind: 'proc', code: 's = 3.14159 * r * r' },
@@ -212,6 +350,7 @@ function strip(list: Node[]): unknown[] {
   return list.map((n) => {
     const { id: _id, ...rest } = n as Node & Record<string, unknown>;
     for (const k of ['then', 'else', 'body'] as const) if (k in rest) (rest as Record<string, unknown>)[k] = strip((rest as Record<string, Node[]>)[k]!);
+    if (n.k === 'switch') (rest as Record<string, unknown>).cases = n.cases.map((c) => ({ ...c, body: strip(c.body) }));
     return rest;
   });
 }
@@ -267,11 +406,74 @@ describe('flowchart: layout', () => {
     for (int k = 0; k < 2; k++) {}
     if (n) {} else {}
     printf("%d", s); return 0; }`;
+  const overlapsL = (L: Layout) => {
+    const b = boxes(L);
+    const bad: string[] = [];
+    for (let i = 0; i < b.length; i++) for (let j = i + 1; j < b.length; j++) {
+      const p = b[i]!, q = b[j]!;
+      if (p.x < q.x + q.w && q.x < p.x + p.w && p.y < q.y + q.h && q.y < p.y + p.h) bad.push(`${p.key}×${q.key}`);
+    }
+    for (const s of b) if (s.x < 0 || s.y < 0 || s.x + s.w > L.w + 1 || s.y + s.h > L.h + 1) bad.push(`${s.key} outside`);
+    for (const l of L.lines) for (const [x, y] of l.pts) if (x < 0 || y < 0 || x > L.w + 1 || y > L.h + 1) bad.push(`line outside at ${x},${y}`);
+    return bad;
+  };
   for (const style of ['limit', 'hex'] as const) {
     it(`no overlapping boxes for nested if/loops (${style})`, () => {
       for (const src of [deep, ...Object.values(PROGS).map((p) => p.src)]) expect(overlaps(src, style).bad).toEqual([]);
     });
+    it(`no overlaps in function charts and around switch/break/continue (${style})`, () => {
+      for (const src of [PROGS.funcs!.src, PROGS.jumps!.src, PROGS.switch!.src])
+        for (const c of layoutAll(P(src), { words: WORDS.uk, forStyle: style })) expect(overlapsL(c.L), c.key).toEqual([]);
+    });
   }
+  it('switch is a chain of decisions «x = 1?» with так to the case and ні to the next decision', () => {
+    const p = P(PROGS.switch!.src);
+    const sw = p.body[2]!;
+    const L = layout(p, { words: WORDS.uk });
+    const decs = L.shapes.filter((s) => s.node === sw.id);
+    expect(decs.map((s) => [s.type, s.part, s.text.join(' ')])).toEqual([['dec', 'case0', 'x = 1?'], ['dec', 'case1', 'x = 2 або 3?'], ['dec', 'case2', 'x = 4?']]);
+    // decisions are stacked in one column
+    expect(new Set(decs.map((d) => d.x + d.w / 2)).size).toBe(1);
+    expect(L.labels.filter((l) => l.s === 'так').length).toBe(3);
+    expect(L.labels.filter((l) => l.s === 'ні').length).toBe(3);
+    // the current decision is highlighted by its part
+    const svg = toSvg(L, { current: { node: sw.id, part: 'case1' } });
+    expect((svg.match(/class="shape cur"/g) ?? []).length).toBe(1);
+    expect(svg.indexOf('class="shape cur"')).toBeLessThan(svg.indexOf('x = 2 або 3?'));
+    expect(svg.indexOf('x = 1?')).toBeLessThan(svg.indexOf('class="shape cur"'));
+  });
+  it('break joins the loop exit line; continue goes to the update step of a for loop', () => {
+    const W = layout(P('int main(void){ int k = 0; while (1) { k++; if (k == 5) break; } return 0; }'), { words: WORDS.uk });
+    const dec = W.shapes.find((s) => s.text[0] === '1')!;
+    const exit = W.lines.find((l) => l.arrow && l.pts[0]![0] === dec.x + dec.w && l.pts[0]![1] === dec.y + dec.h / 2)!;
+    const xr = exit.pts[1]![0];
+    const brk = W.lines.filter((l) => l.arrow && l.pts.length === 2 && l.pts[1]![0] === xr);
+    expect(brk.length).toBe(1);
+    expect(brk[0]!.pts[0]![1]).toBeGreaterThan(dec.y + dec.h); // leaves from inside the body
+    const F = layout(P('int main(void){ int s = 0; for (int i = 0; i < 9; i++) { if (i == 3) continue; s++; } return 0; }'), { words: WORDS.uk });
+    const lim2 = F.shapes.find((s) => s.type === 'lim2')!;
+    const cx = lim2.x + lim2.w / 2;
+    const cont = F.lines.filter((l) => l.arrow && l.pts.length === 4 && l.pts[3]![0] === cx);
+    expect(cont.length).toBe(1);
+    expect(cont[0]!.pts[3]![1]).toBeLessThan(lim2.y);
+    expect(cont[0]!.pts[3]![1]).toBeGreaterThan(F.shapes.find((s) => s.text[0] === 's++')!.y);
+  });
+  it('every user function gets its own chart; calls are predefined processes', () => {
+    const p = P(PROGS.funcs!.src);
+    const all = layoutAll(p, { words: WORDS.uk });
+    expect(all.map((c) => c.title)).toEqual(['main', 'square(x)', 'show(v)', 'fact(n)', 'sum(a, n)']);
+    const term = (L: Layout) => L.shapes.filter((s) => s.type === 'term').map((s) => s.text.join(' '));
+    expect(term(all[0]!.L)).toEqual(['Початок', 'Кінець']);
+    expect(term(all[1]!.L)).toEqual(['square(x)', 'Повернути x * x']);
+    expect(term(all[2]!.L)).toEqual(['show(v)', 'Кінець']);
+    expect(term(all[3]!.L)).toEqual(['fact(n)', 'Повернути 1', 'Повернути n * fact(n - 1)']);
+    expect(all[0]!.L.shapes.filter((s) => s.type === 'pre').map((s) => s.text.join(' '))).toEqual(['y = square(x)', 'show(y)']);
+    expect(layoutFunc(p.funcs![1]!, { words: WORDS.en }).shapes.map((s) => s.text.join(' '))).toEqual(['show(v)', 'Output v', 'End']);
+    const C = combine(all.map((c) => c.L));
+    expect(C.w).toBe(all.reduce((a, c) => a + c.L.w, 0) + 40 * 4);
+    expect(C.shapes.length).toBe(all.reduce((a, c) => a + c.L.shapes.length, 0));
+    expect(toSvg(C, { title: 't' })).toContain('<rect class="bg" width="' + Math.ceil(C.w) + '" height="' + Math.ceil(C.h) + '" fill="#fff"/>');
+  });
   it('splits into columns joined by numbered connectors', () => {
     const { bad, L } = overlaps(deep, 'limit', 400);
     expect(bad).toEqual([]);

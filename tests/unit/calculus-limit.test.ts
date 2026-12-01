@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { parse } from 'mathjs';
 import { parseExpr, evaluate } from '../../src/tools/calculus/ast';
-import { limit, niceTex, parsePoint, numericLimit } from '../../src/tools/calculus/limit';
+import { limit, niceTex, parsePoint, numericLimit, fmtNum, numTex, LIMIT_STRINGS } from '../../src/tools/calculus/limit';
 
 const P = (s: string) => parseExpr(s, parse as never);
 const pt = (s: string) => parsePoint(s, (t) => evaluate(P(t), 0));
@@ -64,7 +64,7 @@ describe('limits', () => {
     const t = (s: string, p: string) => limit(P(s), pt(p), 'uk').steps.map((x) => `${x.text ?? ''} ${x.tex ?? ''}`).join('\n');
     expect(t('sin(x)/x', '0')).toContain('перша чудова границя');
     expect(t('(1+1/x)^x', 'inf')).toContain('другої чудової границі');
-    expect(t('(x^2-1)/(x-1)', '1')).toContain('скорочуємо на (x - 1)');
+    expect(t('(x^2-1)/(x-1)', '1')).toContain('скорочуємо на $(x - 1) \\ne 0$');
     expect(t('ln(x)/x', 'inf')).toContain('Лопіталя');
     expect(t('(x^2-1)/(x-1)', '1')).toContain('\\frac{0}{0}');
     expect(t('(3x^2 + 2x)/(5x^2 - 1)', 'inf')).toContain('найвищий степінь');
@@ -80,11 +80,77 @@ describe('limits', () => {
     expect(osc.value).toBeNull();
   });
 
-  it('two-sided infinite limit of 1/x at 0', () => {
+  it('two-sided limit of 1/x at 0 does not exist: one-sided limits −∞ and +∞ (KPI notation a − 0, a + 0)', () => {
     const r = limit(P('1/x'), 0, 'uk');
-    expect(r.value).toEqual({ t: 'inf', s: 0 });
+    expect(r.value).toBeNull();
+    expect(r.dne).toBe(true);
+    expect(r.sides).toEqual({ left: { t: 'inf', s: -1 }, right: { t: 'inf', s: 1 } });
+    expect(r.answerTex).toBe('\\lim_{x \\to 0 - 0} \\frac{1}{x} = -\\infty,\\quad \\lim_{x \\to 0 + 0} \\frac{1}{x} = +\\infty');
+    expect(r.steps.at(-1)!.text).toContain('не існує');
     expect(r.numeric.kind).toBe('inf');
     expect(r.numeric.s).toBe(0);
+  });
+
+  it('one-sided limits: side selector, |x| opened by sign, domain forces the side', () => {
+    const side = (s: string, p: number, sd: -1 | 0 | 1) => limit(P(s), p, 'uk', sd);
+    expect(side('1/x', 0, 1).value).toEqual({ t: 'inf', s: 1 });
+    expect(side('1/x', 0, -1).value).toEqual({ t: 'inf', s: -1 });
+    expect(side('1/x', 0, -1).answerTex).toBe('\\lim_{x \\to 0 - 0} \\frac{1}{x} = -\\infty');
+    expect(side('1/(x-1)', 1, -1).value).toEqual({ t: 'inf', s: -1 });
+    expect(side('1/(x-1)', 1, 1).value).toEqual({ t: 'inf', s: 1 });
+    const l = side('x/abs(x)', 0, -1), r = side('|x|/x', 0, 1);
+    expect(l.value).toMatchObject({ t: 'fin', v: -1 });
+    expect(r.value).toMatchObject({ t: 'fin', v: 1 });
+    const two = side('x/|x|', 0, 0);
+    expect(two.dne).toBe(true);
+    expect(two.sides!.left).toMatchObject({ t: 'fin', v: -1 });
+    expect(two.sides!.right).toMatchObject({ t: 'fin', v: 1 });
+    const e = side('e^(1/x)', 0, 0);
+    expect(e.dne).toBe(true);
+    expect(e.sides!.left).toMatchObject({ t: 'fin', v: 0 });
+    expect(e.sides!.right).toEqual({ t: 'inf', s: 1 });
+    // x ln x is defined only for x > 0: the answer is the right-hand limit and says so
+    const xl = side('x ln(x)', 0, 0);
+    expect(xl.side).toBe(1);
+    expect(xl.steps[0]!.text).toContain('лише праворуч');
+    expect(xl.answerTex).toBe('\\lim_{x \\to 0 + 0} x\\ln x = 0');
+    expect(xl.estimateTex.endsWith('\\approx 0')).toBe(true);
+    expect(side('sqrt(x)', 0, 0).side).toBe(1);
+    // equal one-sided limits: the limit exists
+    expect(side('1/x^2', 0, 0).value).toEqual({ t: 'inf', s: 1 });
+    expect(side('abs(x)', 0, 0).value).toMatchObject({ t: 'fin', v: 0 });
+  });
+
+  it('bounded function times an infinitesimal (or over an infinitely large one)', () => {
+    const r = limit(P('sin(x)/x'), Infinity, 'uk');
+    expect(r.value).toMatchObject({ t: 'fin', v: 0 });
+    expect(r.answerTex).toBe('\\lim_{x \\to +\\infty} \\frac{\\sin x}{x} = 0');
+    expect(r.steps[0]!.text).toContain('обмежена');
+    expect(r.agree).toBe(true);
+    expect(limit(P('cos(x)/x^2'), -Infinity, 'en').value).toMatchObject({ t: 'fin', v: 0 });
+    expect(limit(P('x sin(1/x)'), 0, 'uk').value).toMatchObject({ t: 'fin', v: 0 });
+    expect(limit(P('(sin(x) + 2cos(x))/sqrt(x)'), Infinity, 'uk').value).toMatchObject({ t: 'fin', v: 0 });
+    expect(limit(P('x + sin(x)'), Infinity, 'uk').value).toEqual({ t: 'inf', s: 1 });
+    expect(limit(P('arctg(x)/x'), Infinity, 'uk').value).toMatchObject({ t: 'fin', v: 0 });
+  });
+
+  it('never shows a wrong answer: failures give only a properly formatted estimate', () => {
+    const r = limit(P('sin(x)'), Infinity, 'uk');
+    expect(r.answerTex).toBe('');
+    expect(r.steps.some((s) => s.text === 'Не вдалося знайти границю символьно. Нижче — лише числова оцінка.')).toBe(true);
+    const en = limit(P('sin(x)'), Infinity, 'en');
+    expect(en.steps.some((s) => s.text?.startsWith('Could not find the limit symbolically'))).toBe(true);
+    for (const L of Object.values(LIMIT_STRINGS)) {
+      const all = Object.values(L).map((v) => (typeof v === 'function' ? (v as (...a: string[]) => string)('a', 'b', 'c') : v)).join(' ');
+      expect(all).not.toMatch(/рушій|engine/);
+      expect(all).not.toMatch(/\^\(|lim \(/); // formulas are KaTeX ($…$), not ASCII
+    }
+    expect(fmtNum(-1e-5)).toBe('−1.0000 × 10⁻⁵');
+    expect(fmtNum(2.5e7)).toBe('2.5000 × 10⁷');
+    expect(fmtNum(-0.25)).toBe('−0.25');
+    expect(numTex(-3.49994e-7)).toBe('-3.5 \\cdot 10^{-7}');
+    expect(numTex(-3.49994e-7, true)).toBe('0');
+    expect(numTex(0.333333333)).toBe('0.333333');
   });
 
   it('numeric estimates and helpers', () => {

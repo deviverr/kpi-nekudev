@@ -8,61 +8,96 @@ import { type E, num, neg, add, sub, mul, div, pow, fn, E_, hasVar, simp, tidy, 
 import { derivative } from './diff';
 
 export type Form = '0/0' | '∞/∞' | '0·∞' | '∞−∞' | '1^∞' | '0^0' | '∞^0';
-export type LV = { t: 'fin'; v: number; z: -1 | 0 | 1 } | { t: 'inf'; s: -1 | 0 | 1 } | { t: 'ind'; form: Form } | { t: 'und' };
+/** 'bnd': bounded but without a known limit (sin x as x → ∞). */
+export type LV = { t: 'fin'; v: number; z: -1 | 0 | 1 } | { t: 'inf'; s: -1 | 0 | 1 } | { t: 'ind'; form: Form } | { t: 'und' } | { t: 'bnd' };
+export type Side = -1 | 0 | 1;
 export interface LStep { text?: string; tex?: string }
 export interface NumEst { kind: 'fin' | 'inf' | 'none'; v?: number; s?: -1 | 0 | 1; rows: [number, number][]; left?: number; right?: number }
-export interface LimitResult { steps: LStep[]; value: LV | null; numeric: NumEst; agree: boolean | null; answerTex: string }
+/**
+ * value: the proved limit or null. dne: the one-sided limits differ (sides holds them), so the limit does not exist.
+ * side: the side actually used (a two-sided request becomes one-sided when the function lives on one side only).
+ * answerTex: only for a proved result (or dne); estimateTex: the numeric estimate, always formatted for KaTeX.
+ */
+export interface LimitResult {
+  steps: LStep[]; value: LV | null; numeric: NumEst; agree: boolean | null; answerTex: string; estimateTex: string;
+  side: Side; dne?: boolean; sides?: { left: LV; right: LV };
+}
 
+/** Step texts. Inline formulas are written between $…$ and rendered with KaTeX by the component. */
 const STR = {
   uk: {
     subst: 'Підставляємо граничне значення:',
-    ind: (f: string) => `Невизначеність виду ${f}.`,
+    ind: (f: string) => `Невизначеність виду $${f}$.`,
     lh: (k: number) => `Правило Лопіталя${k > 1 ? ` (${k}-й раз)` : ''}: границя відношення функцій дорівнює границі відношення їхніх похідних.`,
-    lhMax: 'Правило Лопіталя застосовано 4 рази — далі рушій не продовжує.',
-    eq: 'Замінюємо нескінченно малі еквівалентними:',
+    lhMax: 'Правило Лопіталя застосовано 4 рази, а невизначеність лишається, тому далі не продовжуємо.',
+    eq: 'Замінюємо нескінченно малі еквівалентними',
     first: 'перша чудова границя',
-    second: 'друга чудова границя (та її наслідки)',
-    oneInf: 'Невизначеність 1^∞ розкриваємо за допомогою другої чудової границі: lim (1 + α)^(1/α) = e, тому lim u^v = e^(lim v·(u − 1)).',
-    expLn: 'Записуємо u^v = e^(v·ln u) і шукаємо границю показника:',
-    zeroInf: 'Невизначеність 0·∞ зводимо до частки:',
-    infInf: 'Невизначеність ∞ − ∞: зводимо до спільного знаменника.',
-    conj: 'Невизначеність ∞ − ∞: множимо й ділимо на спряжений вираз.',
-    hp: (k: string) => `Ділимо чисельник і знаменник на ${k} — найвищий степінь x; доданки нижчих степенів після ділення прямують до 0. Залишаються головні члени:`,
+    second: 'друга чудова границя та її наслідки',
+    oneInf: 'Невизначеність $1^{\\infty}$ розкриваємо за допомогою другої чудової границі $\\lim\\limits_{\\alpha \\to 0} (1 + \\alpha)^{1/\\alpha} = e$, звідки $\\lim u^{v} = e^{\\lim v (u - 1)}$:',
+    expLn: 'Записуємо $u^{v} = e^{v \\ln u}$ і шукаємо границю показника:',
+    zeroInf: 'Невизначеність $0 \\cdot \\infty$ зводимо до частки:',
+    infInf: 'Невизначеність $\\infty - \\infty$: зводимо до спільного знаменника.',
+    conj: 'Невизначеність $\\infty - \\infty$: множимо й ділимо на спряжений вираз.',
+    hp: (k: string) => `Ділимо чисельник і знаменник на $${k}$ — найвищий степінь $x$; доданки нижчих степенів після ділення прямують до 0. Залишаються головні члени:`,
     parts: 'Шукаємо границі складових окремо:',
-    factor: (f: string) => `Розкладаємо чисельник і знаменник на множники та скорочуємо на (${f}) ≠ 0:`,
-    fail: 'Рушій не зміг знайти цю границю символьно. Нижче — лише числова оцінка.',
-    und: 'Підстановка не дає визначеного значення (функція не визначена або коливається) — рушій не може довести, чи існує границя.',
-    two: 'Однобічні границі мають різні знаки: при x → a − 0 і x → a + 0 функція прямує до −∞ і +∞.',
+    factor: (f: string) => `Розкладаємо чисельник і знаменник на множники та скорочуємо на $${f} \\ne 0$:`,
+    fail: 'Не вдалося знайти границю символьно. Нижче — лише числова оцінка.',
+    und: 'Підстановка не дає визначеного значення (функція не визначена або коливається), тому довести існування границі не вдалося.',
+    two: 'Однобічні границі мають різні знаки: при $x \\to a - 0$ і $x \\to a + 0$ функція прямує до $-\\infty$ і $+\\infty$.',
+    bndMul: (b: string, bd: string, o: string) => `Функція $${b}$ обмежена${bd}, а $${o}$. Добуток обмеженої функції на нескінченно малу є нескінченно малою:`,
+    bndDiv: (b: string, bd: string, o: string) => `Функція $${b}$ обмежена${bd}, а $${o}$. Обмежена функція, поділена на нескінченно велику, прямує до нуля:`,
+    bndAdd: (b: string, bd: string, o: string) => `Функція $${b}$ обмежена${bd}, а $${o}$. Сума обмеженої і нескінченно великої функцій є нескінченно великою:`,
+    absSide: (u: string, s: string) => `Поблизу граничної точки $${u} ${s} 0$, тому розкриваємо модуль:`,
+    onlyRight: (a: string) => `Функція визначена лише праворуч від точки $${a}$, тому шукаємо правобічну границю $x \\to ${a} + 0$.`,
+    onlyLeft: (a: string) => `Функція визначена лише ліворуч від точки $${a}$, тому шукаємо лівобічну границю $x \\to ${a} - 0$.`,
+    sides: 'Шукаємо однобічні границі.',
+    left: (a: string) => `Ліва границя, $x \\to ${a} - 0$:`,
+    right: (a: string) => `Права границя, $x \\to ${a} + 0$:`,
+    sidesEq: 'Однобічні границі рівні, отже границя існує й дорівнює їм.',
+    sidesDiff: (a: string) => `Однобічні границі різні, тому границя при $x \\to ${a}$ не існує.`,
+    dne: 'не існує',
     num: 'Числова перевірка:',
     agree: 'Числова оцінка збігається з відповіддю.',
-    disagree: 'Увага: числова оцінка не збігається з символьною відповіддю — довіряйте числам і перевірте кроки.',
-    numNone: 'Числова оцінка не збігається до одного значення — границя, імовірно, не існує.',
+    disagree: 'Увага: числова оцінка не збігається з символьною відповіддю. Перевірте кроки.',
+    numNone: 'Числові значення не наближаються до одного числа — границя, імовірно, не існує.',
     numSides: (l: string, r: string) => `Зліва ≈ ${l}, справа ≈ ${r}: однобічні границі різні, границі не існує.`,
     answer: 'Відповідь:',
   },
   en: {
     subst: 'Substitute the limit point:',
-    ind: (f: string) => `Indeterminate form ${f}.`,
+    ind: (f: string) => `Indeterminate form $${f}$.`,
     lh: (k: number) => `L’Hôpital’s rule${k > 1 ? ` (time ${k})` : ''}: the limit of a ratio equals the limit of the ratio of derivatives.`,
-    lhMax: 'L’Hôpital’s rule was applied 4 times; the engine stops here.',
-    eq: 'Replace infinitesimals with equivalent ones:',
+    lhMax: 'L’Hôpital’s rule was applied 4 times and the form is still indeterminate, so we stop here.',
+    eq: 'Replace infinitesimals with equivalent ones',
     first: 'first remarkable limit',
-    second: 'second remarkable limit (and its corollaries)',
-    oneInf: 'The 1^∞ form is resolved with the second remarkable limit: lim (1 + α)^(1/α) = e, so lim u^v = e^(lim v·(u − 1)).',
-    expLn: 'Write u^v = e^(v·ln u) and find the limit of the exponent:',
-    zeroInf: 'Turn the 0·∞ form into a ratio:',
-    infInf: 'The ∞ − ∞ form: bring to a common denominator.',
-    conj: 'The ∞ − ∞ form: multiply and divide by the conjugate.',
-    hp: (k: string) => `Divide numerator and denominator by ${k}, the highest power of x; lower-order terms tend to 0. The leading terms remain:`,
+    second: 'second remarkable limit and its corollaries',
+    oneInf: 'The form $1^{\\infty}$ is resolved with the second remarkable limit $\\lim\\limits_{\\alpha \\to 0} (1 + \\alpha)^{1/\\alpha} = e$, hence $\\lim u^{v} = e^{\\lim v (u - 1)}$:',
+    expLn: 'Write $u^{v} = e^{v \\ln u}$ and find the limit of the exponent:',
+    zeroInf: 'Turn the form $0 \\cdot \\infty$ into a ratio:',
+    infInf: 'The form $\\infty - \\infty$: bring to a common denominator.',
+    conj: 'The form $\\infty - \\infty$: multiply and divide by the conjugate.',
+    hp: (k: string) => `Divide numerator and denominator by $${k}$, the highest power of $x$; lower-order terms tend to 0. The leading terms remain:`,
     parts: 'Find the limits of the parts separately:',
-    factor: (f: string) => `Factor numerator and denominator and cancel (${f}) ≠ 0:`,
-    fail: 'The engine could not find this limit symbolically. Below is only the numeric estimate.',
-    und: 'Substitution gives no definite value (the function is undefined or oscillates); the engine cannot prove whether the limit exists.',
-    two: 'The one-sided limits have different signs: −∞ and +∞ as x → a − 0 and x → a + 0.',
+    factor: (f: string) => `Factor numerator and denominator and cancel $${f} \\ne 0$:`,
+    fail: 'Could not find the limit symbolically. Below is only the numeric estimate.',
+    und: 'Substitution gives no definite value (the function is undefined or oscillates), so the existence of the limit could not be proved.',
+    two: 'The one-sided limits have different signs: $-\\infty$ and $+\\infty$ as $x \\to a - 0$ and $x \\to a + 0$.',
+    bndMul: (b: string, bd: string, o: string) => `The function $${b}$ is bounded${bd} and $${o}$. A bounded function times an infinitesimal is infinitesimal:`,
+    bndDiv: (b: string, bd: string, o: string) => `The function $${b}$ is bounded${bd} and $${o}$. A bounded function divided by an infinitely large one tends to zero:`,
+    bndAdd: (b: string, bd: string, o: string) => `The function $${b}$ is bounded${bd} and $${o}$. A bounded function plus an infinitely large one is infinitely large:`,
+    absSide: (u: string, s: string) => `Near the limit point $${u} ${s} 0$, so we drop the absolute value:`,
+    onlyRight: (a: string) => `The function is defined only to the right of $${a}$, so we find the right-hand limit $x \\to ${a} + 0$.`,
+    onlyLeft: (a: string) => `The function is defined only to the left of $${a}$, so we find the left-hand limit $x \\to ${a} - 0$.`,
+    sides: 'Find the one-sided limits.',
+    left: (a: string) => `Left-hand limit, $x \\to ${a} - 0$:`,
+    right: (a: string) => `Right-hand limit, $x \\to ${a} + 0$:`,
+    sidesEq: 'The one-sided limits are equal, so the limit exists and equals them.',
+    sidesDiff: (a: string) => `The one-sided limits differ, so the limit as $x \\to ${a}$ does not exist.`,
+    dne: 'does not exist',
     num: 'Numeric check:',
     agree: 'The numeric estimate agrees with the answer.',
-    disagree: 'Warning: the numeric estimate disagrees with the symbolic answer; trust the numbers and check the steps.',
-    numNone: 'The numeric values do not settle on one value; the limit probably does not exist.',
+    disagree: 'Warning: the numeric estimate disagrees with the symbolic answer. Check the steps.',
+    numNone: 'The numeric values do not approach one number; the limit probably does not exist.',
     numSides: (l: string, r: string) => `From the left ≈ ${l}, from the right ≈ ${r}: the one-sided limits differ, no limit.`,
     answer: 'Answer:',
   },
@@ -82,6 +117,7 @@ const fin = (v: number, z: -1 | 0 | 1 = 0): LV => (Math.abs(v) < EPS ? { t: 'fin
 const inf = (s: -1 | 0 | 1): LV => ({ t: 'inf', s });
 const ind = (form: Form): LV => ({ t: 'ind', form });
 const UND: LV = { t: 'und' };
+const BND: LV = { t: 'bnd' };
 const isZero = (l: LV) => l.t === 'fin' && l.v === 0;
 const det = (l: LV) => l.t === 'fin' || l.t === 'inf';
 
@@ -92,6 +128,10 @@ function addLV(A: LV, B: LV): LV {
   if (A.t === 'und' || B.t === 'und') return UND;
   if (A.t === 'ind') return A;
   if (B.t === 'ind') return B;
+  if (A.t === 'bnd' || B.t === 'bnd') {
+    const o = A.t === 'bnd' ? B : A;
+    return o.t === 'inf' && o.s !== 0 ? o : BND; // bounded + ∞ = ∞, bounded + finite = bounded
+  }
   if (A.t === 'fin' && B.t === 'fin') {
     const v = A.v + B.v;
     return fin(v, A.v === 0 && B.v === 0 ? (A.z === B.z ? A.z : 0) : 0);
@@ -108,6 +148,11 @@ function mulLV(A: LV, B: LV): LV {
   if (A.t === 'und' || B.t === 'und') return UND;
   if (A.t === 'ind') return A;
   if (B.t === 'ind') return B;
+  if (A.t === 'bnd' || B.t === 'bnd') {
+    const o = A.t === 'bnd' ? B : A;
+    if (o.t === 'fin') return o.v === 0 ? fin(0) : BND; // bounded × infinitesimal = infinitesimal
+    return o.t === 'bnd' ? BND : UND;
+  }
   if (A.t === 'fin' && B.t === 'fin') {
     const v = A.v * B.v;
     const z = A.v === 0 && B.v === 0 ? A.z * B.z : A.v === 0 ? A.z * sgn(B.v) : B.v === 0 ? B.z * sgn(A.v) : 0;
@@ -122,6 +167,8 @@ function divLV(A: LV, B: LV): LV {
   if (A.t === 'und' || B.t === 'und') return UND;
   if (A.t === 'ind') return A;
   if (B.t === 'ind') return B;
+  if (B.t === 'bnd') return UND;
+  if (A.t === 'bnd') return B.t === 'inf' ? fin(0) : B.t === 'fin' && B.v !== 0 ? BND : UND; // bounded / ∞ → 0
   if (B.t === 'fin' && B.v !== 0) {
     if (A.t === 'fin') return fin(A.v / B.v, (A.z * sgn(B.v)) as -1 | 0 | 1);
     return inf((A.s * sgn(B.v)) as -1 | 0 | 1);
@@ -139,6 +186,8 @@ function powLV(A: LV, B: LV, baseConst: boolean, expConst: boolean): LV {
   if (A.t === 'und' || B.t === 'und') return UND;
   if (A.t === 'ind') return A;
   if (B.t === 'ind') return B;
+  if (A.t === 'bnd') return B.t === 'fin' && Number.isInteger(B.v) && B.v > 0 ? BND : UND;
+  if (B.t === 'bnd') return UND;
   if (A.t === 'fin' && B.t === 'fin') {
     const b = A.v, p = B.v;
     if (b === 0) {
@@ -170,10 +219,13 @@ function powLV(A: LV, B: LV, baseConst: boolean, expConst: boolean): LV {
   if (A.t === 'inf' && B.t === 'inf') { if (A.s > 0) return B.s > 0 ? inf(1) : B.s < 0 ? fin(0, 1) : UND; return UND; }
   return UND;
 }
+const BOUNDED_FN = new Set(['sin', 'cos', 'atan', 'acot']);
 function fnLV(f: string, A: LV): LV {
+  if (A.t === 'bnd') return BOUNDED_FN.has(f) || f === 'abs' ? BND : UND;
   if (A.t !== 'fin' && A.t !== 'inf') return A;
   if (A.t === 'inf') {
     switch (f) {
+      case 'sin': case 'cos': return BND;
       case 'atan': return A.s ? fin((A.s * Math.PI) / 2) : UND;
       case 'acot': return A.s > 0 ? fin(0, 1) : A.s < 0 ? fin(Math.PI) : UND;
       case 'ln': return A.s > 0 ? inf(1) : UND;
@@ -260,6 +312,34 @@ export function lvTex(l: LV | null): string {
   return '\\nexists';
 }
 
+// ---------- number formatting (no raw e-notation for students) ----------
+const SUP: Record<string, string> = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
+
+/** Plain-text number for tables: 1.0000 × 10⁻⁵, −2.5, +∞, — for undefined. Unicode minus throughout. */
+export function fmtNum(v: number): string {
+  if (Number.isNaN(v)) return '—';
+  if (!Number.isFinite(v)) return v > 0 ? '+∞' : '−∞';
+  if (v === 0) return '0';
+  const a = Math.abs(v);
+  if (a >= 1e6 || a < 1e-4) {
+    const [m, k] = v.toExponential(4).split('e') as [string, string];
+    return `${m} × 10${String(+k).split('').map((c) => SUP[c]).join('')}`.replace(/-/g, '−');
+  }
+  return String(+v.toPrecision(8)).replace(/-/g, '−');
+}
+
+/** KaTeX number: 0.333333, -3.5 \cdot 10^{-7}; |v| < 1e-6 is shown as 0 when zeroOk. */
+export function numTex(v: number, zeroOk = false): string {
+  if (!Number.isFinite(v)) return v > 0 ? '+\\infty' : v < 0 ? '-\\infty' : '?';
+  if (zeroOk && Math.abs(v) < 1e-6) return '0';
+  const a = Math.abs(v);
+  if (a !== 0 && (a >= 1e6 || a < 1e-3)) {
+    const [m, k] = v.toExponential(3).split('e') as [string, string];
+    return `${+m} \\cdot 10^{${+k}}`;
+  }
+  return String(+v.toPrecision(6));
+}
+
 // ---------- the solver ----------
 export function parsePoint(s: string, ev: (t: string) => number): number {
   const t = s.trim().replace(/\s+/g, '').replace(/−/g, '-').toLowerCase();
@@ -270,16 +350,44 @@ export function parsePoint(s: string, ev: (t: string) => number): number {
   return v;
 }
 
-export function pointTex(a: number): string { return a === Infinity ? '+\\infty' : a === -Infinity ? '-\\infty' : niceTex(a); }
+export function pointTex(a: number, side: Side = 0): string {
+  const p = a === Infinity ? '+\\infty' : a === -Infinity ? '-\\infty' : niceTex(a);
+  return side && Number.isFinite(a) ? `${p} ${side < 0 ? '-' : '+'} 0` : p;
+}
 
-export function limit(e0: E, a: number, lang: 'uk' | 'en'): LimitResult {
+const sameLV = (A: LV, B: LV) => (A.t === 'fin' && B.t === 'fin' && Math.abs(A.v - B.v) <= 1e-9 * Math.max(1, Math.abs(A.v))) || (A.t === 'inf' && B.t === 'inf' && A.s === B.s && A.s !== 0);
+
+/** Sign of e close to the point on the given side (numeric), 0 when unclear or different on the two sides. */
+function signNear(e: E, a: number, side: Side): -1 | 0 | 1 {
+  const one = (s: -1 | 1): -1 | 0 | 1 => {
+    const ys = Number.isFinite(a) ? [1e-3, 1e-5].map((h) => evaluate(e, a + s * h)) : [1e4, 1e7].map((t) => evaluate(e, a > 0 ? t : -t));
+    const g = ys.map((y) => (Number.isFinite(y) && y !== 0 ? Math.sign(y) : 0));
+    return g[0] === g[1] ? (g[0] as -1 | 0 | 1) : 0;
+  };
+  if (!Number.isFinite(a) || side) return one(side < 0 ? -1 : 1);
+  const l = one(-1), r = one(1);
+  return l === r ? l : 0;
+}
+
+/** Is f defined (not NaN) close to a on the side s? */
+function definedNear(e: E, a: number, s: -1 | 1): boolean {
+  return [1e-3, 1e-5, 1e-7].filter((h) => !Number.isNaN(evaluate(e, a + s * h))).length >= 2;
+}
+
+interface Core { steps: LStep[]; value: LV | null }
+
+function core(e0: E, a: number, side: Side, lang: 'uk' | 'en'): Core {
   const L = STR[lang];
   const steps: LStep[] = [];
-  const at = `\\lim_{x \\to ${pointTex(a)}}`;
+  const at = `\\lim_{x \\to ${pointTex(a, side)}}`;
   const infPt = !Number.isFinite(a);
   let lh = 0;
+  /** Where the bounded-function rule fired last (for the explanation step). */
+  type Hit = { kind: 'mul' | 'div' | 'add'; b: E; o: E };
+  let hit: Hit | null = null;
+  const took = (): Hit | null => hit;
 
-  const lim0 = (e: E): LV => {
+  const lim0raw = (e: E): LV => {
     if (!hasVar(e)) { const v = evaluate(e, 0); return Number.isFinite(v) ? fin(v) : v === Infinity ? inf(1) : v === -Infinity ? inf(-1) : UND; }
     if (infPt && (e.k === 'add' || e.k === 'sub')) {
       const p = poly(e);
@@ -288,22 +396,43 @@ export function limit(e0: E, a: number, lang: 'uk' | 'en'): LimitResult {
       if (s && s.d > 0) return inf(sgn(s.c));
       if (s && s.d < 0) return fin(0);
     }
+    const record = (kind: 'mul' | 'div' | 'add', A: LV, B: LV, r: LV, ea: E, eb: E): LV => {
+      if ((A.t === 'bnd' || B.t === 'bnd') && det(r)) hit = A.t === 'bnd' ? { kind, b: ea, o: eb } : { kind, b: eb, o: ea };
+      return r;
+    };
     switch (e.k) {
       case 'num': return fin(e.v);
-      case 'sym': return e.n === 'x' ? (infPt ? inf(a > 0 ? 1 : -1) : fin(a, 0)) : fin(evaluate(e, 0));
+      case 'sym': return e.n === 'x' ? (infPt ? inf(a > 0 ? 1 : -1) : fin(a, side)) : fin(evaluate(e, 0));
       case 'neg': return negLV(lim0(e.a));
-      case 'add': return addLV(lim0(e.a), lim0(e.b));
-      case 'sub': return addLV(lim0(e.a), negLV(lim0(e.b)));
-      case 'mul': return mulLV(lim0(e.a), lim0(e.b));
-      case 'div': return divLV(lim0(e.a), lim0(e.b));
+      case 'add': { const A = lim0(e.a), B = lim0(e.b); return record('add', A, B, addLV(A, B), e.a, e.b); }
+      case 'sub': { const A = lim0(e.a), B = lim0(e.b); return record('add', A, B, addLV(A, negLV(B)), e.a, e.b); }
+      case 'mul': { const A = lim0(e.a), B = lim0(e.b); return record('mul', A, B, mulLV(A, B), e.a, e.b); }
+      case 'div': {
+        const A = lim0(e.a), B = lim0(e.b), r = divLV(A, B);
+        if (A.t === 'bnd' && det(r)) hit = { kind: 'div', b: e.a, o: e.b };
+        return r;
+      }
       case 'pow': return powLV(lim0(e.a), lim0(e.b), !hasVar(e.a), !hasVar(e.b));
       case 'fn': return fnLV(e.f, lim0(e.a));
       case 'log': return divLV(fnLV('ln', lim0(e.a)), fnLV('ln', lim0(e.base)));
     }
   };
+  /** A zero limit gets the sign of the function near the point (needed for c/0 = ±∞ and one-sided limits). */
+  const lim0 = (e: E): LV => {
+    const r = lim0raw(e);
+    if (r.t === 'fin' && r.v === 0 && r.z === 0 && hasVar(e)) return { t: 'fin', v: 0, z: signNear(e, a, side) };
+    return r;
+  };
 
   const T = (e: E) => toTex(e);
   const limTex = (e: E) => (hasVar(e) ? `${at} ${e.k === 'add' || e.k === 'sub' ? `\\left(${T(e)}\\right)` : T(e)}` : T(e));
+  const bndText = () => {
+    const h = hit!;
+    const ol = lvTex(lim0(h.o));
+    const bd = h.b.k === 'fn' && (h.b.f === 'sin' || h.b.f === 'cos') ? ` ($\\left|${T(h.b)}\\right| \\le 1$)` : '';
+    const o = `${limTex(h.o)} = ${ol}`;
+    return h.kind === 'mul' ? L.bndMul(T(h.b), bd, o) : h.kind === 'div' ? L.bndDiv(T(h.b), bd, o) : L.bndAdd(T(h.b), bd, o);
+  };
 
   /** Equivalent infinitesimals; returns the replaced expression and used families. */
   const equiv = (e: E, used: Set<'first' | 'second'>): E => {
@@ -328,13 +457,17 @@ export function limit(e0: E, a: number, lang: 'uk' | 'en'): LimitResult {
 
   const solve = (e: E, depth: number): LV | null => {
     if (depth > 14) return null;
+    hit = null;
     const v = lim0(e);
-    if (det(v)) { if (depth > 0 && hasVar(e)) steps.push({ tex: `${limTex(e)} = ${lvTex(v)}` }); return v; }
-    if (v.t === 'und') {
+    if (det(v)) {
+      if (depth > 0 && hasVar(e)) steps.push(took() ? { text: bndText(), tex: `${limTex(e)} = ${lvTex(v)}` } : { tex: `${limTex(e)} = ${lvTex(v)}` });
+      return v;
+    }
+    if (v.t === 'und' || v.t === 'bnd') {
       // maybe the parts resolve (e.g. sin(x)/x pieces) — only for structural nodes
       if (e.k !== 'div' && e.k !== 'mul') { steps.push({ text: L.und }); return null; }
     }
-    if (v.t === 'ind') steps.push(depth === 0 ? { text: L.ind(v.form) } : { text: L.ind(v.form), tex: `${limTex(e)} = ${lvTex(v)}` });
+    if (v.t === 'ind') steps.push(depth === 0 ? { text: L.ind(FORM_TEX[v.form]) } : { text: L.ind(FORM_TEX[v.form]), tex: `${limTex(e)} = ${lvTex(v)}` });
     switch (e.k) {
       case 'neg': { const r = solve(e.a, depth + 1); return r && negLV(r); }
       case 'fn': { const r = solve(e.a, depth + 1); return r && fnLV(e.f, r); }
@@ -432,7 +565,7 @@ export function limit(e0: E, a: number, lang: 'uk' | 'en'): LimitResult {
           const NA = polyE(A), NB = polyE(B);
           const wrapP = (t: E) => (isNum(t, 1) ? '' : t.k === 'add' || t.k === 'sub' ? ` \\left(${T(t)}\\right)` : ` ${T(t)}`);
           const q2 = simp(div(NA, NB));
-          steps.push({ text: L.factor(xa), tex: `${limTex(q)} = ${at} \\frac{${fac}${wrapP(NA)}}{${fac}${wrapP(NB)}} = ${limTex(q2)}` });
+          steps.push({ text: L.factor(a === 0 ? 'x' : `(${xa})`), tex: `${limTex(q)} = ${at} \\frac{${fac}${wrapP(NA)}}{${fac}${wrapP(NB)}} = ${limTex(q2)}` });
           return solve(q2, depth + 1);
         }
       }
@@ -465,7 +598,7 @@ export function limit(e0: E, a: number, lang: 'uk' | 'en'): LimitResult {
           used.has('first') ? '\\sin u \\sim u,\\; \\operatorname{tg} u \\sim u,\\; \\arcsin u \\sim u,\\; \\operatorname{arctg} u \\sim u,\\; 1 - \\cos u \\sim \\frac{u^{2}}{2}' : '',
           used.has('second') ? '\\ln(1 + u) \\sim u,\\; e^{u} - 1 \\sim u,\\; a^{u} - 1 \\sim u \\ln a,\\; (1+u)^{\\alpha} - 1 \\sim \\alpha u' : '',
         ].filter(Boolean).join(',\\; ');
-        steps.push({ text: `${L.eq} (${fam}, u → 0)`, tex: eqTex });
+        steps.push({ text: `${L.eq} (${fam}, $u \\to 0$):`, tex: eqTex });
         steps.push({ tex: `${limTex(q)} = ${at} \\frac{${T(n2)}}{${T(d2)}} = ${limTex(q2)}` });
         return solve(q2, depth + 1);
       }
@@ -478,28 +611,108 @@ export function limit(e0: E, a: number, lang: 'uk' | 'en'): LimitResult {
     return solve(q2, depth + 1);
   };
 
+  /** |u| = ±u when the sign of u near the point is known. */
+  const unAbs = (e: E): E => {
+    switch (e.k) {
+      case 'num': case 'sym': return e;
+      case 'neg': return neg(unAbs(e.a));
+      case 'fn': {
+        const inner = unAbs(e.a);
+        if (e.f === 'abs' && hasVar(inner)) {
+          const l = lim0(inner);
+          const s = l.t === 'fin' && l.v !== 0 ? sgn(l.v) : l.t === 'inf' && l.s ? l.s : signNear(inner, a, side);
+          if (s) {
+            steps.push({ text: L.absSide(T(inner), s > 0 ? '>' : '<'), tex: `${T(e)} = ${s > 0 ? T(inner) : T(simp(neg(inner)))}` });
+            return s > 0 ? inner : neg(inner);
+          }
+        }
+        return { ...e, a: inner };
+      }
+      case 'log': return { ...e, a: unAbs(e.a), base: unAbs(e.base) };
+      default: return { ...e, a: unAbs(e.a), b: unAbs(e.b) } as E;
+    }
+  };
+
   // run
-  const e = simp(e0);
-  steps.push({ text: L.subst, tex: `${limTex(e0)} = ${lvTex(lim0(e))}` });
-  let value = det(lim0(e)) ? lim0(e) : solve(e, 0);
+  const e1 = unAbs(e0);
+  const e = simp(e1);
+  hit = null;
+  const v0 = lim0(e);
+  if (det(v0) && took()) steps.push({ text: bndText(), tex: `${limTex(e0)} = ${lvTex(v0)}` });
+  else steps.push({ text: L.subst, tex: `${limTex(e0)} = ${v0.t === 'und' || v0.t === 'bnd' ? '\\,?' : lvTex(v0)}` });
+  let value = det(v0) ? v0 : solve(e, 0);
   if (value && value.t === 'inf' && value.s === 0) steps.push({ text: L.two });
   if (value && !det(value)) value = null;
-  if (!value) steps.push({ text: L.fail });
-
-  const numeric = numericLimit(e0, a);
-  let agree: boolean | null = null;
-  if (value) {
-    if (value.t === 'fin' && numeric.kind === 'fin') agree = Math.abs(value.v - numeric.v!) <= 2e-3 * Math.max(1, Math.abs(value.v));
-    else if (value.t === 'inf' && numeric.kind === 'inf') agree = value.s === numeric.s || value.s === 0 || numeric.s === 0;
-    else if (value.t === 'inf' && value.s === 0 && numeric.kind === 'none') agree = true;
-    else agree = false;
-  }
-  const answerTex = value ? `${limTex(e0)} = ${lvTex(value)}` : numeric.kind === 'fin' ? `${limTex(e0)} \\approx ${+numeric.v!.toPrecision(6)}` : numeric.kind === 'inf' ? `${limTex(e0)} = ${numeric.s! > 0 ? '+\\infty' : numeric.s! < 0 ? '-\\infty' : '\\infty'}\\;(?)` : '';
-  return { steps, value, numeric, agree, answerTex };
+  return { steps, value };
 }
 
-/** Sample f approaching a and estimate the limit. */
-export function numericLimit(e: E, a: number): NumEst {
+function answerOf(e0: E, a: number, side: Side, value: LV): string {
+  const T = toTex(e0);
+  return `\\lim_{x \\to ${pointTex(a, side)}} ${e0.k === 'add' || e0.k === 'sub' ? `\\left(${T}\\right)` : T} = ${lvTex(value)}`;
+}
+
+function estimateOf(e0: E, a: number, side: Side, n: NumEst): string {
+  const T = toTex(e0);
+  const lim = `\\lim_{x \\to ${pointTex(a, side)}} ${e0.k === 'add' || e0.k === 'sub' ? `\\left(${T}\\right)` : T}`;
+  if (n.kind === 'fin') {
+    // ≈ 0 only when the table clearly tends to 0
+    // the values closest to the point, in order of approach (every second row for a two-sided table)
+    const dist = (x: number) => (Number.isFinite(a) ? Math.abs(x - a) : 1 / Math.abs(x));
+    const ys = n.rows.filter((r) => !Number.isFinite(a) || side || r[0] > a).sort((p, q) => dist(q[0]) - dist(p[0])).map((r) => Math.abs(r[1])).filter(Number.isFinite);
+    const last = ys.slice(-3);
+    const shrinking = last.length === 3 && last[1]! < 0.5 * last[0]! && last[2]! < 0.5 * last[1]!;
+    const tends0 = Math.abs(n.v!) < 1e-6 || (Math.abs(n.v!) < 1e-3 && shrinking);
+    return `${lim} \\approx ${tends0 ? '0' : numTex(n.v!)}`;
+  }
+  if (n.kind === 'inf') return `${lim} = ${n.s! > 0 ? '+\\infty' : n.s! < 0 ? '-\\infty' : '\\infty'}\\;(?)`;
+  return '';
+}
+
+function check(value: LV | null, numeric: NumEst): boolean | null {
+  if (!value) return null;
+  if (value.t === 'fin' && numeric.kind === 'fin') return Math.abs(value.v - numeric.v!) <= 2e-3 * Math.max(1, Math.abs(value.v));
+  if (value.t === 'inf' && numeric.kind === 'inf') return value.s === numeric.s || value.s === 0 || numeric.s === 0;
+  if (value.t === 'inf' && value.s === 0 && numeric.kind === 'none') return true;
+  return false;
+}
+
+/**
+ * Limit of e0 as x → a (side −1: a − 0, +1: a + 0, 0: two-sided).
+ * A two-sided limit at a finite point becomes one-sided when f is defined on one side only (x ln x at 0),
+ * and when the two one-sided limits differ the result is dne with both values.
+ */
+export function limit(e0: E, a: number, lang: 'uk' | 'en', side: Side = 0): LimitResult {
+  const L = STR[lang];
+  if (!Number.isFinite(a)) side = 0;
+  const done = (c: Core, s: Side, pre: LStep[] = []): LimitResult => {
+    const steps = [...pre, ...c.steps];
+    if (!c.value) steps.push({ text: L.fail });
+    const numeric = numericLimit(e0, a, s);
+    return { steps, value: c.value, numeric, agree: check(c.value, numeric), answerTex: c.value ? answerOf(e0, a, s, c.value) : '', estimateTex: estimateOf(e0, a, s, numeric), side: s };
+  };
+  if (side !== 0 || !Number.isFinite(a)) return done(core(e0, a, side, lang), side);
+  const aT = pointTex(a);
+  const defL = definedNear(e0, a, -1), defR = definedNear(e0, a, 1);
+  if (defR && !defL) return done(core(e0, a, 1, lang), 1, [{ text: L.onlyRight(aT) }]);
+  if (defL && !defR) return done(core(e0, a, -1, lang), -1, [{ text: L.onlyLeft(aT) }]);
+  const c0 = core(e0, a, 0, lang);
+  if (c0.value && !(c0.value.t === 'inf' && c0.value.s === 0)) return done(c0, 0);
+  const cl = core(e0, a, -1, lang), cr = core(e0, a, 1, lang);
+  if (!cl.value || !cr.value) return done(c0, 0);
+  const steps: LStep[] = [{ text: L.sides }, { text: L.left(aT) }, ...cl.steps, { text: L.right(aT) }, ...cr.steps];
+  const numeric = numericLimit(e0, a, 0);
+  if (sameLV(cl.value, cr.value)) {
+    steps.push({ text: L.sidesEq });
+    return { steps, value: cl.value, numeric, agree: check(cl.value, numeric), answerTex: answerOf(e0, a, 0, cl.value), estimateTex: estimateOf(e0, a, 0, numeric), side: 0 };
+  }
+  steps.push({ text: L.sidesDiff(aT) });
+  const answerTex = `${answerOf(e0, a, -1, cl.value)},\\quad ${answerOf(e0, a, 1, cr.value)}`;
+  const agree = numeric.kind === 'none' || (numeric.kind === 'inf' && numeric.s === 0);
+  return { steps, value: null, dne: true, sides: { left: cl.value, right: cr.value }, numeric, agree, answerTex, estimateTex: estimateOf(e0, a, 0, numeric), side: 0 };
+}
+
+/** Sample f approaching a (from one side when side ≠ 0) and estimate the limit. */
+export function numericLimit(e: E, a: number, side: Side = 0): NumEst {
   const f = (x: number) => evaluate(e, x);
   const rows: [number, number][] = [];
   const seq = (pts: number[]) => pts.map((x) => { const y = f(x); rows.push([x, y]); return y; });
@@ -508,9 +721,8 @@ export function numericLimit(e: E, a: number): NumEst {
     if (ok.length < 3) return { kind: 'none' };
     const [y3, y4, y5] = ys.slice(-3) as [number, number, number];
     if ([y3, y4, y5].some((y) => !Number.isFinite(y))) {
-      const last = ys.filter(Number.isFinite).pop();
       if (Math.abs(y5) === Infinity) return { kind: 'inf', s: sgn(y5) };
-      return last === undefined ? { kind: 'none' } : { kind: 'none' };
+      return { kind: 'none' };
     }
     if (Math.abs(y5) > 1e3 && Math.abs(y5) > 3 * Math.abs(y3) && sgn(y5) === sgn(y4)) return { kind: 'inf', s: sgn(y5) };
     if (Math.abs(y5 - y4) <= 1e-3 * Math.max(1, Math.abs(y5))) return { kind: 'fin', v: y5 };
@@ -532,11 +744,19 @@ export function numericLimit(e: E, a: number): NumEst {
     return { ...j, rows };
   }
   const hs = [1e-1, 1e-2, 1e-3, 1e-4, 1e-5];
-  const left = seq(hs.map((h) => a - h)), right = seq(hs.map((h) => a + h));
+  const oneSide = (s: -1 | 1) => {
+    const ys = seq(hs.map((h) => a + s * h));
+    let j = judge(ys);
+    if (j.kind === 'none' && Number.isFinite(ys[4]!)) { const c = creep([a + s * 1e-8, a + s * 1e-12], ys[4]!); if (c) j = { kind: 'inf', s: c }; }
+    return { ys, j };
+  };
+  if (side) {
+    const { ys, j } = oneSide(side);
+    rows.sort((p, q) => p[0] - q[0]);
+    return side < 0 ? { ...j, rows, left: ys[4] } : { ...j, rows, right: ys[4] };
+  }
+  const { ys: left, j: jl } = oneSide(-1), { ys: right, j: jr } = oneSide(1);
   rows.sort((p, q) => p[0] - q[0]);
-  let jl = judge(left), jr = judge(right);
-  if (jl.kind === 'none' && Number.isFinite(left[4]!)) { const c = creep([a - 1e-8, a - 1e-12], left[4]!); if (c) jl = { kind: 'inf', s: c }; }
-  if (jr.kind === 'none' && Number.isFinite(right[4]!)) { const c = creep([a + 1e-8, a + 1e-12], right[4]!); if (c) jr = { kind: 'inf', s: c }; }
   const lv = left[left.length - 1], rv = right[right.length - 1];
   if (jl.kind === 'none' && left.every((y) => Number.isNaN(y))) return { ...jr, rows, right: rv };
   if (jr.kind === 'none' && right.every((y) => Number.isNaN(y))) return { ...jl, rows, left: lv };

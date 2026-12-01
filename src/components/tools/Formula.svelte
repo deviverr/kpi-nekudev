@@ -1,5 +1,8 @@
 <!--
-  Visual formula editor (MathLive) with LaTeX / MathML (Word) copy, PNG / SVG download and a saved list.
+  Visual formula editor (MathLive) with LaTeX / MathML (Word) copy, PNG download (display or inline style,
+  1×/2×/4× scale, white background) and a saved list. There is no SVG export: an SVG of HTML+CSS formulas
+  needs <foreignObject>, which Word and most non-browser programs show as a blank image.
+  The virtual keyboard is toggled by MathLive's own keyboard icon inside the field.
   Props:
     lang   'uk' | 'en'
     latex  preset formula, e.g. '\\int_0^1 x^2\\,dx'
@@ -11,23 +14,24 @@
 <script lang="ts">
   import { onMount, onDestroy, tick } from 'svelte';
   import { load, save, toolUsed } from '../../lib/progress';
+  import { wrapMath } from '../../tools/calculus/mathml';
   import type { MathfieldElement as MFE } from 'mathlive';
 
   let { lang, latex = '\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}' }: { lang: 'uk' | 'en'; latex?: string } = $props();
 
   const T = {
     uk: {
-      loading: 'Завантаження редактора…', kb: 'Клавіатура', latex: 'LaTeX', copyLatex: 'Копіювати LaTeX', copyMml: 'Копіювати MathML (для Word)',
-      png: 'PNG', svg: 'SVG', save: 'Зберегти', saved: 'Збережені формули', del: 'Видалити', use: 'Вставити в редактор', copied: 'Скопійовано',
+      loading: 'Завантаження редактора…', latex: 'LaTeX', copyLatex: 'Копіювати LaTeX', copyMml: 'Копіювати MathML (для Word)',
+      png: 'Зберегти PNG', display: 'Виносний стиль (як окремий рядок у звіті)', scale: 'Розмір', save: 'Зберегти', saved: 'Збережені формули', del: 'Видалити', use: 'Вставити в редактор', copied: 'Скопійовано',
       empty: 'Поки нічого не збережено.', field: 'Поле введення формули', templates: 'Шаблони', clear: 'Очистити', savedOk: 'Збережено',
-      pngFail: 'Цей браузер не дозволяє зберегти PNG із формулою. Завантажте SVG.', full: 'Список повний (200). Видаліть щось.',
+      pngFail: 'Цей браузер не дозволяє зберегти PNG із формулою. Скопіюйте MathML або LaTeX.', full: 'Список повний (200). Видаліть щось.',
       wordHint: 'MathML вставляється у Word як рівняння, яке можна редагувати (Ctrl+V).', edit: 'Редагувати LaTeX',
     },
     en: {
-      loading: 'Loading the editor…', kb: 'Keyboard', latex: 'LaTeX', copyLatex: 'Copy LaTeX', copyMml: 'Copy MathML (for Word)',
-      png: 'PNG', svg: 'SVG', save: 'Save', saved: 'Saved formulas', del: 'Delete', use: 'Load into editor', copied: 'Copied',
+      loading: 'Loading the editor…', latex: 'LaTeX', copyLatex: 'Copy LaTeX', copyMml: 'Copy MathML (for Word)',
+      png: 'Save PNG', display: 'Display style (as a separate line in a report)', scale: 'Size', save: 'Save', saved: 'Saved formulas', del: 'Delete', use: 'Load into editor', copied: 'Copied',
       empty: 'Nothing saved yet.', field: 'Formula input', templates: 'Templates', clear: 'Clear', savedOk: 'Saved',
-      pngFail: 'This browser does not allow saving the formula as PNG. Download SVG instead.', full: 'The list is full (200). Delete something.',
+      pngFail: 'This browser does not allow saving the formula as PNG. Copy MathML or LaTeX instead.', full: 'The list is full (200). Delete something.',
       wordHint: 'MathML pastes into Word as an editable equation (Ctrl+V).', edit: 'Edit LaTeX',
     },
   }[lang];
@@ -53,7 +57,8 @@
   let ready = $state(false);
   let value = $state(latex);
   let msg = $state('');
-  let kbOn = $state(false);
+  let displayStyle = $state(true);
+  let scale = $state(2);
   let list = $state<string[]>([]);
   let katex: typeof import('katex').default | null = null;
   let toMathMl: ((s: string) => string) | null = null;
@@ -73,14 +78,13 @@
     el.smartFence = true;
     el.value = latex;
     el.addEventListener('input', () => { value = el.getValue('latex'); });
-    el.addEventListener('focusout', () => { if (kbOn && !window.mathVirtualKeyboard?.visible) kbOn = false; });
     mf = el;
     labels = TEMPLATES.map((t) => katex!.renderToString(t.label, { throwOnError: false }));
     list = load().formulas.slice();
     renderSaved();
     ready = true;
   });
-  onDestroy(() => { if (kbOn) window.mathVirtualKeyboard?.hide(); });
+  onDestroy(() => { if (typeof window !== 'undefined' && window.mathVirtualKeyboard?.visible) window.mathVirtualKeyboard.hide(); });
 
   function renderSaved() {
     savedHtml = list.map((s) => katex ? katex.renderToString(s, { throwOnError: false, displayMode: false }) : s);
@@ -93,16 +97,10 @@
     value = mf.getValue('latex');
   }
 
-  function toggleKb() {
-    if (!mf || !window.mathVirtualKeyboard) return;
-    kbOn = !kbOn;
-    mf.focus();
-    if (kbOn) window.mathVirtualKeyboard.show(); else window.mathVirtualKeyboard.hide();
-  }
-
   /** LaTeX for export: empty template slots removed. */
   const out = () => value.replace(/\\placeholder(?:\[[^\]]*\])?\{[^}]*\}/g, '').trim();
-  const mathml = () => `<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">${toMathMl ? toMathMl(out()) : ''}</math>`;
+  /** Well-formed MathML (numeric entities only, no bare text between elements) — Word's equation import is a strict XML parser. */
+  const mathml = () => wrapMath(toMathMl ? toMathMl(out()) : '');
 
   async function copyText(text: string, html?: string) {
     try {
@@ -137,7 +135,7 @@
     list = p.formulas.slice(); renderSaved();
   }
 
-  // ---------- SVG / PNG export ----------
+  // ---------- PNG export (KaTeX HTML → SVG foreignObject → canvas; the SVG itself is never saved) ----------
   const fontCache = new Map<string, string>();
   async function toDataUrl(url: string): Promise<string> {
     if (fontCache.has(url)) return fontCache.get(url)!;
@@ -183,7 +181,7 @@
     if (!katex) throw new Error('katex');
     const box = document.createElement('div');
     box.style.cssText = 'position:absolute;left:-9999px;top:0;color:#000;font-size:28px;padding:8px;display:inline-block;';
-    box.innerHTML = katex.renderToString(out(), { displayMode: false, throwOnError: false, output: 'html' });
+    box.innerHTML = katex.renderToString(displayStyle ? `\\displaystyle ${out()}` : out(), { displayMode: false, throwOnError: false, output: 'html' });
     document.body.appendChild(box);
     const r = box.getBoundingClientRect();
     const w = Math.ceil(r.width), h = Math.ceil(r.height);
@@ -202,16 +200,13 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }
 
-  async function dlSvg() {
-    try { const { svg } = await buildSvg(); download(new Blob([svg], { type: 'image/svg+xml' }), 'formula.svg'); toolUsed(); } catch (e) { msg = String(e); }
-  }
   async function dlPng() {
     try {
       const { svg, w, h } = await buildSvg();
       const img = new Image();
       img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
       await img.decode();
-      const k = 3, c = document.createElement('canvas');
+      const k = scale, c = document.createElement('canvas');
       c.width = w * k; c.height = h * k;
       const ctx = c.getContext('2d')!;
       ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
@@ -238,7 +233,6 @@
   </div>
 
   <div class="row bar">
-    <button type="button" onclick={toggleKb} aria-pressed={kbOn} disabled={!ready}>⌨ {T.kb}</button>
     <button type="button" onclick={() => setLatex('')} disabled={!ready}>{T.clear}</button>
     <button type="button" class="primary" onclick={doSave} disabled={!ready || !value.trim()}>{T.save}</button>
   </div>
@@ -250,9 +244,14 @@
   <div class="row bar">
     <button type="button" onclick={() => copyText(out())} disabled={!ready}>{T.copyLatex}</button>
     <button type="button" onclick={() => copyText(mathml(), mathml())} disabled={!ready}>{T.copyMml}</button>
-    <button type="button" onclick={dlPng} disabled={!ready}>↓ {T.png}</button>
-    <button type="button" onclick={dlSvg} disabled={!ready}>↓ {T.svg}</button>
     <span class="muted st" role="status" aria-live="polite">{msg}</span>
+  </div>
+  <div class="row bar png">
+    <button type="button" onclick={dlPng} disabled={!ready}>↓ {T.png}</button>
+    <label class="opt"><input type="checkbox" bind:checked={displayStyle} /> {T.display}</label>
+    <label class="opt">{T.scale}
+      <select bind:value={scale}>{#each [1, 2, 4] as k}<option value={k}>{k}×</option>{/each}</select>
+    </label>
   </div>
   <p class="muted small">{T.wordHint}</p>
 
@@ -284,6 +283,9 @@
   .field:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
   .bar { margin-top: 0.5rem; }
   .st { font-size: 0.85rem; }
+  .opt { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.88rem; color: var(--muted); }
+  .opt input[type='checkbox'] { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
+  .opt select { color: var(--fg); min-height: 2.2rem; }
   .lx { display: block; margin-top: 0.6rem; font-size: 0.85rem; color: var(--muted); }
   .lx textarea { display: block; width: 100%; margin-top: 0.2rem; color: var(--fg); }
   .small { font-size: 0.82rem; margin: 0.35rem 0; }

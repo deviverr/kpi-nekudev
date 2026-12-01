@@ -1,5 +1,7 @@
 <!--
-  Function plotter on <canvas>: several y = f(x), parametric x(t), y(t), pan/zoom, trace, roots and intersections.
+  Function plotter on <canvas>: several y = f(x), parametric x(t), y(t), pan/zoom, trace, roots and intersections, PNG export.
+  Real odd roots: x^(1/3), x^(3/5), cbrt(x), root(x, n), nthRoot(x, n) are defined for x < 0.
+  Parametric curves are fitted to the view with equal units (unless `view` is given).
   Props:
     lang  'uk' | 'en'
     fns   preset functions, e.g. ['sin(x)', 'x^2 - 2']  (Ukrainian names tg, ctg, arctg, ln, lg, log_2(x) work)
@@ -9,7 +11,7 @@
 -->
 <script lang="ts">
   import { onMount, onDestroy } from 'svelte';
-  import { niceTicks, formatTick, sample, findRoots, findIntersections, zoomRange, fmt, type F1 } from '../../tools/plot/plot-core';
+  import { niceTicks, formatTick, sample, findRoots, findIntersections, zoomRange, fmt, realPow, realRoot, fitBox, equalUnits, clampLabel, type F1 } from '../../tools/plot/plot-core';
   import { preprocess } from '../../tools/calculus/ast';
   import { toolUsed } from '../../lib/progress';
 
@@ -22,14 +24,16 @@
       roots: 'Нулі', inter: 'Перетини', none: 'у видимій області немає', bad: 'Помилка у виразі', loading: 'Завантаження…', mode: 'Режим',
       canvas: 'Графік функцій. Стрілки — зсув, + і − — масштаб, 0 — початковий вигляд.', trace: 'Точка', visible: 'видимо', of: 'і',
       hint: 'Перетягуйте графік, масштабуйте Ctrl + коліщатко, кнопками ± або двома пальцями. Наведіть або торкніться — побачите координати.',
-      tRange: 'Межі t', show: 'Показати',
+      tRange: 'Межі t', show: 'Показати', png: 'Зберегти PNG', help: 'Як вводити',
+      syntax: 'Множення — * або пропуск (2x), степінь — ^, модуль — |x| або abs(x). Функції: sin, cos, tg, ctg, arcsin, arccos, arctg, ln, lg, log_2(x), sqrt(x), cbrt(x) — кубічний корінь, root(x, n) — корінь n-го степеня (для непарного n і x < 0 теж), e^x, pi. У параметричному режимі змінна — t.',
     },
     en: {
       fn: 'Functions', param: 'Parametric', add: 'Add function', remove: 'Remove', zoomIn: 'Zoom in', zoomOut: 'Zoom out', reset: 'Reset view',
       roots: 'Roots', inter: 'Intersections', none: 'none in view', bad: 'Error in expression', loading: 'Loading…', mode: 'Mode',
       canvas: 'Function plot. Arrows pan, + and − zoom, 0 resets.', trace: 'Point', visible: 'visible', of: 'and',
       hint: 'Drag to pan, zoom with Ctrl + wheel, the ± buttons or two fingers. Hover or tap to see coordinates.',
-      tRange: 't range', show: 'Show',
+      tRange: 't range', show: 'Show', png: 'Save PNG', help: 'How to type',
+      syntax: 'Multiply with * or a space (2x), power ^, absolute value |x| or abs(x). Functions: sin, cos, tan/tg, cot/ctg, arcsin, arccos, arctan/arctg, ln, lg, log_2(x), sqrt(x), cbrt(x) for the cube root, root(x, n) for the n-th root (also for odd n and x < 0), e^x, pi. In parametric mode the variable is t.',
     },
   }[lang];
 
@@ -54,9 +58,29 @@
   let dirty = false;
   const uid = `pl${Math.random().toString(36).slice(2, 7)}`;
 
+  /** ^ → real power, nthRoot/root/cbrt → real roots, so odd roots of negative x are drawn. */
+  function realify(node: import('mathjs').MathNode): import('mathjs').MathNode {
+    const m = math!;
+    const tr = (n: import('mathjs').MathNode): import('mathjs').MathNode => {
+      const kids = () => ((n as unknown as { args: import('mathjs').MathNode[] }).args).map((a) => a.transform(tr));
+      if ((n as { isOperatorNode?: boolean }).isOperatorNode && (n as unknown as { fn: string }).fn === 'pow') return new m.FunctionNode(new m.SymbolNode('rpow_'), kids());
+      if ((n as { isFunctionNode?: boolean }).isFunctionNode) {
+        const name = (n as unknown as { fn: { name?: string } }).fn.name;
+        if (name === 'nthRoot' || name === 'root') return new m.FunctionNode(new m.SymbolNode('rroot_'), kids());
+        if (name === 'cbrt') return new m.FunctionNode(new m.SymbolNode('rcbrt_'), kids());
+      }
+      return n;
+    };
+    return node.transform(tr);
+  }
+
   function compile(src: string, v: 'x' | 't'): F1 {
-    const code = math!.compile(preprocess(src));
-    const scope: Record<string, unknown> = { ln: Math.log, logb: (b: number, x: number) => Math.log(x) / Math.log(b), [v]: 0 };
+    const code = realify(math!.parse(preprocess(src))).compile();
+    const scope: Record<string, unknown> = {
+      ln: Math.log, logb: (b: number, x: number) => Math.log(x) / Math.log(b), [v]: 0,
+      rpow_: (b: number, p: number) => (typeof b === 'number' && typeof p === 'number' ? realPow(b, p) : NaN),
+      rroot_: (x: number, n = 2) => realRoot(x, n), rcbrt_: (x: number) => Math.cbrt(x),
+    };
     code.evaluate(scope); // throws on unknown symbols
     return (x: number) => {
       scope[v] = x;
@@ -77,8 +101,10 @@
       if (mode === 'param') ok = true;
     } catch (e) { fx = fy = null; px.err = `${T.bad}: ${(e as Error).message}`; }
     if (user && ok && dirty) { toolUsed(); dirty = false; }
+    if (refit && mode === 'param') { refit = false; resetView(); return; }
     draw(); scheduleRoots();
   }
+  let refit = mode0 === 'param';
   function evalT(s: string): number {
     const v = math!.evaluate(preprocess(s));
     if (typeof v !== 'number' || !Number.isFinite(v)) throw new Error('t');
@@ -86,18 +112,24 @@
   }
 
   // ---------- view ----------
-  function resetView() {
+  function paramPoints(n = 1500): [number, number][] {
+    if (!fx || !fy) return [];
+    try {
+      const t0 = evalT(px.tmin), t1 = evalT(px.tmax);
+      return Array.from({ length: n + 1 }, (_, i) => { const t = t0 + ((t1 - t0) * i) / n; return [fx!(t), fy!(t)] as [number, number]; });
+    } catch { return []; }
+  }
+
+  function resetView(fit = true) {
     if (view) { [vx0, vx1, vy0, vy1] = view; }
     else { vx0 = -10; vx1 = 10; const h = (10 * H) / W; vy0 = -h; vy1 = h; }
     if (mode === 'param') {
-      // Curves (circles, ellipses) need equal units on both axes: widen the narrower span.
-      const cx = (vx0 + vx1) / 2, cy = (vy0 + vy1) / 2;
-      const ux = (vx1 - vx0) / W, uy = (vy1 - vy0) / H, u = Math.max(ux, uy);
-      vx0 = cx - (u * W) / 2; vx1 = cx + (u * W) / 2; vy0 = cy - (u * H) / 2; vy1 = cy + (u * H) / 2;
+      // fit the curve, then equal units on both axes (circles stay circles)
+      const box = !view && fit ? fitBox(paramPoints()) : null;
+      [vx0, vx1, vy0, vy1] = equalUnits(box ?? [vx0, vx1, vy0, vy1], W, H);
     }
     trace = null; draw(); scheduleRoots();
   }
-  const sx = (x: number) => ((x - vx0) / (vx1 - vx0)) * W;
   const sy = (y: number) => H - ((y - vy0) / (vy1 - vy0)) * H;
   const wx = (p: number) => vx0 + (p / W) * (vx1 - vx0);
   const wy = (p: number) => vy0 + ((H - p) / H) * (vy1 - vy0);
@@ -112,51 +144,69 @@
 
   // ---------- drawing ----------
   function css(name: string) { return getComputedStyle(wrap).getPropertyValue(name).trim() || '#888'; }
+  interface Colors { bg: string; fg: string; muted: string; line: string; curve: (c: number) => string }
+  const LIGHT = ['#8a5300', '#0b5cad', '#b3261e', '#1d7a3a', '#6a3fb5', '#00756a'];
+  const themeColors = (): Colors => ({ bg: css('--bg2'), fg: css('--fg'), muted: css('--muted'), line: css('--line'), curve: (c) => css(`--c${c}`) });
 
   function draw() {
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const fg = css('--fg'), muted = css('--muted'), line = css('--line'), bg = css('--bg2');
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-    const tx = niceTicks(vx0, vx1, Math.max(3, Math.floor(W / 80)));
-    const ty = niceTicks(vy0, vy1, Math.max(3, Math.floor(H / 60)));
+    render(ctx, W, H, themeColors(), false);
+  }
+
+  /** Grid, axes with labels, curves (and the trace point on screen, a legend in the export). */
+  function render(ctx: CanvasRenderingContext2D, w: number, h: number, col: Colors, exporting: boolean) {
+    const X = (x: number) => ((x - vx0) / (vx1 - vx0)) * w;
+    const Y = (y: number) => h - ((y - vy0) / (vy1 - vy0)) * h;
+    ctx.fillStyle = col.bg; ctx.fillRect(0, 0, w, h);
+    const tx = niceTicks(vx0, vx1, Math.max(3, Math.floor(w / 80)));
+    const ty = niceTicks(vy0, vy1, Math.max(3, Math.floor(h / 60)));
     // grid
-    ctx.strokeStyle = line; ctx.lineWidth = 1; ctx.beginPath();
-    for (const t of tx.ticks) { const p = Math.round(sx(t)) + 0.5; ctx.moveTo(p, 0); ctx.lineTo(p, H); }
-    for (const t of ty.ticks) { const p = Math.round(sy(t)) + 0.5; ctx.moveTo(0, p); ctx.lineTo(W, p); }
+    ctx.strokeStyle = col.line; ctx.lineWidth = 1; ctx.beginPath();
+    for (const t of tx.ticks) { const p = Math.round(X(t)) + 0.5; ctx.moveTo(p, 0); ctx.lineTo(p, h); }
+    for (const t of ty.ticks) { const p = Math.round(Y(t)) + 0.5; ctx.moveTo(0, p); ctx.lineTo(w, p); }
     ctx.stroke();
     // axes
-    const ax = Math.min(Math.max(sy(0), 0), H), ay = Math.min(Math.max(sx(0), 0), W);
-    ctx.strokeStyle = muted; ctx.lineWidth = 1.3; ctx.beginPath();
-    ctx.moveTo(0, Math.round(ax) + 0.5); ctx.lineTo(W, Math.round(ax) + 0.5);
-    ctx.moveTo(Math.round(ay) + 0.5, 0); ctx.lineTo(Math.round(ay) + 0.5, H);
+    const ax = Math.min(Math.max(Y(0), 0), h), ay = Math.min(Math.max(X(0), 0), w);
+    ctx.strokeStyle = col.muted; ctx.lineWidth = 1.3; ctx.beginPath();
+    ctx.moveTo(0, Math.round(ax) + 0.5); ctx.lineTo(w, Math.round(ax) + 0.5);
+    ctx.moveTo(Math.round(ay) + 0.5, 0); ctx.lineTo(Math.round(ay) + 0.5, h);
     ctx.stroke();
-    // labels
-    ctx.fillStyle = muted; ctx.font = '12px system-ui, sans-serif';
+    // labels, kept inside the canvas
+    ctx.fillStyle = col.muted; ctx.font = '12px system-ui, sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-    const ly = ax > H - 18 ? H - 16 : ax + 3;
-    for (const t of tx.ticks) if (t !== 0) ctx.fillText(formatTick(t, tx.step), sx(t), ly);
-    ctx.textAlign = ay > W - 40 ? 'right' : 'left'; ctx.textBaseline = 'middle';
-    const lx = ay > W - 40 ? W - 4 : ay + 4;
-    for (const t of ty.ticks) if (t !== 0) ctx.fillText(formatTick(t, ty.step), lx, sy(t));
+    const ly = ax > h - 18 ? h - 16 : ax + 3;
+    for (const t of tx.ticks) {
+      if (t === 0) continue;
+      const s = formatTick(t, tx.step), tw = ctx.measureText(s).width;
+      ctx.fillText(s, clampLabel(X(t), tw, w), ly);
+    }
+    ctx.textAlign = ay > w - 40 ? 'right' : 'left'; ctx.textBaseline = 'middle';
+    const lx = ay > w - 40 ? w - 4 : ay + 4;
+    for (const t of ty.ticks) if (t !== 0) ctx.fillText(formatTick(t, ty.step), lx, Math.min(Math.max(Y(t), 8), h - 8));
     ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-    if (sx(0) > 0 && sx(0) < W && sy(0) > 0 && sy(0) < H) ctx.fillText('0', sx(0) + 4, sy(0) + 3);
-    ctx.fillStyle = fg;
-    ctx.fillText('x', W - 12, ax > H - 18 ? H - 32 : ax + 16 > H - 14 ? ax - 16 : ax + 16);
-    ctx.fillText('y', ay > W - 40 ? W - 24 : ay + 8, 4);
+    if (X(0) > 0 && X(0) < w && Y(0) > 0 && Y(0) < h) ctx.fillText('0', X(0) + 4, Y(0) + 3);
+    ctx.fillStyle = col.fg;
+    ctx.fillText('x', w - 12, ax > h - 18 ? h - 32 : ax + 16 > h - 14 ? ax - 16 : ax + 16);
+    ctx.fillText('y', ay > w - 40 ? w - 24 : ay + 8, 4);
 
     // curves
     ctx.lineWidth = 2; ctx.lineJoin = 'round';
-    const clampY = (p: number) => Math.max(-H * 4, Math.min(H * 5, p));
+    const clampY = (p: number) => Math.max(-h * 4, Math.min(h * 5, p));
     const stroke = (segs: [number, number][][], color: string) => {
       ctx.strokeStyle = color; ctx.beginPath();
-      for (const s of segs) s.forEach(([x, y], i) => { const X = sx(x), Y = clampY(sy(y)); if (i) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); });
+      for (const s of segs) s.forEach(([x, y], i) => { const PX = X(x), PY = clampY(Y(y)); if (i) ctx.lineTo(PX, PY); else ctx.moveTo(PX, PY); });
       ctx.stroke();
     };
+    const legend: { c: number; text: string }[] = [];
     if (mode === 'fn') {
-      for (const r of rows) if (r.on && r.f) stroke(sample(r.f, vx0, vx1, Math.ceil(W * 1.5), vy1 - vy0), css(`--c${r.c}`));
+      rows.forEach((r, i) => {
+        if (!r.on || !r.f) return;
+        stroke(sample(r.f, vx0, vx1, Math.ceil(w * 1.5), vy1 - vy0), col.curve(r.c));
+        legend.push({ c: r.c, text: `f${sub(i + 1)}(x) = ${r.src}` });
+      });
     } else if (fx && fy) {
       try {
         const t0 = evalT(px.tmin), t1 = evalT(px.tmax), n = 3000;
@@ -170,17 +220,47 @@
           cur.push([x, y]); prev = [x, y];
         }
         if (cur.length) segs.push(cur);
-        stroke(segs, css('--c0'));
+        stroke(segs, col.curve(0));
+        legend.push({ c: 0, text: `x(t) = ${px.xt},  y(t) = ${px.yt},  t ∈ [${px.tmin}; ${px.tmax}]` });
       } catch { /* bad t range shown in UI */ }
     }
-    // trace point
-    if (trace) {
-      const X = sx(trace.x), Y = sy(trace.y);
-      if (X >= -5 && X <= W + 5 && Y >= -5 && Y <= H + 5) {
-        ctx.fillStyle = css(`--c${trace.c}`); ctx.beginPath(); ctx.arc(X, Y, 4.5, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = bg; ctx.lineWidth = 1.5; ctx.stroke();
+    if (exporting && legend.length) {
+      ctx.font = '13px system-ui, sans-serif'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+      const lw = Math.min(w - 16, Math.max(...legend.map((l) => ctx.measureText(l.text).width)) + 34), lh = 20 * legend.length + 8;
+      ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.fillRect(8, 8, lw, lh);
+      ctx.strokeStyle = col.line; ctx.lineWidth = 1; ctx.strokeRect(8.5, 8.5, lw, lh);
+      legend.forEach((l, i) => {
+        const y = 22 + 20 * i;
+        ctx.strokeStyle = col.curve(l.c); ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(14, y); ctx.lineTo(32, y); ctx.stroke();
+        ctx.fillStyle = col.fg; ctx.fillText(l.text, 38, y);
+      });
+    }
+    // trace point (screen only)
+    if (trace && !exporting) {
+      const PX = X(trace.x), PY = Y(trace.y);
+      if (PX >= -5 && PX <= w + 5 && PY >= -5 && PY <= h + 5) {
+        ctx.fillStyle = col.curve(trace.c); ctx.beginPath(); ctx.arc(PX, PY, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = col.bg; ctx.lineWidth = 1.5; ctx.stroke();
       }
     }
+  }
+
+  /** PNG for a report: 2× resolution, white background, light-theme colours, legend. */
+  function exportPng() {
+    const k = 2, c = document.createElement('canvas');
+    c.width = W * k; c.height = H * k;
+    const ctx = c.getContext('2d');
+    if (!ctx) return;
+    ctx.setTransform(k, 0, 0, k, 0, 0);
+    render(ctx, W, H, { bg: '#ffffff', fg: '#000000', muted: '#444444', line: '#e2e2e2', curve: (i) => LIGHT[i % LIGHT.length]! }, true);
+    c.toBlob((b) => {
+      if (!b) return;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(b); a.download = mode === 'param' ? 'curve.png' : 'graph.png';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      toolUsed();
+    }, 'image/png');
   }
 
   // ---------- roots ----------
@@ -269,7 +349,7 @@
     const kx = (vx1 - vx0) * 0.1, ky = (vy1 - vy0) * 0.1;
     const map: Record<string, () => void> = {
       ArrowLeft: () => pan(-kx, 0), ArrowRight: () => pan(kx, 0), ArrowUp: () => pan(0, ky), ArrowDown: () => pan(0, -ky),
-      '+': () => zoom(0.8), '=': () => zoom(0.8), '-': () => zoom(1.25), '_': () => zoom(1.25), '0': resetView,
+      '+': () => zoom(0.8), '=': () => zoom(0.8), '-': () => zoom(1.25), '_': () => zoom(1.25), '0': () => resetView(),
     };
     const f = map[e.key];
     if (f) { e.preventDefault(); f(); }
@@ -305,7 +385,7 @@
   onDestroy(() => { ro?.disconnect(); mo?.disconnect(); clearTimeout(rootTimer); canvas?.removeEventListener('wheel', onWheel); });
 
   let editTimer: ReturnType<typeof setTimeout> | undefined;
-  function edited() { dirty = true; clearTimeout(editTimer); editTimer = setTimeout(() => recompile(true), 250); }
+  function edited() { dirty = true; if (mode === 'param') refit = true; clearTimeout(editTimer); editTimer = setTimeout(() => recompile(true), 250); }
   function addRow() {
     const used = new Set(rows.map((r) => r.c));
     const c = [...Array(PALETTE).keys()].find((k) => !used.has(k)) ?? rows.length % PALETTE;
@@ -318,13 +398,13 @@
 <div class="plot" bind:this={wrap}>
   <div class="row top">
     <div class="seg" role="radiogroup" aria-label={T.mode}>
-      <button type="button" role="radio" aria-checked={mode === 'fn'} class:on={mode === 'fn'} onclick={() => { mode = 'fn'; trace = null; recompile(); }}>y = f(x)</button>
-      <button type="button" role="radio" aria-checked={mode === 'param'} class:on={mode === 'param'} onclick={() => { mode = 'param'; trace = null; recompile(); }}>{T.param}</button>
+      <button type="button" role="radio" aria-checked={mode === 'fn'} class:on={mode === 'fn'} onclick={() => { mode = 'fn'; trace = null; recompile(); resetView(); }}>y = f(x)</button>
+      <button type="button" role="radio" aria-checked={mode === 'param'} class:on={mode === 'param'} onclick={() => { mode = 'param'; trace = null; refit = true; recompile(); }}>{T.param}</button>
     </div>
     <span class="grow"></span>
     <button type="button" aria-label={T.zoomIn} title={T.zoomIn} onclick={() => zoom(0.8)}>+</button>
     <button type="button" aria-label={T.zoomOut} title={T.zoomOut} onclick={() => zoom(1.25)}>−</button>
-    <button type="button" onclick={resetView}>{T.reset}</button>
+    <button type="button" onclick={() => resetView()}>{T.reset}</button>
   </div>
 
   {#if mode === 'fn'}
@@ -358,6 +438,10 @@
     {#if !ready}<span class="muted load">{T.loading}</span>{/if}
   </div>
   <p class="muted hint" id="{uid}-hint">{T.hint}</p>
+  <div class="row exp">
+    <button type="button" class="small" onclick={exportPng} disabled={!ready}>↓ {T.png}</button>
+    <details class="help"><summary>{T.help}</summary><p class="muted">{T.syntax}</p></details>
+  </div>
   <p class="trace" aria-live="polite">{#if trace}<span class="sw" style="background: var(--c{trace.c})" aria-hidden="true"></span> {trace.name}: ({fmt(trace.x)}; {fmt(trace.y)}){:else}&nbsp;{/if}</p>
 
   {#if mode === 'fn' && rootsOut.length}
@@ -401,6 +485,10 @@
   canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   .load { position: absolute; top: 0.6rem; left: 0.8rem; line-height: 1.4; }
   .hint { font-size: 0.82rem; margin: 0.3rem 0 0; }
+  .exp { margin-top: 0.3rem; align-items: flex-start; gap: 0.5rem 0.8rem; }
+  .help { font-size: 0.82rem; flex: 1; min-width: 12rem; }
+  .help summary { cursor: pointer; color: var(--muted); min-height: 2rem; display: flex; align-items: center; }
+  .help p { margin: 0.2rem 0; }
   .trace { font: 14px var(--mono); margin: 0.3rem 0; min-height: 1.4em; }
   .roots { list-style: none; padding: 0; margin: 0.3rem 0; font-size: 0.9rem; }
   .roots li { margin: 0.2rem 0; font-variant-numeric: tabular-nums; }

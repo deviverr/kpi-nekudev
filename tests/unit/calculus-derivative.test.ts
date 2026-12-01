@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { parse } from 'mathjs';
-import { parseExpr, evaluate, toTex, simp, preprocess, poly, type E } from '../../src/tools/calculus/ast';
+import { parseExpr, evaluate, toTex, simp, preprocess, poly, friendlyError, type E } from '../../src/tools/calculus/ast';
+import { simplifyFinal } from '../../src/tools/calculus/simplify';
 import { derivative, nthDerivative, primeTex } from '../../src/tools/calculus/diff';
 
 const P = (s: string) => parseExpr(s, parse as never);
@@ -20,6 +21,11 @@ const CASES: [string, number, number][] = [
   ['tg(x)^3', -1, 1], ['(2x+1)^10', -1, 0.5], ['x ln(x) - x', 0.2, 4], ['e^x sin(x) cos(x)', -2, 2], ['3^(2x)', -1, 1],
   ['arcsin(2x)', -0.4, 0.4], ['1/(1+e^(-x))', -3, 3], ['sqrt(x) + 1/sqrt(x)', 0.3, 4], ['sh(x) + ch(x)', -2, 2],
   ['ln(ln(x))', 1.5, 5], ['log_x(2)', 1.5, 5], ['-x^3', -2, 2], ['(x-1)/(x+1)', 0, 3], ['abs(x)', 0.5, 3], ['x/sqrt(x^2+1)', -3, 3],
+  // review cases and more simplification targets
+  ['x/(x^2+1)^3', -3, 3], ['e^(2x) cos(3x)', -2, 2], ['tg^2 x', -1.2, 1.2], ['ln(cos x)', -1.3, 1.3], ['|x|', -3, -0.2], ['|x^2 - 4|', -1.5, 1.5],
+  ['cbrt(x)', -3, -0.2], ['root(x, 5)', -3, -0.2], ['x^(1/3)', -3, -0.3], ['sqrt(x) + 1/sqrt(x)', 0.3, 4], ['sqrt(1 - x^2)', -0.9, 0.9],
+  ['(x^2 - 1)/(x^2 + 1)', -3, 3], ['x^2/(x+1)', 0, 3], ['e^(-x) sin(2x)', -2, 2], ['(x+1)^2 (x-2)^3', -2, 2], ['1/(x^2 - 1)^2', 1.2, 3],
+  ['x^3 ln(x)', 0.3, 3], ['(x-1) e^x', -2, 2], ['ln((1+x)/(1-x))', -0.8, 0.8], ['sin(x) cos(x)', -3, 3], ['x sqrt(x^2 + 1)', -2, 2],
 ];
 
 describe('derivative engine', () => {
@@ -27,12 +33,14 @@ describe('derivative engine', () => {
     expect(CASES.length).toBeGreaterThanOrEqual(40);
     for (const [s, lo, hi] of CASES) {
       const e = P(s);
-      const d = derivative(e).result;
-      for (let k = 0; k < 4; k++) {
-        const x = lo + (hi - lo) * rnd();
-        const num = fd(e, x), sym = evaluate(d, x);
-        expect(Number.isFinite(sym), `${s} at ${x}: ${toTex(d)}`).toBe(true);
-        expect(Math.abs(sym - num), `${s} at ${x}: d=${toTex(d)} sym=${sym} num=${num}`).toBeLessThan(1e-4 * Math.max(1, Math.abs(num)));
+      const r = derivative(e);
+      for (const d of [r.result, r.simplified]) {
+        for (let k = 0; k < 4; k++) {
+          const x = lo + (hi - lo) * rnd();
+          const num = fd(e, x), sym = evaluate(d, x);
+          expect(Number.isFinite(sym), `${s} at ${x}: ${toTex(d)}`).toBe(true);
+          expect(Math.abs(sym - num), `${s} at ${x}: d=${toTex(d)} sym=${sym} num=${num}`).toBeLessThan(1e-4 * Math.max(1, Math.abs(num)));
+        }
       }
     }
   });
@@ -71,6 +79,82 @@ describe('derivative engine', () => {
     for (const x of [-1, 0.3, 1.7]) expect(evaluate(e[2]!.result, x)).toBeCloseTo((x + 3) * Math.exp(x), 8);
     expect(primeTex(2)).toBe("y''");
     expect(primeTex(5)).toBe('y^{(5)}');
+  });
+});
+
+describe('final simplification («Спрощено»)', () => {
+  const S1 = (s: string, n = 1) => toTex(nthDerivative(P(s), n)[n - 1]!.simplified);
+  it('cancels common factors and collects like terms (hand-checked)', () => {
+    expect(S1('x/(x^2+1)^3')).toBe('\\frac{1 - 5x^{2}}{\\left(x^{2} + 1\\right)^{4}}');
+    expect(S1('x/(x^2+1)^3', 2)).toBe('\\frac{30x^{3} - 18x}{\\left(x^{2} + 1\\right)^{5}}');
+    expect(S1('e^(2x) cos(3x)', 2)).toBe('e^{2x}\\left(-5\\cos 3x - 12\\sin 3x\\right)');
+    expect(S1('e^(2x) cos(3x)')).toBe('e^{2x}\\left(2\\cos 3x - 3\\sin 3x\\right)');
+    expect(S1('arctg(1/x)')).toBe('-\\frac{1}{x^{2} + 1}');
+    expect(S1('ln(sin x)')).toBe('\\operatorname{ctg} x');
+    expect(S1('ln(cos x)')).toBe('-\\operatorname{tg} x');
+    expect(S1('x e^x', 2)).toBe('e^{x}\\left(x + 2\\right)');
+    expect(S1('(x-1) e^x')).toBe('xe^{x}');
+    expect(S1('sqrt(1 - x^2)', 2)).toBe('-\\frac{1}{\\left(1 - x^{2}\\right)^{\\frac{3}{2}}}');
+    expect(S1('sqrt(x) + 1/sqrt(x)')).toBe('\\frac{x - 1}{2x\\sqrt{x}}');
+    expect(S1('e^(-x^2)', 2)).toBe('e^{-x^{2}}\\left(4x^{2} - 2\\right)');
+  });
+  it('keeps already simple results and never changes values', () => {
+    expect(S1('x^2 sin(x)')).toBe('2x\\sin x + x^{2}\\cos x');
+    expect(S1('x^3')).toBe('3x^{2}');
+    expect(S1('(x^2+1)/(x-1)')).toBe('\\frac{x^{2} - 2x - 1}{\\left(x - 1\\right)^{2}}');
+    for (const [s, lo, hi] of CASES) {
+      const r = nthDerivative(P(s), 2);
+      for (const k of [0, 1]) {
+        const a = r[k]!.result, b = simplifyFinal(a);
+        for (let i = 0; i < 3; i++) {
+          const x = lo + (hi - lo) * rnd(), ya = evaluate(a, x);
+          if (Number.isFinite(ya)) expect(evaluate(b, x), `${s} (${k + 1}) at ${x}: ${toTex(a)} vs ${toTex(b)}`).toBeCloseTo(ya, 6);
+        }
+      }
+    }
+  });
+  it('second derivatives computed from the simplified first one match finite differences', () => {
+    for (const [s, lo, hi] of CASES) {
+      const e = P(s), d2 = nthDerivative(e, 2)[1]!.simplified;
+      const f2 = (x: number, h = 1e-4) => (evaluate(e, x + h) - 2 * evaluate(e, x) + evaluate(e, x - h)) / (h * h);
+      for (let i = 0; i < 2; i++) {
+        const x = lo + (hi - lo) * (0.1 + 0.8 * rnd());
+        const want = f2(x), got = evaluate(d2, x);
+        if (Number.isFinite(want) && Math.abs(want) < 1e4) expect(Math.abs(got - want), `${s}'' at ${x}: ${toTex(d2)}`).toBeLessThan(2e-3 * Math.max(1, Math.abs(want)));
+      }
+    }
+  });
+});
+
+describe('parser: |x|, roots, friendly errors', () => {
+  it('reads |x| and nested bars', () => {
+    expect(preprocess('|x|')).toBe('abs(x)');
+    expect(preprocess('||x| - 1|')).toBe('abs(abs(x) - 1)');
+    expect(preprocess('2|x - 1| + |x|')).toBe('2abs(x - 1) + abs(x)');
+    expect(evaluate(P('||x| - 1|'), -3)).toBe(2);
+    expect(toTex(derivative(P('|x|')).result)).toBe('\\frac{x}{\\left|x\\right|}');
+  });
+  it('real odd roots of negative numbers', () => {
+    expect(evaluate(P('x^(1/3)'), -8)).toBeCloseTo(-2, 12);
+    expect(evaluate(P('cbrt(x)'), -27)).toBeCloseTo(-3, 12);
+    expect(evaluate(P('root(x, 5)'), -32)).toBeCloseTo(-2, 12);
+    expect(evaluate(P('x^(3/5)'), -32)).toBeCloseTo(-8, 12);
+    expect(evaluate(P('x^(2/3)'), -8)).toBeCloseTo(4, 12);
+    expect(Number.isNaN(evaluate(P('sqrt(x)'), -4))).toBe(true);
+    expect(toTex(P('cbrt(x)'))).toBe('\\sqrt[3]{x}');
+  });
+  it('translates parser errors (uk/en) instead of raw mathjs messages', () => {
+    const err = (s: string, lang: 'uk' | 'en' = 'uk') => { try { P(s); return ''; } catch (e) { return friendlyError(e, s, lang); } };
+    expect(err('x^^2')).toBe('Пропущено число або змінну: можливо, два знаки операції поспіль (x^^2) або порожні дужки. (позиція 3)');
+    expect(err('sin(x')).toBe('Не вистачає закривної дужки «)» (або є зайва відкривна).');
+    expect(err('|x')).toBe('Модуль |…| не закрито: потрібна парна кількість рисок «|».');
+    expect(err('x +')).toBe('Вираз обірвано: після знака операції чогось не вистачає.');
+    expect(err('foo(x)')).toBe('Невідома функція «foo». Список функцій — у підказці під полем.');
+    expect(err('sinx')).toBe('Невідоме ім’я «sinx». Можливо, ви мали на увазі «sin x» або «sin(x)»?');
+    expect(err('')).toBe('Введіть вираз.');
+    expect(err('x^^2', 'en')).toMatch(/^A number or variable is missing/);
+    expect(err('sin(x', 'en')).toBe('A closing parenthesis “)” is missing (or there is an extra opening one).');
+    for (const s of ['x^^2', 'sin(x', '(', '2*', 'x)', '#', 'foo(x)', 'xy+']) expect(err(s)).not.toMatch(/expected|char|Unexpected|Undefined/);
   });
 });
 

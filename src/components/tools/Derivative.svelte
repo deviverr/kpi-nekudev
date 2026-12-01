@@ -1,45 +1,56 @@
 <!--
-  Step-by-step derivatives (rules named) and limits (substitution, L'Hôpital, remarkable limits, numeric check).
+  Step-by-step derivatives (rules named, final «Спрощено» line) and limits (substitution, L'Hôpital,
+  remarkable limits, bounded × infinitesimal, one-sided limits, numeric check).
   Props:
     lang   'uk' | 'en'
-    expr   preset expression, e.g. 'x^2 sin(x)' or 'sin(x)/x'  (tg, ctg, arctg, arcctg, ln, lg, log_2(x), e^x, sqrt(x) work)
+    expr   preset expression, e.g. 'x^2 sin(x)' or 'sin(x)/x'  (tg, ctg, arctg, arcctg, ln, lg, log_2(x), e^x, sqrt(x), |x| work)
     mode   'derivative' | 'limit'  (default 'derivative')
     point  limit point: '0', '1', 'pi/2', 'inf', '-inf'  (default '0')
+    side   limit side: 'both' | 'left' | 'right'  (default 'both'; ignored at ±∞)
     order  derivative order 1…6 (default 1)
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
   import type { E } from '../../tools/calculus/ast';
   import type { DResult } from '../../tools/calculus/diff';
-  import type { LimitResult } from '../../tools/calculus/limit';
+  import type { LimitResult, Side } from '../../tools/calculus/limit';
+  import { katexToMathMl } from '../../tools/calculus/mathml';
+  import { richHtml, wrapTex } from '../../tools/calculus/rich';
   import { toolUsed } from '../../lib/progress';
 
-  let { lang, expr = '', mode: mode0 = 'derivative', point = '0', order = 1 }:
-    { lang: 'uk' | 'en'; expr?: string; mode?: 'derivative' | 'limit'; point?: string; order?: number } = $props();
+  let { lang, expr = '', mode: mode0 = 'derivative', point = '0', side: side0 = 'both', order = 1 }:
+    { lang: 'uk' | 'en'; expr?: string; mode?: 'derivative' | 'limit'; point?: string; side?: 'both' | 'left' | 'right'; order?: number } = $props();
 
   const T = {
     uk: {
-      der: 'Похідна', lim: 'Границя', f: 'Функція', order: 'Порядок', point: 'x прямує до', go: 'Обчислити', copy: 'Копіювати відповідь (LaTeX)', copied: 'Скопійовано',
-      loading: 'Завантаження…', bad: 'Не вдалося прочитати вираз', preview: 'Ви ввели:', answer: 'Відповідь:', rule: 'Правило',
-      syntax: 'Множення — * або пропуск (2x, x sin x), степінь — ^, функції: sin, cos, tg, ctg, arcsin, arccos, arctg, arcctg, ln, lg, log_2(x), sqrt, e^x. Нескінченність: inf.',
-      order_n: (n: number) => `Похідна ${n}-го порядку`, numCheck: 'Числова перевірка', x: 'x', fx: 'f(x)', estimate: 'Оцінка',
-      notExist: 'не існує', badPoint: 'Не вдалося прочитати точку', examples: 'Приклади',
+      der: 'Похідна', lim: 'Границя', order: 'Порядок', point: 'x прямує до', side: 'Напрямок', go: 'Обчислити',
+      copy: 'Копіювати LaTeX', copyWord: 'Копіювати для Word (MathML)', copied: 'Скопійовано', copiedWord: 'Скопійовано. У Word вставте Ctrl+V — з’явиться рівняння.',
+      loading: 'Завантаження…', badPoint: 'Не вдалося прочитати точку. Приклади: 0, 1, pi/2, inf, -inf.', preview: 'Ви ввели:', answer: 'Відповідь:',
+      help: 'Як вводити і приклади',
+      syntax: 'Множення — * або пропуск (2x, x sin x), степінь — ^, модуль — |x| або abs(x). Функції: sin, cos, tg, ctg, arcsin, arccos, arctg, arcctg, ln, lg, log_2(x), sqrt(x), cbrt(x) (кубічний корінь), root(x, n), e^x. Нескінченність: inf.',
+      order_n: (n: number) => `Похідна ${n}-го порядку`, simplified: 'Спрощено:', numCheck: 'Числова перевірка', x: 'x', fx: 'f(x)',
+      notExist: 'значення не наближаються до одного числа', examples: 'Приклади', both: 'двостороння', left: 'зліва (x → a − 0)', right: 'справа (x → a + 0)',
+      failTitle: 'Не вдалося знайти границю символьно.', estimate: 'Числова оцінка (не доведено):', dne: 'Границя не існує:', formula: 'Формула',
     },
     en: {
-      der: 'Derivative', lim: 'Limit', f: 'Function', order: 'Order', point: 'x tends to', go: 'Compute', copy: 'Copy answer (LaTeX)', copied: 'Copied',
-      loading: 'Loading…', bad: 'Cannot read the expression', preview: 'You typed:', answer: 'Answer:', rule: 'Rule',
-      syntax: 'Multiply with * or a space (2x, x sin x), power ^, functions: sin, cos, tan/tg, cot/ctg, arcsin, arccos, arctan/arctg, arcctg, ln, lg, log_2(x), sqrt, e^x. Infinity: inf.',
-      order_n: (n: number) => `Derivative of order ${n}`, numCheck: 'Numeric check', x: 'x', fx: 'f(x)', estimate: 'Estimate',
-      notExist: 'does not exist', badPoint: 'Cannot read the point', examples: 'Examples',
+      der: 'Derivative', lim: 'Limit', order: 'Order', point: 'x tends to', side: 'Side', go: 'Compute',
+      copy: 'Copy LaTeX', copyWord: 'Copy for Word (MathML)', copied: 'Copied', copiedWord: 'Copied. Paste into Word with Ctrl+V to get an equation.',
+      loading: 'Loading…', badPoint: 'Cannot read the point. Examples: 0, 1, pi/2, inf, -inf.', preview: 'You typed:', answer: 'Answer:',
+      help: 'How to type and examples',
+      syntax: 'Multiply with * or a space (2x, x sin x), power ^, absolute value |x| or abs(x). Functions: sin, cos, tan/tg, cot/ctg, arcsin, arccos, arctan/arctg, arcctg, ln, lg, log_2(x), sqrt(x), cbrt(x) (cube root), root(x, n), e^x. Infinity: inf.',
+      order_n: (n: number) => `Derivative of order ${n}`, simplified: 'Simplified:', numCheck: 'Numeric check', x: 'x', fx: 'f(x)',
+      notExist: 'the values do not approach one number', examples: 'Examples', both: 'two-sided', left: 'from the left (x → a − 0)', right: 'from the right (x → a + 0)',
+      failTitle: 'Could not find the limit symbolically.', estimate: 'Numeric estimate (not proved):', dne: 'The limit does not exist:', formula: 'Formula',
     },
   }[lang];
 
-  const EX = { derivative: ['x^2 sin(x)', '(x^2+1)/(x-1)', 'tg(x^2)', 'x^x', 'arctg(1/x)', 'ln(sin x)'], limit: ['sin(x)/x', '(1+1/x)^x', '(x^2-1)/(x-1)', '(1-cos(x))/x^2', 'x ln(x)', '(3x^2+2x)/(5x^2-1)'] };
-  const EXP: Record<string, string> = { '(1+1/x)^x': 'inf', '(x^2-1)/(x-1)': '1', '(3x^2+2x)/(5x^2-1)': 'inf' };
+  const EX = { derivative: ['x^2 sin(x)', 'x/(x^2+1)^3', 'e^(2x) cos(3x)', 'x^x', 'arctg(1/x)', 'ln(sin x)'], limit: ['sin(x)/x', '(1+1/x)^x', '(x^2-1)/(x-1)', '(1-cos(x))/x^2', 'x ln(x)', '1/x'] };
+  const EXP: Record<string, string> = { '(1+1/x)^x': 'inf', '(x^2-1)/(x-1)': '1' };
 
   let mode = $state<'derivative' | 'limit'>(mode0);
   let src = $state(expr || (mode0 === 'limit' ? 'sin(x)/x' : 'x^2 sin(x)'));
   let pt = $state(point);
+  let side = $state<'both' | 'left' | 'right'>(side0);
   let n = $state(Math.min(6, Math.max(1, Math.floor(order) || 1)));
   let err = $state('');
   let msg = $state('');
@@ -47,6 +58,7 @@
   let previewHtml = $state('');
   let dres = $state<{ results: DResult[]; fTex: string } | null>(null);
   let lres = $state<LimitResult | null>(null);
+  const infPoint = $derived(/inf|∞/i.test(pt));
 
   type Mods = {
     katex: typeof import('katex').default;
@@ -68,45 +80,75 @@
     run(false);
   });
 
-  const tex = (s: string, display = true) => (M ? M.katex.renderToString(s, { displayMode: display, throwOnError: false, strict: 'ignore' }) : '');
+  const render = (s: string, display: boolean) => (M ? M.katex.renderToString(s, { displayMode: display, throwOnError: false, strict: 'ignore' }) : '');
+  /** Block formula that wraps at = and + (inline mode with \displaystyle) instead of being cut off. */
+  const tex = (s: string) => render(wrapTex(s), false);
+  const rich = (s: string) => richHtml(s, (m) => render(m, false));
 
   function parseE(s: string): E { return M!.ast.parseExpr(s, M!.parse as never); }
 
   let pvTimer: ReturnType<typeof setTimeout> | undefined;
   function updatePreview() {
     if (!M) return;
-    try { previewHtml = tex(M.ast.toTex(parseE(src)), false); } catch { previewHtml = ''; }
+    try { previewHtml = render(M.ast.toTex(parseE(src)), false); } catch { previewHtml = ''; }
   }
   function onInput() { clearTimeout(pvTimer); pvTimer = setTimeout(updatePreview, 150); }
 
   function run(user = true) {
     if (!M) return;
     err = ''; msg = ''; dres = null; lres = null;
+    if (!src.trim() && !user) return;
     let e: E;
-    try { e = parseE(src); } catch (x) { err = `${T.bad}: ${(x as Error).message}`; return; }
+    try { e = parseE(src); } catch (x) { err = M.ast.friendlyError(x, src, lang); return; }
     if (mode === 'derivative') {
       const results = M.diff.nthDerivative(e, n);
       dres = { results, fTex: M.ast.toTex(e) };
     } else {
       let a: number;
       try { a = M.limit.parsePoint(pt, (s) => M!.ast.evaluate(parseE(s), 0)); } catch { err = T.badPoint; return; }
-      lres = M.limit.limit(e, a, lang);
+      const sd: Side = side === 'left' ? -1 : side === 'right' ? 1 : 0;
+      lres = M.limit.limit(e, a, lang, sd);
     }
     if (user) toolUsed();
   }
 
   function answerTex(): string {
-    if (dres && M) { const k = dres.results.length; return `${M.diff.primeTex(k)} = ${M.ast.toTex(dres.results[k - 1]!.result)}`; }
+    if (dres && M) { const k = dres.results.length; return `${M.diff.primeTex(k)} = ${M.ast.toTex(dres.results[k - 1]!.simplified)}`; }
     return lres?.answerTex ?? '';
   }
   async function copy() { try { await navigator.clipboard.writeText(answerTex()); msg = T.copied; } catch { msg = ''; } }
+  async function copyWord() {
+    if (!M) return;
+    const mml = katexToMathMl(M.katex.renderToString(answerTex(), { output: 'mathml', displayMode: true, throwOnError: false, strict: 'ignore' }));
+    try {
+      if ('ClipboardItem' in window) await navigator.clipboard.write([new ClipboardItem({ 'text/plain': new Blob([mml], { type: 'text/plain' }), 'text/html': new Blob([mml], { type: 'text/html' }) })]);
+      else await navigator.clipboard.writeText(mml);
+      msg = T.copiedWord;
+    } catch { try { await navigator.clipboard.writeText(mml); msg = T.copiedWord; } catch { msg = ''; } }
+  }
 
   function pick(ex: string) {
     src = ex;
-    if (mode === 'limit') pt = EXP[ex] ?? '0';
+    if (mode === 'limit') { pt = EXP[ex] ?? '0'; side = 'both'; }
     updatePreview(); run();
   }
-  const fmtNum = (v: number) => (Number.isNaN(v) ? '—' : !Number.isFinite(v) ? (v > 0 ? '+∞' : '−∞') : Math.abs(v) >= 1e6 || (Math.abs(v) < 1e-4 && v !== 0) ? v.toExponential(4) : String(+v.toPrecision(8))).replace('-', '−');
+
+  /** Focusable (with a label) only when the formula really overflows; the right-edge fade shows there is more. */
+  function scrollable(node: HTMLElement, label: string) {
+    const check = () => {
+      const over = node.scrollWidth > node.clientWidth + 1;
+      node.classList.toggle('ovf', over);
+      if (over) { node.tabIndex = 0; node.setAttribute('role', 'group'); node.setAttribute('aria-label', label); }
+      else { node.removeAttribute('tabindex'); node.removeAttribute('role'); node.removeAttribute('aria-label'); }
+    };
+    const ro = new ResizeObserver(check);
+    ro.observe(node);
+    queueMicrotask(check);
+    return { destroy: () => ro.disconnect() };
+  }
+
+  const fmtNum = (v: number) => (M ? M.limit.fmtNum(v) : String(v));
+  const LS = $derived(M?.limit.LIMIT_STRINGS[lang]);
 </script>
 
 <div class="dv">
@@ -119,7 +161,7 @@
 
   <form class="inp" onsubmit={(e) => { e.preventDefault(); run(); }}>
     <label class="lf">{mode === 'derivative' ? 'y =' : 'f(x) ='}
-      <input type="text" bind:value={src} oninput={onInput} autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="{uid}-syntax" />
+      <input type="text" bind:value={src} oninput={onInput} autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="{uid}-syntax" aria-invalid={!!err} />
     </label>
     <div class="row">
       {#if mode === 'derivative'}
@@ -130,47 +172,66 @@
         <label class="sm">{T.point}
           <input class="pt" type="text" bind:value={pt} autocomplete="off" spellcheck="false" />
         </label>
+        <label class="sm">{T.side}
+          <select bind:value={side} disabled={infPoint}>
+            <option value="both">{T.both}</option>
+            <option value="left">{T.left}</option>
+            <option value="right">{T.right}</option>
+          </select>
+        </label>
       {/if}
       <button class="primary" type="submit" disabled={!ready}>{ready ? T.go : T.loading}</button>
-      {#if (dres || lres?.answerTex) && !err}<button type="button" onclick={copy}>{T.copy}</button>{/if}
-      <span class="muted st" role="status" aria-live="polite">{msg}</span>
     </div>
   </form>
-  <p class="muted small" id="{uid}-syntax">{T.syntax}</p>
-  <p class="small ex">{T.examples}: {#each EX[mode] as ex, i}<button type="button" class="link" onclick={() => pick(ex)}>{ex}</button>{i < EX[mode].length - 1 ? ' · ' : ''}{/each}</p>
+  <details class="help">
+    <summary>{T.help}</summary>
+    <p class="muted small" id="{uid}-syntax">{T.syntax}</p>
+    <p class="small ex">{T.examples}: {#each EX[mode] as ex, i}<button type="button" class="link" onclick={() => pick(ex)}>{ex}</button>{i < EX[mode].length - 1 ? ' · ' : ''}{/each}</p>
+  </details>
   {#if previewHtml}<p class="pv"><span class="muted">{T.preview}</span> {@html previewHtml}</p>{/if}
 
   <div class="res" aria-live="polite">
-    {#if err}<p class="bad">{err}</p>{/if}
+    {#if err}<p class="bad" role="alert">{err}</p>{/if}
 
     {#if dres && M}
       {#each dres.results as r, k}
+        {@const resT = M.ast.toTex(r.result)}
+        {@const simT = M.ast.toTex(r.simplified)}
         {#if dres.results.length > 1}<h4>{T.order_n(k + 1)}</h4>{/if}
-        <div class="eq" tabindex="0" role="region" aria-label="formula">{@html tex(`${M.diff.primeTex(k + 1)} = \\left(${k === 0 ? dres.fTex : M.ast.toTex(dres.results[k - 1]!.result)}\\right)'`)}</div>
+        <div class="eq" use:scrollable={T.formula}>{@html tex(`${M.diff.primeTex(k + 1)} = \\left(${k === 0 ? dres.fTex : M.ast.toTex(dres.results[k - 1]!.simplified)}\\right)'`)}</div>
         <ol class="steps">
           {#each r.steps as s}
             <li>
-              <p class="rule">{s.rules.map((x) => M!.diff.RULES[x][lang]).join(' + ')}{#if s.formula}<span class="fm">{@html tex(s.formula, false)}</span>{/if}</p>
-              <div class="eq" tabindex="0" role="region" aria-label="formula">{@html tex(s.tex)}</div>
+              <p class="rule">{s.rules.map((x) => M!.diff.RULES[x][lang]).join(' + ')}{#if s.formula}<span class="fm">{@html render(s.formula, false)}</span>{/if}</p>
+              <div class="eq" use:scrollable={T.formula}>{@html tex(s.tex)}</div>
             </li>
           {/each}
         </ol>
-        <div class="eq ans">{@html tex(`${M.diff.primeTex(k + 1)} = ${M.ast.toTex(r.result)}`)}</div>
+        {#if simT !== resT}
+          <p class="lbl">{T.simplified}</p>
+        {/if}
+        <div class="eq ans" use:scrollable={T.formula}>{@html tex(`${M.diff.primeTex(k + 1)} = ${simT}`)}</div>
       {/each}
     {/if}
 
-    {#if lres}
+    {#if lres && LS}
       <ol class="steps">
         {#each lres.steps as s}
           <li>
-            {#if s.text}<p class="rule">{s.text}</p>{/if}
-            {#if s.tex}<div class="eq" tabindex="0" role="region" aria-label="formula">{@html tex(s.tex)}</div>{/if}
+            {#if s.text}<p class="rule">{@html rich(s.text)}</p>{/if}
+            {#if s.tex}<div class="eq" use:scrollable={T.formula}>{@html tex(s.tex)}</div>{/if}
           </li>
         {/each}
       </ol>
-      {#if lres.answerTex}<p class="lbl">{T.answer}</p><div class="eq ans">{@html tex(lres.answerTex)}</div>{/if}
-      <details class="num" open={!lres.value || lres.agree === false}>
-        <summary>{T.numCheck}: {#if lres.numeric.kind === 'fin'}{T.estimate} ≈ {fmtNum(lres.numeric.v!)}{:else if lres.numeric.kind === 'inf'}{lres.numeric.s! > 0 ? '+∞' : lres.numeric.s! < 0 ? '−∞' : '∞'}{:else}{T.notExist}{/if}</summary>
+      {#if lres.dne}
+        <p class="lbl">{T.dne}</p><div class="eq ans" use:scrollable={T.formula}>{@html tex(lres.answerTex)}</div>
+      {:else if lres.answerTex}
+        <p class="lbl">{T.answer}</p><div class="eq ans" use:scrollable={T.formula}>{@html tex(lres.answerTex)}</div>
+      {:else if lres.estimateTex}
+        <p class="lbl">{T.estimate}</p><div class="eq est" use:scrollable={T.formula}>{@html tex(lres.estimateTex)}</div>
+      {/if}
+      <details class="num">
+        <summary>{T.numCheck}: {#if lres.numeric.kind === 'fin'}≈ {Math.abs(lres.numeric.v!) < 1e-6 ? 0 : fmtNum(lres.numeric.v!)}{:else if lres.numeric.kind === 'inf'}{lres.numeric.s! > 0 ? '+∞' : lres.numeric.s! < 0 ? '−∞' : '∞'}{:else}{T.notExist}{/if}</summary>
         <div class="tbl">
           <table>
             <thead><tr><th>{T.x}</th><th>{T.fx}</th></tr></thead>
@@ -178,13 +239,21 @@
           </table>
         </div>
       </details>
-      {#if lres.value && lres.agree === true}<p class="ok small">✓ {M?.limit.LIMIT_STRINGS[lang].agree}</p>{/if}
-      {#if lres.value && lres.agree === false}<p class="bad small">{M?.limit.LIMIT_STRINGS[lang].disagree}</p>{/if}
-      {#if !lres.value && lres.numeric.kind === 'none' && lres.numeric.left !== undefined && lres.numeric.right !== undefined && Number.isFinite(lres.numeric.left) && Number.isFinite(lres.numeric.right)}
-        <p class="muted small">{M?.limit.LIMIT_STRINGS[lang].numSides(fmtNum(lres.numeric.left), fmtNum(lres.numeric.right))}</p>
-      {:else if !lres.value && lres.numeric.kind === 'none'}
-        <p class="muted small">{M?.limit.LIMIT_STRINGS[lang].numNone}</p>
+      {#if lres.value && lres.agree === true}<p class="ok small">✓ {LS.agree}</p>{/if}
+      {#if lres.value && lres.agree === false}<p class="bad small">{LS.disagree}</p>{/if}
+      {#if !lres.value && !lres.dne && lres.numeric.kind === 'none' && lres.numeric.left !== undefined && lres.numeric.right !== undefined && Number.isFinite(lres.numeric.left) && Number.isFinite(lres.numeric.right)}
+        <p class="muted small">{LS.numSides(fmtNum(lres.numeric.left), fmtNum(lres.numeric.right))}</p>
+      {:else if !lres.value && !lres.dne && lres.numeric.kind === 'none'}
+        <p class="muted small">{LS.numNone}</p>
       {/if}
+    {/if}
+
+    {#if (dres || lres?.answerTex) && !err}
+      <div class="row bar">
+        <button type="button" onclick={copy}>{T.copy}</button>
+        <button type="button" onclick={copyWord}>{T.copyWord}</button>
+        <span class="muted st" role="status" aria-live="polite">{msg}</span>
+      </div>
     {/if}
   </div>
 </div>
@@ -198,9 +267,11 @@
   .lf { display: flex; align-items: center; gap: 0.5rem; font: 15px var(--mono); color: var(--muted); }
   .lf input { flex: 1; min-width: 0; font: 16px var(--mono); color: var(--fg); }
   .sm { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.88rem; color: var(--muted); }
-  .sm select, .sm input { color: var(--fg); min-height: 2.2rem; }
+  .sm select, .sm input { color: var(--fg); min-height: 2.2rem; max-width: 100%; }
   .pt { width: 6rem; font-family: var(--mono); }
   .st { font-size: 0.85rem; }
+  .help { margin-top: 0.4rem; font-size: 0.85rem; }
+  .help summary { cursor: pointer; color: var(--muted); }
   .small { font-size: 0.82rem; margin: 0.35rem 0; }
   .ex { color: var(--muted); }
   .link { background: none; border: 0; padding: 0; min-height: 0; color: var(--accent); font: 0.82rem var(--mono); text-decoration: underline; cursor: pointer; }
@@ -211,11 +282,21 @@
   .steps li { margin: 0.5rem 0; }
   .rule { margin: 0; font-size: 0.9rem; color: var(--muted); }
   .fm { margin-left: 0.6rem; color: var(--fg); }
-  .eq { overflow-x: auto; overflow-y: hidden; }
-  .eq :global(.katex-display) { margin: 0.25rem 0; text-align: left; }
-  .eq :global(.katex-display > .katex) { text-align: left; }
-  .ans { border-left: 3px solid var(--accent); padding-left: 0.7rem; }
+  /* formulas wrap at = and +; horizontal scroll only as a last resort, with a fade at the edge that has more */
+  .eq { margin: 0.3rem 0; line-height: 2; overflow-x: auto; overflow-y: hidden; }
+  .eq:global(.ovf) {
+    background:
+      linear-gradient(to right, var(--bg), var(--bg)) left / 1.2rem 100% no-repeat local,
+      linear-gradient(to left, var(--bg), var(--bg)) right / 1.2rem 100% no-repeat local,
+      linear-gradient(to right, color-mix(in srgb, var(--fg) 22%, transparent), transparent) left / 0.9rem 100% no-repeat scroll,
+      linear-gradient(to left, color-mix(in srgb, var(--fg) 22%, transparent), transparent) right / 0.9rem 100% no-repeat scroll;
+  }
+  .eq:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .eq :global(.katex) { font-size: 1.12em; }
+  .ans, .est { border-left: 3px solid var(--accent); padding-left: 0.7rem; }
+  .est { border-left-color: var(--muted); }
   .lbl { margin: 0.8rem 0 0; font-weight: 600; }
+  .bar { margin-top: 0.7rem; }
   .num { margin-top: 0.8rem; }
   .num summary { cursor: pointer; }
   .tbl { overflow-x: auto; }

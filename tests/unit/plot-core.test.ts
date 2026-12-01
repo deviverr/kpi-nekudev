@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { niceTicks, formatTick, isJump, sample, findRoots, findIntersections, zoomRange, clean, fmt } from '../../src/tools/plot/plot-core';
+import { niceTicks, formatTick, isJump, sample, findRoots, findIntersections, zoomRange, clean, fmt, realPow, realRoot, domainEdge, fitBox, equalUnits, clampLabel } from '../../src/tools/plot/plot-core';
 
 describe('ticks', () => {
   it('chooses 1-2-5 steps and covers the range', () => {
@@ -86,5 +86,67 @@ describe('roots and intersections', () => {
     expect(p[1]![1]).toBeCloseTo(4, 10);
     expect(findIntersections(Math.sin, Math.cos, 0, 1)[0]![0]).toBeCloseTo(Math.PI / 4, 10);
     expect(findIntersections((x) => x, (x) => x + 1, -5, 5)).toEqual([]);
+  });
+});
+
+describe('real roots of negative numbers', () => {
+  it('odd roots are real, even roots are undefined', () => {
+    expect(realPow(-8, 1 / 3)).toBeCloseTo(-2, 12);
+    expect(realPow(-32, 3 / 5)).toBeCloseTo(-8, 12);
+    expect(realPow(-8, 2 / 3)).toBeCloseTo(4, 12);
+    expect(realPow(-8, -1 / 3)).toBeCloseTo(-0.5, 12);
+    expect(Number.isNaN(realPow(-4, 0.5))).toBe(true);
+    expect(Number.isNaN(realPow(-2, Math.SQRT2))).toBe(true);
+    expect(realPow(-2, 3)).toBe(-8);
+    expect(realPow(9, 0.5)).toBe(3);
+    expect(realRoot(-27, 3)).toBeCloseTo(-3, 12);
+    expect(realRoot(16, 4)).toBeCloseTo(2, 12);
+    expect(Number.isNaN(realRoot(-16, 4))).toBe(true);
+  });
+  it('x^(1/3) is drawn on both sides of 0', () => {
+    const segs = sample((x) => realPow(x, 1 / 3), -8, 8, 400, 10);
+    expect(segs.length).toBe(1);
+    expect(segs[0]![0]![0]).toBe(-8);
+    expect(segs[0]![0]![1]).toBeCloseTo(-2, 12);
+  });
+});
+
+describe('domain edges', () => {
+  const semi = (x: number) => Math.sqrt(4 - x * x);
+  it('sqrt(4 − x²) reaches the axis at ±2', () => {
+    expect(domainEdge(semi, 1.9, 2.05)).toBeCloseTo(2, 12);
+    const segs = sample(semi, -10, 10, 600, 14);
+    expect(segs.length).toBe(1);
+    const s = segs[0]!, first = s[0]!, last = s[s.length - 1]!;
+    expect(first[0]).toBeCloseTo(-2, 9);
+    expect(last[0]).toBeCloseTo(2, 9);
+    expect(first[1]).toBeLessThan(1e-5);
+    expect(last[1]).toBeLessThan(1e-5);
+  });
+  it('finds both roots ±2 at the edges of the domain, not at poles', () => {
+    expect(findRoots(semi, -10, 10, 1500)).toEqual([-2, 2]);
+    expect(findRoots((x) => Math.sqrt(x), -3, 3, 1000)).toEqual([0]);
+    expect(findRoots((x) => Math.log(x), -3, 3, 1000).map((x) => +x.toFixed(9))).toEqual([1]); // ln x → −∞ at the edge: no root there
+    expect(findRoots((x) => Math.sqrt(9 - x * x) + 1, -5, 5)).toEqual([]);
+  });
+});
+
+describe('view helpers', () => {
+  it('fits a parametric curve and keeps equal units', () => {
+    const pts: [number, number][] = Array.from({ length: 200 }, (_, i) => { const t = (2 * Math.PI * i) / 199; return [Math.cos(3 * t), Math.sin(2 * t)]; });
+    const b = fitBox(pts)!;
+    expect(b[0]).toBeLessThan(-1);
+    expect(b[1]).toBeGreaterThan(1);
+    expect(b[1] - b[0]).toBeLessThan(3);
+    const v = equalUnits(b, 600, 300);
+    expect((v[1] - v[0]) / 600).toBeCloseTo((v[3] - v[2]) / 300, 12);
+    expect(v[0]).toBeLessThanOrEqual(b[0]);
+    expect(v[3]).toBeGreaterThanOrEqual(b[3]);
+    expect(fitBox([[NaN, 1]])).toBeNull();
+  });
+  it('keeps axis labels inside the canvas', () => {
+    expect(clampLabel(0, 20, 600)).toBe(12);
+    expect(clampLabel(600, 20, 600)).toBe(588);
+    expect(clampLabel(300, 20, 600)).toBe(300);
   });
 });

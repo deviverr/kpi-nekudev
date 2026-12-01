@@ -1,5 +1,6 @@
 /** Symbolic differentiation with a named-rule step list (Ukrainian / English). */
 import { type E, type Fn, num, neg, add, sub, mul, div, pow, fn, X, E_, hasVar, simp, tidy, toTex, same, isNum } from './ast';
+import { simplifyFinal } from './simplify';
 
 export type Rule = 'const' | 'sum' | 'constMul' | 'product' | 'quotient' | 'power' | 'exp' | 'table' | 'log' | 'chain' | 'logdiff';
 
@@ -35,7 +36,8 @@ const TABLE: Record<Fn, { d: (u: E) => E; tex: string }> = {
 };
 
 export interface DStep { rules: Rule[]; formula: string; tex: string }
-export interface DResult { result: E; steps: DStep[] }
+/** result: the form reached by the steps; simplified: after cancelling/collecting (equal to result when nothing changes). */
+export interface DResult { result: E; steps: DStep[]; simplified: E }
 
 const P = (e: E) => `\\left(${toTex(e)}\\right)'`;
 const W = (e: E) => (e.k === 'add' || e.k === 'sub' || e.k === 'neg' || (e.k === 'num' && e.v < 0) ? `\\left(${toTex(e)}\\right)` : toTex(e));
@@ -134,11 +136,11 @@ export function derivative(e: E, v = 'x'): DResult {
 
   if (!hasVar(e, v)) {
     steps.push({ rules: ['const'], formula: RULES.const.tex, tex: `${P(e)} = 0` });
-    return { result: num(0), steps };
+    return { result: num(0), steps, simplified: num(0) };
   }
   void xv;
   const r = tidy(simp(D(e)), v);
-  return { result: r, steps };
+  return { result: r, steps, simplified: simplifyFinal(r, v) };
 }
 
 /** y', y'', y''', y^{(4)}, … */
@@ -152,7 +154,7 @@ export function nthDerivative(e: E, n: number, v = 'x'): DResult[] {
   for (let i = 0; i < n; i++) {
     const r = derivative(cur, v);
     out.push(r);
-    cur = r.result;
+    cur = r.simplified;
   }
   return out;
 }

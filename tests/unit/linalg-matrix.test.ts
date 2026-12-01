@@ -3,7 +3,7 @@ import { Fraction, F } from '../../src/tools/linalg/fraction';
 import {
   fromNumbers, parseMatrix, det, inverse, mul, identity, eqMat, rank, solve, minorMat, transpose,
   opDet, opInverseAdj, opInverseGJ, opRank, opCramer, opMatrixMethod, opGauss, opMul, opAdd, opScale, opTranspose,
-  texOp, type Mat,
+  texOp, opEigen, charPoly, rationalRoots, texPoly, MatrixParseError, type Mat,
 } from '../../src/tools/linalg/linalg';
 
 // deterministic PRNG
@@ -70,6 +70,14 @@ describe('parse', () => {
     expect(parseMatrix('0.5 2,5').map((r) => r.map(String))).toEqual([['1/2', '5/2']]);
     expect(() => parseMatrix('1 2; 3')).toThrow();
   });
+  it('reports where the bad entry is (paste from text must not fail silently)', () => {
+    const err = (t: string) => { try { parseMatrix(t); return null; } catch (e) { return e as MatrixParseError; } };
+    expect(err('a 1\n2 3')).toMatchObject({ code: 'cell', row: 1, col: 1, token: 'a' });
+    expect(err('1 2; 3 x5')).toMatchObject({ code: 'cell', row: 2, col: 2, token: 'x5' });
+    expect(err('1 2; 3')).toMatchObject({ code: 'ragged', row: 2 });
+    expect(err('   ')).toMatchObject({ code: 'empty' });
+    expect(err('1 2; 3 4')).toBeNull();
+  });
 });
 
 describe('determinant', () => {
@@ -98,6 +106,30 @@ describe('determinant', () => {
     expect(r.steps.some((s) => s.tex?.includes('\\leftrightarrow'))).toBe(true);
     expect(opDet(fromNumbers([[0, 1], [0, 2]]), 'en', 'gauss').value!.isZero()).toBe(true);
   });
+  it('nested cofactor expansion never reuses a name: sub-minors are Δ₁, Δ₂, …', () => {
+    const A = fromNumbers([[1, 2, 3, 4, 5], [2, 1, 0, 1, 2], [3, 0, 1, 2, 1], [1, 1, 1, 1, 0], [0, 2, 1, 3, 1]]);
+    const r = opDet(A, 'uk', 'cofactor', 0);
+    expect(r.value!.eq(detBrute(A))).toBe(true);
+    expect(r.value!.toString()).toBe('-60');
+    // every "name = …" definition with a determinant appears once
+    const defs = r.steps.map((s) => /^(M_\{\d+\}|\\Delta_\{\d+\}) = \\begin\{vmatrix\}/.exec(s.tex ?? '')?.[1]).filter(Boolean);
+    expect(new Set(defs).size).toBe(defs.length);
+    expect(r.steps.some((s) => s.tex?.startsWith('M_{11} = 1 \\cdot \\Delta_{1}'))).toBe(true);
+    expect(r.steps.filter((s) => s.tex?.startsWith('M_{11} = ')).length).toBe(2); // expansion + value, nothing reassigned
+  });
+  it('Sarrus (extended table) and the triangle rule are different write-ups of the same value', () => {
+    const A = fromNumbers([[2, 1, -1], [0, 3, 2], [1, -2, 4]]);
+    const s = opDet(A, 'uk', 'sarrus'), t = opDet(A, 'uk', 'triangle');
+    expect(s.value!.toString()).toBe('37');
+    expect(t.value!.toString()).toBe('37');
+    expect(s.steps[0]!.text).toContain('Саррюса');
+    expect(s.steps.some((x) => x.tex?.includes('{ccc|cc}'))).toBe(true);
+    expect(t.steps[0]!.text).toContain('трикутників');
+    expect(t.steps.some((x) => x.tex?.includes('{ccc|cc}'))).toBe(false);
+    expect(t.steps.some((x) => x.tex?.startsWith('\\Delta = a_{11}a_{22}a_{33}'))).toBe(true);
+    // old presets with method "formula" still work (3×3 → Sarrus)
+    expect(opDet(A, 'uk', 'formula').steps[0]!.text).toContain('Саррюса');
+  });
   it('rejects non-square', () => {
     expect(opDet(fromNumbers([[1, 2, 3]]), 'uk').error).toBeTruthy();
   });
@@ -125,6 +157,14 @@ describe('inverse', () => {
     expect(r.result!.map((x) => x.map(String))).toEqual([['4', '-1'], ['-7', '2']]);
     const s = opInverseAdj(fromNumbers([[1, 2], [3, 4]]), 'uk');
     expect(s.result!.map((x) => x.map(String))).toEqual([['-2', '1'], ['3/2', '-1/2']]);
+  });
+  it('cofactors are written the same way for every entry: A₁₃ = (−1)^{1+3}·(−3) = −3', () => {
+    const r = opInverseAdj(fromNumbers([[2, 1, 1], [1, 3, 2], [1, 0, 0]]), 'uk');
+    const rows = r.steps.filter((s) => s.tex?.startsWith('A_{'));
+    expect(rows.length).toBe(3);
+    expect(rows[0]!.tex).toBe('A_{11} = (-1)^{1+1} \\cdot 0 = 0,\\quad A_{12} = (-1)^{1+2} \\cdot \\left(-2\\right) = 2,\\quad A_{13} = (-1)^{1+3} \\cdot \\left(-3\\right) = -3');
+    expect(rows[1]!.tex).toContain('A_{22} = (-1)^{2+2} \\cdot \\left(-1\\right) = -1');
+    expect(r.steps.every((s) => !(s.tex ?? '').includes('= -0'))).toBe(true);
   });
   it('singular matrices have no inverse', () => {
     const A = fromNumbers([[1, 2, 3], [2, 4, 6], [1, 0, 1]]);
@@ -229,5 +269,53 @@ describe('basic ops and notation', () => {
     expect(texOp({ t: 'scale', i: 0, k: F('1/3') })).toBe('\\frac{1}{3}R_{1} \\to R_{1}');
     const r = opRank(fromNumbers([[1, 2], [3, 4]]), 'uk');
     expect(r.steps.some((s) => s.tex?.includes('\\sim') && s.tex.includes('R_{2} - 3R_{1} \\to R_{2}'))).toBe(true);
+  });
+});
+
+describe('eigenvalues and eigenvectors', () => {
+  const vecOk = (A: Mat, l: Fraction, v: Fraction[]) => mul(A, v.map((x) => [x])).every((r, i) => r[0]!.eq(v[i]!.mul(l))) && v.some((x) => !x.isZero());
+  it('characteristic polynomial (hand-checked)', () => {
+    expect(texPoly(charPoly(fromNumbers([[2, 1], [1, 2]])))).toBe('\\lambda^{2} - 4\\lambda + 3');
+    expect(texPoly(charPoly(fromNumbers([[2, 0, 0], [0, 3, 4], [0, 4, 9]])))).toBe('-\\lambda^{3} + 14\\lambda^{2} - 35\\lambda + 22');
+    expect(rationalRoots([F(-6), F(11), F(-6), F(1)]).roots.map(String)).toEqual(['1', '2', '3']);
+    expect(rationalRoots([F(1), F(0), F(-4)]).roots.map(String)).toEqual(['-1/2', '1/2']);
+    expect(rationalRoots([F(-2), F(0), F(1)]).roots).toEqual([]);
+  });
+  it('2×2 and 3×3 with rational eigenvalues: Av = λv for every vector', () => {
+    const cases: [number[][], string[]][] = [
+      [[[2, 1], [1, 2]], ['1', '3']],
+      [[[4, 1], [2, 3]], ['2', '5']],
+      [[[2, 0, 0], [0, 3, 4], [0, 4, 9]], ['1', '2', '11']],
+      [[[1, 1, 1], [1, 1, 1], [1, 1, 1]], ['0', '3']],
+      [[[2, 1, 0], [0, 2, 0], [0, 0, 3]], ['2', '3']],
+      [[[4, -2, 1], [1, 1, 1], [0, 0, 2]], ['2', '3']],
+    ];
+    for (const [a, want] of cases) {
+      const A = fromNumbers(a), r = opEigen(A, 'uk');
+      const vals = r.eigen!.filter((e) => e.value).map((e) => e.value!.toString());
+      expect(vals, JSON.stringify(a)).toEqual(want);
+      for (const e of r.eigen!) for (const v of e.vectors ?? []) expect(vecOk(A, e.value!, v), `${JSON.stringify(a)} λ=${e.value}`).toBe(true);
+      // multiplicities add up to n
+      expect(r.eigen!.reduce((s, e) => s + e.mult, 0)).toBe(a.length);
+    }
+    const ones = opEigen(fromNumbers([[1, 1, 1], [1, 1, 1], [1, 1, 1]]), 'uk');
+    expect(ones.eigen![0]!.mult).toBe(2);
+    expect(ones.eigen![0]!.vectors!.length).toBe(2); // two free variables for λ = 0
+    expect(ones.answer).toContain('\\lambda_{1,2} = 0');
+  });
+  it('irrational and complex eigenvalues: exact for quadratics, numeric for cubics with a note', () => {
+    const q = opEigen(fromNumbers([[1, 2], [3, 4]]), 'uk');
+    expect(q.eigen!.map((e) => e.tex)).toEqual(['\\frac{5}{2} - \\frac{1}{2}\\sqrt{33}', '\\frac{5}{2} + \\frac{1}{2}\\sqrt{33}']);
+    expect(q.eigen![1]!.approx).toBeCloseTo((5 + Math.sqrt(33)) / 2, 10);
+    expect(opEigen(fromNumbers([[0, -1], [1, 0]]), 'uk').eigen!.map((e) => e.tex)).toEqual(['-i', 'i']);
+    const c = opEigen(fromNumbers([[1, 2, 0], [0, 1, 3], [4, 0, 1]]), 'uk');
+    expect(c.eigen!.every((e) => e.numeric)).toBe(true);
+    expect(c.steps.some((s) => s.text?.includes('наближено'))).toBe(true);
+    // λ³ − 3λ² + 3λ − 25 = (λ − 1)³ − 24: real root 1 + ∛24
+    expect(parseFloat(c.eigen![0]!.tex)).toBeCloseTo(1 + Math.cbrt(24), 3);
+    // one rational root + an irrational quadratic factor stays exact
+    const m = opEigen(fromNumbers([[2, 0, 0], [0, 1, 2], [0, 3, 4]]), 'en');
+    expect(m.eigen!.map((e) => e.tex)).toEqual(['2', '\\frac{5}{2} - \\frac{1}{2}\\sqrt{33}', '\\frac{5}{2} + \\frac{1}{2}\\sqrt{33}']);
+    expect(opEigen(fromNumbers([[1, 2, 3, 4], [1, 2, 3, 4], [1, 2, 3, 4], [1, 2, 3, 4]]), 'uk').error).toBeTruthy();
   });
 });

@@ -47,16 +47,62 @@ export function isJump(f: F1, a: number, b: number, fa: number, fb: number, thre
   return Math.abs(fb - fa) >= thresh;
 }
 
-/** Sample y = f(x) into polylines, split at non-finite values and at discontinuities. */
+/**
+ * Real power b^p: odd roots of negative numbers are real, (−8)^(1/3) = −2, (−32)^(3/5) = −8.
+ * p is matched to a fraction m/q (q ≤ 99); for odd q the result is (−1)^m·|b|^p, for even q it is NaN.
+ */
+export function realPow(b: number, p: number): number {
+  if (b >= 0 || Number.isInteger(p) || !Number.isFinite(p)) return Math.pow(b, p);
+  for (let q = 1; q <= 99; q++) {
+    const m = Math.round(p * q);
+    if (Math.abs(m / q - p) < 1e-12) return q % 2 === 1 ? (m % 2 === 0 ? 1 : -1) * Math.pow(-b, p) : NaN;
+  }
+  return NaN;
+}
+
+/** Real n-th root: root(−8, 3) = −2; even roots of negatives are NaN. */
+export function realRoot(x: number, n: number): number {
+  if (!Number.isInteger(n) || n === 0) return NaN;
+  if (x >= 0) return Math.pow(x, 1 / n);
+  return Math.abs(n) % 2 === 1 ? -Math.pow(-x, 1 / n) : NaN;
+}
+
+/**
+ * Edge of the domain between a (f finite there when finiteAtA) and b: the point closest to the
+ * undefined side where f is still finite (bisection, ~1e-15 relative).
+ */
+export function domainEdge(f: F1, a: number, b: number): number {
+  // invariant: f(lo) finite, f(hi) not finite
+  let lo = a, hi = b;
+  for (let i = 0; i < 80; i++) {
+    const m = (lo + hi) / 2;
+    if (m === lo || m === hi) break;
+    if (Number.isFinite(f(m))) lo = m; else hi = m;
+  }
+  return lo;
+}
+
+/** Sample y = f(x) into polylines, split at non-finite values and at discontinuities; domain edges are sampled exactly. */
 export function sample(f: F1, x0: number, x1: number, n: number, viewH: number): [number, number][][] {
   const segs: [number, number][][] = [];
   let cur: [number, number][] = [];
-  let px = NaN, py = NaN;
+  let px = NaN, py = NaN, lastX = NaN;
   const big = viewH * 0.4;
   for (let i = 0; i <= n; i++) {
     const x = x0 + ((x1 - x0) * i) / n;
     const y = f(x);
-    if (!Number.isFinite(y)) { if (cur.length) segs.push(cur); cur = []; px = NaN; continue; }
+    if (!Number.isFinite(y)) {
+      // finite → undefined: close the branch exactly at the domain edge (e.g. sqrt(4 − x²) at x = 2)
+      if (cur.length && Number.isFinite(px) && Number.isNaN(y)) { const xe = domainEdge(f, px, x); const ye = f(xe); if (xe > px && Number.isFinite(ye)) cur.push([xe, ye]); }
+      if (cur.length) segs.push(cur);
+      cur = []; px = NaN; lastX = x; continue;
+    }
+    if (!cur.length && i > 0 && Number.isFinite(lastX) && Number.isNaN(f(lastX))) {
+      // undefined → finite: start the branch at the domain edge
+      const xe = domainEdge(f, x, lastX); const ye = f(xe);
+      if (xe < x && Number.isFinite(ye)) { cur.push([xe, ye]); px = xe; py = ye; }
+    }
+    lastX = x;
     if (Number.isFinite(px) && Math.abs(y - py) > big && isJump(f, px, x, py, y, big)) {
       if (cur.length) segs.push(cur);
       cur = [];
@@ -116,7 +162,48 @@ export function findRoots(f: F1, a: number, b: number, n = 1000): number[] {
     }
   }
   if (Number.isFinite(ys[n]!) && ys[n] === 0) pushRoot(xs[n]!);
+  // zeros at the edges of the domain (sqrt(4 − x²) at ±2): f is defined on one side only
+  for (let i = 0; i < n; i++) {
+    const y0 = ys[i]!, y1 = ys[i + 1]!;
+    const f0 = Number.isFinite(y0), f1 = Number.isFinite(y1);
+    if (f0 === f1 || (f0 ? !Number.isNaN(y1) : !Number.isNaN(y0))) continue;
+    const xe = f0 ? domainEdge(f, xs[i]!, xs[i + 1]!) : domainEdge(f, xs[i + 1]!, xs[i]!);
+    const ye = f(xe);
+    if (Number.isFinite(ye) && Math.abs(ye) <= 1e-6 * Math.max(1, scale)) pushRoot(snap(xe));
+  }
   return roots.sort((p, q) => p - q);
+}
+
+/** Snap to a nearby "round" value (6 significant digits) when the difference is float noise. */
+function snap(x: number): number {
+  const r = +x.toPrecision(10);
+  return Math.abs(r - x) < 1e-9 * Math.max(1, Math.abs(x)) ? r : x;
+}
+
+/** Bounding box of a parametric curve with a margin, the view then gets equal units on both axes. */
+export function fitBox(pts: [number, number][], margin = 0.08): [number, number, number, number] | null {
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const [x, y] of pts) {
+    if (!Number.isFinite(x) || !Number.isFinite(y) || Math.abs(x) > 1e6 || Math.abs(y) > 1e6) continue;
+    if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+  }
+  if (!(x1 >= x0) || !(y1 >= y0)) return null;
+  const s = Math.max(x1 - x0, y1 - y0, 1e-6);
+  const mx = Math.max((x1 - x0) * margin, s * margin * 0.5), my = Math.max((y1 - y0) * margin, s * margin * 0.5);
+  return [x0 - mx, x1 + mx, y0 - my, y1 + my];
+}
+
+/** Equal units on both axes: widen the narrower span of [x0,x1]×[y0,y1] to the canvas aspect w:h. */
+export function equalUnits(v: [number, number, number, number], w: number, h: number): [number, number, number, number] {
+  const [x0, x1, y0, y1] = v;
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  const u = Math.max((x1 - x0) / w, (y1 - y0) / h);
+  return [cx - (u * w) / 2, cx + (u * w) / 2, cy - (u * h) / 2, cy + (u * h) / 2];
+}
+
+/** Keep a centred label of width tw inside [pad, w − pad]. */
+export function clampLabel(x: number, tw: number, w: number, pad = 2): number {
+  return Math.min(Math.max(x, tw / 2 + pad), w - tw / 2 - pad);
 }
 
 /** Intersections of f and g in [a, b] as points (x, y). */

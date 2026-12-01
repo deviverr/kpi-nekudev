@@ -3,6 +3,7 @@
  * Parsing goes through mathjs `parse` (passed in, so this module stays light),
  * everything else (simplify, LaTeX, evaluation) is our own.
  */
+import { realPow } from '../plot/plot-core';
 
 export type Fn = 'sin' | 'cos' | 'tan' | 'cot' | 'asin' | 'acos' | 'atan' | 'acot' | 'ln' | 'sqrt' | 'abs' | 'sinh' | 'cosh';
 export type E =
@@ -60,7 +61,7 @@ const FN_ALIASES: [RegExp, string][] = [
   [/\barctg\b/g, 'atan'], [/\barctan\b/g, 'atan'], [/\barcsin\b/g, 'asin'], [/\barccos\b/g, 'acos'],
   [/\bctg\b/g, 'cot'], [/\bcotg\b/g, 'cot'], [/\btg\b/g, 'tan'], [/\bsh\b/g, 'sinh'], [/\bch\b/g, 'cosh'], [/\blg\b/g, 'log10'],
 ];
-const FN_NAMES = 'sin|cos|tan|cot|asin|acos|atan|acot|ln|log|log10|log2|sqrt|abs|exp|sinh|cosh';
+const FN_NAMES = 'sin|cos|tan|cot|asin|acos|atan|acot|ln|log|log10|log2|sqrt|cbrt|abs|exp|sinh|cosh';
 
 /** Index of the matching ')' for '(' at i, or -1. */
 function closeParen(s: string, i: number): number {
@@ -69,9 +70,21 @@ function closeParen(s: string, i: number): number {
   return -1;
 }
 
+/** |x| → abs(x): a bar opens unless it directly follows an operand inside an open bar. Nested bars work: ||x| − 1|. */
+export function absBars(src: string): string {
+  let out = '', depth = 0;
+  for (const c of src) {
+    if (c !== '|') { out += c; continue; }
+    const prev = out.trimEnd().slice(-1);
+    const operand = /[a-z0-9.)!π]/i.test(prev);
+    if (depth > 0 && operand) { out += ')'; depth--; } else { out += 'abs('; depth++; }
+  }
+  return out;
+}
+
 /** Normalise student input to mathjs syntax. */
 export function preprocess(src: string): string {
-  let s = src.trim()
+  let s = absBars(src.trim())
     .replace(/[·×]/g, '*').replace(/[−–]/g, '-').replace(/÷/g, '/').replace(/π/g, 'pi').replace(/∞/g, 'Infinity')
     .replace(/√\s*([a-z0-9.]+)/g, 'sqrt($1)').replace(/√/g, 'sqrt').replace(/²/g, '^2').replace(/³/g, '^3').replace(/\*\*/g, '^').replace(/,(?=\d)/g, '.');
   for (const [re, to] of FN_ALIASES) s = s.replace(re, to);
@@ -94,6 +107,70 @@ export function preprocess(src: string): string {
   return s;
 }
 
+// ---------- friendly parse errors ----------
+export class ParseError extends SyntaxError {
+  constructor(public code: 'empty' | 'symbol' | 'function' | 'constant' | 'operator', public arg = '') { super(`${code}${arg ? ` ${arg}` : ''}`); }
+}
+
+const ERR = {
+  uk: {
+    empty: 'Введіть вираз.',
+    paren: 'Не вистачає закривної дужки «)» (або є зайва відкривна).',
+    bar: 'Модуль |…| не закрито: потрібна парна кількість рисок «|».',
+    end: 'Вираз обірвано: після знака операції чогось не вистачає.',
+    value: 'Пропущено число або змінну: можливо, два знаки операції поспіль (x^^2) або порожні дужки.',
+    op: (o: string) => `Неочікуваний знак «${o}».`,
+    char: (c: string) => `Неочікуваний символ «${c}».`,
+    symbol: (n: string) => `Невідома змінна «${n}». Змінна — x, сталі — pi та e.`,
+    glued: (n: string, f: string) => `Невідоме ім’я «${n}». Можливо, ви мали на увазі «${f} ${n.slice(f.length)}» або «${f}(${n.slice(f.length)})»?`,
+    fn: (n: string) => `Невідома функція «${n}». Список функцій — у підказці під полем.`,
+    generic: 'Не вдалося прочитати вираз. Перевірте дужки та знаки операцій.',
+    at: (k: number) => ` (позиція ${k})`,
+  },
+  en: {
+    empty: 'Type an expression.',
+    paren: 'A closing parenthesis “)” is missing (or there is an extra opening one).',
+    bar: 'The absolute value |…| is not closed: bars “|” must come in pairs.',
+    end: 'The expression ends too early: something is missing after an operator.',
+    value: 'A number or variable is missing: perhaps two operators in a row (x^^2) or empty parentheses.',
+    op: (o: string) => `Unexpected operator “${o}”.`,
+    char: (c: string) => `Unexpected character “${c}”.`,
+    symbol: (n: string) => `Unknown variable “${n}”. The variable is x; constants are pi and e.`,
+    glued: (n: string, f: string) => `Unknown name “${n}”. Did you mean “${f} ${n.slice(f.length)}” or “${f}(${n.slice(f.length)})”?`,
+    fn: (n: string) => `Unknown function “${n}”. See the list of functions in the hint below the field.`,
+    generic: 'Cannot read the expression. Check the parentheses and operators.',
+    at: (k: number) => ` (position ${k})`,
+  },
+};
+
+/** Student-facing message for an error thrown by parseExpr (mathjs messages are translated). */
+export function friendlyError(err: unknown, src: string, lang: 'uk' | 'en'): string {
+  const L = ERR[lang];
+  const msg = err instanceof Error ? err.message : String(err);
+  if (err instanceof ParseError) {
+    if (err.code === 'empty') return L.empty;
+    if (err.code === 'function') return L.fn(err.arg);
+    if (err.code === 'symbol') {
+      const f = FN_NAMES.split('|').sort((a, b) => b.length - a.length).find((g) => err.arg.startsWith(g) && err.arg.length > g.length);
+      return f ? L.glued(err.arg, f) : L.symbol(err.arg);
+    }
+    return L.generic;
+  }
+  const same = preprocess(src) === src.trim();
+  const pos = /\(char (\d+)\)/.exec(msg);
+  const at = same && pos ? L.at(+pos[1]!) : '';
+  if (/Parenthesis \) expected/.test(msg)) return (src.split('|').length % 2 === 0 ? L.bar : L.paren);
+  if (/Unexpected end of expression/.test(msg)) return L.end;
+  if (/Value expected/.test(msg)) return L.value + at;
+  let m = /Unexpected operator (\S+)/.exec(msg);
+  if (m) return L.op(m[1]!) + at;
+  m = /Unexpected "(.)"|Syntax error in part "(.)/.exec(msg);
+  if (m) return L.char((m[1] ?? m[2])!) + at;
+  m = /Undefined symbol (\w+)/.exec(msg);
+  if (m) return L.symbol(m[1]!);
+  return L.generic;
+}
+
 // ---------- mathjs node → E ----------
 interface MNode { type: string; value?: unknown; name?: string; fn?: string | { name: string }; op?: string; args?: MNode[]; content?: MNode }
 
@@ -103,14 +180,14 @@ export function fromNode(n: MNode, v = 'x'): E {
   switch (n.type) {
     case 'ConstantNode': {
       const x = Number(n.value);
-      if (Number.isNaN(x)) throw new SyntaxError(`bad constant ${String(n.value)}`);
+      if (Number.isNaN(x)) throw new ParseError('constant', String(n.value));
       return num(x);
     }
     case 'SymbolNode': {
       const name = n.name!;
       if (name === 'Infinity') return num(Infinity);
       if (name === 'pi' || name === 'e' || name === v || /^[a-z]$/.test(name)) return sym(name);
-      throw new SyntaxError(`unknown symbol ${name}`);
+      throw new ParseError('symbol', name);
     }
     case 'ParenthesisNode': return fromNode(n.content!, v);
     case 'OperatorNode': {
@@ -124,7 +201,7 @@ export function fromNode(n: MNode, v = 'x'): E {
         case 'unaryMinus': return neg(a[0]!);
         case 'unaryPlus': return a[0]!;
       }
-      throw new SyntaxError(`operator ${n.op}`);
+      throw new ParseError('operator', String(n.op));
     }
     case 'FunctionNode': {
       const name = typeof n.fn === 'string' ? n.fn : n.fn!.name;
@@ -134,9 +211,10 @@ export function fromNode(n: MNode, v = 'x'): E {
       if (name === 'log10') return log(num(10), a[0]!);
       if (name === 'log2') return log(num(2), a[0]!);
       if (name === 'exp') return pow(E_, a[0]!);
-      if (name === 'nthRoot' && a.length === 2) return pow(a[0]!, div(num(1), a[1]!));
+      if ((name === 'nthRoot' || name === 'root') && a.length === 2) return pow(a[0]!, div(num(1), a[1]!));
+      if (name === 'cbrt' && a.length === 1) return pow(a[0]!, div(num(1), num(3)));
       if (FN_SET.has(name as Fn) && a.length === 1) return fn(name as Fn, a[0]!);
-      throw new SyntaxError(`unknown function ${name}`);
+      throw new ParseError('function', name);
     }
   }
   throw new SyntaxError(`unsupported ${n.type}`);
@@ -144,7 +222,7 @@ export function fromNode(n: MNode, v = 'x'): E {
 
 export type Parser = (s: string) => MNode;
 export function parseExpr(src: string, parse: Parser, v = 'x'): E {
-  if (!src.trim()) throw new SyntaxError('empty');
+  if (!src.trim()) throw new ParseError('empty');
   return fromNode(parse(preprocess(src)), v);
 }
 
@@ -163,15 +241,7 @@ export function evaluate(e: E, x: number, v = 'x', scope: Record<string, number>
       case 'sub': return ev(t.a) - ev(t.b);
       case 'mul': return ev(t.a) * ev(t.b);
       case 'div': return ev(t.a) / ev(t.b);
-      case 'pow': {
-        const b = ev(t.a), p = ev(t.b);
-        if (b < 0 && !Number.isInteger(p)) {
-          // real odd roots: (-8)^(1/3) = -2
-          const q = 1 / p;
-          if (Math.abs(q - Math.round(q)) < 1e-9 && Math.round(q) % 2 !== 0) return -Math.pow(-b, p);
-        }
-        return Math.pow(b, p);
-      }
+      case 'pow': return realPow(ev(t.a), ev(t.b)); // real odd roots: (−8)^(1/3) = −2, (−32)^(3/5) = −8
       case 'log': return Math.log(ev(t.a)) / Math.log(ev(t.base));
       case 'fn': {
         const a = ev(t.a);
@@ -244,7 +314,11 @@ function startsWithDigit(e: E): boolean {
   }
 }
 
-function fnArg(a: E): string { return isAtom(a) ? ` ${toTex(a)}` : paren(toTex(a)); }
+/** sin x, sin 3x (no parentheses for a bare variable or k·x), otherwise sin(…). */
+function fnArg(a: E): string {
+  const kx = a.k === 'mul' && a.a.k === 'num' && Number.isInteger(a.a.v) && a.a.v > 0 && a.b.k === 'sym';
+  return isAtom(a) || kx ? ` ${toTex(a)}` : paren(toTex(a));
+}
 
 export function toTex(e: E): string {
   switch (e.k) {
@@ -262,8 +336,12 @@ export function toTex(e: E): string {
     case 'sub': return `${toTex(e.a)} - ${wrap(e.b, 1, true)}`;
     case 'mul': {
       const l = wrap(e.a, 3, false), r = wrap(e.b, 3, true);
-      const implicit = (e.a.k === 'num' && e.a.v >= 0 && !startsWithDigit(e.b) && !(e.b.k === 'div'))
-        || ((e.a.k === 'sym' || (e.a.k === 'pow' && e.a.a.k === 'sym')) && (e.b.k === 'fn' || e.b.k === 'log' || (e.b.k === 'pow' && (e.b.a.k === 'fn' || (e.b.a.k === 'sym' && e.b.a.n === 'e')))));
+      // a factor in parentheses needs no dot: 2(x + 1), e^{2x}(…); not after a bare function (sin x (…) is ambiguous)
+      const rightmost = (t: E): E => (t.k === 'mul' ? rightmost(t.b) : t);
+      const bareFn = (t: E) => { const r = rightmost(t); return r.k === 'fn' || r.k === 'log' || (r.k === 'pow' && r.a.k === 'fn'); };
+      const parenRight = (e.b.k === 'add' || e.b.k === 'sub') && !(e.a.k === 'num' && e.a.v < 0) && e.a.k !== 'neg' && e.a.k !== 'div' && !bareFn(e.a);
+      const implicit = parenRight || (e.a.k === 'num' && e.a.v >= 0 && !startsWithDigit(e.b) && !(e.b.k === 'div'))
+        || (((t) => t.k === 'sym' || (t.k === 'pow' && t.a.k === 'sym' && t.b.k !== 'div'))(rightmost(e.a)) && e.a.k !== 'neg' && (e.b.k === 'fn' || e.b.k === 'log' || (e.b.k === 'pow' && (e.b.a.k === 'fn' || (e.b.a.k === 'sym' && e.b.a.n === 'e')))));
       return implicit ? `${l}${r}` : `${l} \\cdot ${r}`;
     }
     case 'div': return `\\frac{${toTex(e.a)}}{${toTex(e.b)}}`;
@@ -272,6 +350,7 @@ export function toTex(e: E): string {
         return `${FN_TEX[e.a.f]}^{${e.b.v}}${fnArg(e.a.a)}`;
       }
       if (e.b.k === 'div' && isNum(e.b.a, 1) && isNum(e.b.b, 2)) return `\\sqrt{${toTex(e.a)}}`;
+      if (e.b.k === 'div' && isNum(e.b.a, 1) && e.b.b.k === 'num' && Number.isInteger(e.b.b.v) && e.b.b.v > 2 && e.b.b.v < 10) return `\\sqrt[${e.b.b.v}]{${toTex(e.a)}}`;
       const base = isAtom(e.a) ? toTex(e.a) : e.a.k === 'fn' && (e.a.f === 'sqrt' || e.a.f === 'abs') ? toTex(e.a) : paren(toTex(e.a));
       return `${base}^{${toTex(e.b)}}`;
     }

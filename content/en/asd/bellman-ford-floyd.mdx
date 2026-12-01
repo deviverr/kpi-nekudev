@@ -1,0 +1,117 @@
+---
+title: "Bellman–Ford and Floyd–Warshall"
+idea: Bellman–Ford relaxes every edge V − 1 times, so it handles negative weights and detects negative cycles; Floyd–Warshall finds distances between all pairs of vertices in O(V³).
+order: 20
+sources:
+  - title: Wikipedia — Bellman–Ford algorithm
+    url: https://en.wikipedia.org/wiki/Bellman%E2%80%93Ford_algorithm
+  - title: Wikipedia — Floyd–Warshall algorithm
+    url: https://en.wikipedia.org/wiki/Floyd%E2%80%93Warshall_algorithm
+  - title: VisuAlgo — Single-source shortest paths
+    url: https://visualgo.net/en/sssp
+  - title: MIT OCW 6.006 Introduction to Algorithms
+    url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/
+---
+
+## Example
+
+A directed graph with edges in this order: 1→2 (2), 1→3 (5), 3→2 (−4), 2→4 (3). Distances from vertex 1.
+
+Dijkstra fails here: it closes vertex 2 with $d = 2$, computes $d(4) = 2 + 3 = 5$, and finds the shorter path $1 \to 3 \to 2$ of length $5 - 4 = 1$ too late. The correct value is $d(4) = 1 + 3 = 4$.
+
+**Bellman–Ford**: in every round relax **all** edges in the same fixed order.
+
+| Round | 1→2 | 1→3 | 3→2 | 2→4 | d after the round |
+|---|---|---|---|---|---|
+| 1 | $d_2 = 2$ | $d_3 = 5$ | $5 - 4 = 1 < 2$: $d_2 = 1$ | $d_4 = 1 + 3 = 4$ | 0, 1, 5, 4 |
+| 2 | — | — | — | — | no change: stop |
+
+- A shortest path without cycles has at most $V - 1$ edges, and after round $i$ every distance reached by a path of $\le i$ edges is correct. So $V - 1$ rounds always suffice; the complexity is $O(V \cdot E)$.
+- A **negative cycle** is a cycle whose weights sum to less than zero. Add the edge 4→3 (−2): the cycle $3 \to 2 \to 4 \to 3$ weighs $-4 + 3 - 2 = -3$, and distances can be lowered forever. The sign: something still improves in round $V$.
+
+## Floyd–Warshall
+
+It finds distances between **all** pairs. $d[i][j]$ starts as the edge weight (0 on the diagonal, ∞ without an edge). For each intermediate vertex $k$ in turn:
+
+$$d[i][j] = \min\bigl(d[i][j],\ d[i][k] + d[k][j]\bigr)$$
+
+After step $k$, $d[i][j]$ holds the shortest path length whose intermediate vertices are only among $1, \dots, k$. The loop over $k$ is the **outer** one. A negative cycle shows up as a negative number on the diagonal.
+
+| Algorithm | Problem | Negative weights | Complexity |
+|---|---|---|---|
+| Dijkstra | from one vertex | no | $O((V + E) \log V)$ |
+| Bellman–Ford | from one vertex | yes, detects negative cycles | $O(V E)$ |
+| Floyd–Warshall | all pairs | yes, if there is no negative cycle | $O(V^3)$ time, $O(V^2)$ memory |
+
+## Try it
+
+<Run code={`#include <stdio.h>
+
+#define INF 1000000000
+
+struct Edge { int u, v, w; };
+
+int bellman_ford(int n, const struct Edge e[], int m, int s, int d[]) {
+    for (int v = 1; v <= n; v++) d[v] = INF;
+    d[s] = 0;
+    for (int round = 1; round <= n; round++) {
+        int changed = 0;
+        for (int i = 0; i < m; i++)
+            if (d[e[i].u] != INF && d[e[i].u] + e[i].w < d[e[i].v]) {
+                d[e[i].v] = d[e[i].u] + e[i].w;
+                changed = 1;
+            }
+        if (!changed) return 0;          /* settled: no negative cycle */
+        if (round == n) return 1;        /* n-th round still improves */
+    }
+    return 0;
+}
+
+int main(void) {
+    struct Edge e[] = {{1, 2, 2}, {1, 3, 5}, {3, 2, -4}, {2, 4, 3}, {4, 3, -2}};
+    int d[5];
+    int neg = bellman_ford(4, e, 4, 1, d);
+    printf("Bellman-Ford: %d %d %d %d, negative cycle: %s\\n", d[1], d[2], d[3], d[4], neg ? "yes" : "no");
+    neg = bellman_ford(4, e, 5, 1, d);
+    printf("with 4->3 (-2): negative cycle: %s\\n", neg ? "yes" : "no");
+
+    int f[5][5];
+    for (int i = 1; i <= 4; i++)
+        for (int j = 1; j <= 4; j++) f[i][j] = i == j ? 0 : INF;
+    for (int i = 0; i < 4; i++) f[e[i].u][e[i].v] = e[i].w;
+    for (int k = 1; k <= 4; k++)
+        for (int i = 1; i <= 4; i++)
+            for (int j = 1; j <= 4; j++)
+                if (f[i][k] != INF && f[k][j] != INF && f[i][k] + f[k][j] < f[i][j])
+                    f[i][j] = f[i][k] + f[k][j];
+    printf("Floyd-Warshall:\\n");
+    for (int i = 1; i <= 4; i++) {
+        for (int j = 1; j <= 4; j++) {
+            if (f[i][j] == INF) printf("   .");
+            else printf("%4d", f[i][j]);
+        }
+        printf("\\n");
+    }
+    return 0;
+}
+/* output:
+Bellman-Ford: 0 1 5 4, negative cycle: no
+with 4->3 (-2): negative cycle: yes
+Floyd-Warshall:
+   0   1   5   4
+   .   0   .   3
+   .  -4   0  -1
+   .   .   .   0
+*/`} />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Putting the $k$ loop of Floyd inside the $i$ and $j$ loops: the formula looks the same, the answer is wrong.
+- Relaxing an edge out of an unreachable vertex: $\infty + (-4)$ becomes "almost infinity" or overflows. Skip $d[u] = \infty$.
+- Doing exactly $V - 1$ rounds without checking one more: a negative cycle then goes unnoticed and the answer is wrong.
+- An undirected edge with a negative weight is already a negative cycle $u \to v \to u$; such a graph has no shortest paths.
+- Mixing up the problems: for non-negative weights and one source Dijkstra is faster, and Floyd for $V = 10^4$ means $10^{12}$ operations.
+
+</div>

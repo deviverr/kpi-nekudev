@@ -4,6 +4,7 @@ import { compileC } from '../../src/tools/c/compile-core';
 import { runWasm, normalize } from '../../src/tools/c/run-core';
 import { EXERCISES } from '../../src/data/exercises';
 import { checkRules } from '../../src/lib/exercise-rules';
+import { existsSync } from 'node:fs';
 
 describe('exercises', () => {
   it('ids are unique', () => {
@@ -35,5 +36,55 @@ describe('exercise rules', () => {
     const bubble = EXERCISES.find((e) => e.id === 'bubble-sort')!;
     expect(checkRules(bubble, 'qsort(a, n, sizeof a[0], cmp);', 'en')).toMatch(/qsort/);
     expect(checkRules(bubble, '// qsort( in a comment is fine\nint main(void){}', 'en')).toBeNull();
+  });
+});
+
+describe('exercise set', () => {
+  const NEW = ['ptr-sum', 'minmax-out', 'ptr-strlen', 'second-max', 'count-occ', 'matrix-transpose', 'palindrome', 'brackets', 'circular-queue', 'list-reverse', 'bst-inorder', 'k-smallest-heap', 'counting-sort-stable', 'merge-sort', 'quick-sort', 'bfs-shortest', 'dijkstra-small', 'mst-weight', 'pair-sum', 'prefix-queries', 'hash-distinct'];
+  it('new exercises exist with ≥4 tests, ≥2 hidden, both languages', () => {
+    for (const id of NEW) {
+      const ex = EXERCISES.find((e) => e.id === id)!;
+      expect(ex, id).toBeDefined();
+      expect(ex.tests.length, id).toBeGreaterThanOrEqual(4);
+      expect(ex.tests.length - ex.sample, id).toBeGreaterThanOrEqual(2);
+      for (const l of ['uk', 'en'] as const) expect(ex.title[l] && ex.task[l], id).toBeTruthy();
+    }
+  });
+  it('every exercise belongs to an existing topic', () => {
+    for (const ex of EXERCISES) expect(existsSync(`content/uk/${ex.subject}/${ex.topic}.mdx`), `${ex.id} → ${ex.topic}`).toBe(true);
+  });
+  it('expected outputs fit the runner output limit (256 KB)', () => {
+    for (const ex of EXERCISES) for (const tc of ex.tests) expect(tc.out.length, ex.id).toBeLessThan(250 * 1024);
+  });
+  it('complexity-sensitive exercises have a large hidden test', () => {
+    const big = (id: string) => Math.max(...EXERCISES.find((e) => e.id === id)!.tests.map((t) => t.in.split(/\s+/).length));
+    for (const id of ['hash-distinct', 'k-smallest-heap', 'counting-sort-stable', 'merge-sort', 'quick-sort', 'pair-sum', 'prefix-queries']) expect(big(id), id).toBeGreaterThan(40000);
+    expect(big('bfs-shortest')).toBeGreaterThan(20000);
+  });
+});
+
+describe('rules reject the shortcut each exercise forbids', () => {
+  const rule = (id: string, src: string) => checkRules(EXERCISES.find((e) => e.id === id)!, src, 'en');
+  it('pointer exercises', () => {
+    expect(rule('ptr-sum', 'long long sum(const int *a, int n) {\n long long s = 0; for (int i = 0; i < n; i++) s += a[i]; return s; }')).toMatch(/\[\]/);
+    expect(rule('ptr-sum', 'long long sum(const int *a, int n) { long long s = 0; while (n--) s += *a++; return s; }')).toBeNull();
+    expect(rule('ptr-strlen', 'size_t my_strlen(const char *s) { return strlen(s); }')).toMatch(/strlen/);
+    expect(rule('ptr-strlen', 'size_t my_strlen(const char *s) { size_t n = 0; while (s[n]) n++; return n; }')).toMatch(/\[\]/);
+    expect(rule('minmax-out', 'int main(void){ int a[3]; int lo = a[0]; printf("%d", lo); }')).toMatch(/minmax/);
+  });
+  it('sorting exercises', () => {
+    for (const id of ['merge-sort', 'quick-sort', 'k-smallest-heap', 'counting-sort-stable']) expect(rule(id, 'qsort(a, n, sizeof a[0], cmp);'), id).not.toBeNull();
+    expect(rule('merge-sort', 'void merge(int*a){}\nvoid merge_sort(int *a, int l, int r) { for (int i = l; i < r; i++) for (int j = i; j < r; j++) ; merge(a); }\nint main(void){ merge_sort(a, 0, n); }')).toMatch(/[Rr]ecursion/);
+    expect(rule('counting-sort-stable', 'for (int i = 1; i < n; i++) for (int j = i; j > 0 && k[j - 1] > k[j]; j--) swap(j);')).toMatch(/cnt/);
+  });
+  it('structure and graph exercises', () => {
+    expect(rule('list-reverse', 'struct Node { int v; struct Node *next; };\nstruct Node *reverse(struct Node *h) { return h; }\nint main(void){ int a[100]; malloc(1); free(0); }')).toMatch(/arrays/);
+    expect(rule('brackets', 'int main(void){ int open = 0, c; while ((c = getchar()) != EOF) if (c == 40) open++; else if (c == 41) open = open - 1; }')).toMatch(/stack/);
+    expect(rule('bfs-shortest', 'static int g[1001][1001]; int q[10]; int main(void){ q[t++] = s; u = q[h++]; }')).toMatch(/two-dimensional/);
+    expect(rule('dijkstra-small', 'int done[9]; int main(void){ for (k = 1; k <= n; k++) for (i = 1; i <= n; i++) for (j = 1; j <= n; j++) d[i][j] = 0; }')).toMatch(/Floyd/);
+    expect(rule('prefix-queries', 'int main(void){ long long s = 0; for (int i = l; i <= r; i++) s += a[i]; }')).toMatch(/prefix/);
+    expect(rule('pair-sum', 'int main(void){ for (int i = 0; i < n; i++) for (int j = i + 1; j < n; j++) if (a[i] + a[j] == x) c++; }')).toMatch(/two pointers/);
+    expect(rule('hash-distinct', 'int main(void){ for (int i = 0; i < n; i++) { int seen = a[i] % 1; for (int j = 0; j < i; j++) if (a[j] == a[i]) seen = 1; d += !seen; } }')).toMatch(/hash table/);
+    expect(rule('circular-queue', 'int main(void){ for (int i = 0; i + 1 < size; i++) buf[i] = buf[i + 1]; }')).toMatch(/wrap/);
   });
 });

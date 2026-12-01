@@ -1,0 +1,114 @@
+---
+title: Topological sort
+idea: A topological sort orders the vertices of a directed acyclic graph so that every edge goes from an earlier vertex to a later one; Kahn's algorithm or depth-first search builds it in O(V + E).
+order: 19
+sources:
+  - title: Wikipedia — Topological sorting
+    url: https://en.wikipedia.org/wiki/Topological_sorting
+  - title: Wikipedia — Directed acyclic graph
+    url: https://en.wikipedia.org/wiki/Directed_acyclic_graph
+  - title: VisuAlgo — Graph traversal (DFS, BFS, toposort)
+    url: https://visualgo.net/en/dfsbfs
+  - title: MIT OCW 6.006 Introduction to Algorithms
+    url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/
+---
+
+## Example
+
+Six courses with prerequisites "first $u$, then $v$" as edges $u \to v$: 1→2, 1→3, 2→4, 3→4, 4→5, 6→3. The **in-degree** of a vertex is the number of edges entering it.
+
+**Kahn's algorithm**: put every vertex with in-degree 0 into a queue; take a vertex from the queue, append it to the answer and "remove" its edges; a neighbour whose in-degree drops to 0 joins the queue.
+
+| Step | Queue before | Take | In-degree changes | Answer |
+|---|---|---|---|---|
+| 0 | 1, 6 | — | in: 1:0, 2:1, 3:2, 4:2, 5:1, 6:0 | |
+| 1 | 1, 6 | 1 | 2: 1→0 (enqueue), 3: 2→1 | 1 |
+| 2 | 6, 2 | 6 | 3: 1→0 (enqueue) | 1 6 |
+| 3 | 2, 3 | 2 | 4: 2→1 | 1 6 2 |
+| 4 | 3 | 3 | 4: 1→0 (enqueue) | 1 6 2 3 |
+| 5 | 4 | 4 | 5: 1→0 (enqueue) | 1 6 2 3 4 |
+| 6 | 5 | 5 | — | 1 6 2 3 4 5 |
+
+- Each edge is processed once and each vertex is enqueued once: $O(V + E)$.
+- If the answer is shorter than $V$, the graph has a cycle: the vertices of a cycle never reach in-degree 0.
+
+## With depth-first search
+
+Run DFS from every unvisited vertex and record a vertex when you **leave** it (all its descendants are done). This finishing order, read backwards, is a topological order.
+
+- For the example (neighbours in increasing order) the finishing order is 5 4 2 3 1 6; reversed, 6 1 3 2 4 5. A different answer, also correct: there can be several topological orders.
+- A cycle shows up as an edge into a "grey" vertex, one we have not left yet.
+
+| Method | Keeps | Detects a cycle | Complexity |
+|---|---|---|---|
+| Kahn | in-degrees, a queue | answer shorter than $V$ | $O(V + E)$ |
+| DFS | vertex colours, the call stack | edge into a grey vertex | $O(V + E)$ |
+
+## Try it
+
+<Run code={`#include <stdio.h>
+
+#define N 7
+
+int adj[N][N], indeg[N], visited[N], post[N], np;
+
+int kahn(int n, int order[]) {
+    int q[N], qh = 0, qt = 0, deg[N], k = 0;
+    for (int v = 1; v <= n; v++) {
+        deg[v] = indeg[v];
+        if (deg[v] == 0) q[qt++] = v;
+    }
+    while (qh < qt) {
+        int u = q[qh++];
+        order[k++] = u;
+        for (int v = 1; v <= n; v++)
+            if (adj[u][v] && --deg[v] == 0) q[qt++] = v;
+    }
+    return k;
+}
+
+void dfs(int n, int u) {
+    visited[u] = 1;
+    for (int v = 1; v <= n; v++)
+        if (adj[u][v] && !visited[v]) dfs(n, v);
+    post[np++] = u;
+}
+
+void add(int u, int v) { adj[u][v] = 1; indeg[v]++; }
+
+int main(void) {
+    int n = 6, order[N];
+    add(1, 2); add(1, 3); add(2, 4); add(3, 4); add(4, 5); add(6, 3);
+
+    int k = kahn(n, order);
+    printf("Kahn:");
+    for (int i = 0; i < k; i++) printf(" %d", order[i]);
+    printf("\\n");
+
+    for (int v = 1; v <= n; v++) if (!visited[v]) dfs(n, v);
+    printf("DFS: ");
+    for (int i = np - 1; i >= 0; i--) printf(" %d", post[i]);
+    printf("\\n");
+
+    add(5, 1);
+    k = kahn(n, order);
+    printf("with 5->1: %d of %d vertices, %s\\n", k, n, k < n ? "cycle" : "no cycle");
+    return 0;
+}
+/* output:
+Kahn: 1 6 2 3 4 5
+DFS:  6 1 3 2 4 5
+with 5->1: 1 of 6 vertices, cycle
+*/`} />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Looking for a topological order in a graph with a cycle: none exists. Check that the answer contains all $V$ vertices.
+- Recording a vertex in DFS on **entry** rather than on exit: then a vertex can come before its prerequisites.
+- Forgetting to reverse the DFS finishing order: without the reversal every edge points "backwards".
+- Starting DFS only from vertex 1: vertices not reachable from it (like 6) never get into the answer.
+- Applying it to an undirected graph: every edge there is a two-way cycle, so the notion makes no sense.
+
+</div>

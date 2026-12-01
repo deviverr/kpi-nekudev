@@ -4,6 +4,8 @@
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { EXERCISES } from '../../src/data/exercises';
+import { deckById } from '../../src/tools/cards/decks';
 import { steps, replay } from '../../src/tools/asd/sort';
 import { initial, apply, bstKeys, hashOf, type State, type BstS, type HeapS, type HashS, type StructId } from '../../src/tools/asd/structs';
 import { bfs, dfs, dijkstra, prim, kruskal, degrees, parseEdgeList } from '../../src/tools/kdm/graph';
@@ -280,10 +282,208 @@ describe('MST worked example', () => {
 });
 
 describe('topic files', () => {
-  const slugs = ['complexity', 'recursion', 'array-techniques', 'matrix-techniques', 'sorting', 'fast-sorting', 'counting-sort', 'searching', 'stack', 'queue', 'linked-list', 'bst', 'heap', 'hash-table', 'graphs', 'graph-traversal', 'shortest-paths', 'mst'];
+  const slugs = ['complexity', 'recursion', 'array-techniques', 'matrix-techniques', 'sorting', 'fast-sorting', 'counting-sort', 'searching', 'stack', 'queue', 'linked-list', 'bst', 'heap', 'hash-table', 'graphs', 'graph-traversal', 'shortest-paths', 'mst', 'topological-sort', 'bellman-ford-floyd', 'balanced-trees', 'open-addressing', 'greedy-dp', 'string-search', 'recurrences'];
   it('every topic exists in both languages with the same order', () => {
     slugs.forEach((s, i) => {
       for (const lang of ['uk', 'en']) expect(read(lang, s)).toMatch(new RegExp(`\\norder: ${i + 1}\\n`));
     });
+  });
+});
+
+describe('practice links', () => {
+  it('every <Practice> id in ASD topics exists, both languages link the same ids', () => {
+    const slugs = ['stack', 'queue', 'linked-list', 'bst', 'heap', 'counting-sort', 'fast-sorting', 'graph-traversal', 'shortest-paths', 'mst', 'array-techniques', 'searching', 'sorting', 'hash-table'];
+    for (const slug of slugs) {
+      const ids = (lang: string) => [...read(lang, slug).matchAll(/<Practice ids=\{\[([^\]]*)\]\}/g)].flatMap((m) => m[1]!.split(',').map((x) => x.trim().replace(/'/g, '')));
+      expect(ids('uk').length, slug).toBeGreaterThan(0);
+      expect(ids('en'), slug).toEqual(ids('uk'));
+      for (const id of ids('uk')) expect(EXERCISES.some((e) => e.id === id), `${slug}: ${id}`).toBe(true);
+    }
+  });
+});
+
+describe('topological sort', () => {
+  const n = 6, edges = [[1, 2], [1, 3], [2, 4], [3, 4], [4, 5], [6, 3]];
+  const kahn = (es: number[][]) => {
+    const indeg = new Array(n + 1).fill(0); for (const [, v] of es) indeg[v!]++;
+    const deg = [...indeg], q: number[] = [], order: number[] = [], trace: string[] = [];
+    for (let v = 1; v <= n; v++) if (deg[v] === 0) q.push(v);
+    while (q.length) {
+      trace.push(q.join(','));
+      const u = q.shift()!; order.push(u);
+      for (let v = 1; v <= n; v++) if (es.some(([a, b]) => a === u && b === v) && --deg[v] === 0) q.push(v);
+    }
+    return { indeg, order, trace };
+  };
+  it('Kahn table, DFS order, cycle', () => {
+    const k = kahn(edges);
+    expect(k.indeg.slice(1)).toEqual([0, 1, 2, 2, 1, 0]);
+    expect(k.order).toEqual([1, 6, 2, 3, 4, 5]);
+    expect(k.trace).toEqual(['1,6', '6,2', '2,3', '3', '4', '5']);
+    const seen = new Set<number>(), post: number[] = [];
+    const dfs = (u: number) => { seen.add(u); for (let v = 1; v <= n; v++) if (edges.some(([a, b]) => a === u && b === v) && !seen.has(v)) dfs(v); post.push(u); };
+    for (let v = 1; v <= n; v++) if (!seen.has(v)) dfs(v);
+    expect(post).toEqual([5, 4, 2, 3, 1, 6]);
+    const topo = [...post].reverse();
+    expect(topo).toEqual([6, 1, 3, 2, 4, 5]);
+    for (const [u, v] of edges) expect(topo.indexOf(u!)).toBeLessThan(topo.indexOf(v!));
+    expect(kahn([...edges, [5, 1]]).order.length).toBe(1);
+  });
+});
+
+describe('Bellman–Ford and Floyd–Warshall', () => {
+  const E = [[1, 2, 2], [1, 3, 5], [3, 2, -4], [2, 4, 3]];
+  const bf = (es: number[][], n: number) => {
+    const d = new Array(n + 1).fill(Infinity); d[1] = 0; let rounds = 0;
+    for (let r = 1; r <= n; r++) {
+      let ch = false;
+      for (const [u, v, w] of es) if (d[u!] !== Infinity && d[u!] + w! < d[v!]) { d[v!] = d[u!] + w!; ch = true; }
+      rounds = r;
+      if (!ch) return { d: d.slice(1), neg: false, rounds };
+    }
+    return { d: d.slice(1), neg: true, rounds };
+  };
+  it('rounds, distances, negative cycle', () => {
+    expect(bf(E, 4)).toEqual({ d: [0, 1, 5, 4], neg: false, rounds: 2 });
+    expect(bf([...E, [4, 3, -2]], 4).neg).toBe(true);
+    expect(-4 + 3 - 2).toBe(-3);
+  });
+  it('Dijkstra gives the wrong d(4) = 5 here', () => {
+    // directed graph: simulate the O(V^2) Dijkstra from the shortest-paths topic
+    const d = [Infinity, 0, Infinity, Infinity, Infinity], done = [false, false, false, false, false];
+    for (let it = 0; it < 4; it++) {
+      let u = -1; for (let v = 1; v <= 4; v++) if (!done[v] && d[v]! !== Infinity && (u === -1 || d[v]! < d[u]!)) u = v;
+      if (u === -1) break; done[u] = true;
+      for (const [a, b, w] of E) if (a === u && !done[b!] && d[u]! + w! < d[b!]!) d[b!] = d[u]! + w!;
+    }
+    expect(d[4]).toBe(5);
+  });
+  it('Floyd matrix', () => {
+    const f = Array.from({ length: 5 }, (_, i) => Array.from({ length: 5 }, (_, j) => (i === j ? 0 : Infinity)));
+    for (const [u, v, w] of E) f[u!]![v!] = w!;
+    for (let k = 1; k <= 4; k++) for (let i = 1; i <= 4; i++) for (let j = 1; j <= 4; j++) if (f[i]![k]! + f[k]![j]! < f[i]![j]!) f[i]![j] = f[i]![k]! + f[k]![j]!;
+    expect(f.slice(1).map((r) => r.slice(1))).toEqual([[0, 1, 5, 4], [Infinity, 0, Infinity, 3], [Infinity, -4, 0, -1], [Infinity, Infinity, Infinity, 0]]);
+    expect(1e4 ** 3).toBe(1e12);
+  });
+});
+
+describe('balanced trees', () => {
+  it('minimal AVL sizes, bounds and the AVL run', () => {
+    const N = [0, 1, 2]; for (let h = 3; h <= 6; h++) N.push(N[h - 1]! + N[h - 2]! + 1);
+    expect(N.slice(1)).toEqual([1, 2, 4, 7, 12, 20]);
+    const F = [0, 1, 1]; for (let i = 3; i < 10; i++) F.push(F[i - 1]! + F[i - 2]!);
+    for (let h = 1; h <= 6; h++) expect(N[h]).toBe(F[h + 2]! - 1);
+    type T = { k: number; h: number; l: T | null; r: T | null } | null;
+    const H = (t: T) => (t ? t.h : 0), up = (t: NonNullable<T>) => { t.h = 1 + Math.max(H(t.l), H(t.r)); };
+    const rr = (y: NonNullable<T>) => { const x = y.l!; y.l = x.r; x.r = y; up(y); up(x); return x; };
+    const rl = (x: NonNullable<T>) => { const y = x.r!; x.r = y.l; y.l = x; up(x); up(y); return y; };
+    const ins = (t: T, k: number): NonNullable<T> => {
+      if (!t) return { k, h: 1, l: null, r: null };
+      if (k < t.k) t.l = ins(t.l, k); else t.r = ins(t.r, k);
+      up(t); const b = H(t.l) - H(t.r);
+      if (b > 1) { if (k > t.l!.k) t.l = rl(t.l!); return rr(t); }
+      if (b < -1) { if (k < t.r!.k) t.r = rr(t.r!); return rl(t); }
+      return t;
+    };
+    let root: T = null; for (let k = 1; k <= 7; k++) root = ins(root, k);
+    const pre = (t: T): number[] => (t ? [t.k, ...pre(t.l), ...pre(t.r)] : []);
+    expect(pre(root)).toEqual([4, 2, 1, 3, 6, 5, 7]);
+    expect(H(root)).toBe(3);
+    for (let k = 8; k <= 1000; k++) root = ins(root, k);
+    expect(H(root)).toBe(10);
+    expect(2 ** 10 - 1).toBe(1023);
+    expect(H(root)).toBeLessThanOrEqual(1.44 * Math.log2(1002));
+    expect(Math.ceil(Math.log2(1001))).toBe(10);
+  });
+});
+
+describe('open addressing', () => {
+  const place = (keys: number[], step: (k: number) => number, m = 7) => {
+    const t: (number | null)[] = new Array(m).fill(null);
+    for (const k of keys) for (let i = 0; i < m; i++) { const j = (k % m + i * step(k)) % m; if (t[j] === null) { t[j] = k; break; } }
+    return t;
+  };
+  const keys = [10, 22, 31, 4, 15, 28];
+  it('linear probing and double hashing tables', () => {
+    expect(keys.map((k) => k % 7)).toEqual([3, 1, 3, 4, 1, 0]);
+    expect(place(keys, () => 1)).toEqual([28, 22, 15, 10, 31, 4, null]);
+    expect(place(keys, (k) => 1 + (k % 5))).toEqual([28, 22, 15, 10, 4, 31, null]);
+    expect([1 + (31 % 5), 1 + (15 % 5)]).toEqual([2, 1]);
+    expect(17 % 7).toBe(3);
+  });
+  it('Knuth probe estimates', () => {
+    const succ = (a: number) => 0.5 * (1 + 1 / (1 - a)), fail = (a: number) => 0.5 * (1 + 1 / (1 - a) ** 2);
+    expect(succ(0.5)).toBeCloseTo(1.5, 10); expect(fail(0.5)).toBeCloseTo(2.5, 10);
+    expect(succ(0.9)).toBeCloseTo(5.5, 10); expect(fail(0.9)).toBeCloseTo(50.5, 10);
+  });
+});
+
+describe('greedy and DP', () => {
+  const greedy = (c: number[], x: number) => { let n = 0; for (const v of [...c].sort((a, b) => b - a)) while (x >= v) { x -= v; n++; } return n; };
+  const dp = (c: number[], x: number) => { const b = [0]; for (let s = 1; s <= x; s++) b[s] = 1 + Math.min(...c.filter((v) => v <= s).map((v) => b[s - v]!)); return b; };
+  it('coins and LIS', () => {
+    expect(greedy([1, 5, 10, 25], 63)).toBe(6); expect(dp([1, 5, 10, 25], 63)[63]).toBe(6);
+    expect(25 + 25 + 10 + 1 + 1 + 1).toBe(63);
+    expect(greedy([1, 3, 4], 6)).toBe(3);
+    expect(dp([1, 3, 4], 6)).toEqual([0, 1, 2, 1, 1, 2, 2]);
+    const a = [3, 1, 4, 1, 5, 9, 2, 6], len: number[] = [];
+    a.forEach((x, i) => { len[i] = 1; for (let j = 0; j < i; j++) if (a[j]! < x) len[i] = Math.max(len[i]!, len[j]! + 1); });
+    expect(len).toEqual([1, 1, 2, 1, 3, 4, 2, 4]);
+    expect(Math.max(...len)).toBe(4);
+  });
+});
+
+describe('string search', () => {
+  const pf = (p: string) => { const pi = [0]; for (let i = 1, k = 0; i < p.length; i++) { while (k > 0 && p[i] !== p[k]) k = pi[k - 1]!; if (p[i] === p[k]) k++; pi[i] = k; } return pi; };
+  it('prefix function, occurrence, mismatch step, comparison counts', () => {
+    expect(pf('ABABCABAB')).toEqual([0, 0, 1, 2, 0, 1, 2, 3, 4]);
+    const t = 'ABABDABACDABABCABAB', p = 'ABABCABAB';
+    expect([t.length, p.length]).toEqual([19, 9]);
+    expect(t.indexOf(p)).toBe(10); expect(t.indexOf(p, 11)).toBe(-1);
+    expect(t.slice(0, 4)).toBe('ABAB'); expect(t[4]).toBe('D'); expect(pf(p)[3]).toBe(2);
+    // the same counting as the C program
+    const text = 'a'.repeat(1000), pat = 'aaaaaaaaab';
+    let naive = 0;
+    for (let i = 0; i + pat.length <= text.length; i++) { let j = 0; while (j < pat.length && (naive++, text[i + j] === pat[j])) j++; }
+    expect(naive).toBe(9910); expect(991 * 10).toBe(9910);
+    const pi = pf(pat); let kmp = 0;
+    for (let i = 0, k = 0; i < text.length; i++) {
+      while (k > 0 && (kmp++, text[i] !== pat[k])) k = pi[k - 1]!;
+      if ((kmp++, text[i] === pat[k])) k++;
+      if (k === pat.length) k = pi[k - 1]!;
+    }
+    expect(kmp).toBe(2990);
+    expect([...'aaa'.matchAll(/(?=aa)/g)].length).toBe(2);
+  });
+});
+
+describe('recurrences', () => {
+  const T = (n: number): number => (n <= 1 ? 0 : 2 * T(n / 2) + n);
+  const lf = (n: number) => { let s = 0; for (let i = 2; i <= n; i++) s += Math.log2(i); return s; };
+  it('merge sort recurrence, master theorem exponents, lower bounds', () => {
+    for (let n = 2; n <= 1024; n *= 2) expect(T(n)).toBe(n * Math.log2(n));
+    expect(T(8)).toBe(24);
+    expect([2, 4, 8, 16, 32, 64, 128, 256, 512, 1024].map((n) => Math.ceil(lf(n) - 1e-9))).toEqual([1, 5, 16, 45, 118, 296, 717, 1684, 3876, 8770]);
+    expect(Math.log2(6)).toBeCloseTo(2.58, 2);
+    expect(Math.log2(3)).toBeCloseTo(1.585, 3);
+    for (const n of [4, 8, 16, 100, 1000]) expect(lf(n)).toBeGreaterThanOrEqual((n / 2) * Math.log2(n / 2));
+  });
+  it('merge sort needs ≥ ceil(log2 8!) = 16 comparisons in the worst case on 8 items', () => {
+    let cnt = 0;
+    const ms = (a: number[]): number[] => { if (a.length < 2) return a; const m = a.length >> 1, l = ms(a.slice(0, m)), r = ms(a.slice(m)), o: number[] = []; let i = 0, j = 0; while (i < l.length && j < r.length) { cnt++; o.push(r[j]! < l[i]! ? r[j++]! : l[i++]!); } return [...o, ...l.slice(i), ...r.slice(j)]; };
+    const perms = (xs: number[]): number[][] => (xs.length <= 1 ? [xs] : xs.flatMap((x, i) => perms([...xs.slice(0, i), ...xs.slice(i + 1)]).map((p) => [x, ...p])));
+    let worst = 0; for (const p of perms([1, 2, 3, 4, 5, 6, 7, 8])) { cnt = 0; ms(p); worst = Math.max(worst, cnt); }
+    expect(worst).toBe(17);
+    expect(worst).toBeGreaterThanOrEqual(16);
+  });
+});
+
+describe('asd-basics flashcards', () => {
+  it('30+ cards, plain text (the card view does not render LaTeX), distinct answers', () => {
+    const d = deckById('asd-basics')!;
+    expect(d.cards.length).toBeGreaterThanOrEqual(30);
+    for (const c of d.cards) for (const t of [c.q.uk, c.q.en, c.a.uk, c.a.en]) expect(t, c.id).not.toMatch(/[$\\]/);
+    expect(new Set(d.cards.map((c) => c.a.uk)).size).toBe(d.cards.length);
+    expect(new Set(d.cards.map((c) => c.a.en)).size).toBe(d.cards.length);
   });
 });

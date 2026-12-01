@@ -1,0 +1,145 @@
+---
+title: "Balanced trees: AVL and red-black"
+idea: A self-balancing search tree restores O(log n) height with rotations after every insertion and deletion, so search, insertion and deletion always take O(log n), even for sorted input.
+order: 21
+sources:
+  - title: Wikipedia — AVL tree
+    url: https://en.wikipedia.org/wiki/AVL_tree
+  - title: Wikipedia — Red–black tree
+    url: https://en.wikipedia.org/wiki/Red%E2%80%93black_tree
+  - title: Wikipedia — Tree rotation
+    url: https://en.wikipedia.org/wiki/Tree_rotation
+  - title: VisuAlgo — Binary search tree, AVL tree
+    url: https://visualgo.net/en/bst
+---
+
+## Example
+
+Insert 1, 2, 3 into a plain BST: the result is a chain of height 3 (levels counted from 1), and for keys $1, \dots, n$ the height is $n$, so every operation costs $O(n)$.
+
+An **AVL tree** stores the height in every node and requires the **balance factor** $b = h(\text{left}) - h(\text{right})$ to be $-1$, $0$ or $1$.
+
+```text
+1  b = -2          2
+ \                / \
+  2      →       1   3
+   \
+    3      left rotation around 1
+```
+
+- After inserting 3, node 1 has balance $0 - 2 = -2$: the right subtree is 2 taller, and the insertion went into the right subtree of the right child (the RR case).
+- A **left rotation** lifts the right child 2 into the place of 1, and 1 becomes its left child. The key order (in-order) stays the same, and the height becomes 2.
+
+| Case | Inserted into | Fix |
+|---|---|---|
+| LL | left subtree of the left child | right rotation at the node |
+| RR | right subtree of the right child | left rotation at the node |
+| LR | right subtree of the left child | left rotation at the child, then right at the node |
+| RL | left subtree of the right child | right rotation at the child, then left at the node |
+
+## Why the height is logarithmic
+
+The smallest number of nodes in an AVL tree of height $h$ is $N(h) = N(h-1) + N(h-2) + 1$, $N(1) = 1$, $N(2) = 2$, then 4, 7, 12, 20. These are Fibonacci numbers minus 1; they grow exponentially, so $h \le 1.44 \log_2(n + 2)$.
+
+A **red-black tree** balances more loosely but with fewer rotations. Its properties:
+
+1. Every node is red or black; the root is black.
+2. Empty leaves (NIL) count as black.
+3. A red node has two black children: no two reds in a row.
+4. All paths from a node down to the NIL leaves below it have the same number of black nodes.
+
+By 3 and 4 the longest path is at most twice the shortest, so $h \le 2 \log_2(n + 1)$. Insertion does at most 2 rotations, deletion at most 3. Red-black trees are behind Java's `TreeMap` and typical implementations of C++ `std::map`.
+
+| Tree | Search | Insert, delete | Height |
+|---|---|---|---|
+| plain BST | $O(n)$ worst case | $O(n)$ worst case | up to $n$ |
+| AVL | $O(\log n)$ | $O(\log n)$ | $\le 1.44 \log_2(n + 2)$ |
+| red-black | $O(\log n)$ | $O(\log n)$ | $\le 2 \log_2(n + 1)$ |
+
+## Try it
+
+The program inserts sorted keys into an AVL tree, the worst input for a plain BST. For 1000 keys the height is 10: it cannot be smaller, because $2^{10} - 1 = 1023$ is the most nodes a tree of height 10 can hold.
+
+<Run code={`#include <stdio.h>
+#include <stdlib.h>
+
+struct Node { int key, h; struct Node *left, *right; };
+
+int height(struct Node *t) { return t ? t->h : 0; }
+int max(int a, int b) { return a > b ? a : b; }
+void update(struct Node *t) { t->h = 1 + max(height(t->left), height(t->right)); }
+
+struct Node *rotate_right(struct Node *y) {
+    struct Node *x = y->left;
+    y->left = x->right;
+    x->right = y;
+    update(y);
+    update(x);
+    return x;
+}
+
+struct Node *rotate_left(struct Node *x) {
+    struct Node *y = x->right;
+    x->right = y->left;
+    y->left = x;
+    update(x);
+    update(y);
+    return y;
+}
+
+struct Node *insert(struct Node *t, int key) {
+    if (!t) {
+        t = malloc(sizeof *t);
+        if (!t) exit(1);
+        t->key = key; t->h = 1; t->left = t->right = NULL;
+        return t;
+    }
+    if (key < t->key) t->left = insert(t->left, key);
+    else t->right = insert(t->right, key);
+    update(t);
+    int bal = height(t->left) - height(t->right);
+    if (bal > 1) {                                   /* left side too tall */
+        if (key > t->left->key) t->left = rotate_left(t->left);   /* LR */
+        return rotate_right(t);                                    /* LL */
+    }
+    if (bal < -1) {                                  /* right side too tall */
+        if (key < t->right->key) t->right = rotate_right(t->right); /* RL */
+        return rotate_left(t);                                       /* RR */
+    }
+    return t;
+}
+
+void preorder(struct Node *t) {
+    if (!t) return;
+    printf(" %d", t->key);
+    preorder(t->left);
+    preorder(t->right);
+}
+
+int main(void) {
+    struct Node *root = NULL;
+    for (int k = 1; k <= 7; k++) root = insert(root, k);
+    printf("preorder:");
+    preorder(root);
+    printf("\\nheight after 1..7: %d\\n", height(root));
+    for (int k = 8; k <= 1000; k++) root = insert(root, k);
+    printf("height after 1..1000: %d\\n", height(root));
+    return 0;
+}
+/* output:
+preorder: 4 2 1 3 6 5 7
+height after 1..7: 3
+height after 1..1000: 10
+*/`} />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Not updating heights after a rotation, or updating the parent before the child: balances are then computed wrongly.
+- Confusing LR with LL: for the "bent" case one rotation does not help, two are needed.
+- Forgetting to return the new subtree root from the rotation function: the parent keeps pointing to the old node.
+- Expecting a red-black tree to be perfectly balanced: its height can reach $2 \log_2(n + 1)$, and that is fine.
+- Checking the balance only at the root: the violation appears on the insertion path, and the lowest unbalanced node is fixed.
+
+</div>

@@ -1,0 +1,120 @@
+---
+title: "Пошук підрядка: наївний алгоритм і КМП"
+idea: Наївний пошук перевіряє зразок у кожній позиції тексту за O(n·m); алгоритм Кнута — Морріса — Пратта за допомогою префікс-функції ніколи не повертається в тексті назад і працює за O(n + m).
+order: 24
+term: string searching, Knuth–Morris–Pratt algorithm
+sources:
+  - title: Wikipedia — Knuth–Morris–Pratt algorithm
+    url: https://en.wikipedia.org/wiki/Knuth%E2%80%93Morris%E2%80%93Pratt_algorithm
+  - title: Wikipedia — String-searching algorithm
+    url: https://en.wikipedia.org/wiki/String-searching_algorithm
+  - title: cp-algorithms — Prefix function, Knuth–Morris–Pratt
+    url: https://cp-algorithms.com/string/prefix-function.html
+  - title: MIT OCW 6.006 Introduction to Algorithms
+    url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/
+---
+
+## Приклад
+
+Шукаємо зразок `ABABCABAB` ($m = 9$) у тексті `ABABDABACDABABCABAB` ($n = 19$).
+
+**Наївний пошук**: для кожного зсуву $i = 0, \dots, n - m$ порівнюємо символи зразка, доки не знайдемо розбіжність. У гіршому випадку це $(n - m + 1) \cdot m$ порівнянь: для тексту з 1000 літер `a` і зразка `aaaaaaaaab` — $991 \cdot 10 = 9910$.
+
+**Префікс-функція** (prefix function) $\pi[i]$ — довжина найдовшого власного префікса рядка $p_0 \dots p_i$, який одночасно є його суфіксом.
+
+| $i$ | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|---|
+| $p_i$ | A | B | A | B | C | A | B | A | B |
+| $\pi[i]$ | 0 | 0 | 1 | 2 | 0 | 1 | 2 | 3 | 4 |
+
+- $\pi[3] = 2$: у `ABAB` префікс `AB` збігається із суфіксом `AB`.
+- $\pi[8] = 4$: у `ABABCABAB` збігаються `ABAB` на початку й у кінці.
+
+## Алгоритм КМП
+
+Ідемо текстом один раз, $k$ — скільки символів зразка вже збіглося.
+
+- Символ збігся з $p_k$: $k$ збільшується; якщо $k = m$ — знайдено входження, що починається з позиції $i - m + 1$.
+- Розбіжність при $k > 0$: не повертаємося в тексті, а беремо $k = \pi[k - 1]$ — найдовшу частину зразка, яка вже напевно збігається, — і порівнюємо той самий символ тексту ще раз.
+
+У прикладі на позиції 4 тексту (`D`) після збігу `ABAB` маємо розбіжність, $k = \pi[3] = 2$: префікс `AB` зразка вже стоїть під суфіксом `AB` тексту. Єдине входження починається з позиції 10.
+
+| Алгоритм | Попередня обробка | Пошук | Гірший випадок |
+|---|---|---|---|
+| наївний | — | до $(n - m + 1) \cdot m$ порівнянь | $O(n \cdot m)$ |
+| КМП | $\pi$ за $O(m)$ | кожен символ тексту — сталу кількість разів у середньому | $O(n + m)$ |
+
+## Спробуйте
+
+Лічильники рахують порівняння символів. КМП на тексті з 1000 літер робить 2990 порівнянь — лінійно від $n$, а наївний пошук — 9910.
+
+<Run code={`#include <stdio.h>
+#include <string.h>
+
+long long cmp_naive, cmp_kmp;
+
+int naive(const char *t, const char *p) {
+    int n = (int)strlen(t), m = (int)strlen(p), found = 0;
+    for (int i = 0; i + m <= n; i++) {
+        int j = 0;
+        while (j < m && (cmp_naive++, t[i + j] == p[j])) j++;
+        if (j == m) found++;
+    }
+    return found;
+}
+
+void prefix_function(const char *p, int pi[]) {
+    int m = (int)strlen(p);
+    pi[0] = 0;
+    for (int i = 1, k = 0; i < m; i++) {
+        while (k > 0 && p[i] != p[k]) k = pi[k - 1];
+        if (p[i] == p[k]) k++;
+        pi[i] = k;
+    }
+}
+
+int kmp(const char *t, const char *p, int first[]) {
+    int n = (int)strlen(t), m = (int)strlen(p), pi[100], found = 0;
+    prefix_function(p, pi);
+    for (int i = 0, k = 0; i < n; i++) {
+        while (k > 0 && (cmp_kmp++, t[i] != p[k])) k = pi[k - 1];
+        if (cmp_kmp++, t[i] == p[k]) k++;
+        if (k == m) { first[found++] = i - m + 1; k = pi[k - 1]; }
+    }
+    return found;
+}
+
+int main(void) {
+    const char *p = "ABABCABAB";
+    int pi[100], at[100];
+    prefix_function(p, pi);
+    printf("pi:");
+    for (int i = 0; i < 9; i++) printf(" %d", pi[i]);
+    int c = kmp("ABABDABACDABABCABAB", p, at);
+    printf("\\nfound %d time(s), at %d\\n", c, at[0]);
+
+    static char text[1001];
+    memset(text, 'a', 1000);
+    cmp_naive = cmp_kmp = 0;
+    naive(text, "aaaaaaaaab");
+    kmp(text, "aaaaaaaaab", at);
+    printf("a^1000 vs a^9 b: naive %lld comparisons, KMP %lld\\n", cmp_naive, cmp_kmp);
+    return 0;
+}
+/* output:
+pi: 0 0 1 2 0 1 2 3 4
+found 1 time(s), at 10
+a^1000 vs a^9 b: naive 9910 comparisons, KMP 2990
+*/`} />
+
+## Типові помилки
+
+<div class="mistake">
+
+- Вважати $\pi[i]$ довжиною префікса, що дорівнює всьому рядку: префікс має бути **власним**, тому $\pi[0] = 0$.
+- Після розбіжності зсувати індекс тексту назад: у КМП він тільки росте.
+- Після знайденого входження обнуляти $k$: так губляться входження, що перекриваються (`aa` у `aaa` трапляється двічі). Правильно $k = \pi[m - 1]$.
+- Плутати $\pi[k]$ і $\pi[k - 1]$: індекси зсуваються на одиницю, і алгоритм зациклюється або пропускає збіги.
+- Викликати `strlen(t)` в умові циклу: кожен виклик — ще $O(n)$, і лінійний алгоритм стає квадратичним.
+
+</div>

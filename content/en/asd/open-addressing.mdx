@@ -1,0 +1,117 @@
+---
+title: "Open addressing"
+idea: In a hash table with open addressing all keys live in one array, and on a collision a key looks for another free slot by a probing rule — linear, quadratic or double hashing.
+order: 22
+sources:
+  - title: Wikipedia — Open addressing
+    url: https://en.wikipedia.org/wiki/Open_addressing
+  - title: Wikipedia — Linear probing
+    url: https://en.wikipedia.org/wiki/Linear_probing
+  - title: Wikipedia — Double hashing
+    url: https://en.wikipedia.org/wiki/Double_hashing
+  - title: VisuAlgo — Hash table
+    url: https://visualgo.net/en/hashtable
+---
+
+## Example
+
+A table of $m = 7$ slots, $h(k) = k \bmod 7$, inserting 10, 22, 31, 4, 15, 28. **Linear probing**: if a slot is taken, try the next one, $h(k, i) = (h(k) + i) \bmod m$.
+
+| Key | $h(k)$ | Probes | Slot |
+|---|---|---|---|
+| 10 | 3 | 3 | 3 |
+| 22 | 1 | 1 | 1 |
+| 31 | 3 | 3 taken → 4 | 4 |
+| 4 | 4 | 4 taken → 5 | 5 |
+| 15 | 1 | 1 taken → 2 | 2 |
+| 28 | 0 | 0 | 0 |
+
+The table: `28 22 15 10 31 4 _`. A search follows the same probes and stops at the key or at an **empty** slot. Searching for 31: slots 3, 4, two probes.
+
+- **Deletion.** If slot 4 holding 31 is simply cleared, a search for 4 ($h = 4$) hits the empty slot at once and says "absent", although 4 is in slot 5. So instead of clearing, a **tombstone** ("deleted" mark) is left: a search passes over it, and an insertion may reuse it.
+
+## Probing rules
+
+| Method | Probe $i$ | Property |
+|---|---|---|
+| linear | $(h(k) + i) \bmod m$ | primary clustering: taken slots merge into long runs |
+| quadratic | $(h(k) + i^2) \bmod m$ | with a prime $m$ and the table at most half full a free slot is always found |
+| double hashing | $(h_1(k) + i \cdot h_2(k)) \bmod m$ | the step depends on the key; $h_2(k) \ne 0$ and coprime with $m$ |
+
+Double hashing on the example, $h_2(k) = 1 + (k \bmod 5)$: key 31 steps from slot 3 by $h_2 = 2$ to slot 5, key 15 steps from slot 1 by 1 to slot 2, the rest have no collisions. The table: `28 22 15 10 4 31 _`.
+
+The **load factor** $\alpha = n / m$ is always below 1 here. For linear probing Knuth's average probe counts are $\frac12\bigl(1 + \frac{1}{1-\alpha}\bigr)$ for a successful search and $\frac12\bigl(1 + \frac{1}{(1-\alpha)^2}\bigr)$ for an unsuccessful one. At $\alpha = 0.5$ that is 1.5 and 2.5; at $\alpha = 0.9$ already 5.5 and 50.5. So the table is grown (rehashed) as soon as $\alpha$ exceeds about 0.5–0.7.
+
+## Try it
+
+<Run code={`#include <stdio.h>
+
+#define M 7
+#define EMPTY (-1)
+#define DELETED (-2)
+
+int table[M];
+
+int insert(int key) {
+    for (int i = 0; i < M; i++) {
+        int j = (key % M + i) % M;
+        if (table[j] == EMPTY || table[j] == DELETED) { table[j] = key; return j; }
+    }
+    return -1;                                   /* table is full */
+}
+
+int find(int key, int *probes) {
+    for (int i = 0; i < M; i++) {
+        int j = (key % M + i) % M;
+        *probes = i + 1;
+        if (table[j] == EMPTY) return -1;         /* a truly empty slot ends the search */
+        if (table[j] == key) return j;
+    }
+    return -1;
+}
+
+void show(void) {
+    for (int j = 0; j < M; j++) {
+        if (table[j] == EMPTY) printf(" _");
+        else if (table[j] == DELETED) printf(" X");
+        else printf(" %d", table[j]);
+    }
+    printf("\\n");
+}
+
+int main(void) {
+    int keys[] = {10, 22, 31, 4, 15, 28}, p;
+    for (int j = 0; j < M; j++) table[j] = EMPTY;
+    for (int i = 0; i < 6; i++) insert(keys[i]);
+    show();
+    int at = find(31, &p);
+    printf("find 31: slot %d, %d probes\\n", at, p);
+    table[at] = DELETED;                         /* delete 31: leave a tombstone */
+    show();
+    at = find(4, &p);
+    printf("find 4: slot %d, %d probes\\n", at, p);
+    printf("insert 17: slot %d\\n", insert(17));
+    show();
+    return 0;
+}
+/* output:
+ 28 22 15 10 31 4 _
+find 31: slot 4, 2 probes
+ 28 22 15 10 X 4 _
+find 4: slot 5, 2 probes
+insert 17: slot 4
+ 28 22 15 10 17 4 _
+*/`} />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Deleting by clearing the slot: keys further along the probe sequence become "invisible".
+- Stopping a search at a tombstone: keys behind it are lost the same way. Only a truly empty slot stops it.
+- Inserting at the first tombstone without checking that the key is not further on: duplicates appear.
+- Filling the table almost to the end: as $\alpha \to 1$ the probe count explodes, and at $\alpha = 1$ insertion is impossible.
+- $h_2(k) = 0$ or a common divisor with $m$ in double hashing: the probes cycle and miss some slots.
+- `key % m` for a negative key is negative in C, and the index falls outside the array.
+
+</div>

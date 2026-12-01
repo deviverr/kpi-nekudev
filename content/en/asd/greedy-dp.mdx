@@ -1,0 +1,105 @@
+---
+title: "Greedy algorithms and dynamic programming"
+idea: A greedy algorithm always takes the locally best option and never revisits a choice; dynamic programming solves each subproblem once, stores the answer in a table and builds the answer to a larger problem from it.
+order: 23
+sources:
+  - title: Wikipedia — Greedy algorithm
+    url: https://en.wikipedia.org/wiki/Greedy_algorithm
+  - title: Wikipedia — Dynamic programming
+    url: https://en.wikipedia.org/wiki/Dynamic_programming
+  - title: Wikipedia — Change-making problem
+    url: https://en.wikipedia.org/wiki/Change-making_problem
+  - title: Wikipedia — Longest increasing subsequence
+    url: https://en.wikipedia.org/wiki/Longest_increasing_subsequence
+  - title: MIT OCW 6.006 Introduction to Algorithms
+    url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/
+---
+
+## Example
+
+**Change-making**: the fewest coins of denominations $c_1, \dots, c_k$ that sum to $x$ (each denomination any number of times).
+
+- **Greedy**: while possible, take the largest coin. For $\{1, 5, 10, 25\}$ and $x = 63$: $25 + 25 + 10 + 1 + 1 + 1$, 6 coins, and that is optimal.
+- For $\{1, 3, 4\}$ and $x = 6$ greedy gives $4 + 1 + 1$, 3 coins, while the optimum $3 + 3$ is 2 coins. The first step "take 4" was a mistake, and the greedy algorithm never revisits it.
+
+**Dynamic programming** (DP): $best[s]$ is the fewest coins for the sum $s$.
+
+$$best[0] = 0, \qquad best[s] = 1 + \min_{c_i \le s} best[s - c_i]$$
+
+| $s$ | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|---|
+| $best[s]$ | 0 | 1 | 2 | 1 | 1 | 2 | 2 |
+
+- $best[6] = 1 + \min(best[5], best[3], best[2]) = 1 + \min(2, 1, 2) = 2$: the last coin is 3, preceded by the optimum for 3.
+- The table is filled in $O(x \cdot k)$: each sum is computed once.
+
+## When each works
+
+| | Greedy | Dynamic programming |
+|---|---|---|
+| Idea | the locally best step, no going back | try every last step, take the best |
+| Needs | the greedy-choice property and optimal substructure | optimal substructure and overlapping subproblems |
+| Examples | Kruskal, Prim, Dijkstra, interval scheduling by earliest finish | change-making, 0/1 knapsack, longest increasing subsequence |
+
+**Optimal substructure**: an optimal answer is made of optimal answers to subproblems. **Overlapping subproblems**: naive recursion computes the same $best[s]$ many times, the table only once.
+
+**Longest increasing subsequence** (LIS): $len[i]$ is the length of the longest increasing subsequence ending at $a_i$; $len[i] = 1 + \max len[j]$ over $j < i$ with $a_j < a_i$. For `3 1 4 1 5 9 2 6`: $len = 1, 1, 2, 1, 3, 4, 2, 4$, the answer is 4 (for example 1 4 5 9). The complexity is $O(n^2)$.
+
+## Try it
+
+<Run code={`#include <stdio.h>
+
+int greedy(const int c[], int k, int x) {
+    int count = 0;
+    for (int i = k - 1; i >= 0; i--)          /* coins sorted ascending: take the largest first */
+        while (x >= c[i]) { x -= c[i]; count++; }
+    return count;
+}
+
+int dp_coins(const int c[], int k, int x) {
+    int best[101];
+    best[0] = 0;
+    for (int s = 1; s <= x; s++) {
+        best[s] = 1000000;
+        for (int i = 0; i < k; i++)
+            if (c[i] <= s && best[s - c[i]] + 1 < best[s]) best[s] = best[s - c[i]] + 1;
+    }
+    return best[x];
+}
+
+int lis(const int a[], int n) {
+    int len[100], ans = 0;
+    for (int i = 0; i < n; i++) {
+        len[i] = 1;
+        for (int j = 0; j < i; j++)
+            if (a[j] < a[i] && len[j] + 1 > len[i]) len[i] = len[j] + 1;
+        if (len[i] > ans) ans = len[i];
+    }
+    return ans;
+}
+
+int main(void) {
+    int us[] = {1, 5, 10, 25}, odd[] = {1, 3, 4};
+    printf("{1,5,10,25}, 63: greedy %d, dp %d\\n", greedy(us, 4, 63), dp_coins(us, 4, 63));
+    printf("{1,3,4}, 6: greedy %d, dp %d\\n", greedy(odd, 3, 6), dp_coins(odd, 3, 6));
+    int a[] = {3, 1, 4, 1, 5, 9, 2, 6};
+    printf("LIS of 3 1 4 1 5 9 2 6: %d\\n", lis(a, 8));
+    return 0;
+}
+/* output:
+{1,5,10,25}, 63: greedy 6, dp 6
+{1,3,4}, 6: greedy 3, dp 2
+LIS of 3 1 4 1 5 9 2 6: 4
+*/`} />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Trusting a greedy algorithm because it worked on a few examples: it needs a proof, or a counterexample such as $\{1, 3, 4\}$.
+- Recursion without storing answers: the same subproblem is computed an exponential number of times.
+- Filling the table in an order where $best[s - c]$ is not computed yet.
+- An "infinity" such as `INT_MAX` that then gets 1 added: overflow.
+- In LIS taking only $len[n-1]$: the longest subsequence can end anywhere.
+
+</div>

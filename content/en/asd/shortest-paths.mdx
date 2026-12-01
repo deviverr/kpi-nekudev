@@ -34,7 +34,7 @@ An undirected graph with weighted edges: 1–2 (7), 1–3 (9), 1–6 (14), 2–3
 
 ## Relaxation and complexity
 
-**Relaxing** an edge $u \to v$ of weight $w$: if $d[u] + w < d[v]$, set $d[v] = d[u] + w$ and `prev[v] = u`. The `prev` array restores the path by walking from the end back to the start.
+**Relaxing** an edge $u \to v$ of weight $w$: if $d[u] + w < d[v]$, set $d[v] = d[u] + w$ and `prev[v] = u`. The `prev` array restores the path by walking from the end back to the start. A missing edge is stored as `INF` in the matrix `w`, so edges of weight 0 are handled too.
 
 ```c
 for (int it = 0; it < n; it++) {
@@ -44,7 +44,7 @@ for (int it = 0; it < n; it++) {
     if (u == -1) break;                          // the rest is unreachable
     done[u] = 1;
     for (int v = 1; v <= n; v++)
-        if (w[u][v] > 0 && d[u] + w[u][v] < d[v]) {
+        if (w[u][v] != INF && d[u] + w[u][v] < d[v]) {   // INF means no edge
             d[v] = d[u] + w[u][v];
             prev[v] = u;
         }
@@ -61,6 +61,8 @@ for (int it = 0; it < n; it++) {
 ## Try it
 
 <Tool id="graph" preset="dijkstra" algo="dijkstra" />
+
+<Practice ids={['dijkstra-small']} />
 
 ## Common mistakes
 

@@ -1,0 +1,99 @@
+---
+title: "Recurrences and the master theorem"
+idea: The running time of a divide-and-conquer algorithm is written as a recurrence T(n) = a·T(n/b) + f(n), and the master theorem gives its growth; counting the leaves of a decision tree likewise proves that comparison sorting needs Ω(n log n).
+order: 25
+sources:
+  - title: Wikipedia — Master theorem (analysis of algorithms)
+    url: https://en.wikipedia.org/wiki/Master_theorem_(analysis_of_algorithms)
+  - title: Wikipedia — Comparison sort (lower bound)
+    url: https://en.wikipedia.org/wiki/Comparison_sort
+  - title: Wikipedia — Merge sort
+    url: https://en.wikipedia.org/wiki/Merge_sort
+  - title: MIT OCW 6.006 Introduction to Algorithms
+    url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/
+---
+
+## Example
+
+Merge sort splits the array in half, sorts both halves and merges them in $n$ steps:
+
+$$T(n) = 2\,T(n/2) + n, \qquad T(1) = 0.$$
+
+**Recursion tree**: level $j$ has $2^j$ problems of size $n / 2^j$, together $2^j \cdot n / 2^j = n$ work. There are $\log_2 n$ levels with work, so $T(n) = n \log_2 n$ when $n$ is a power of two.
+
+- $n = 8$: the levels give $8 + 8 + 8 = 24$; by unfolding, $T(8) = 2T(4) + 8 = 2(2T(2) + 4) + 8 = 2(2 \cdot 2 + 4) + 8 = 24$.
+
+## The master theorem
+
+For $T(n) = a\,T(n/b) + \Theta(n^d)$ with $a \ge 1$, $b > 1$, $d \ge 0$, compare $d$ with $\log_b a$:
+
+| Case | Answer | Meaning |
+|---|---|---|
+| $d < \log_b a$ | $\Theta(n^{\log_b a})$ | the work in the leaves dominates |
+| $d = \log_b a$ | $\Theta(n^d \log n)$ | every level does the same work |
+| $d > \log_b a$ | $\Theta(n^d)$ | the work at the root dominates |
+
+| Algorithm | Recurrence | $\log_b a$ | Answer |
+|---|---|---|---|
+| binary search | $T(n/2) + 1$ | 0 | $\Theta(\log n)$ |
+| tree traversal | $2T(n/2) + 1$ | 1 | $\Theta(n)$ |
+| merge sort | $2T(n/2) + n$ | 1 | $\Theta(n \log n)$ |
+| Karatsuba multiplication | $3T(n/2) + n$ | $\approx 1.585$ | $\Theta(n^{1.585})$ |
+| $2T(n/2) + n^2$ | — | 1 | $\Theta(n^2)$ |
+
+The theorem does not apply when the subproblems shrink differently (like $T(n - 1) + n$ in insertion sort, which is $\Theta(n^2)$ by the sum $1 + 2 + \dots + n$).
+
+## The $\Omega(n \log n)$ lower bound
+
+Any **comparison sort** can be drawn as a **decision tree**: a node is a comparison $a_i < a_j$, a leaf is a finished permutation. There are at least $n!$ leaves, and a binary tree of height $h$ has at most $2^h$ leaves, so the worst case needs
+
+$$h \ge \log_2 n! \ge \tfrac{n}{2} \log_2 \tfrac{n}{2} = \Omega(n \log n)$$
+
+comparisons. For $n = 3$: $3! = 6$ leaves, $\log_2 6 \approx 2.58$, so three elements cannot be sorted with fewer than 3 comparisons in the worst case. Merge sort, heapsort and (on average) quicksort reach this bound. Counting sort "beats" it because it does not compare elements but uses their values as indices.
+
+## Try it
+
+The table compares $T(n)$ with $n \log_2 n$ and the lower bound $\lceil \log_2 n! \rceil$.
+
+<Run code={`#include <stdio.h>
+#include <math.h>
+
+long long T(long long n) {                 /* T(n) = 2T(n/2) + n, T(1) = 0 */
+    if (n <= 1) return 0;
+    return 2 * T(n / 2) + n;
+}
+
+int main(void) {
+    printf("%6s %8s %10s %14s\\n", "n", "T(n)", "n*log2(n)", "ceil(log2 n!)");
+    for (long long n = 2; n <= 1024; n *= 2) {
+        double lf = 0;
+        for (long long i = 2; i <= n; i++) lf += log2((double)i);
+        printf("%6lld %8lld %10.0f %14.0f\\n", n, T(n), n * log2((double)n), ceil(lf - 1e-9));
+    }
+    return 0;
+}
+/* output:
+     n     T(n)  n*log2(n)  ceil(log2 n!)
+     2        2          2              1
+     4        8          8              5
+     8       24         24             16
+    16       64         64             45
+    32      160        160            118
+    64      384        384            296
+   128      896        896            717
+   256     2048       2048           1684
+   512     4608       4608           3876
+  1024    10240      10240           8770
+*/`} />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Applying the master theorem to $T(n) = T(n - 1) + n$: the problem shrinks by 1 here, not by a factor $b$.
+- Confusing $\log_b a$ with $\log_a b$: for $3T(n/2)$ the exponent is $\log_2 3 \approx 1.585$, not $\log_3 2$.
+- Forgetting the $f(n)$ term: $2T(n/2) + 1$ and $2T(n/2) + n$ give different answers, $\Theta(n)$ and $\Theta(n \log n)$.
+- Thinking the $\Omega(n \log n)$ bound covers every sort: it holds only for algorithms that learn about the data through comparisons alone.
+- Taking $\log_2 n!$ to be exactly $n \log_2 n$: that is only the growth rate; for $n = 8$, $\lceil \log_2 8! \rceil = 16$, not 24.
+
+</div>

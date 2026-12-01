@@ -14,9 +14,11 @@
   let {
     lang, code = '', stdin = '', id = '', tests = [] as Test[], sample = 0, files = {} as Record<string, string>,
     hints = [] as string[], solution = '', compact = false, args = [] as string[], must = [] as Rule[], mustNot = [] as Rule[],
-    testsUrl = '',
+    testsUrl = '', onpass,
   }: {
     testsUrl?: string;
+    /** called after all tests pass (used by the lesson player) */
+    onpass?: (info: { hints: number; fails: number }) => void;
     lang: 'uk' | 'en'; code?: string; stdin?: string; id?: string; tests?: Test[]; sample?: number; files?: Record<string, string>;
     hints?: string[]; solution?: string; compact?: boolean; args?: string[]; must?: Rule[]; mustNot?: Rule[];
   } = $props();
@@ -138,6 +140,7 @@
       verdict = { pass: true, idx: all.length, hidden: false, input: '', expected: '', got: '', total: all.length, diffAt: 0 };
       status = '';
       if (id) markSolved(id);
+      onpass?.({ hints: hintsShown, fails });
     } catch (e) { status = String(e); }
     finally { busy = false; reveal(); }
   }

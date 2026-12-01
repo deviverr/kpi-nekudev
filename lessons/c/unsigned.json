@@ -1,0 +1,136 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Ті самі біти можна прочитати як **знакове** (signed) або **беззнакове** (unsigned) число — значення визначає тип. Беззнакові типи не мають мінуса.\n\n```c\nint x = -1;\nunsigned int y = x;   // 4294967295\n```\n\nБіти ті самі (32 одиниці), але `y` читає їх як $2^{32} - 1$.",
+        "en": "The same bits can be read as a **signed** or an **unsigned** number; the type decides the value. Unsigned types have no minus.\n\n```c\nint x = -1;\nunsigned int y = x;   // 4294967295\n```\n\nThe bits are the same (32 ones), but `y` reads them as $2^{32} - 1$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Беззнаковий тип при виході за межі **обертається** (wraparound) по колу: 255 + 1 в `unsigned char` дає 0, а 0 − 1 в `unsigned int` — найбільше значення. Це визначено стандартом, а переповнення знакового `int` — невизначена поведінка.",
+        "en": "An unsigned type **wraps around** when it goes out of range: 255 + 1 in an `unsigned char` gives 0, and 0 − 1 in an `unsigned int` gives the largest value. This is defined by the standard, while overflow of a signed `int` is undefined behavior."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "wrap",
+      "q": {
+        "uk": "`unsigned char c = 255; c++;` Чому тепер дорівнює `c`?",
+        "en": "`unsigned char c = 255; c++;` What is `c` now?"
+      },
+      "options": {
+        "uk": [
+          "256",
+          "0",
+          "-1",
+          "255"
+        ],
+        "en": [
+          "256",
+          "0",
+          "-1",
+          "255"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "У 8 бітах найбільше беззнакове число 255; наступне значення обертається до 0. 256 у `unsigned char` не вміщується.",
+        "en": "The largest unsigned value in 8 bits is 255; the next one wraps to 0. 256 does not fit in an `unsigned char`."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Знакові цілі зберігаються в **доповняльному коді** (two’s complement): старший біт має від’ємну вагу. Щоб отримати −6 із 6, інвертують усі біти й додають 1:\n\n`0000 0110` → `1111 1001` → `1111 1010`",
+        "en": "Signed integers are stored in **two's complement**: the top bit has a negative weight. To get −6 from 6, invert all bits and add 1:\n\n`0000 0110` → `1111 1001` → `1111 1010`"
+      }
+    },
+    {
+      "t": "gap",
+      "id": "all-ones",
+      "q": {
+        "uk": "Біти `1111 1111` як `signed char` дорівнюють ___",
+        "en": "The bits `1111 1111` as a `signed char` equal ___"
+      },
+      "answers": {
+        "uk": [
+          "-1",
+          "−1"
+        ],
+        "en": [
+          "-1",
+          "−1"
+        ]
+      },
+      "why": {
+        "uk": "Ваги: −128 + 64 + 32 + 16 + 8 + 4 + 2 + 1 = −1. Як `unsigned char` ті самі біти дають 255.",
+        "en": "Weights: −128 + 64 + 32 + 16 + 8 + 4 + 2 + 1 = −1. As an `unsigned char` the same bits give 255."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "`sizeof` повертає `size_t` — **беззнаковий тип для розмірів і кількостей**. Його розмір залежить від системи, а друкують його через `%zu`. `unsigned int` друкують через `%u`.",
+        "en": "`sizeof` returns `size_t`, an **unsigned type for sizes and counts**. Its size depends on the system, and it is printed with `%zu`. `unsigned int` is printed with `%u`."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "zu",
+      "q": {
+        "uk": "Значення типу `size_t` друкують специфікатором ___",
+        "en": "A value of type `size_t` is printed with the specifier ___"
+      },
+      "answers": {
+        "uk": [
+          "%zu"
+        ],
+        "en": [
+          "%zu"
+        ]
+      },
+      "why": {
+        "uk": "`%d` для `size_t` — невідповідний формат; правильний — `%zu`.",
+        "en": "`%d` for `size_t` is a mismatched format; the right one is `%zu`."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Знакове з беззнаковим порівнювати небезпечно: у `a < b` для `int a = -1` і `unsigned int b = 1` значення `a` перетворюється на 4294967295, і результат — 0. `-Wextra` про це попереджає.",
+        "en": "Comparing signed with unsigned is dangerous: in `a < b` for `int a = -1` and `unsigned int b = 1`, `a` is converted to 4294967295, and the result is 0. `-Wextra` warns about it."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "size-loop",
+      "q": {
+        "uk": "Що станеться з циклом `for (size_t i = n - 1; i >= 0; i--)`?",
+        "en": "What happens to the loop `for (size_t i = n - 1; i >= 0; i--)`?"
+      },
+      "options": {
+        "uk": [
+          "Він ніколи не закінчиться",
+          "Виконається n разів",
+          "Не скомпілюється",
+          "Пропустить `i = 0`"
+        ],
+        "en": [
+          "It never ends",
+          "It runs n times",
+          "It does not compile",
+          "It skips `i = 0`"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "`size_t` не буває від’ємним, тож `i >= 0` завжди істинне: після 0 `i` обертається до найбільшого значення.",
+        "en": "`size_t` is never negative, so `i >= 0` is always true: after 0, `i` wraps to the largest value."
+      }
+    }
+  ]
+}

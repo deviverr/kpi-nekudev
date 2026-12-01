@@ -1,6 +1,14 @@
-/** Pure XP / level rules. Kept free of DOM so it can be unit-tested and reused by the API. */
-export const XP = { read: 10, solve: 30, toolUse: 2, streakDay: 5 } as const;
+/** Pure XP / level / streak rules. Kept free of DOM so it can be unit-tested and reused by the API (same merge/sanitize). */
+export const XP = { read: 10, solve: 30, toolUse: 2, streakDay: 5, lesson: 20, check: 2, review: 2 } as const;
 export const STAGES = [0, 60, 250, 700, 1600] as const;
+/** Daily XP goal choices (XP per UTC day). */
+export const GOALS = [10, 20, 50, 100] as const;
+export const DEFAULT_GOAL = 20;
+export const DEFAULT_CAT = 'cwat';
+export const MAX_FREEZES = 2;
+/** How many days of XP history are kept. */
+export const HISTORY_DAYS = 60;
+const DAY = 86_400_000;
 
 export function stageOf(xp: number): number {
   let s = 0;
@@ -16,6 +24,19 @@ export function stageProgress(xp: number): number {
   return (xp - a) / (b - a);
 }
 
+/** Per-question stats (global question id "<subject>/<slug>#<id>"). box: Leitner box 1..5; fix: right answers still needed to clear a mistake (0..2). */
+export interface QStat { right: number; wrong: number; lastSeen: number; box: number; fix?: number }
+/** Lesson state per "<subject>/<slug>". bestScore: 0..100 (first-try share of checks). */
+export interface LessonState { done: boolean; step: number; bestScore: number; /** last time the lesson was touched (ms) */ at?: number }
+export interface Stats {
+  /** answers given in Daily review */
+  reviews: number;
+  /** code cards solved without opening a hint */
+  noHint: number;
+  /** best subject exam score, 0..100 */
+  exam: number;
+}
+
 export interface Progress {
   v: 1;
   xp: number;
@@ -23,48 +44,153 @@ export interface Progress {
   solved: Record<string, number>;
   code: Record<string, string>;
   formulas: string[];
-  streak: { last: string; days: number };
+  streak: { last: string; days: number; freezes?: number; best?: number };
   /** XP from streaks and tool use (not derivable from facts). */
   xp_extra?: number;
+  q: Record<string, QStat>;
+  lessons: Record<string, LessonState>;
+  goal: number;
+  /** XP earned per UTC day ("YYYY-MM-DD"), last HISTORY_DAYS days. */
+  days: Record<string, number>;
+  /** unlocked achievements: id → timestamp */
+  ach: Record<string, number>;
+  stats: Stats;
+  catName: string;
+  catItems: { owned: string[]; worn: string | null };
   updated: number;
 }
 
 export const emptyProgress = (): Progress => ({
   v: 1, xp: 0, read: {}, solved: {}, code: {}, formulas: [], streak: { last: '', days: 0 }, updated: 0,
+  q: {}, lessons: {}, goal: DEFAULT_GOAL, days: {}, ach: {}, stats: { reviews: 0, noHint: 0, exam: 0 },
+  catName: DEFAULT_CAT, catItems: { owned: [], worn: null },
 });
 
+/** UTC day key. All streak/goal logic uses UTC days so devices in different time zones agree. */
 export const dayKey = (d: Date) => d.toISOString().slice(0, 10);
+const dayNum = (k: string) => Math.round(Date.parse(`${k}T00:00:00Z`) / DAY);
+/** Whole UTC days from day key a to day key b (b later → positive). NaN for invalid keys. */
+export const daysBetween = (a: string, b: string) => dayNum(b) - dayNum(a);
 
-/** Register activity today; returns XP gained from the streak. */
+/**
+ * Register activity today; returns XP gained from the streak.
+ * A missed day is covered by a freeze token when one is available (the streak survives but frozen days do not add to it).
+ * Every 7th streak day earns a freeze (max MAX_FREEZES).
+ */
 export function touchStreak(p: Progress, now: Date): number {
   const today = dayKey(now);
-  if (p.streak.last === today) return 0;
-  const y = new Date(now); y.setUTCDate(y.getUTCDate() - 1);
-  p.streak.days = p.streak.last === dayKey(y) ? p.streak.days + 1 : 1;
-  p.streak.last = today;
+  const s = p.streak;
+  if (s.last === today) return 0;
+  let freezes = s.freezes ?? 0;
+  const gap = s.last ? daysBetween(s.last, today) : NaN;
+  if (gap === 1) s.days += 1;
+  else if (gap > 1 && gap - 1 <= freezes) { freezes -= gap - 1; s.days += 1; }
+  else s.days = 1;
+  if (s.days % 7 === 0) freezes = Math.min(MAX_FREEZES, freezes + 1);
+  s.freezes = freezes;
+  s.best = Math.max(s.best ?? 0, s.days);
+  s.last = today;
   return XP.streakDay;
+}
+
+/** Streak to display now: 0 if it is already broken (missed days not covered by freezes). */
+export function currentStreak(p: Progress, now: Date): number {
+  const s = p.streak;
+  if (!s.last) return 0;
+  const gap = daysBetween(s.last, dayKey(now));
+  if (gap <= 1) return s.days;
+  return gap - 1 <= (s.freezes ?? 0) ? s.days : 0;
+}
+
+export const xpToday = (p: Progress, now: Date) => p.days[dayKey(now)] ?? 0;
+
+/** Add XP to a day's history and drop days older than HISTORY_DAYS. */
+export function addDayXp(p: Progress, now: Date, gained: number) {
+  if (gained <= 0) return;
+  const k = dayKey(now);
+  p.days[k] = (p.days[k] ?? 0) + gained;
+  p.days = pruneDays(p.days);
+}
+
+function pruneDays(d: Record<string, number>): Record<string, number> {
+  const keys = Object.keys(d).sort().reverse().slice(0, HISTORY_DAYS);
+  const out: Record<string, number> = {};
+  for (const k of keys.sort()) out[k] = d[k]!;
+  return out;
 }
 
 /** XP is recomputed from facts so a merge can never double count. */
 export function computeXp(p: Progress): number {
-  return Object.keys(p.read).length * XP.read + Object.keys(p.solved).length * XP.solve + (p.xp_extra ?? 0);
+  const lessonsDone = Object.values(p.lessons ?? {}).filter((l) => l.done).length;
+  const checks = Object.values(p.q ?? {}).filter((s) => s.right > 0).length;
+  return Object.keys(p.read).length * XP.read + Object.keys(p.solved).length * XP.solve + (p.xp_extra ?? 0)
+    + lessonsDone * XP.lesson + checks * XP.check + (p.stats?.reviews ?? 0) * XP.review;
 }
 
-/** Merge two progress objects (local into account). Union of facts, newer code wins. */
+const minMerge = (a: Record<string, number>, b: Record<string, number>) => {
+  const out: Record<string, number> = { ...b, ...a };
+  for (const k of Object.keys(b)) out[k] = Math.min(a[k] ?? Infinity, b[k]!);
+  return out;
+};
+
+/** Merge two progress objects (local into account). Union of facts, newer code/settings win. merge(a, b) never drops a key from either side. */
 export function merge(a: Progress, b: Progress): Progress {
   const out = emptyProgress();
-  out.read = { ...b.read, ...a.read };
-  for (const k of Object.keys(b.read)) out.read[k] = Math.min(a.read[k] ?? Infinity, b.read[k]!);
-  out.solved = { ...b.solved, ...a.solved };
-  for (const k of Object.keys(b.solved)) out.solved[k] = Math.min(a.solved[k] ?? Infinity, b.solved[k]!);
+  out.read = minMerge(a.read, b.read);
+  out.solved = minMerge(a.solved, b.solved);
   const newer = a.updated >= b.updated ? a : b, older = newer === a ? b : a;
   out.code = { ...older.code, ...newer.code };
   out.formulas = [...new Set([...newer.formulas, ...older.formulas])].slice(0, 200);
-  out.streak = a.streak.last >= b.streak.last ? { ...a.streak } : { ...b.streak };
+  const sa = a.streak, sb = b.streak;
+  const ps = sa.last > sb.last || (sa.last === sb.last && sa.days >= sb.days) ? sa : sb;
+  out.streak = { ...ps, best: Math.max(sa.best ?? sa.days, sb.best ?? sb.days) };
+  if (ps.freezes === undefined) delete out.streak.freezes;
   out.xp_extra = Math.max(a.xp_extra ?? 0, b.xp_extra ?? 0);
+  // questions: counters take the max, box/lastSeen/fix come from the most recent answer
+  out.q = { ...b.q, ...a.q };
+  for (const k of Object.keys(b.q)) {
+    const x = a.q[k], y = b.q[k]!;
+    if (!x) continue;
+    const r = x.lastSeen >= y.lastSeen ? x : y;
+    out.q[k] = { ...r, right: Math.max(x.right, y.right), wrong: Math.max(x.wrong, y.wrong) };
+  }
+  out.lessons = {};
+  for (const k of new Set([...Object.keys(a.lessons), ...Object.keys(b.lessons)])) {
+    const n = newer.lessons[k], o = older.lessons[k];
+    const x = n ?? o!, y = o ?? n!;
+    out.lessons[k] = { done: x.done || y.done, step: x.step, bestScore: Math.max(x.bestScore, y.bestScore) };
+    const at = Math.max(x.at ?? 0, y.at ?? 0);
+    if (at) out.lessons[k]!.at = at;
+  }
+  out.goal = newer.goal;
+  out.days = {};
+  for (const k of new Set([...Object.keys(a.days), ...Object.keys(b.days)])) out.days[k] = Math.max(a.days[k] ?? 0, b.days[k] ?? 0);
+  out.days = pruneDays(out.days);
+  out.ach = minMerge(a.ach, b.ach);
+  out.stats = {
+    reviews: Math.max(a.stats.reviews, b.stats.reviews),
+    noHint: Math.max(a.stats.noHint, b.stats.noHint),
+    exam: Math.max(a.stats.exam, b.stats.exam),
+  };
+  out.catName = newer.catName;
+  const owned = [...new Set([...newer.catItems.owned, ...older.catItems.owned])];
+  const worn = newer.catItems.worn;
+  out.catItems = { owned, worn: worn && owned.includes(worn) ? worn : null };
   out.updated = Math.max(a.updated, b.updated);
   out.xp = computeXp(out);
   return out;
+}
+
+const num = (v: unknown, lo: number, hi: number, d: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d);
+const isDayKey = (k: string) => /^\d{4}-\d{2}-\d{2}$/.test(k) && !Number.isNaN(dayNum(k));
+
+/** Cat name: trimmed, collapsed whitespace, no control/markup characters, ≤ 24 chars; '' → null (invalid). */
+export function cleanCatName(s: unknown): string | null {
+  if (typeof s !== 'string') return null;
+  // eslint-disable-next-line no-control-regex -- strip control characters
+  const t = s.replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim();
+  if (!t || [...t].length > 24) return null;
+  return t;
 }
 
 /** Validate untrusted JSON (from localStorage or the network). */
@@ -72,9 +198,10 @@ export function sanitize(x: unknown): Progress {
   const p = emptyProgress();
   if (!x || typeof x !== 'object') return p;
   const o = x as Record<string, unknown>;
-  const rec = (v: unknown, f: (y: unknown) => boolean) => {
-    const r: Record<string, any> = {};
-    if (v && typeof v === 'object') for (const [k, y] of Object.entries(v)) if (k.length < 120 && f(y)) r[k] = y;
+  const rec = <T,>(v: unknown, f: (y: unknown) => boolean, max = 5000) => {
+    const r: Record<string, T> = {};
+    let n = 0;
+    if (v && typeof v === 'object' && !Array.isArray(v)) for (const [k, y] of Object.entries(v)) if (k.length < 120 && f(y) && n++ < max) r[k] = y as T;
     return r;
   };
   p.read = rec(o.read, (y) => typeof y === 'number');
@@ -82,8 +209,35 @@ export function sanitize(x: unknown): Progress {
   p.code = rec(o.code, (y) => typeof y === 'string' && y.length < 20000);
   p.formulas = Array.isArray(o.formulas) ? o.formulas.filter((f): f is string => typeof f === 'string' && f.length < 2000).slice(0, 200) : [];
   const st = o.streak as Record<string, unknown> | undefined;
-  if (st && typeof st.last === 'string' && typeof st.days === 'number') p.streak = { last: st.last.slice(0, 10), days: Math.max(0, Math.min(10000, st.days)) };
+  if (st && typeof st.last === 'string' && typeof st.days === 'number') {
+    p.streak = { last: st.last.slice(0, 10), days: num(st.days, 0, 10000, 0) };
+    if (typeof st.freezes === 'number') p.streak.freezes = Math.round(num(st.freezes, 0, MAX_FREEZES, 0));
+    if (typeof st.best === 'number') p.streak.best = num(st.best, 0, 10000, 0);
+  }
   p.xp_extra = typeof o.xp_extra === 'number' ? Math.max(0, Math.min(100000, o.xp_extra)) : 0;
+  const q = rec<Record<string, unknown>>(o.q, (y) => !!y && typeof y === 'object');
+  for (const [k, s] of Object.entries(q)) {
+    const box = Math.round(num(s.box, 1, 5, 1));
+    const stat: QStat = { right: Math.round(num(s.right, 0, 1e6, 0)), wrong: Math.round(num(s.wrong, 0, 1e6, 0)), lastSeen: num(s.lastSeen, 0, 1e15, 0), box };
+    if (typeof s.fix === 'number') stat.fix = Math.round(num(s.fix, 0, 2, 0));
+    p.q[k] = stat;
+  }
+  const ls = rec<Record<string, unknown>>(o.lessons, (y) => !!y && typeof y === 'object', 2000);
+  for (const [k, l] of Object.entries(ls)) {
+    p.lessons[k] = { done: l.done === true, step: Math.round(num(l.step, 0, 100, 0)), bestScore: Math.round(num(l.bestScore, 0, 100, 0)) };
+    if (typeof l.at === 'number' && Number.isFinite(l.at) && l.at > 0) p.lessons[k]!.at = l.at;
+  }
+  p.goal = (GOALS as readonly number[]).includes(o.goal as number) ? (o.goal as number) : DEFAULT_GOAL;
+  const days = rec<number>(o.days, (y) => typeof y === 'number' && Number.isFinite(y) && y >= 0, 1000);
+  for (const [k, v] of Object.entries(days)) if (isDayKey(k)) p.days[k] = Math.min(v, 100000);
+  p.days = pruneDays(p.days);
+  p.ach = rec<number>(o.ach, (y) => typeof y === 'number', 200);
+  const s = (o.stats && typeof o.stats === 'object' ? o.stats : {}) as Record<string, unknown>;
+  p.stats = { reviews: Math.round(num(s.reviews, 0, 1e6, 0)), noHint: Math.round(num(s.noHint, 0, 1e6, 0)), exam: Math.round(num(s.exam, 0, 100, 0)) };
+  p.catName = cleanCatName(o.catName) ?? DEFAULT_CAT;
+  const ci = (o.catItems && typeof o.catItems === 'object' ? o.catItems : {}) as Record<string, unknown>;
+  const owned = Array.isArray(ci.owned) ? [...new Set(ci.owned.filter((i): i is string => typeof i === 'string' && /^[a-z0-9-]{1,40}$/.test(i)))].slice(0, 50) : [];
+  p.catItems = { owned, worn: typeof ci.worn === 'string' && owned.includes(ci.worn) ? ci.worn : null };
   p.updated = typeof o.updated === 'number' ? o.updated : 0;
   p.xp = computeXp(p);
   return p;

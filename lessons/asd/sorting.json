@@ -1,0 +1,173 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Сортування бульбашкою** (bubble sort): порівнюємо сусідів і міняємо, якщо лівий більший. За один прохід найбільший із невідсортованих елементів «спливає» в кінець, тому внутрішній цикл іде лише до `n - 1 - i`.\n\n```c\nfor (int j = 0; j < n - 1 - i; j++)\n    if (a[j] > a[j + 1]) {\n        int t = a[j]; a[j] = a[j + 1]; a[j + 1] = t;\n    }\n```",
+        "en": "**Bubble sort**: compare neighbours and swap them if the left one is larger. In one pass the largest unsorted element \"bubbles up\" to the end, so the inner loop only goes up to `n - 1 - i`.\n\n```c\nfor (int j = 0; j < n - 1 - i; j++)\n    if (a[j] > a[j + 1]) {\n        int t = a[j]; a[j] = a[j + 1]; a[j + 1] = t;\n    }\n```"
+      }
+    },
+    {
+      "t": "choice",
+      "id": "bubble-pass",
+      "q": {
+        "uk": "Яким стане масив `5 1 4 2 8` після першого проходу бульбашки?",
+        "en": "What does the array `5 1 4 2 8` look like after the first bubble pass?"
+      },
+      "options": {
+        "uk": [
+          "`1 4 2 5 8`",
+          "`1 2 4 5 8`",
+          "`1 5 4 2 8`",
+          "`1 4 5 2 8`"
+        ],
+        "en": [
+          "`1 4 2 5 8`",
+          "`1 2 4 5 8`",
+          "`1 5 4 2 8`",
+          "`1 4 5 2 8`"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Обміни 5↔1, 5↔4, 5↔2: п’ятірка доходить до вісімки й зупиняється. Двійка стане на місце лише в другому проході.",
+        "en": "Swaps 5↔1, 5↔4, 5↔2: the five travels up to the eight and stops. The two reaches its place only in the second pass."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Прапорець `swapped`: якщо за прохід не було жодного обміну, масив уже відсортований і можна вийти. Це дає $O(n)$ на відсортованому масиві, але в середньому бульбашка все одно $O(n^2)$.\n\n**Сортування вибором** (selection sort): знайти мінімум у `a[i..n-1]` і поміняти його з `a[i]`.\n\n**Сортування вставками** (insertion sort): узяти `a[i]` і зсувати більші елементи відсортованої частини праворуч, доки не знайдеться місце.",
+        "en": "The `swapped` flag: if a pass made no swaps, the array is already sorted and we can stop. This gives $O(n)$ on a sorted array, but on average bubble sort is still $O(n^2)$.\n\n**Selection sort**: find the minimum in `a[i..n-1]` and swap it with `a[i]`.\n\n**Insertion sort**: take `a[i]` and shift the larger elements of the sorted part to the right until its place is found."
+      }
+    },
+    {
+      "t": "order",
+      "id": "insert-lines",
+      "q": {
+        "uk": "Розставте рядки одного кроку сортування вставками",
+        "en": "Put the lines of one insertion sort step in order"
+      },
+      "items": {
+        "uk": [
+          "int key = a[i], j = i - 1;",
+          "while (j >= 0 && a[j] > key) {",
+          "    a[j + 1] = a[j];",
+          "    j--;",
+          "}",
+          "a[j + 1] = key;"
+        ],
+        "en": [
+          "int key = a[i], j = i - 1;",
+          "while (j >= 0 && a[j] > key) {",
+          "    a[j + 1] = a[j];",
+          "    j--;",
+          "}",
+          "a[j + 1] = key;"
+        ]
+      },
+      "why": {
+        "uk": "Більші елементи зсуваються праворуч, а `key` стає у звільнену клітинку `a[j + 1]`. Без `j >= 0` цикл прочитав би `a[-1]`.",
+        "en": "Larger elements shift right, and `key` goes into the freed cell `a[j + 1]`. Without `j >= 0` the loop would read `a[-1]`."
+      }
+    },
+    {
+      "t": "tool",
+      "tool": "sort-vis",
+      "props": {
+        "algo": "insertion",
+        "input": "5 1 4 2 8"
+      },
+      "task": {
+        "uk": "Пройдіть сортування вставками крок за кроком. Порахуйте, на скільки позицій зсувається кожен елемент, а потім задайте вже відсортований масив `1 2 3 4 5` і порівняйте кількість кроків.",
+        "en": "Step through insertion sort. Count how many positions each element shifts, then enter the already sorted array `1 2 3 4 5` and compare the number of steps."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Стійке** (stable) сортування не змінює взаємного порядку рівних елементів. Бульбашка й вставки стійкі, вибір — ні: у масиві $2_a, 2_b, 1$ мінімум 1 міняється з $2_a$, і виходить $1, 2_b, 2_a$.\n\nУсі три сортують **на місці** (in place): потрібно лише $O(1)$ додаткової пам’яті.",
+        "en": "A **stable** sort keeps the relative order of equal elements. Bubble and insertion sort are stable, selection sort is not: in $2_a, 2_b, 1$ the minimum 1 is swapped with $2_a$, giving $1, 2_b, 2_a$.\n\nAll three sort **in place**: they need only $O(1)$ extra memory."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "selection-swaps",
+      "q": {
+        "uk": "Сортування вибором масиву з $n$ елементів робить щонайбільше ___ обмінів.",
+        "en": "Selection sort of an array of $n$ elements makes at most ___ swaps."
+      },
+      "answers": {
+        "uk": [
+          "n - 1",
+          "n-1",
+          "n − 1"
+        ],
+        "en": [
+          "n - 1",
+          "n-1",
+          "n − 1"
+        ]
+      },
+      "why": {
+        "uk": "На кожному з $n - 1$ проходів — один обмін мінімуму з `a[i]`. У бульбашки в найгіршому випадку $\\frac{n(n-1)}{2}$ обмінів.",
+        "en": "Each of the $n - 1$ passes makes one swap of the minimum with `a[i]`. Bubble sort makes $\\frac{n(n-1)}{2}$ swaps in the worst case."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "unstable",
+      "q": {
+        "uk": "Яке з трьох простих сортувань нестійке?",
+        "en": "Which of the three simple sorts is unstable?"
+      },
+      "options": {
+        "uk": [
+          "Бульбашка",
+          "Вибір",
+          "Вставки",
+          "Усі три стійкі"
+        ],
+        "en": [
+          "Bubble sort",
+          "Selection sort",
+          "Insertion sort",
+          "All three are stable"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Далекий обмін мінімуму з `a[i]` може перестрибнути рівний елемент. Бульбашка й вставки міняють лише сусідів і лише за строгої нерівності.",
+        "en": "The long-distance swap of the minimum with `a[i]` can jump over an equal element. Bubble and insertion sort move only neighbours and only on a strict inequality."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "nearly-sorted",
+      "q": {
+        "uk": "Яке просте сортування найкраще для майже відсортованих даних?",
+        "en": "Which simple sort is best for nearly sorted data?"
+      },
+      "options": {
+        "uk": [
+          "Вибір",
+          "Вставки",
+          "Бульбашка без прапорця",
+          "Усі однакові, бо всі $O(n^2)$"
+        ],
+        "en": [
+          "Selection sort",
+          "Insertion sort",
+          "Bubble sort without the flag",
+          "All the same, since all are $O(n^2)$"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "У вставках кожен елемент зсувається лише на кілька позицій, тож робота близька до $O(n)$. Вибір завжди робить $O(n^2)$ порівнянь, навіть на відсортованому масиві.",
+        "en": "In insertion sort each element shifts only a few positions, so the work is close to $O(n)$. Selection sort always makes $O(n^2)$ comparisons, even on a sorted array."
+      }
+    }
+  ]
+}

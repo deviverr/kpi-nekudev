@@ -1,0 +1,32 @@
+{
+  "v": 1,
+  "steps": [
+    { "t": "explain", "text": {
+      "uk": "`malloc` (з `<stdlib.h>`) позичає в **купи** (heap) блок потрібного розміру під час роботи програми і повертає адресу першого байта. Розмір задається в **байтах**.\n\n```c\nsize_t n = 5;\nint *a = malloc(n * sizeof *a);   /* 5 чисел int */\n```\n\n`sizeof *a` — розмір одного елемента, на який указує `a`.",
+      "en": "`malloc` (from `<stdlib.h>`) borrows a block of the needed size from the **heap** while the program runs and returns the address of its first byte. The size is given in **bytes**.\n\n```c\nsize_t n = 5;\nint *a = malloc(n * sizeof *a);   /* 5 ints */\n```\n\n`sizeof *a` is the size of one element that `a` points to." } },
+    { "t": "choice", "id": "malloc-size", "q": { "uk": "Потрібен масив із `n` чисел `int`. Який виклик правильний?", "en": "You need an array of `n` ints. Which call is right?" },
+      "options": { "uk": ["`malloc(n)`", "`malloc(n * sizeof a)`", "`malloc(n * sizeof *a)`", "`malloc(sizeof *a)`"], "en": ["`malloc(n)`", "`malloc(n * sizeof a)`", "`malloc(n * sizeof *a)`", "`malloc(sizeof *a)`"] }, "answer": 2,
+      "why": { "uk": "`malloc(n)` дає `n` байтів, а не чисел; `sizeof a` — розмір вказівника, а не елемента; `sizeof *a` без множення — місце лише для одного числа.", "en": "`malloc(n)` gives `n` bytes, not numbers; `sizeof a` is the size of the pointer, not an element; `sizeof *a` alone is room for just one number." } },
+    { "t": "explain", "text": {
+      "uk": "Коли пам’яті немає, `malloc` повертає `NULL`. Перевіряйте це до першого запису. Далі з блоком працюють як зі звичайним масивом.\n\n```c\nif (a == NULL) {\n    fprintf(stderr, \"out of memory\\n\");\n    return 1;\n}\nfor (size_t i = 0; i < n; i++)\n    a[i] = (int)(i * i);\n```",
+      "en": "When there is no memory, `malloc` returns `NULL`. Check for it before the first write. After that the block is used like an ordinary array.\n\n```c\nif (a == NULL) {\n    fprintf(stderr, \"out of memory\\n\");\n    return 1;\n}\nfor (size_t i = 0; i < n; i++)\n    a[i] = (int)(i * i);\n```" } },
+    { "t": "explain", "text": {
+      "uk": "`free(a)` повертає блок; кожен успішний `malloc` — рівно один `free`. Після `free` блок уже не наш: читання чи запис через `a` — невизначена поведінка. `a = NULL` робить таку помилку через `a` помітною, але не захищає інші копії адреси.\n\n```c\nfree(a);\na = NULL;\n```",
+      "en": "`free(a)` returns the block; every successful `malloc` gets exactly one `free`. After `free` the block is no longer ours: reading or writing through `a` is undefined behavior. `a = NULL` makes such a mistake through `a` visible but does not protect other copies of the address.\n\n```c\nfree(a);\na = NULL;\n```" } },
+    { "t": "tool", "tool": "memory", "props": { "scenario": "heap" }, "task": {
+      "uk": "Пройдіть кроки: де лежить сам вказівник `a`, а де блок з `malloc`, і що показує візуалізатор одразу після `free(a)`.",
+      "en": "Step through: where the pointer `a` itself lives, where the `malloc` block lives, and what the visualizer shows right after `free(a)`." } },
+    { "t": "choice", "id": "leak", "q": { "uk": "`int *a = malloc(10 * sizeof *a); a = malloc(20 * sizeof *a);` Що сталося з першим блоком?", "en": "`int *a = malloc(10 * sizeof *a); a = malloc(20 * sizeof *a);` What happened to the first block?" },
+      "options": { "uk": ["Його автоматично звільнено", "Витік пам’яті: на нього не лишилося вказівника", "Його розширено до 20 чисел", "Другий `malloc` поверне `NULL`"], "en": ["It was freed automatically", "A memory leak: no pointer to it is left", "It was grown to 20 numbers", "The second `malloc` returns `NULL`"] }, "answer": 1,
+      "why": { "uk": "Стару адресу затерто, тож звільнити перший блок уже неможливо — це **витік пам’яті** (memory leak). Спершу `free(a)`, потім новий `malloc`.", "en": "The old address was overwritten, so the first block can never be freed: a **memory leak**. Call `free(a)` first, then the new `malloc`." } },
+    { "t": "gap", "id": "calloc", "q": { "uk": "Функція, що виділяє блок і заповнює його нулями: `___(n, sizeof *a)`", "en": "The function that allocates a block filled with zeros: `___(n, sizeof *a)`" },
+      "answers": { "uk": ["calloc"], "en": ["calloc"] },
+      "why": { "uk": "Вміст блока з `malloc` не ініціалізований, а `calloc` дає нулі й сам перевіряє переповнення добутку `n * size`.", "en": "A `malloc` block is uninitialized, while `calloc` gives zeros and checks the product `n * size` for overflow." } },
+    { "t": "code", "id": "dyn-sum", "q": { "uk": "Прочитайте `n` (n ≥ 1), виділіть через `malloc` масив з `n` чисел, прочитайте їх і надрукуйте суму. Не забудьте `free`.", "en": "Read `n` (n ≥ 1), allocate an array of `n` ints with `malloc`, read them and print their sum. Do not forget `free`." },
+      "starter": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) != 1 || n <= 0) return 1;\n    \n    return 0;\n}\n",
+      "solution": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) != 1 || n <= 0) return 1;\n    int *a = malloc((size_t)n * sizeof *a);\n    if (a == NULL) return 1;\n    for (int i = 0; i < n; i++)\n        if (scanf(\"%d\", &a[i]) != 1) { free(a); return 1; }\n    long sum = 0;\n    for (int i = 0; i < n; i++)\n        sum += a[i];\n    printf(\"%ld\\n\", sum);\n    free(a);\n    return 0;\n}\n",
+      "tests": [{ "in": "3\n1 2 3\n", "out": "6\n" }, { "in": "1\n-7\n", "out": "-7\n" }],
+      "hints": { "uk": ["`int *a = malloc((size_t)n * sizeof *a);` і одразу перевірка на `NULL`.", "Читайте в `&a[i]`, додавайте в окрему змінну суми, а в кінці — `free(a);`."], "en": ["`int *a = malloc((size_t)n * sizeof *a);` and check for `NULL` right away.", "Read into `&a[i]`, add into a separate sum variable, and finish with `free(a);`."] },
+      "must": [{ "re": "malloc\\s*\\(", "msg": { "uk": "Виділіть масив через `malloc`.", "en": "Allocate the array with `malloc`." } }, { "re": "free\\s*\\(", "msg": { "uk": "Звільніть блок через `free`.", "en": "Release the block with `free`." } }] }
+  ]
+}

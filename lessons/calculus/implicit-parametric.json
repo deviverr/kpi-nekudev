@@ -1,0 +1,184 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Неявна** функція (implicit) задана рівнянням, не розв’язаним відносно $y$, наприклад $x^2 + y^2 = 25$.\n\nДиференціюємо обидві частини за $x$, пам’ятаючи, що $y = y(x)$. За правилом складеної функції $(y^2)' = 2y\\,y'$.",
+        "en": "An **implicit** function is given by an equation not solved for $y$, for example $x^2 + y^2 = 25$.\n\nDifferentiate both sides with respect to $x$, remembering that $y = y(x)$. By the chain rule, $(y^2)' = 2y\\,y'$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "y-cubed",
+      "q": {
+        "uk": "Похідна $y^3$ за $x$, де $y = y(x)$:",
+        "en": "The derivative of $y^3$ with respect to $x$, where $y = y(x)$:"
+      },
+      "options": {
+        "uk": [
+          "$3y^2\\,y'$",
+          "$3y^2$",
+          "$3x^2$",
+          "$y'$"
+        ],
+        "en": [
+          "$3y^2\\,y'$",
+          "$3y^2$",
+          "$3x^2$",
+          "$y'$"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "$y^3$ — складена функція від $x$: похідна зовнішньої $3y^2$ множиться на похідну внутрішньої $y'$.",
+        "en": "$y^3$ is a composite function of $x$: the outer derivative $3y^2$ times the inner derivative $y'$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Приклад: $x^2 + y^2 = 25$. Диференціюємо: $2x + 2y\\,y' = 0$, звідки $$y' = -\\frac{x}{y}.$$\n\nУ точці $(3;\\, 4)$: $y' = -\\frac34$.",
+        "en": "Example: $x^2 + y^2 = 25$. Differentiate: $2x + 2y\\,y' = 0$, so $$y' = -\\frac{x}{y}.$$\n\nAt the point $(3;\\, 4)$: $y' = -\\frac34$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "implicit",
+      "q": {
+        "uk": "$xy = 6$. У точці $(2;\\, 3)$ маємо $y' = ___$",
+        "en": "$xy = 6$. At the point $(2;\\, 3)$, $y' = ___$"
+      },
+      "answers": {
+        "uk": [
+          "-3/2",
+          "−3/2",
+          "-1,5",
+          "−1,5",
+          "-1.5",
+          "−1.5"
+        ],
+        "en": [
+          "-3/2",
+          "−3/2",
+          "-1.5",
+          "−1.5",
+          "-1,5",
+          "−1,5"
+        ]
+      },
+      "why": {
+        "uk": "За правилом добутку $y + x\\,y' = 0$, тож $y' = -\\frac{y}{x} = -\\frac32$.",
+        "en": "By the product rule $y + x\\,y' = 0$, so $y' = -\\frac{y}{x} = -\\frac32$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Параметрична** функція: $x = x(t)$, $y = y(t)$. Похідна — частка похідних за параметром: $$y'_x = \\frac{y'_t}{x'_t}.$$\n\nДля еліпса $x = 2\\cos t$, $y = 3\\sin t$: $y'_x = \\frac{3\\cos t}{-2\\sin t} = -\\frac32 \\operatorname{ctg} t$.",
+        "en": "A **parametric** function: $x = x(t)$, $y = y(t)$. The derivative is the ratio of the derivatives in the parameter: $$y'_x = \\frac{y'_t}{x'_t}.$$\n\nFor the ellipse $x = 2\\cos t$, $y = 3\\sin t$: $y'_x = \\frac{3\\cos t}{-2\\sin t} = -\\frac32 \\cot t$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "param",
+      "q": {
+        "uk": "$x = t^2$, $y = t^3$. При $t = 2$ маємо $y'_x = ___$",
+        "en": "$x = t^2$, $y = t^3$. At $t = 2$, $y'_x = ___$"
+      },
+      "answers": {
+        "uk": [
+          "3"
+        ],
+        "en": [
+          "3"
+        ]
+      },
+      "why": {
+        "uk": "$y'_x = \\frac{3t^2}{2t} = \\frac{3t}{2}$, при $t = 2$ це $3$.",
+        "en": "$y'_x = \\frac{3t^2}{2t} = \\frac{3t}{2}$; at $t = 2$ this is $3$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Друга похідна: похідну **від $y'_x$ за $t$** знову ділимо на $x'_t$: $$y''_{xx} = \\frac{(y'_x)'_t}{x'_t}.$$\n\nЧастка $\\frac{y''_{tt}}{x''_{tt}}$ — неправильна формула.",
+        "en": "Second derivative: differentiate **$y'_x$ with respect to $t$** and divide by $x'_t$ again: $$y''_{xx} = \\frac{(y'_x)'_t}{x'_t}.$$\n\nThe ratio $\\frac{y''_{tt}}{x''_{tt}}$ is the wrong formula."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "second",
+      "q": {
+        "uk": "$x = t^2$, $y = t^3$. Чому дорівнює $y''_{xx}$?",
+        "en": "$x = t^2$, $y = t^3$. What is $y''_{xx}$?"
+      },
+      "options": {
+        "uk": [
+          "$\\frac{3}{4t}$",
+          "$3t$",
+          "$\\frac32$",
+          "$\\frac{3t}{2}$"
+        ],
+        "en": [
+          "$\\frac{3}{4t}$",
+          "$3t$",
+          "$\\frac32$",
+          "$\\frac{3t}{2}$"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "$y'_x = \\frac{3t}{2}$, $(y'_x)'_t = \\frac32$, ділимо на $x'_t = 2t$: $\\frac{3}{4t}$. $3t$ — це хибне $\\frac{y''_{tt}}{x''_{tt}} = \\frac{6t}{2}$, а $\\frac32$ — забуте друге ділення.",
+        "en": "$y'_x = \\frac{3t}{2}$, $(y'_x)'_t = \\frac32$, divide by $x'_t = 2t$: $\\frac{3}{4t}$. $3t$ is the wrong $\\frac{y''_{tt}}{x''_{tt}} = \\frac{6t}{2}$, and $\\frac32$ forgets the second division."
+      }
+    },
+    {
+      "t": "tool",
+      "tool": "plot",
+      "props": {
+        "mode": "param",
+        "xt": "2cos(t)",
+        "yt": "3sin(t)",
+        "tmin": "0",
+        "tmax": "2pi",
+        "view": [
+          -4,
+          4,
+          -4,
+          4
+        ]
+      },
+      "task": {
+        "uk": "Еліпс $x = 2\\cos t$, $y = 3\\sin t$. Де дотична горизонтальна ($y'_x = 0$), а де вертикальна? Спробуйте циклоїду: `t - sin(t)`, `1 - cos(t)`.",
+        "en": "The ellipse $x = 2\\cos t$, $y = 3\\sin t$. Where is the tangent horizontal ($y'_x = 0$), and where vertical? Try the cycloid: `t - sin(t)`, `1 - cos(t)`."
+      }
+    },
+    {
+      "t": "order",
+      "id": "steps",
+      "q": {
+        "uk": "Розташуйте кроки обчислення $y''_{xx}$ параметричної функції.",
+        "en": "Order the steps for finding $y''_{xx}$ of a parametric function."
+      },
+      "items": {
+        "uk": [
+          "Знайти $x'_t$ і $y'_t$",
+          "Обчислити $y'_x = \\frac{y'_t}{x'_t}$",
+          "Продиференціювати $y'_x$ за $t$",
+          "Поділити результат на $x'_t$"
+        ],
+        "en": [
+          "Find $x'_t$ and $y'_t$",
+          "Compute $y'_x = \\frac{y'_t}{x'_t}$",
+          "Differentiate $y'_x$ with respect to $t$",
+          "Divide the result by $x'_t$"
+        ]
+      },
+      "why": {
+        "uk": "Друга похідна — це перша похідна від $y'_x$, тому ту саму формулу застосовуємо вдруге: похідна за $t$, поділена на $x'_t$.",
+        "en": "The second derivative is the first derivative of $y'_x$, so the same formula is used again: derivative in $t$ divided by $x'_t$."
+      }
+    }
+  ]
+}

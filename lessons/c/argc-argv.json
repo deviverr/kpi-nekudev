@@ -1,0 +1,29 @@
+{
+  "v": 1,
+  "steps": [
+    { "t": "explain", "text": {
+      "uk": "Слова після імені програми в команді запуску потрапляють у `main`. `argc` (argument count) — їхня кількість **разом з іменем програми**, `argv` (argument vector) — масив рядків.\n\n```c\nint main(int argc, char *argv[]) {\n    for (int i = 0; i < argc; i++)\n        printf(\"argv[%d] = %s\\n\", i, argv[i]);\n    return 0;\n}\n```",
+      "en": "The words after the program name in the launch command reach `main`. `argc` (argument count) is their number **including the program name**, and `argv` (argument vector) is an array of strings.\n\n```c\nint main(int argc, char *argv[]) {\n    for (int i = 0; i < argc; i++)\n        printf(\"argv[%d] = %s\\n\", i, argv[i]);\n    return 0;\n}\n```" } },
+    { "t": "gap", "id": "argc-two", "q": { "uk": "Команда `./args 42`. Значення `argc` дорівнює ___", "en": "The command `./args 42`. The value of `argc` is ___" },
+      "answers": { "uk": ["2"], "en": ["2"] },
+      "why": { "uk": "`argv[0]` — це `\"./args\"`, `argv[1]` — `\"42\"`. Ім’я програми теж рахується, тож `argc` завжди щонайменше 1.", "en": "`argv[0]` is `\"./args\"` and `argv[1]` is `\"42\"`. The program name counts too, so `argc` is always at least 1." } },
+    { "t": "explain", "text": {
+      "uk": "Оболонка ділить команду на слова за пробілами. Лапки об’єднують кілька слів в один аргумент і самі в `argv` не потрапляють. Останній елемент `argv[argc]` дорівнює `NULL`.",
+      "en": "The shell splits the command into words at spaces. Quotes join several words into one argument and do not themselves reach `argv`. The last element `argv[argc]` is `NULL`." } },
+    { "t": "choice", "id": "quotes", "q": { "uk": "Команда `./app a \"b c\"`. Що в `argv[2]`?", "en": "The command `./app a \"b c\"`. What is in `argv[2]`?" },
+      "options": { "uk": ["`\"b\"`", "`\"b c\"`", "`\"\\\"b c\\\"\"` — разом із лапками", "`NULL`"], "en": ["`\"b\"`", "`\"b c\"`", "`\"\\\"b c\\\"\"`, quotes included", "`NULL`"] }, "answer": 1,
+      "why": { "uk": "Лапки роблять із `b c` один аргумент, а самі зникають. Отже `argc` = 3: `\"./app\"`, `\"a\"`, `\"b c\"`.", "en": "The quotes make `b c` a single argument and are removed. So `argc` is 3: `\"./app\"`, `\"a\"`, `\"b c\"`." } },
+    { "t": "explain", "text": {
+      "uk": "Аргумент — це **текст**; число з нього треба отримати. `atoi(\"abc\")` мовчки повертає 0. Надійніше `strtol`: він повідомляє, де зупинився.\n\n```c\nchar *end;\nerrno = 0;\nlong v = strtol(s, &end, 10);\nif (end == s || *end != '\\0' || errno == ERANGE) { /* не число */ }\n```",
+      "en": "An argument is **text**; the number has to be extracted. `atoi(\"abc\")` silently returns 0. `strtol` is more reliable: it reports where it stopped.\n\n```c\nchar *end;\nerrno = 0;\nlong v = strtol(s, &end, 10);\nif (end == s || *end != '\\0' || errno == ERANGE) { /* not a number */ }\n```" } },
+    { "t": "choice", "id": "strtol-end", "q": { "uk": "`strtol(\"12abc\", &end, 10)`. Що означає `*end != '\\0'`?", "en": "`strtol(\"12abc\", &end, 10)`. What does `*end != '\\0'` mean?" },
+      "options": { "uk": ["Цифр не було зовсім", "Після числа є зайві символи", "Число не вміщується в `long`", "Рядок порожній"], "en": ["There were no digits at all", "There are extra characters after the number", "The number does not fit in a `long`", "The string is empty"] }, "answer": 1,
+      "why": { "uk": "`end` указує на `'a'` — перший непрочитаний символ. «Цифр не було» — це `end == s`, а переповнення — `errno == ERANGE`.", "en": "`end` points to `'a'`, the first unread character. \"No digits\" is `end == s`, and overflow is `errno == ERANGE`." } },
+    { "t": "choice", "id": "strcmp-arg", "q": { "uk": "Як правильно перевірити, що перший аргумент — `-v`?", "en": "How do you correctly check that the first argument is `-v`?" },
+      "options": { "uk": ["`if (argv[1] == \"-v\")`", "`if (argc > 1 && strcmp(argv[1], \"-v\") == 0)`", "`if (strcmp(argv[0], \"-v\") == 0)`", "`if (argv[1] = \"-v\")`"], "en": ["`if (argv[1] == \"-v\")`", "`if (argc > 1 && strcmp(argv[1], \"-v\") == 0)`", "`if (strcmp(argv[0], \"-v\") == 0)`", "`if (argv[1] = \"-v\")`"] }, "answer": 1,
+      "why": { "uk": "`==` порівнює адреси, а не текст; `argv[0]` — ім’я програми; без перевірки `argc` у `argv[1]` може бути `NULL`.", "en": "`==` compares addresses, not text; `argv[0]` is the program name; without checking `argc`, `argv[1]` may be `NULL`." } },
+    { "t": "order", "id": "parse-steps", "q": { "uk": "Розставте кроки програми `./mul A B` у правильному порядку", "en": "Put the steps of the program `./mul A B` in order" },
+      "items": { "uk": ["перевірити, що `argc == 3`, інакше підказка в stderr і `return 1`", "перетворити `argv[1]` і `argv[2]` через `strtol` з перевіркою `end`", "обчислити й надрукувати добуток", "`return 0`"], "en": ["check that `argc == 3`, otherwise print usage to stderr and `return 1`", "convert `argv[1]` and `argv[2]` with `strtol`, checking `end`", "compute and print the product", "`return 0`"] },
+      "why": { "uk": "Спершу перевіряють кількість аргументів (інакше `argv[1]` може бути `NULL`), потім перетворюють текст на числа, і лише тоді рахують.", "en": "First check the argument count (otherwise `argv[1]` may be `NULL`), then convert text to numbers, and only then compute." } }
+  ]
+}

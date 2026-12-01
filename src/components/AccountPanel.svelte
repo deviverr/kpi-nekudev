@@ -12,14 +12,14 @@
   let providers = $state<{ google: boolean; github: boolean; mock: boolean } | null>(null);
   let offline = $state(false);
   let status = $state('');
-  let stats = $state({ xp: 0, solved: 0, read: 0, streak: 0 });
+  let stats = $state({ xp: 0, solved: 0, read: 0, streak: 0, cat: 'cwat' });
   let catHidden = $state(false);
   let failed = $state(false);
   const ret = lang === 'uk' ? '/account/' : '/en/account/';
 
   function refresh() {
     const p = load();
-    stats = { xp: p.xp, solved: Object.keys(p.solved).length, read: Object.keys(p.read).length, streak: p.streak.days };
+    stats = { xp: p.xp, solved: Object.keys(p.solved).length, read: Object.keys(p.read).length, streak: p.streak.days, cat: p.catName || 'cwat' };
   }
 
   onMount(async () => {
@@ -60,7 +60,7 @@
 
 <dl class="stats">
   <div><dt>{T['acct.xp']}</dt><dd>{stats.xp}</dd></div>
-  <div><dt>{lang === 'uk' ? 'Кошеня cwat' : 'Kitten cwat'}</dt><dd>{stageOf(stats.xp) + 1} · {stageName}</dd></div>
+  <div><dt>{(lang === 'uk' ? 'Кошеня ' : 'Kitten ') + stats.cat}</dt><dd>{stageOf(stats.xp) + 1} · {stageName}</dd></div>
   <div><dt>{T['acct.solved']}</dt><dd>{stats.solved}</dd></div>
   <div><dt>{T['acct.readCount']}</dt><dd>{stats.read}</dd></div>
 </dl>

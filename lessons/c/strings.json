@@ -1,0 +1,143 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Рядок** у C — масив символів, що закінчується **нульовим символом** (null character) `'\\0'`, байтом зі значенням 0.\n\n```c\nchar name[] = \"KPI\";   // 'K' 'P' 'I' '\\0'\n```\n\nДля рядка з n літер потрібно щонайменше n + 1 байт.",
+        "en": "A **string** in C is an array of characters ending with the **null character** `'\\0'`, a byte with value 0.\n\n```c\nchar name[] = \"KPI\";   // 'K' 'P' 'I' '\\0'\n```\n\nA string of n letters needs at least n + 1 bytes."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "size",
+      "q": {
+        "uk": "Після `char s[] = \"KPI\";` вираз `sizeof s` дорівнює ___",
+        "en": "After `char s[] = \"KPI\";` the expression `sizeof s` equals ___"
+      },
+      "answers": {
+        "uk": [
+          "4"
+        ],
+        "en": [
+          "4"
+        ]
+      },
+      "why": {
+        "uk": "Три літери плюс `'\\0'` — 4 байти. Компілятор сам рахує розмір разом із нульовим символом.",
+        "en": "Three letters plus `'\\0'` make 4 bytes. The compiler counts the size including the null character."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Функції з `string.h` шукають кінець за `'\\0'`:\n- `strlen(s)` — довжина без `'\\0'`;\n- `strcpy(d, s)` — копіює `s` у `d`;\n- `strcat(d, s)` — дописує `s` у кінець `d`;\n- `strcmp(a, b)` — повертає 0, коли рядки однакові.",
+        "en": "The functions in `string.h` find the end by `'\\0'`:\n- `strlen(s)`: length without `'\\0'`;\n- `strcpy(d, s)`: copies `s` into `d`;\n- `strcat(d, s)`: appends `s` to the end of `d`;\n- `strcmp(a, b)`: returns 0 when the strings are equal."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "compare",
+      "q": {
+        "uk": "Як перевірити, що рядок `s` дорівнює `\"exit\"`?",
+        "en": "How do you check that the string `s` equals `\"exit\"`?"
+      },
+      "options": {
+        "uk": [
+          "s == \"exit\"",
+          "strcmp(s, \"exit\") == 0",
+          "strcmp(s, \"exit\")",
+          "s = \"exit\""
+        ],
+        "en": [
+          "s == \"exit\"",
+          "strcmp(s, \"exit\") == 0",
+          "strcmp(s, \"exit\")",
+          "s = \"exit\""
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "`==` порівнює адреси, а не текст. `strcmp` повертає 0 для рівних рядків, тому сама по собі як умова вона означає «різні».",
+        "en": "`==` compares addresses, not text. `strcmp` returns 0 for equal strings, so on its own as a condition it means \"different\"."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Введення рядків:\n- `scanf(\"%99s\", word)` для `char word[100]` читає **одне слово** до пробілу; 99 залишає байт на `'\\0'`, а `&` не потрібен — ім’я масиву вже адреса;\n- `fgets(line, sizeof line, stdin)` читає цілий рядок разом із `'\\n'`.",
+        "en": "Reading strings:\n- `scanf(\"%99s\", word)` for `char word[100]` reads **one word** up to a space; 99 leaves a byte for `'\\0'`, and no `&` is needed: the array name is already an address;\n- `fgets(line, sizeof line, stdin)` reads a whole line including the `'\\n'`."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "scanf-word",
+      "q": {
+        "uk": "Користувач увів `Hello KPI`. Що потрапить у `word` після `scanf(\"%99s\", word)`?",
+        "en": "The user typed `Hello KPI`. What ends up in `word` after `scanf(\"%99s\", word)`?"
+      },
+      "options": {
+        "uk": [
+          "Hello KPI",
+          "Hello",
+          "KPI",
+          "Hello KPI\\n"
+        ],
+        "en": [
+          "Hello KPI",
+          "Hello",
+          "KPI",
+          "Hello KPI\\n"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "`%s` читає до першого пробілу, тому лише `Hello`. Цілий рядок читає `fgets`.",
+        "en": "`%s` reads up to the first space, so only `Hello`. `fgets` reads the whole line."
+      }
+    },
+    {
+      "t": "code",
+      "id": "my-strlen",
+      "q": {
+        "uk": "Прочитайте одне слово (до 99 символів) і виведіть його довжину, порахувавши символи циклом до `'\\0'`, без `strlen`.",
+        "en": "Read one word (up to 99 characters) and print its length by counting characters in a loop up to `'\\0'`, without `strlen`."
+      },
+      "starter": "#include <stdio.h>\n\nint main(void) {\n    char word[100];\n    if (scanf(\"%99s\", word) != 1) return 1;\n    \n    return 0;\n}\n",
+      "solution": "#include <stdio.h>\n\nint main(void) {\n    char word[100];\n    if (scanf(\"%99s\", word) != 1) return 1;\n    int len = 0;\n    while (word[len] != '\\0') {\n        len++;\n    }\n    printf(\"%d\\n\", len);\n    return 0;\n}\n",
+      "tests": [
+        {
+          "in": "KPI",
+          "out": "3\n"
+        },
+        {
+          "in": "a",
+          "out": "1\n"
+        },
+        {
+          "in": "programming",
+          "out": "11\n"
+        }
+      ],
+      "hints": {
+        "uk": [
+          "Рухайтеся індексом від 0, доки `word[i]` не дорівнює `'\\0'`.",
+          "Кількість кроків до `'\\0'` і є довжиною."
+        ],
+        "en": [
+          "Move an index from 0 until `word[i]` equals `'\\0'`.",
+          "The number of steps before `'\\0'` is the length."
+        ]
+      },
+      "mustNot": [
+        {
+          "re": "\\bstrlen\\b",
+          "msg": {
+            "uk": "Порахуйте довжину циклом, без `strlen`.",
+            "en": "Count the length with a loop, without `strlen`."
+          }
+        }
+      ]
+    }
+  ]
+}

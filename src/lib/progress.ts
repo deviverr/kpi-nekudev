@@ -1,7 +1,14 @@
-import { emptyProgress, sanitize, computeXp, touchStreak, XP, stageOf, type Progress } from './xp';
+import { emptyProgress, sanitize, computeXp, touchStreak, XP, stageOf, addDayXp, xpToday, cleanCatName, GOALS, type Progress } from './xp';
+import { newAchievements, type AchCtx } from './lesson/achievements';
+import { newItems } from './lesson/cat-items';
+import { gradeStat } from './lesson/quiz';
 
 const KEY = 'kpi-progress';
 let cache: Progress | null = null;
+let ctx: AchCtx = {};
+
+/** Lesson catalog (subject → lesson keys) used by the "whole subject" achievement. */
+export function setCatalog(catalog: Record<string, string[]>) { ctx = { catalog }; }
 
 export function load(): Progress {
   if (cache) return cache;
@@ -9,13 +16,27 @@ export function load(): Progress {
   return cache;
 }
 
+/**
+ * Persist and broadcast. Event detail: { reason, p, levelUp, gained (XP this save), achievements (new ids),
+ * items (new cat item ids), goalReached (today's goal just reached), ...extra }.
+ */
 export function save(p: Progress, reason: string, extra?: Record<string, unknown>) {
-  const before = stageOf(cache?.xp ?? 0);
+  const prevXp = p === cache ? p.xp : (cache?.xp ?? 0);
+  const before = stageOf(prevXp);
+  const now = new Date();
+  const todayBefore = xpToday(p, now);
   p.updated = Date.now();
   p.xp = computeXp(p);
+  const gained = reason === 'sync' ? 0 : Math.max(0, p.xp - prevXp);
+  addDayXp(p, now, gained);
+  const achievements = newAchievements(p, ctx);
+  for (const id of achievements) p.ach[id] = p.updated;
+  const items = newItems(p);
+  p.catItems.owned.push(...items);
+  const goalReached = gained > 0 && todayBefore < p.goal && xpToday(p, now) >= p.goal;
   cache = p;
   try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* storage full or blocked */ }
-  window.dispatchEvent(new CustomEvent('kpi:progress', { detail: { reason, p, levelUp: stageOf(p.xp) > before, ...extra } }));
+  window.dispatchEvent(new CustomEvent('kpi:progress', { detail: { reason, p, levelUp: stageOf(p.xp) > before, gained, achievements, items, goalReached, ...extra } }));
 }
 
 function streak(p: Progress) {
@@ -58,4 +79,72 @@ export function saveCode(id: string, src: string) {
 
 export function replace(p: Progress) {
   save(p, 'sync');
+}
+
+/**
+ * Record an answer to a check card (question id "<subject>/<slug>#<id>").
+ * mode 'review' counts toward stats.reviews; silent (exam) dispatches reason 'answer' so the cat does not give answers away.
+ */
+export function answerQuestion(qid: string, correct: boolean, opts: { review?: boolean; silent?: boolean } = {}) {
+  const p = load();
+  p.q[qid] = gradeStat(p.q[qid], correct, Date.now());
+  if (opts.review) p.stats.reviews++;
+  streak(p);
+  save(p, opts.silent ? 'answer' : correct ? 'solved' : 'failed', { qid, correct });
+}
+
+/** Remember where the learner is in a lesson (index of the furthest original step reached). */
+export function setLessonStep(key: string, step: number) {
+  const p = load();
+  const l = p.lessons[key] ?? { done: false, step: 0, bestScore: 0 };
+  if (l.step === step && p.lessons[key]) return;
+  p.lessons[key] = { ...l, step, at: Date.now() };
+  save(p, 'lesson-step');
+}
+
+export function finishLesson(key: string, score: number) {
+  const p = load();
+  const l = p.lessons[key] ?? { done: false, step: 0, bestScore: 0 };
+  p.lessons[key] = { done: true, step: 0, bestScore: Math.max(l.bestScore, Math.round(score)), at: Date.now() };
+  streak(p);
+  save(p, 'lesson', { key, score });
+}
+
+/** Restart a lesson from the first card (keeps done/bestScore). */
+export function restartLesson(key: string) { setLessonStep(key, 0); }
+
+export function recordExam(score: number) {
+  const p = load();
+  p.stats.exam = Math.max(p.stats.exam, Math.round(score));
+  save(p, 'exam', { score });
+}
+
+export function noHintSolve() {
+  const p = load();
+  p.stats.noHint++;
+  save(p, 'no-hint');
+}
+
+export function setGoal(goal: number) {
+  if (!(GOALS as readonly number[]).includes(goal)) return;
+  const p = load();
+  p.goal = goal;
+  save(p, 'goal');
+}
+
+/** Returns false when the name is invalid (empty or longer than 24 characters). */
+export function setCatName(name: string): boolean {
+  const n = cleanCatName(name);
+  if (!n) return false;
+  const p = load();
+  p.catName = n;
+  save(p, 'cat');
+  return true;
+}
+
+export function wearItem(id: string | null) {
+  const p = load();
+  if (id !== null && !p.catItems.owned.includes(id)) return;
+  p.catItems.worn = id;
+  save(p, 'cat');
 }

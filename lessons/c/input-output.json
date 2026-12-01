@@ -1,0 +1,137 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "`printf` перетворює значення на текст за шаблоном. **Специфікатор формату** має відповідати типу:\n- `%d` — `int`;\n- `%f` — `double` (і `float`);\n- `%c` — символ, `%s` — рядок.\n\n```c\nprintf(\"age=%d height=%.2f\\n\", age, height);\n```",
+        "en": "`printf` turns values into text using a template. The **format specifier** must match the type:\n- `%d`: `int`;\n- `%f`: `double` (and `float`);\n- `%c`: a character, `%s`: a string.\n\n```c\nprintf(\"age=%d height=%.2f\\n\", age, height);\n```"
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "`scanf` робить навпаки: читає текст і записує число за **адресою** (address) змінної, тому перед ім’ям ставлять `&`. Повертає кількість успішно прочитаних значень.\n\n```c\nif (scanf(\"%d\", &n) != 1) return 1;\n```",
+        "en": "`scanf` does the opposite: it reads text and stores the number at the variable's **address**, so the name gets an `&`. It returns how many values were read successfully.\n\n```c\nif (scanf(\"%d\", &n) != 1) return 1;\n```"
+      }
+    },
+    {
+      "t": "gap",
+      "id": "amp",
+      "q": {
+        "uk": "Допишіть: `scanf(\"%d\", ___n);`",
+        "en": "Complete it: `scanf(\"%d\", ___n);`"
+      },
+      "answers": {
+        "uk": [
+          "&"
+        ],
+        "en": [
+          "&"
+        ]
+      },
+      "why": {
+        "uk": "Без `&` scanf отримує значення замість адреси і пише невідомо куди — це невизначена поведінка.",
+        "en": "Without `&`, scanf gets a value instead of an address and writes who knows where: undefined behavior."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "lf",
+      "q": {
+        "uk": "Який специфікатор читає `double` у `scanf`?",
+        "en": "Which specifier reads a `double` with `scanf`?"
+      },
+      "options": {
+        "uk": [
+          "%d",
+          "%f",
+          "%lf",
+          "%c"
+        ],
+        "en": [
+          "%d",
+          "%f",
+          "%lf",
+          "%c"
+        ]
+      },
+      "answer": 2,
+      "why": {
+        "uk": "У `scanf` `%f` — для `float`, а для `double` потрібен `%lf`, інакше число зіпсується. У `printf` для `double` досить `%f`.",
+        "en": "In `scanf`, `%f` is for `float`; a `double` needs `%lf`, otherwise the number is garbled. In `printf`, `%f` is enough for a `double`."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Ширина й точність** (width, precision) у `printf`:\n- `%.2f` — два знаки після коми з округленням;\n- `%5d` — щонайменше 5 символів, вирівнювання праворуч;\n- `%-5d` — ліворуч, `%05d` — доповнити нулями.",
+        "en": "**Width and precision** in `printf`:\n- `%.2f`: two digits after the point, rounded;\n- `%5d`: at least 5 characters, right-aligned;\n- `%-5d`: left-aligned, `%05d`: padded with zeros."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "width",
+      "q": {
+        "uk": "Що надрукує `printf(\"[%5d]\", 42);`?",
+        "en": "What does `printf(\"[%5d]\", 42);` print?"
+      },
+      "options": {
+        "uk": [
+          "[   42]",
+          "[42   ]",
+          "[00042]",
+          "[42]"
+        ],
+        "en": [
+          "[   42]",
+          "[42   ]",
+          "[00042]",
+          "[42]"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Ширина 5 доповнює число пробілами зліва. `[42   ]` дав би `%-5d`, а `[00042]` — `%05d`.",
+        "en": "Width 5 pads the number with spaces on the left. `[42   ]` comes from `%-5d`, `[00042]` from `%05d`."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "`%c` у scanf читає **будь-який** символ, навіть `\\n`, що лишився після попереднього числа. Пробіл у шаблоні `\" %c\"` спершу пропускає пробіли й переходи на новий рядок.",
+        "en": "`%c` in scanf reads **any** character, even the `\\n` left after the previous number. A space in the template, `\" %c\"`, skips spaces and newlines first."
+      }
+    },
+    {
+      "t": "code",
+      "id": "two-places",
+      "q": {
+        "uk": "Прочитайте дробове число й виведіть його з двома знаками після коми і переходом на новий рядок.",
+        "en": "Read a floating-point number and print it with two digits after the point, followed by a newline."
+      },
+      "starter": "#include <stdio.h>\n\nint main(void) {\n    double x;\n    \n    return 0;\n}\n",
+      "solution": "#include <stdio.h>\n\nint main(void) {\n    double x;\n    if (scanf(\"%lf\", &x) != 1) return 1;\n    printf(\"%.2f\\n\", x);\n    return 0;\n}\n",
+      "tests": [
+        {
+          "in": "3.14159",
+          "out": "3.14\n"
+        },
+        {
+          "in": "2",
+          "out": "2.00\n"
+        }
+      ],
+      "hints": {
+        "uk": [
+          "Для `double` у scanf потрібен `%lf` і `&x`.",
+          "Два знаки після коми дає формат `%.2f`."
+        ],
+        "en": [
+          "A `double` in scanf needs `%lf` and `&x`.",
+          "Two digits after the point come from `%.2f`."
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,155 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "$f$ **неперервна в точці** $a$ (continuous), якщо $f(a)$ визначене і $$\\lim_{x\\to a} f(x) = f(a).$$\n\nІнакше $a$ — **точка розриву** (discontinuity). Тип розриву визначають однобічні границі $f(a - 0)$ і $f(a + 0)$.",
+        "en": "$f$ is **continuous at** $a$ if $f(a)$ is defined and $$\\lim_{x\\to a} f(x) = f(a).$$\n\nOtherwise $a$ is a **point of discontinuity**. Its type is decided by the one-sided limits $f(a - 0)$ and $f(a + 0)$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Три типи розриву:\n- **усувний** (removable): однобічні скінченні й рівні, але $f(a)$ інше або не визначене;\n- **I роду**, стрибок (jump): однобічні скінченні, але різні;\n- **II роду** (essential): хоча б одна однобічна нескінченна або не існує.",
+        "en": "Three types of discontinuity:\n- **removable**: the one-sided limits are finite and equal, but $f(a)$ differs or is undefined;\n- **first kind**, a jump: the one-sided limits are finite but different;\n- **second kind** (essential): at least one one-sided limit is infinite or does not exist."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "removable",
+      "q": {
+        "uk": "$f(x) = \\dfrac{x^2 - 1}{x^2 - x}$. Який розрив у точці $x = 1$?",
+        "en": "$f(x) = \\dfrac{x^2 - 1}{x^2 - x}$. What kind of discontinuity is at $x = 1$?"
+      },
+      "options": {
+        "uk": [
+          "Усувний",
+          "I роду (стрибок)",
+          "II роду",
+          "Розриву немає"
+        ],
+        "en": [
+          "Removable",
+          "First kind (jump)",
+          "Second kind",
+          "No discontinuity"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "При $x \\ne 1$: $f(x) = \\frac{x + 1}{x} \\to 2$ з обох боків. Границя скінченна, але $f(1)$ не визначене — розрив усувний: довизначимо $f(1) = 2$.",
+        "en": "For $x \\ne 1$: $f(x) = \\frac{x + 1}{x} \\to 2$ from both sides. The limit is finite but $f(1)$ is undefined: a removable discontinuity, fixed by setting $f(1) = 2$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "jump",
+      "q": {
+        "uk": "$g(x) = x + 1$ при $x < 0$ і $g(x) = x^2$ при $x \\ge 0$. Стрибок $g(0 + 0) - g(0 - 0) = ___$",
+        "en": "$g(x) = x + 1$ for $x < 0$ and $g(x) = x^2$ for $x \\ge 0$. The jump $g(0 + 0) - g(0 - 0) = ___$"
+      },
+      "answers": {
+        "uk": [
+          "-1",
+          "−1"
+        ],
+        "en": [
+          "-1",
+          "−1"
+        ]
+      },
+      "why": {
+        "uk": "Справа $g \\to 0^2 = 0$, зліва $g \\to 0 + 1 = 1$. Стрибок $0 - 1 = -1$; обидві границі скінченні, тож це розрив I роду.",
+        "en": "From the right $g \\to 0^2 = 0$, from the left $g \\to 0 + 1 = 1$. The jump is $0 - 1 = -1$; both limits are finite, so it is a first-kind discontinuity."
+      }
+    },
+    {
+      "t": "tool",
+      "tool": "plot",
+      "props": {
+        "fns": [
+          "(x^2-1)/(x^2-x)"
+        ],
+        "view": [
+          -4,
+          4,
+          -6,
+          6
+        ]
+      },
+      "task": {
+        "uk": "Біля $x = 0$ гілки йдуть у $\\pm\\infty$ — розрив II роду. «Виколотої» точки $(1;\\, 2)$ на графіку не видно: вона лише одна. Додайте `abs(x)/x`, щоб побачити стрибок.",
+        "en": "Near $x = 0$ the branches go to $\\pm\\infty$: a second-kind discontinuity. The missing point $(1;\\, 2)$ is not visible: it is a single point. Add `abs(x)/x` to see a jump."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Елементарні функції неперервні в усіх точках своєї області визначення. Тому розриви шукаємо там, де функція не визначена (нулі знаменника), і там, де кусково задана функція змінює формулу.",
+        "en": "Elementary functions are continuous at every point of their domain. So look for discontinuities where the function is undefined (zeros of the denominator) and where a piecewise function switches formulas."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "exp",
+      "q": {
+        "uk": "Який розрив має $e^{1/x}$ у точці $x = 0$?",
+        "en": "What kind of discontinuity does $e^{1/x}$ have at $x = 0$?"
+      },
+      "options": {
+        "uk": [
+          "Усувний",
+          "I роду",
+          "II роду",
+          "Функція неперервна"
+        ],
+        "en": [
+          "Removable",
+          "First kind",
+          "Second kind",
+          "The function is continuous"
+        ]
+      },
+      "answer": 2,
+      "why": {
+        "uk": "Зліва $\\frac1x \\to -\\infty$ і $e^{1/x} \\to 0$, справа $\\frac1x \\to +\\infty$ і $e^{1/x} \\to +\\infty$. Одна однобічна нескінченна — розрив II роду.",
+        "en": "From the left $\\frac1x \\to -\\infty$ and $e^{1/x} \\to 0$; from the right $\\frac1x \\to +\\infty$ and $e^{1/x} \\to +\\infty$. One one-sided limit is infinite: second kind."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Теорема Больцано–Коші**: якщо $f$ неперервна на $[a;\\, b]$, а $f(a)$ і $f(b)$ мають різні знаки, то є $c \\in (a;\\, b)$, де $f(c) = 0$.\n\nНеперервний графік не може перейти з-під осі над віссю, не перетнувши її.",
+        "en": "**Bolzano's theorem** (intermediate value theorem): if $f$ is continuous on $[a;\\, b]$ and $f(a)$, $f(b)$ have opposite signs, then there is $c \\in (a;\\, b)$ with $f(c) = 0$.\n\nA continuous graph cannot get from below the axis to above it without crossing it."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "bolzano",
+      "q": {
+        "uk": "Чи має рівняння $x^3 + x - 1 = 0$ корінь на $(0;\\, 1)$?",
+        "en": "Does the equation $x^3 + x - 1 = 0$ have a root in $(0;\\, 1)$?"
+      },
+      "options": {
+        "uk": [
+          "Так: $f(0) = -1 < 0$, $f(1) = 1 > 0$, і $f$ неперервна",
+          "Ні: кубічний многочлен не має коренів на $(0;\\, 1)$",
+          "Невідомо без формули коренів",
+          "Так, і корінь дорівнює $0{,}5$"
+        ],
+        "en": [
+          "Yes: $f(0) = -1 < 0$, $f(1) = 1 > 0$, and $f$ is continuous",
+          "No: a cubic has no roots in $(0;\\, 1)$",
+          "Unknown without a root formula",
+          "Yes, and the root is $0.5$"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Многочлен неперервний, а на кінцях знаки різні — за теоремою Больцано–Коші корінь є. Але це не $0{,}5$: $f(0{,}5) = -0{,}375$.",
+        "en": "A polynomial is continuous and the signs at the ends differ, so by Bolzano's theorem there is a root. But it is not $0.5$: $f(0.5) = -0.375$."
+      }
+    }
+  ]
+}

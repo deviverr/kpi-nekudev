@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "steps": [
+    { "t": "explain", "text": {
+      "uk": "**Перелічення** (enumeration) дає цілим числам зрозумілі імена. Без `=` перша константа дорівнює 0, кожна наступна — попередній + 1.\n\n```c\nenum Light { RED, YELLOW, GREEN };   /* 0, 1, 2 */\nenum Light now = GREEN;\n```",
+      "en": "An **enumeration** gives integers readable names. Without `=` the first constant is 0 and each next one is the previous + 1.\n\n```c\nenum Light { RED, YELLOW, GREEN };   /* 0, 1, 2 */\nenum Light now = GREEN;\n```" } },
+    { "t": "gap", "id": "green-value", "q": { "uk": "`enum Light { RED, YELLOW, GREEN };` Значення `GREEN` дорівнює ___", "en": "`enum Light { RED, YELLOW, GREEN };` The value of `GREEN` is ___" },
+      "answers": { "uk": ["2"], "en": ["2"] },
+      "why": { "uk": "Лічба починається з 0: `RED` = 0, `YELLOW` = 1, `GREEN` = 2.", "en": "Counting starts at 0: `RED` = 0, `YELLOW` = 1, `GREEN` = 2." } },
+    { "t": "explain", "text": {
+      "uk": "Значення можна задати явно; далі лічба продовжується від заданого.\n\n```c\nenum Code { OK = 0, WARN = 10, FAIL };   /* 0, 10, 11 */\n```\n\nКонстанта переліку має тип `int`, тож годиться як мітка `case` чи розмір масиву.",
+      "en": "Values can be set explicitly; counting continues from the given one.\n\n```c\nenum Code { OK = 0, WARN = 10, FAIL };   /* 0, 10, 11 */\n```\n\nAn enumeration constant has type `int`, so it works as a `case` label or an array size." } },
+    { "t": "choice", "id": "fail-value", "q": { "uk": "`enum { A = 1, B, C = 7, D };` Чому дорівнює `D`?", "en": "`enum { A = 1, B, C = 7, D };` What is `D`?" },
+      "options": { "uk": ["3", "4", "8", "7"], "en": ["3", "4", "8", "7"] }, "answer": 2,
+      "why": { "uk": "Кожна константа без `=` — попередня + 1. Перед `D` стоїть `C = 7`, отже `D` = 8, а не 4 за позицією.", "en": "Each constant without `=` is the previous + 1. Before `D` comes `C = 7`, so `D` is 8, not 4 by position." } },
+    { "t": "explain", "text": {
+      "uk": "Усередині змінна переліку — звичайне ціле число, тому `printf(\"%s\", now)` не друкує «GREEN». Назву повертають самі: через `switch` або масив рядків.\n\n```c\ntypedef enum { NEW, PAID, SHIPPED, STATUS_COUNT } Status;\nconst char *names[STATUS_COUNT] = {\"NEW\", \"PAID\", \"SHIPPED\"};\n```\n\nОстанній елемент `STATUS_COUNT` дорівнює кількості значень (3).",
+      "en": "Inside, an enum variable is a plain integer, so `printf(\"%s\", now)` does not print \"GREEN\". You return the name yourself: with a `switch` or an array of strings.\n\n```c\ntypedef enum { NEW, PAID, SHIPPED, STATUS_COUNT } Status;\nconst char *names[STATUS_COUNT] = {\"NEW\", \"PAID\", \"SHIPPED\"};\n```\n\nThe last element `STATUS_COUNT` equals the number of values (3)." } },
+    { "t": "choice", "id": "check-range", "q": { "uk": "Програма читає `code` і робить `names[(Status)code]`. Що треба зробити перед цим?", "en": "A program reads `code` and does `names[(Status)code]`. What must happen first?" },
+      "options": { "uk": ["Нічого: компілятор не дасть записати 7 у змінну переліку", "Перевірити `0 <= code && code < STATUS_COUNT`", "Надрукувати `code` через `%s`", "Оголосити `code` як `char`"], "en": ["Nothing: the compiler will not let 7 into an enum variable", "Check `0 <= code && code < STATUS_COUNT`", "Print `code` with `%s`", "Declare `code` as `char`"] }, "answer": 1,
+      "why": { "uk": "`enum Light l = 7;` компілюється без помилок: перелічення не обмежує значень. Без перевірки `names[7]` вийде за межі масиву.", "en": "`enum Light l = 7;` compiles without errors: an enum does not restrict values. Without the check `names[7]` goes past the array." } },
+    { "t": "code", "id": "status-name", "q": { "uk": "Програма читає число `code`. Якщо це допустимий `Status`, надрукуйте його назву з масиву `names`, інакше — `bad`.", "en": "The program reads a number `code`. If it is a valid `Status`, print its name from `names`, otherwise print `bad`." },
+      "starter": "#include <stdio.h>\n\ntypedef enum { NEW, PAID, SHIPPED, STATUS_COUNT } Status;\n\nint main(void) {\n    const char *names[STATUS_COUNT] = {\"NEW\", \"PAID\", \"SHIPPED\"};\n    int code;\n    if (scanf(\"%d\", &code) != 1) return 1;\n    \n    return 0;\n}\n",
+      "solution": "#include <stdio.h>\n\ntypedef enum { NEW, PAID, SHIPPED, STATUS_COUNT } Status;\n\nint main(void) {\n    const char *names[STATUS_COUNT] = {\"NEW\", \"PAID\", \"SHIPPED\"};\n    int code;\n    if (scanf(\"%d\", &code) != 1) return 1;\n    if (code < 0 || code >= STATUS_COUNT)\n        printf(\"bad\\n\");\n    else\n        printf(\"%s\\n\", names[(Status)code]);\n    return 0;\n}\n",
+      "tests": [{ "in": "2\n", "out": "SHIPPED\n" }, { "in": "0\n", "out": "NEW\n" }, { "in": "3\n", "out": "bad\n" }, { "in": "-1\n", "out": "bad\n" }],
+      "hints": { "uk": ["Допустимі коди — від 0 до `STATUS_COUNT - 1`.", "Перевірте обидві межі: і `code < 0`, і `code >= STATUS_COUNT`."], "en": ["Valid codes go from 0 to `STATUS_COUNT - 1`.", "Check both bounds: `code < 0` and `code >= STATUS_COUNT`."] } }
+  ]
+}

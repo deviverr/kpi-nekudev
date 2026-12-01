@@ -3,6 +3,7 @@ import '../styles/global.css';
 import 'katex/dist/katex.min.css';
 import Header from '../components/Header.astro';
 import Cat from '../components/Cat.svelte';
+import Toasts from '../components/lesson/Toasts.svelte';
 import { t, switchHref } from '../i18n/ui';
 import type { Lang } from '../data/subjects';
 
@@ -69,6 +70,7 @@ const enPath = lang === 'en' ? path : other;
       <a href="https://github.com/deviverr/kpi-nekudev" rel="noopener">{t(lang, 'footer.source')}</a>
     </footer>
     <Cat client:idle lang={lang} />
+    <Toasts client:idle lang={lang} />
     <script>
       import '../lib/client-shell';
     </script>

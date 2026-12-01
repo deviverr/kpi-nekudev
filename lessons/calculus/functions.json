@@ -1,0 +1,175 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Функція** ставить кожному $x$ з **області визначення** $D(f)$ (domain) рівно одне значення $y$.\n\nШукаючи $D(f)$, перевіряємо три речі:\n- під коренем парного степеня $\\ge 0$;\n- знаменник $\\ne 0$;\n- під логарифмом $> 0$.",
+        "en": "A **function** assigns to each $x$ in its **domain** $D(f)$ exactly one value $y$.\n\nTo find $D(f)$, check three things:\n- under an even root: $\\ge 0$;\n- denominator: $\\ne 0$;\n- under a logarithm: $> 0$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "domain",
+      "q": {
+        "uk": "Яка область визначення $f(x) = \\dfrac{\\ln x}{x - 2}$?",
+        "en": "What is the domain of $f(x) = \\dfrac{\\ln x}{x - 2}$?"
+      },
+      "options": {
+        "uk": [
+          "$(0;\\, 2) \\cup (2;\\, +\\infty)$",
+          "$(0;\\, +\\infty)$",
+          "$(2;\\, +\\infty)$",
+          "$[0;\\, 2) \\cup (2;\\, +\\infty)$"
+        ],
+        "en": [
+          "$(0;\\, 2) \\cup (2;\\, +\\infty)$",
+          "$(0;\\, +\\infty)$",
+          "$(2;\\, +\\infty)$",
+          "$[0;\\, 2) \\cup (2;\\, +\\infty)$"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Логарифм вимагає $x > 0$ (тож $0$ не входить), знаменник — $x \\ne 2$. Обидві умови разом дають $(0;\\, 2) \\cup (2;\\, +\\infty)$.",
+        "en": "The logarithm needs $x > 0$ (so $0$ is excluded), the denominator needs $x \\ne 2$. Together: $(0;\\, 2) \\cup (2;\\, +\\infty)$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "$D(f)$ симетрична відносно $0$, і тоді:\n- **парна** (even): $f(-x) = f(x)$, графік симетричний відносно $Oy$: $x^2$, $\\cos x$;\n- **непарна** (odd): $f(-x) = -f(x)$, графік симетричний відносно початку координат: $x^3$, $\\sin x$.\n\nБільшість функцій ні парні, ні непарні.",
+        "en": "Let $D(f)$ be symmetric about $0$. Then:\n- **even**: $f(-x) = f(x)$, the graph is symmetric about the $y$-axis: $x^2$, $\\cos x$;\n- **odd**: $f(-x) = -f(x)$, the graph is symmetric about the origin: $x^3$, $\\sin x$.\n\nMost functions are neither even nor odd."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "parity",
+      "q": {
+        "uk": "Функція $f(x) = x^2 + x$ —",
+        "en": "The function $f(x) = x^2 + x$ is"
+      },
+      "options": {
+        "uk": [
+          "парна",
+          "непарна",
+          "ні парна, ні непарна",
+          "і парна, і непарна"
+        ],
+        "en": [
+          "even",
+          "odd",
+          "neither even nor odd",
+          "both even and odd"
+        ]
+      },
+      "answer": 2,
+      "why": {
+        "uk": "$f(-x) = x^2 - x$: це не $f(x)$ і не $-f(x) = -x^2 - x$. Сума парної та непарної функцій зазвичай ні та, ні та.",
+        "en": "$f(-x) = x^2 - x$: neither $f(x)$ nor $-f(x) = -x^2 - x$. A sum of an even and an odd function is usually neither."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Періодична** (periodic) функція з періодом $T > 0$: $f(x + T) = f(x)$. У $\\sin x$ і $\\cos x$ період $2\\pi$, у $\\operatorname{tg} x$ — $\\pi$.\n\nПеріод $\\sin kx$ дорівнює $\\dfrac{2\\pi}{k}$: множник $k$ стискає графік.",
+        "en": "A **periodic** function with period $T > 0$: $f(x + T) = f(x)$. $\\sin x$ and $\\cos x$ have period $2\\pi$, $\\tan x$ has $\\pi$.\n\nThe period of $\\sin kx$ is $\\dfrac{2\\pi}{k}$: the factor $k$ squeezes the graph."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "period",
+      "q": {
+        "uk": "Період функції $\\sin 4x$: $T = \\dfrac{\\pi}{___}$",
+        "en": "The period of $\\sin 4x$: $T = \\dfrac{\\pi}{___}$"
+      },
+      "answers": {
+        "uk": [
+          "2"
+        ],
+        "en": [
+          "2"
+        ]
+      },
+      "why": {
+        "uk": "$T = \\dfrac{2\\pi}{4} = \\dfrac{\\pi}{2}$.",
+        "en": "$T = \\dfrac{2\\pi}{4} = \\dfrac{\\pi}{2}$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Обернена** функція (inverse) $f^{-1}$ «скасовує» $f$. Щоб її знайти, виражаємо $x$ через $y$ і перейменовуємо змінні.\n\nДля $y = 2x + 3$: $x = \\frac{y - 3}{2}$, тобто $f^{-1}(x) = \\frac{x - 3}{2}$. Графіки $f$ і $f^{-1}$ симетричні відносно прямої $y = x$.",
+        "en": "The **inverse** function $f^{-1}$ undoes $f$. To find it, solve for $x$ in terms of $y$ and rename the variables.\n\nFor $y = 2x + 3$: $x = \\frac{y - 3}{2}$, so $f^{-1}(x) = \\frac{x - 3}{2}$. The graphs of $f$ and $f^{-1}$ are symmetric about the line $y = x$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "inverse",
+      "q": {
+        "uk": "Яка функція обернена до $f(x) = 3x - 6$?",
+        "en": "What is the inverse of $f(x) = 3x - 6$?"
+      },
+      "options": {
+        "uk": [
+          "$\\frac{x}{3} + 2$",
+          "$\\frac{1}{3x - 6}$",
+          "$3x + 6$",
+          "$\\frac{x}{3} - 6$"
+        ],
+        "en": [
+          "$\\frac{x}{3} + 2$",
+          "$\\frac{1}{3x - 6}$",
+          "$3x + 6$",
+          "$\\frac{x}{3} - 6$"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "$y = 3x - 6 \\Rightarrow x = \\frac{y + 6}{3} = \\frac{y}{3} + 2$. А $\\frac{1}{f(x)}$ — це зовсім не обернена функція.",
+        "en": "$y = 3x - 6 \\Rightarrow x = \\frac{y + 6}{3} = \\frac{y}{3} + 2$. And $\\frac{1}{f(x)}$ is not the inverse at all."
+      }
+    },
+    {
+      "t": "tool",
+      "tool": "plot",
+      "props": {
+        "fns": [
+          "e^x",
+          "ln(x)",
+          "x"
+        ],
+        "view": [
+          -4,
+          5,
+          -3,
+          5
+        ]
+      },
+      "task": {
+        "uk": "$e^x$ і $\\ln x$ — взаємно обернені. Перевірте, що їхні графіки симетричні відносно $y = x$: точка $(0;\\, 1)$ на одному відповідає точці $(1;\\, 0)$ на іншому.",
+        "en": "$e^x$ and $\\ln x$ are inverse to each other. Check that their graphs are symmetric about $y = x$: the point $(0;\\, 1)$ on one matches $(1;\\, 0)$ on the other."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "compose",
+      "q": {
+        "uk": "$f(x) = x^2$, $g(x) = x + 1$. Тоді $f(g(2)) = ___$",
+        "en": "$f(x) = x^2$, $g(x) = x + 1$. Then $f(g(2)) = ___$"
+      },
+      "answers": {
+        "uk": [
+          "9"
+        ],
+        "en": [
+          "9"
+        ]
+      },
+      "why": {
+        "uk": "Спочатку внутрішня: $g(2) = 3$, потім $f(3) = 9$. У зворотному порядку $g(f(2)) = 5$ — композиція не комутативна.",
+        "en": "Inner first: $g(2) = 3$, then $f(3) = 9$. The other way round, $g(f(2)) = 5$: composition is not commutative."
+      }
+    }
+  ]
+}

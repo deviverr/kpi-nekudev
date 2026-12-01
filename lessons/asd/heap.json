@@ -1,0 +1,183 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Бінарна купа** (binary heap) — **повне** бінарне дерево: усі рівні заповнені, крім, можливо, останнього, який заповнюється зліва направо. Тому її записують у звичайний масив по рівнях.\n\n**Властивість min-купи**: кожен батько не більший за своїх дітей. Отже, мінімум завжди в корені `a[0]`.",
+        "en": "A **binary heap** is a **complete** binary tree: all levels are full except maybe the last, which fills from left to right. So it is stored in a plain array level by level.\n\n**Min-heap property**: every parent is no greater than its children. So the minimum is always at the root `a[0]`."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Для вузла з індексом `i` (індекси з 0):\n- батько (parent) — `(i - 1) / 2`;\n- ліва дитина — `2 * i + 1`;\n- права дитина — `2 * i + 2`.",
+        "en": "For the node at index `i` (indices from 0):\n- parent: `(i - 1) / 2`;\n- left child: `2 * i + 1`;\n- right child: `2 * i + 2`."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "child",
+      "q": {
+        "uk": "У купі з індексами від 0 ліва дитина вузла з індексом 3 має індекс ___",
+        "en": "In a heap indexed from 0, the left child of the node at index 3 has index ___"
+      },
+      "answers": {
+        "uk": [
+          "7"
+        ],
+        "en": [
+          "7"
+        ]
+      },
+      "why": {
+        "uk": "$2 \\cdot 3 + 1 = 7$. Формула $2i$ — для індексації з 1, у масиві C з нею діти визначаються неправильно.",
+        "en": "$2 \\cdot 3 + 1 = 7$. The formula $2i$ is for 1-based indexing; in a C array it gives the wrong children."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Вставка**: новий елемент стає в кінець масиву й **просіюється вгору** (sift-up): поки він менший за батька, їх міняють місцями. Шлях від листа до кореня має $\\lfloor \\log_2 n \\rfloor$ ребер, тому це $O(\\log n)$.\n\nВставка `5 3 8 1 4` дає масив `1 3 8 5 4`.",
+        "en": "**Insertion**: the new element goes to the end of the array and **sifts up**: while it is smaller than its parent, they swap. The path from a leaf to the root has $\\lfloor \\log_2 n \\rfloor$ edges, so this is $O(\\log n)$.\n\nInserting `5 3 8 1 4` gives the array `1 3 8 5 4`."
+      }
+    },
+    {
+      "t": "order",
+      "id": "sift-up",
+      "q": {
+        "uk": "Розставте кроки вставки нового ключа в min-купу",
+        "en": "Put the steps of inserting a new key into a min-heap in order"
+      },
+      "items": {
+        "uk": [
+          "Записати ключ у кінець масиву",
+          "Знайти батька: `(i - 1) / 2`",
+          "Якщо ключ менший за батька, обміняти їх",
+          "Перейти на місце батька й повторити, доки ключ не в корені або батько не менший"
+        ],
+        "en": [
+          "Write the key at the end of the array",
+          "Find the parent: `(i - 1) / 2`",
+          "If the key is smaller than the parent, swap them",
+          "Move to the parent's place and repeat until the key is at the root or the parent is smaller"
+        ]
+      },
+      "why": {
+        "uk": "Ключ спершу стає останнім, щоб дерево лишалося повним, а потім спливає вгору лише одним шляхом.",
+        "en": "The key first becomes the last element so the tree stays complete, and then it rises along a single path."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Вилучення мінімуму** (`extract_min`): забираємо корінь, на його місце ставимо останній елемент і **просіюємо вниз** (sift-down): міняємо з **меншою з двох** дітей, поки якась дитина менша.\n\nЗ `1 3 8 5 4`: забрали 1, корінь стає 4, обмін з 3, далі дитина 5 більша — стоп. Результат `3 4 8 5`.",
+        "en": "**Extracting the minimum** (`extract_min`): take the root, put the last element in its place and **sift it down**: swap with **the smaller of the two** children while some child is smaller.\n\nFrom `1 3 8 5 4`: take 1, the root becomes 4, swap with 3, then the child 5 is larger, stop. The result is `3 4 8 5`."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "extract",
+      "q": {
+        "uk": "Min-купа `2 4 3 9 5`. Яким буде масив після `extract_min`?",
+        "en": "The min-heap `2 4 3 9 5`. What is the array after `extract_min`?"
+      },
+      "options": {
+        "uk": [
+          "`3 4 5 9`",
+          "`4 5 3 9`",
+          "`3 4 9 5`",
+          "`4 3 5 9`"
+        ],
+        "en": [
+          "`3 4 5 9`",
+          "`4 5 3 9`",
+          "`3 4 9 5`",
+          "`4 3 5 9`"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Корінь стає 5 (останній), дітей 4 і 3 — менша 3, обмін: `3 4 5 9`. Варіант `4 5 3 9` — помилка «обміняти з лівою дитиною»: тоді батько 4 більший за дитину 3.",
+        "en": "The root becomes 5 (the last one), its children are 4 and 3, the smaller is 3, swap: `3 4 5 9`. The option `4 5 3 9` is the \"swap with the left child\" mistake: then the parent 4 is larger than the child 3."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "search",
+      "q": {
+        "uk": "Скільки часу займає пошук довільного значення в купі з $n$ елементів?",
+        "en": "How long does searching for an arbitrary value in a heap of $n$ elements take?"
+      },
+      "options": {
+        "uk": [
+          "$O(1)$",
+          "$O(\\log n)$",
+          "$O(n)$",
+          "$O(n \\log n)$"
+        ],
+        "en": [
+          "$O(1)$",
+          "$O(\\log n)$",
+          "$O(n)$",
+          "$O(n \\log n)$"
+        ]
+      },
+      "answer": 2,
+      "why": {
+        "uk": "Купа впорядковує лише батька й дітей, а не весь масив, тож значення може бути будь-де: доводиться переглядати все. Швидко ($O(1)$) видно лише мінімум.",
+        "en": "A heap orders only parents and children, not the whole array, so a value can be anywhere: everything has to be checked. Only the minimum is quick to see ($O(1)$)."
+      }
+    },
+    {
+      "t": "tool",
+      "tool": "structures-vis",
+      "props": {
+        "structure": "heap",
+        "values": "5 3 8 1 4"
+      },
+      "task": {
+        "uk": "Вставте 2 і простежте, як він спливає. Потім виконайте вилучення мінімуму й подивіться, з якою дитиною міняється новий корінь.",
+        "en": "Insert 2 and follow it as it sifts up. Then extract the minimum and see which child the new root swaps with."
+      }
+    },
+    {
+      "t": "code",
+      "id": "is-heap",
+      "q": {
+        "uk": "Перевірте, чи масив є min-купою. На вході `n` і `n` чисел; виведіть `YES` або `NO`.",
+        "en": "Check whether an array is a min-heap. The input is `n` and `n` numbers; print `YES` or `NO`."
+      },
+      "starter": "#include <stdio.h>\n\nint main(void) {\n    int n, a[100];\n    if (scanf(\"%d\", &n) != 1 || n < 1 || n > 100) return 1;\n    for (int i = 0; i < n; i++)\n        if (scanf(\"%d\", &a[i]) != 1) return 1;\n    int ok = 1;\n    /* set ok = 0 if some parent is greater than its child */\n\n    printf(\"%s\\n\", ok ? \"YES\" : \"NO\");\n    return 0;\n}\n",
+      "solution": "#include <stdio.h>\n\nint main(void) {\n    int n, a[100];\n    if (scanf(\"%d\", &n) != 1 || n < 1 || n > 100) return 1;\n    for (int i = 0; i < n; i++)\n        if (scanf(\"%d\", &a[i]) != 1) return 1;\n    int ok = 1;\n    for (int i = 1; i < n; i++)\n        if (a[(i - 1) / 2] > a[i]) ok = 0;\n\n    printf(\"%s\\n\", ok ? \"YES\" : \"NO\");\n    return 0;\n}\n",
+      "tests": [
+        {
+          "in": "5\n1 3 8 5 4\n",
+          "out": "YES\n"
+        },
+        {
+          "in": "4\n2 1 3 4\n",
+          "out": "NO\n"
+        },
+        {
+          "in": "1\n7\n",
+          "out": "YES\n"
+        },
+        {
+          "in": "6\n1 2 3 4 5 0\n",
+          "out": "NO\n"
+        }
+      ],
+      "hints": {
+        "uk": [
+          "Кожен елемент, крім кореня, має батька з індексом `(i - 1) / 2`.",
+          "Пройдіть `i` від 1 до `n - 1` і порівняйте `a[(i - 1) / 2]` з `a[i]`."
+        ],
+        "en": [
+          "Every element except the root has a parent at index `(i - 1) / 2`.",
+          "Loop `i` from 1 to `n - 1` and compare `a[(i - 1) / 2]` with `a[i]`."
+        ]
+      }
+    }
+  ]
+}

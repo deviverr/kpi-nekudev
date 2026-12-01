@@ -4,7 +4,7 @@
    * then start the first lesson. Skippable; «Пройти знову» on the profile page clears `kpi-tour`.
    */
   import { onMount } from 'svelte';
-  import { load, save } from '../lib/progress';
+  import { load, setCatName, setGoal } from '../lib/progress';
 
   let { lang, force = false }: { lang: 'uk' | 'en'; force?: boolean } = $props();
   const T = lang === 'uk'
@@ -33,17 +33,15 @@
     let seen = false;
     try { seen = localStorage.getItem('kpi-tour') === 'done'; } catch { /* ignore */ }
     if (!seen || force) { open = true; queueMicrotask(() => dlg?.showModal()); }
-    const p = load() as unknown as { catName?: string; dailyGoal?: number };
+    const p = load();
     catName = p.catName && p.catName !== 'cwat' ? p.catName : '';
-    if (p.dailyGoal) goal = p.dailyGoal;
+    if (p.goal) goal = p.goal;
   });
 
   function persist() {
-    const p = load() as unknown as Record<string, unknown>;
     const n = catName.trim().slice(0, 24);
-    if (n) p.catName = n;
-    p.dailyGoal = goal;
-    save(p as never, 'tour');
+    if (n) setCatName(n);
+    setGoal(goal);
   }
   function finish(go: boolean) {
     persist();

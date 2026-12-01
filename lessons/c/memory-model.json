@@ -1,0 +1,35 @@
+{
+  "v": 1,
+  "steps": [
+    { "t": "explain", "text": {
+      "uk": "Кожна змінна живе стільки, скільки дозволяє її **тривалість зберігання** (storage duration). Локальні змінні й параметри — **автоматичні**: вони живуть на **стеку** (stack) від входу в блок до виходу з нього.\n\n```c\nint square(int x) {\n    int r = x * x;   /* x і r — у кадрі square */\n    return r;\n}\n```",
+      "en": "Every variable lives as long as its **storage duration** allows. Local variables and parameters are **automatic**: they live on the **stack** from entering the block until leaving it.\n\n```c\nint square(int x) {\n    int r = x * x;   /* x and r are in square's frame */\n    return r;\n}\n```" } },
+    { "t": "explain", "text": {
+      "uk": "Кожен виклик функції додає на стек **кадр** (stack frame) з її параметрами й локальними змінними. Після `return` кадр знімається, і ці змінні зникають.",
+      "en": "Every function call pushes a **stack frame** holding its parameters and local variables. After `return` the frame is popped and those variables are gone." } },
+    { "t": "tool", "tool": "memory", "props": { "scenario": "swap" }, "task": {
+      "uk": "Пройдіть кроки виклику `swap(&x, &y)`: коли з’являється кадр `swap`, де лежать `a` і `b` і що лишається на стеку після повернення.",
+      "en": "Step through the call `swap(&x, &y)`: when the `swap` frame appears, where `a` and `b` live, and what is left on the stack after it returns." } },
+    { "t": "choice", "id": "return-local", "q": { "uk": "Що не так із функцією `int *bad(void) { int x = 42; return &x; }`?", "en": "What is wrong with `int *bad(void) { int x = 42; return &x; }`?" },
+      "options": { "uk": ["Нічого: `x` живе до кінця програми", "Після `return` кадр `bad` зникає, і вказівник висить", "Функція не може повертати вказівник", "`x` треба оголосити як `double`"], "en": ["Nothing: `x` lives until the program ends", "After `return` the frame of `bad` is gone and the pointer dangles", "A function cannot return a pointer", "`x` must be declared `double`"] }, "answer": 1,
+      "why": { "uk": "`x` автоматична: її пам’ять перезапише наступний виклик. Поверніть значення, візьміть буфер у викликача або виділіть блок через `malloc`.", "en": "`x` is automatic: the next call will overwrite its memory. Return the value, take a buffer from the caller, or allocate a block with `malloc`." } },
+    { "t": "explain", "text": {
+      "uk": "**Статична** пам’ять (static storage) — глобальні змінні, `static` усередині функції і рядкові літерали. Вони створюються до `main`, живуть до кінця програми, а без ініціалізатора дорівнюють 0.\n\n**Виділена** пам’ять (allocated) — блоки з `malloc` у **купі** (heap): живуть до `free`, незалежно від функцій.",
+      "en": "**Static storage** holds globals, `static` variables inside functions and string literals. They are created before `main`, live until the program ends and are 0 without an initializer.\n\n**Allocated** memory is blocks from `malloc` on the **heap**: they live until `free`, independent of functions." } },
+    { "t": "choice", "id": "zero-init", "q": { "uk": "Яка змінна без ініціалізатора гарантовано дорівнює 0?", "en": "Which variable without an initializer is guaranteed to be 0?" },
+      "options": { "uk": ["Локальна `int n;` у `main`", "Глобальна `int calls;`", "Блок з `malloc(sizeof(int))`", "Параметр функції"], "en": ["A local `int n;` in `main`", "A global `int calls;`", "A block from `malloc(sizeof(int))`", "A function parameter"] }, "answer": 1,
+      "why": { "uk": "Нулями заповнюються лише статичні змінні. У локальній змінній і в блоці з `malloc` — сміття; нулі дає `calloc`.", "en": "Only static variables are zero-filled. A local variable and a `malloc` block hold garbage; `calloc` gives zeros." } },
+    { "t": "explain", "text": {
+      "uk": "`static` усередині функції робить змінну статичною: вона не обнуляється при кожному виклику, а зберігає значення між викликами.\n\n```c\nint next_id(void) {\n    static int id = 0;\n    return ++id;      /* 1, 2, 3, … */\n}\n```",
+      "en": "`static` inside a function makes the variable static: it is not reset on every call but keeps its value between calls.\n\n```c\nint next_id(void) {\n    static int id = 0;\n    return ++id;      /* 1, 2, 3, … */\n}\n```" } },
+    { "t": "order", "id": "lifetimes", "q": { "uk": "Упорядкуйте від найкоротшого життя до найдовшого (у програмі, де `free` викликають перед кінцем `main`)", "en": "Order from shortest to longest lifetime (in a program that calls `free` before `main` ends)" },
+      "items": { "uk": ["змінна `r` у функції `square`", "змінна `p` у `main`", "глобальна змінна `calls`"], "en": ["variable `r` in function `square`", "variable `p` in `main`", "global variable `calls`"] },
+      "why": { "uk": "`r` зникає після виходу з `square`, `p` — після виходу з `main`, а глобальна `calls` існує ще до `main` і до самого кінця програми.", "en": "`r` disappears when `square` returns, `p` when `main` returns, and the global `calls` exists before `main` and until the program ends." } },
+    { "t": "code", "id": "static-counter", "q": { "uk": "Допишіть `next_id` так, щоб кожен виклик повертав наступне число: 1, 2, 3, … Використайте `static`-змінну всередині функції.", "en": "Complete `next_id` so each call returns the next number: 1, 2, 3, … Use a `static` variable inside the function." },
+      "starter": "#include <stdio.h>\n\nint next_id(void) {\n    return 0;\n}\n\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) != 1) return 1;\n    for (int i = 0; i < n; i++)\n        printf(\"%d\\n\", next_id());\n    return 0;\n}\n",
+      "solution": "#include <stdio.h>\n\nint next_id(void) {\n    static int id = 0;\n    return ++id;\n}\n\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) != 1) return 1;\n    for (int i = 0; i < n; i++)\n        printf(\"%d\\n\", next_id());\n    return 0;\n}\n",
+      "tests": [{ "in": "3\n", "out": "1\n2\n3\n" }, { "in": "1\n", "out": "1\n" }],
+      "hints": { "uk": ["Звичайна локальна змінна створюється заново при кожному виклику.", "`static int id = 0;` ініціалізується один раз; збільшуйте її й повертайте."], "en": ["An ordinary local variable is created anew on every call.", "`static int id = 0;` is initialized once; increment it and return it."] },
+      "must": [{ "re": "\\bstatic\\b", "msg": { "uk": "Використайте `static`-змінну всередині `next_id`.", "en": "Use a `static` variable inside `next_id`." } }] }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "v": 1,
+  "steps": [
+    { "t": "explain", "text": {
+      "uk": "**Невизначена поведінка** (undefined behavior, UB) — ситуація, для якої стандарт C не ставить жодних вимог. Програма може «працювати», впасти або видати сміття.\n\n```c\nint a[3] = {1, 2, 3};\nint sum = 0;\nfor (int i = 0; i <= 3; i++)   /* a[3] поза масивом */\n    sum += a[i];\n```",
+      "en": "**Undefined behavior** (UB) is a situation for which the C standard sets no requirements at all. The program may \"work\", crash or print garbage.\n\n```c\nint a[3] = {1, 2, 3};\nint sum = 0;\nfor (int i = 0; i <= 3; i++)   /* a[3] is outside the array */\n    sum += a[i];\n```" } },
+    { "t": "choice", "id": "works-once", "q": { "uk": "Програма з `a[3]` для `int a[3]` один раз видала правильну суму. Що це доводить?", "en": "A program reading `a[3]` from `int a[3]` printed the right sum once. What does that prove?" },
+      "options": { "uk": ["Що помилки немає", "Нічого: з іншим компілятором чи `-O2` результат може бути інакшим", "Що компілятор сам виправив індекс", "Що `a[3]` дорівнює 0"], "en": ["That there is no bug", "Nothing: with another compiler or `-O2` the result may differ", "That the compiler fixed the index", "That `a[3]` is 0"] }, "answer": 1,
+      "why": { "uk": "UB не зобов’язана проявитися. Оптимізатор вважає, що UB не трапляється, і може поводитися з таким кодом як завгодно. Правильна умова — `i < 3`.", "en": "UB does not have to show up. The optimizer assumes UB never happens and may treat such code any way it likes. The right condition is `i < 3`." } },
+    { "t": "explain", "text": {
+      "uk": "Типові випадки UB:\n- вихід за межі масиву;\n- читання неініціалізованої змінної;\n- переповнення **знакового** цілого (`INT_MAX + 1`);\n- звертання до пам’яті після `free`;\n- невідповідний формат: `printf(\"%d\", 3.5)`;\n- зміна рядкового літерала;\n- ділення на нуль.",
+      "en": "Typical cases of UB:\n- going past the end of an array;\n- reading an uninitialized variable;\n- **signed** integer overflow (`INT_MAX + 1`);\n- accessing memory after `free`;\n- a mismatched format: `printf(\"%d\", 3.5)`;\n- modifying a string literal;\n- division by zero." } },
+    { "t": "choice", "id": "not-ub", "q": { "uk": "Що з цього **не** є невизначеною поведінкою?", "en": "Which of these is **not** undefined behavior?" },
+      "options": { "uk": ["`int x = INT_MAX; x + 1`", "`unsigned u = UINT_MAX; u + 1`", "`char *s = \"hi\"; s[0] = 'H';`", "`int s; s += 5;`"], "en": ["`int x = INT_MAX; x + 1`", "`unsigned u = UINT_MAX; u + 1`", "`char *s = \"hi\"; s[0] = 'H';`", "`int s; s += 5;`"] }, "answer": 1,
+      "why": { "uk": "Переповнення беззнакових типів визначене: значення береться за модулем $2^n$, тож `u + 1` дорівнює 0. Знакове переповнення — UB.", "en": "Unsigned overflow is defined: the value wraps modulo $2^n$, so `u + 1` is 0. Signed overflow is UB." } },
+    { "t": "explain", "text": {
+      "uk": "Переповнення перевіряють **до** операції: `if (a + b < a)` уже запізно, бо саме додавання — UB, і компілятор може прибрати таку перевірку.\n\n```c\nif ((b > 0 && a > INT_MAX - b) || (b < 0 && a < INT_MIN - b))\n    return 1;   /* не вміститься */\n```",
+      "en": "Overflow is checked **before** the operation: `if (a + b < a)` is too late, because the addition itself is UB and the compiler may remove such a check.\n\n```c\nif ((b > 0 && a > INT_MAX - b) || (b < 0 && a < INT_MIN - b))\n    return 1;   /* will not fit */\n```" } },
+    { "t": "explain", "text": {
+      "uk": "Знайти UB допомагають попередження `-Wall -Wextra` і **санітайзери** (sanitizers), що перевіряють програму під час роботи:\n\n```bash\nclang -g -fsanitize=address,undefined main.c -o app\n```\n\nASan ловить вихід за межі й використання після `free`, UBSan — знакове переповнення й ділення на нуль. Вони бачать лише код, що справді виконався.",
+      "en": "Warnings from `-Wall -Wextra` and **sanitizers**, which check the program while it runs, help find UB:\n\n```bash\nclang -g -fsanitize=address,undefined main.c -o app\n```\n\nASan catches out-of-bounds access and use after `free`, UBSan catches signed overflow and division by zero. They see only code that actually ran." } },
+    { "t": "gap", "id": "sanitizer-flag", "q": { "uk": "Прапорець clang, що вмикає санітайзери: `-f___=address,undefined`", "en": "The clang flag that turns on sanitizers: `-f___=address,undefined`" },
+      "answers": { "uk": ["sanitize"], "en": ["sanitize"] },
+      "why": { "uk": "`-fsanitize=address,undefined` разом із `-g` дає звіт з файлом і рядком помилки.", "en": "`-fsanitize=address,undefined` together with `-g` gives a report with the file and line of the error." } },
+    { "t": "code", "id": "safe-add", "q": { "uk": "Прочитайте два `int` — `a` і `b`. Якщо `a + b` вміщується в `int`, надрукуйте суму, інакше — `overflow`. Перевіряйте **до** додавання.", "en": "Read two `int` values `a` and `b`. If `a + b` fits in an `int`, print the sum, otherwise print `overflow`. Check **before** adding." },
+      "starter": "#include <stdio.h>\n#include <limits.h>\n\nint main(void) {\n    int a, b;\n    if (scanf(\"%d %d\", &a, &b) != 2) return 1;\n    \n    return 0;\n}\n",
+      "solution": "#include <stdio.h>\n#include <limits.h>\n\nint main(void) {\n    int a, b;\n    if (scanf(\"%d %d\", &a, &b) != 2) return 1;\n    if ((b > 0 && a > INT_MAX - b) || (b < 0 && a < INT_MIN - b))\n        printf(\"overflow\\n\");\n    else\n        printf(\"%d\\n\", a + b);\n    return 0;\n}\n",
+      "tests": [{ "in": "2 3\n", "out": "5\n" }, { "in": "2147483647 1\n", "out": "overflow\n" }, { "in": "-2147483648 -1\n", "out": "overflow\n" }, { "in": "2147483647 -1\n", "out": "2147483646\n" }],
+      "hints": { "uk": ["Для `b > 0` сума переповниться, якщо `a > INT_MAX - b`.", "Для `b < 0` — якщо `a < INT_MIN - b`. Ці вирази самі не переповнюються."], "en": ["For `b > 0` the sum overflows if `a > INT_MAX - b`.", "For `b < 0`, if `a < INT_MIN - b`. These expressions do not overflow themselves."] },
+      "must": [{ "re": "INT_MAX", "msg": { "uk": "Порівняйте з `INT_MAX` до додавання.", "en": "Compare against `INT_MAX` before adding." } }, { "re": "INT_MIN", "msg": { "uk": "Не забудьте від’ємний бік: `INT_MIN`.", "en": "Do not forget the negative side: `INT_MIN`." } }] }
+  ]
+}

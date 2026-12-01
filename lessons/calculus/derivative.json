@@ -1,0 +1,148 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Похідна** (derivative) — границя відношення приросту функції до приросту аргументу:\n\n$$f'(x_0) = \\lim_{\\Delta x\\to 0} \\frac{f(x_0 + \\Delta x) - f(x_0)}{\\Delta x}.$$\n\nДля $f(x) = x^2$: $\\frac{(x + \\Delta x)^2 - x^2}{\\Delta x} = 2x + \\Delta x \\to 2x$.",
+        "en": "The **derivative** is the limit of the ratio of the function's increment to the argument's increment:\n\n$$f'(x_0) = \\lim_{\\Delta x\\to 0} \\frac{f(x_0 + \\Delta x) - f(x_0)}{\\Delta x}.$$\n\nFor $f(x) = x^2$: $\\frac{(x + \\Delta x)^2 - x^2}{\\Delta x} = 2x + \\Delta x \\to 2x$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Геометричний зміст**: $f'(x_0)$ — кутовий коефіцієнт **дотичної** (tangent) у точці $(x_0;\\, f(x_0))$.\n\n$$y - f(x_0) = f'(x_0)(x - x_0).$$\n\nДля $y = x^2$ у $x_0 = 1$: $f(1) = 1$, $f'(1) = 2$, дотична $y = 2x - 1$.",
+        "en": "**Geometric meaning**: $f'(x_0)$ is the slope of the **tangent** at the point $(x_0;\\, f(x_0))$.\n\n$$y - f(x_0) = f'(x_0)(x - x_0).$$\n\nFor $y = x^2$ at $x_0 = 1$: $f(1) = 1$, $f'(1) = 2$, the tangent is $y = 2x - 1$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "tangent",
+      "q": {
+        "uk": "Дотична до $y = x^2$ у точці $x_0 = 3$: $y = 6x - ___$",
+        "en": "The tangent to $y = x^2$ at $x_0 = 3$: $y = 6x - ___$"
+      },
+      "answers": {
+        "uk": [
+          "9"
+        ],
+        "en": [
+          "9"
+        ]
+      },
+      "why": {
+        "uk": "$f(3) = 9$, $f'(3) = 6$: $y - 9 = 6(x - 3)$, тобто $y = 6x - 9$. Без $y_0 = 9$ вийшло б $y = 6x - 18$.",
+        "en": "$f(3) = 9$, $f'(3) = 6$: $y - 9 = 6(x - 3)$, so $y = 6x - 9$. Forgetting $y_0 = 9$ would give $y = 6x - 18$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "normal",
+      "q": {
+        "uk": "$f'(x_0) = 2$. Який кутовий коефіцієнт **нормалі** (перпендикуляра до дотичної)?",
+        "en": "$f'(x_0) = 2$. What is the slope of the **normal** (the perpendicular to the tangent)?"
+      },
+      "options": {
+        "uk": [
+          "$-\\frac12$",
+          "$-2$",
+          "$\\frac12$",
+          "$2$"
+        ],
+        "en": [
+          "$-\\frac12$",
+          "$-2$",
+          "$\\frac12$",
+          "$2$"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Нормаль: $y - y_0 = -\\frac{1}{f'(x_0)}(x - x_0)$, тож коефіцієнт $-\\frac12$. Добуток коефіцієнтів перпендикулярних прямих дорівнює $-1$; $-2$ — типова помилка.",
+        "en": "Normal: $y - y_0 = -\\frac{1}{f'(x_0)}(x - x_0)$, so the slope is $-\\frac12$. Slopes of perpendicular lines multiply to $-1$; $-2$ is a typical mistake."
+      }
+    },
+    {
+      "t": "tool",
+      "tool": "plot",
+      "props": {
+        "fns": [
+          "x^2",
+          "2x - 1",
+          "-x/2 + 3/2"
+        ],
+        "view": [
+          -2,
+          3,
+          -1,
+          5
+        ]
+      },
+      "task": {
+        "uk": "Парабола, дотична і нормаль у точці $(1;\\, 1)$. Замініть дотичну на `4x - 4` — це дотична в точці $x_0 = 2$.",
+        "en": "The parabola, its tangent and normal at $(1;\\, 1)$. Replace the tangent with `4x - 4`: the tangent at $x_0 = 2$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Фізичний зміст**: похідна — миттєва швидкість зміни. Якщо $s(t)$ — шлях, то швидкість $v(t) = s'(t)$, а прискорення $a(t) = v'(t)$.",
+        "en": "**Physical meaning**: the derivative is the instantaneous rate of change. If $s(t)$ is the distance, the velocity is $v(t) = s'(t)$ and the acceleration is $a(t) = v'(t)$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "velocity",
+      "q": {
+        "uk": "Точка рухається за законом $s(t) = t^2 + 3t$ (м). Її швидкість при $t = 4$ с дорівнює ___ м/с",
+        "en": "A point moves by the law $s(t) = t^2 + 3t$ (m). Its velocity at $t = 4$ s is ___ m/s"
+      },
+      "answers": {
+        "uk": [
+          "11"
+        ],
+        "en": [
+          "11"
+        ]
+      },
+      "why": {
+        "uk": "$v(t) = s'(t) = 2t + 3$, $v(4) = 11$ м/с. Значення $s(4) = 28$ — це шлях, а не швидкість.",
+        "en": "$v(t) = s'(t) = 2t + 3$, $v(4) = 11$ m/s. $s(4) = 28$ is the distance, not the velocity."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Функція, що має похідну в точці, — **диференційовна** (differentiable). Диференційовна функція неперервна, але не навпаки: у неперервної функції може бути «злам», де похідної немає.",
+        "en": "A function with a derivative at a point is **differentiable** there. A differentiable function is continuous, but not the other way round: a continuous function can have a corner where there is no derivative."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "corner",
+      "q": {
+        "uk": "Яка функція неперервна в $x = 0$, але не має там похідної?",
+        "en": "Which function is continuous at $x = 0$ but has no derivative there?"
+      },
+      "options": {
+        "uk": [
+          "$|x|$",
+          "$x^2$",
+          "$\\sin x$",
+          "$e^x$"
+        ],
+        "en": [
+          "$|x|$",
+          "$x^2$",
+          "$\\sin x$",
+          "$e^x$"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Для $|x|$ відношення $\\frac{|\\Delta x|}{\\Delta x}$ зліва дорівнює $-1$, справа $1$ — границі немає, графік має злам. Решта функцій гладкі.",
+        "en": "For $|x|$ the ratio $\\frac{|\\Delta x|}{\\Delta x}$ is $-1$ from the left and $1$ from the right: no limit, the graph has a corner. The others are smooth."
+      }
+    }
+  ]
+}

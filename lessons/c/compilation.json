@@ -1,0 +1,136 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Перш ніж запуститися, програма проходить **три кроки збирання**:\n- **препроцесор** (preprocessor) виконує рядки з `#`, наприклад вставляє `stdio.h`;\n- **компілятор** (compiler) перевіряє код і перекладає його в машинний код — **об’єктний файл**;\n- **компонувальник** (linker) приєднує бібліотеки (`printf`, `sqrt`) і створює виконуваний файл.",
+        "en": "Before a program can run, it goes through **three build steps**:\n- the **preprocessor** handles lines starting with `#`, e.g. pastes in `stdio.h`;\n- the **compiler** checks the code and translates it into machine code, an **object file**;\n- the **linker** attaches libraries (`printf`, `sqrt`) and produces the executable."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "linker",
+      "q": {
+        "uk": "Повідомлення `undefined reference to 'prinft'`. Який крок зупинив збирання?",
+        "en": "The message is `undefined reference to 'prinft'`. Which step stopped the build?"
+      },
+      "options": {
+        "uk": [
+          "препроцесор",
+          "компілятор",
+          "компонувальник",
+          "операційна система"
+        ],
+        "en": [
+          "preprocessor",
+          "compiler",
+          "linker",
+          "operating system"
+        ]
+      },
+      "answer": 2,
+      "why": {
+        "uk": "`undefined reference` видає компонувальник: функцію викликано, але її коду не знайдено — тут через описку в назві.",
+        "en": "`undefined reference` comes from the linker: the function is called but its code is not found, here because of a typo in the name."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Одна команда виконує всі три кроки, а друга запускає результат:\n\n```bash\ngcc -Wall -Wextra -std=c17 main.c -o main\n./main\n```\n\n`-Wall -Wextra` вмикають **попередження** (warnings), `-o main` задає назву виконуваного файлу.",
+        "en": "One command runs all three steps, and the second runs the result:\n\n```bash\ngcc -Wall -Wextra -std=c17 main.c -o main\n./main\n```\n\n`-Wall -Wextra` turn on **warnings**, `-o main` sets the name of the executable."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "a-out",
+      "q": {
+        "uk": "Якщо не вказати `-o`, виконуваний файл називатиметься ___",
+        "en": "Without `-o` the executable is called ___"
+      },
+      "answers": {
+        "uk": [
+          "a.out",
+          "./a.out"
+        ],
+        "en": [
+          "a.out",
+          "./a.out"
+        ]
+      },
+      "why": {
+        "uk": "Без `-o` gcc і clang створюють файл `a.out`, тож `./main` не знайдеться.",
+        "en": "Without `-o`, gcc and clang create `a.out`, so `./main` will not be found."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Помилка** (error) означає, що код неможливо перекласти: виконуваного файлу не буде. **Попередження** (warning) — файл з’явиться, але компілятор бачить підозріле місце, наприклад `=` замість `==` чи `%d` для `double`.",
+        "en": "An **error** means the code cannot be translated: there will be no executable. A **warning** means the file is built, but the compiler sees something suspicious, such as `=` instead of `==` or `%d` for a `double`."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "warning",
+      "q": {
+        "uk": "Збирання дало попередження `format '%d' expects argument of type 'int', but argument has type 'double'`. Що робити?",
+        "en": "The build printed the warning `format '%d' expects argument of type 'int', but argument has type 'double'`. What should you do?"
+      },
+      "options": {
+        "uk": [
+          "Нічого: файл же створено",
+          "Виправити формат: програма, найпевніше, працює неправильно",
+          "Запустити ще раз — попередження зникне",
+          "Додати `-o`"
+        ],
+        "en": [
+          "Nothing: the file was built",
+          "Fix the format: the program most likely works incorrectly",
+          "Run it again and the warning will go away",
+          "Add `-o`"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Попередження майже завжди вказує на справжню помилку в логіці; виправляйте до нуля попереджень.",
+        "en": "A warning almost always points to a real logic bug; fix them until there are none."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Повідомлення читають так:\n\n```text\nmain.c:4:30: error: expected ';' after expression\n```\n\nФайл `main.c`, рядок 4, стовпчик 30, далі серйозність і текст. Пропущена `;` чи `}` часто стоїть рядком вище.",
+        "en": "Read a message like this:\n\n```text\nmain.c:4:30: error: expected ';' after expression\n```\n\nFile `main.c`, line 4, column 30, then the severity and the text. A missing `;` or `}` is often on the line above."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "first-error",
+      "q": {
+        "uk": "Компілятор вивів 12 помилок. З якої почати?",
+        "en": "The compiler printed 12 errors. Which one do you fix first?"
+      },
+      "options": {
+        "uk": [
+          "З останньої",
+          "З першої",
+          "З найдовшої",
+          "Неважливо"
+        ],
+        "en": [
+          "The last one",
+          "The first one",
+          "The longest one",
+          "It does not matter"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Решта помилок часто є наслідком першої: виправте її і скомпілюйте знову.",
+        "en": "The other errors are often caused by the first one: fix it and compile again."
+      }
+    }
+  ]
+}

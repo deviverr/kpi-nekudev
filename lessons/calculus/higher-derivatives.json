@@ -1,0 +1,154 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Друга похідна** — похідна від похідної: $y'' = (y')'$. Так само $y''' = (y'')'$ і $y^{(n)} = \\left(y^{(n-1)}\\right)'$.\n\nФізично друга похідна шляху — прискорення: $a(t) = s''(t)$.",
+        "en": "The **second derivative** is the derivative of the derivative: $y'' = (y')'$. Likewise $y''' = (y'')'$ and $y^{(n)} = \\left(y^{(n-1)}\\right)'$.\n\nPhysically, the second derivative of distance is acceleration: $a(t) = s''(t)$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "second",
+      "q": {
+        "uk": "$y = x^4$. Тоді $y''(1) = ___$",
+        "en": "$y = x^4$. Then $y''(1) = ___$"
+      },
+      "answers": {
+        "uk": [
+          "12"
+        ],
+        "en": [
+          "12"
+        ]
+      },
+      "why": {
+        "uk": "$y' = 4x^3$, $y'' = 12x^2$, $y''(1) = 12$. Це не $(y')^2 = 16x^6$.",
+        "en": "$y' = 4x^3$, $y'' = 12x^2$, $y''(1) = 12$. It is not $(y')^2 = 16x^6$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "sin3",
+      "q": {
+        "uk": "$y = \\sin x$. Чому дорівнює $y'''$?",
+        "en": "$y = \\sin x$. What is $y'''$?"
+      },
+      "options": {
+        "uk": [
+          "$-\\cos x$",
+          "$\\cos x$",
+          "$-\\sin x$",
+          "$\\sin x$"
+        ],
+        "en": [
+          "$-\\cos x$",
+          "$\\cos x$",
+          "$-\\sin x$",
+          "$\\sin x$"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "$\\sin x \\to \\cos x \\to -\\sin x \\to -\\cos x$. Загалом $(\\sin x)^{(n)} = \\sin\\left(x + \\frac{n\\pi}{2}\\right)$, цикл повторюється через 4 кроки.",
+        "en": "$\\sin x \\to \\cos x \\to -\\sin x \\to -\\cos x$. In general $(\\sin x)^{(n)} = \\sin\\left(x + \\frac{n\\pi}{2}\\right)$; the cycle repeats every 4 steps."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Для $n$-ї похідної шукаємо закономірність:\n- $(e^{kx})^{(n)} = k^n e^{kx}$;\n- $y = x e^x$: $y' = (x + 1)e^x$, $y'' = (x + 2)e^x$, отже $y^{(n)} = (x + n)e^x$.",
+        "en": "For the $n$-th derivative, look for a pattern:\n- $(e^{kx})^{(n)} = k^n e^{kx}$;\n- $y = x e^x$: $y' = (x + 1)e^x$, $y'' = (x + 2)e^x$, so $y^{(n)} = (x + n)e^x$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "exp",
+      "q": {
+        "uk": "$y = e^{2x}$. Тоді $y'''(0) = ___$",
+        "en": "$y = e^{2x}$. Then $y'''(0) = ___$"
+      },
+      "answers": {
+        "uk": [
+          "8"
+        ],
+        "en": [
+          "8"
+        ]
+      },
+      "why": {
+        "uk": "$y''' = 2^3 e^{2x} = 8e^{2x}$, при $x = 0$ це $8$.",
+        "en": "$y''' = 2^3 e^{2x} = 8e^{2x}$; at $x = 0$ this is $8$."
+      }
+    },
+    {
+      "t": "tool",
+      "tool": "derivative",
+      "props": {
+        "expr": "x e^x",
+        "order": 2
+      },
+      "task": {
+        "uk": "Рушій виводить похідні до заданого порядку з назвами правил. Поставте порядок `4` і перевірте формулу $y^{(n)} = (x + n)e^x$.",
+        "en": "The engine shows the derivatives up to the given order, naming each rule. Set the order to `4` and check the formula $y^{(n)} = (x + n)e^x$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Диференціал** (differential): $dy = f'(x)\\,dx$. При малому $\\Delta x$ приріст функції майже дорівнює диференціалу, звідки **формула наближення**: $$f(x_0 + \\Delta x) \\approx f(x_0) + f'(x_0)\\,\\Delta x.$$\n\n$\\sqrt{4{,}02} \\approx 2 + \\frac14 \\cdot 0{,}02 = 2{,}005$.",
+        "en": "The **differential**: $dy = f'(x)\\,dx$. For a small $\\Delta x$ the increment of the function almost equals the differential, which gives the **approximation formula**: $$f(x_0 + \\Delta x) \\approx f(x_0) + f'(x_0)\\,\\Delta x.$$\n\n$\\sqrt{4.02} \\approx 2 + \\frac14 \\cdot 0.02 = 2.005$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "approx",
+      "q": {
+        "uk": "За диференціалом $\\sqrt{9{,}06} \\approx ___$",
+        "en": "Using the differential, $\\sqrt{9.06} \\approx ___$"
+      },
+      "answers": {
+        "uk": [
+          "3,01",
+          "3.01"
+        ],
+        "en": [
+          "3.01",
+          "3,01"
+        ]
+      },
+      "why": {
+        "uk": "$x_0 = 9$, $\\Delta x = 0{,}06$, $f'(9) = \\frac{1}{2\\sqrt9} = \\frac16$: $3 + \\frac{0{,}06}{6} = 3{,}01$.",
+        "en": "$x_0 = 9$, $\\Delta x = 0.06$, $f'(9) = \\frac{1}{2\\sqrt9} = \\frac16$: $3 + \\frac{0.06}{6} = 3.01$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "dx2",
+      "q": {
+        "uk": "Чому дорівнює $d(x^2)$?",
+        "en": "What is $d(x^2)$?"
+      },
+      "options": {
+        "uk": [
+          "$2x\\,dx$",
+          "$dx^2$",
+          "$2\\,dx$",
+          "$x^2\\,dx$"
+        ],
+        "en": [
+          "$2x\\,dx$",
+          "$dx^2$",
+          "$2\\,dx$",
+          "$x^2\\,dx$"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "$d(x^2) = (x^2)'\\,dx = 2x\\,dx$. А $dx^2$ означає $(dx)^2$ — це інше; воно стоїть у $d^2y = f''(x)\\,dx^2$.",
+        "en": "$d(x^2) = (x^2)'\\,dx = 2x\\,dx$. And $dx^2$ means $(dx)^2$, which is different; it appears in $d^2y = f''(x)\\,dx^2$."
+      }
+    }
+  ]
+}

@@ -1,0 +1,141 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Масив** (array) — кілька змінних одного типу, що лежать у пам’яті підряд під спільним ім’ям. До **елемента** звертаються за **індексом** (index) від 0 до n − 1.\n\n```c\nint scores[5] = {80, 95, 60, 75, 90};\nscores[2] = 70;   // третій елемент\n```",
+        "en": "An **array** is several variables of one type stored next to each other under one name. You reach an **element** by its **index**, from 0 to n − 1.\n\n```c\nint scores[5] = {80, 95, 60, 75, 90};\nscores[2] = 70;   // the third element\n```"
+      }
+    },
+    {
+      "t": "choice",
+      "id": "last",
+      "q": {
+        "uk": "Як звернутися до останнього елемента `int a[5]`?",
+        "en": "How do you access the last element of `int a[5]`?"
+      },
+      "options": {
+        "uk": [
+          "a[5]",
+          "a[4]",
+          "a[-1]",
+          "a[0]"
+        ],
+        "en": [
+          "a[5]",
+          "a[4]",
+          "a[-1]",
+          "a[0]"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Індекси йдуть від 0 до 4. `a[5]` уже поза масивом, а `a[-1]` у C не означає «останній».",
+        "en": "Indices go from 0 to 4. `a[5]` is past the end, and `a[-1]` does not mean \"last\" in C."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Ініціалізація:\n- `int a[5] = {1, 2};` — решта елементів заповнюється нулями: `1 2 0 0 0`;\n- `int a[5] = {0};` — усі нулі;\n- `int a[] = {7, 8, 9};` — розмір 3 компілятор рахує сам;\n- `int a[5];` у функції — «сміття».",
+        "en": "Initialization:\n- `int a[5] = {1, 2};`: the remaining elements are zero: `1 2 0 0 0`;\n- `int a[5] = {0};`: all zeros;\n- `int a[] = {7, 8, 9};`: the compiler counts the size, 3;\n- `int a[5];` inside a function: garbage."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "rest-zero",
+      "q": {
+        "uk": "Після `int a[5] = {1, 2};` елемент `a[3]` дорівнює ___",
+        "en": "After `int a[5] = {1, 2};` the element `a[3]` equals ___"
+      },
+      "answers": {
+        "uk": [
+          "0"
+        ],
+        "en": [
+          "0"
+        ]
+      },
+      "why": {
+        "uk": "Якщо значень у фігурних дужках менше, ніж елементів, решта стає нулями.",
+        "en": "If the braces list fewer values than there are elements, the rest become zero."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "C не перевіряє індекси. **Вихід за межі масиву** (out of bounds), наприклад `a[5]` для `int a[5]`, — невизначена поведінка: програма може прочитати чужу пам’ять або аварійно завершитися.",
+        "en": "C does not check indices. Going **out of bounds**, e.g. `a[5]` for `int a[5]`, is undefined behavior: the program may read someone else's memory or crash."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "bounds",
+      "q": {
+        "uk": "Що не так у `for (int i = 0; i <= n; i++) sum += a[i];` для масиву з `n` елементів?",
+        "en": "What is wrong with `for (int i = 0; i <= n; i++) sum += a[i];` for an array of `n` elements?"
+      },
+      "options": {
+        "uk": [
+          "Останній крок читає `a[n]` — поза масивом",
+          "Пропущено `a[0]`",
+          "Усе правильно",
+          "Помилка компіляції"
+        ],
+        "en": [
+          "The last step reads `a[n]`, past the end",
+          "`a[0]` is skipped",
+          "Nothing, it is correct",
+          "A compile error"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Для n елементів умова має бути `i < n`. Компілятор такого не помітить, а результат буде непередбачуваним.",
+        "en": "For n elements the condition must be `i < n`. The compiler will not notice, and the result is unpredictable."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Кількість елементів: `sizeof a / sizeof a[0]` — розмір масиву в байтах, поділений на розмір елемента. У функцію масив передають разом із довжиною: `average(scores, n)`, бо сама функція її не знає.",
+        "en": "Number of elements: `sizeof a / sizeof a[0]`, the size of the array in bytes divided by the size of one element. Pass the length to a function together with the array, `average(scores, n)`, because the function cannot know it."
+      }
+    },
+    {
+      "t": "code",
+      "id": "above-last",
+      "q": {
+        "uk": "Прочитайте `n` (1 ≤ n ≤ 100), потім `n` цілих чисел. Виведіть, скільки з них більші за **останнє** число.",
+        "en": "Read `n` (1 ≤ n ≤ 100), then `n` integers. Print how many of them are greater than the **last** number."
+      },
+      "starter": "#include <stdio.h>\n\nint main(void) {\n    int n;\n    int a[100];\n    if (scanf(\"%d\", &n) != 1) return 1;\n    \n    return 0;\n}\n",
+      "solution": "#include <stdio.h>\n\nint main(void) {\n    int n;\n    int a[100];\n    if (scanf(\"%d\", &n) != 1) return 1;\n    for (int i = 0; i < n; i++) {\n        if (scanf(\"%d\", &a[i]) != 1) return 1;\n    }\n    int count = 0;\n    for (int i = 0; i < n; i++) {\n        if (a[i] > a[n - 1]) count++;\n    }\n    printf(\"%d\\n\", count);\n    return 0;\n}\n",
+      "tests": [
+        {
+          "in": "5\n1 7 3 9 4\n",
+          "out": "2\n"
+        },
+        {
+          "in": "1\n5\n",
+          "out": "0\n"
+        },
+        {
+          "in": "4\n-1 -2 -3 -5\n",
+          "out": "3\n"
+        }
+      ],
+      "hints": {
+        "uk": [
+          "Спершу прочитайте всі числа в масив циклом: останнє відоме лише наприкінці.",
+          "Останній елемент — `a[n - 1]`; другим циклом порахуйте, скільки елементів більші за нього."
+        ],
+        "en": [
+          "First read all numbers into the array with a loop: the last one is known only at the end.",
+          "The last element is `a[n - 1]`; count in a second loop how many elements are greater."
+        ]
+      }
+    }
+  ]
+}

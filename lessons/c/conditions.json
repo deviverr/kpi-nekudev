@@ -1,0 +1,168 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Умова в C — це вираз: **0** означає хибність, будь-що інше — істинність. Порівняння `==`, `!=`, `<`, `<=`, `>`, `>=` дають 1 або 0.\n\n```c\nif (x > 0) {\n    printf(\"positive\\n\");\n} else {\n    printf(\"not positive\\n\");\n}\n```",
+        "en": "A condition in C is an expression: **0** means false, anything else means true. The comparisons `==`, `!=`, `<`, `<=`, `>`, `>=` give 1 or 0.\n\n```c\nif (x > 0) {\n    printf(\"positive\\n\");\n} else {\n    printf(\"not positive\\n\");\n}\n```"
+      }
+    },
+    {
+      "t": "choice",
+      "id": "assign",
+      "q": {
+        "uk": "Що робить `if (x = 5)`?",
+        "en": "What does `if (x = 5)` do?"
+      },
+      "options": {
+        "uk": [
+          "Порівнює `x` з 5",
+          "Записує 5 у `x`, і умова завжди істинна",
+          "Не компілюється",
+          "Умова завжди хибна"
+        ],
+        "en": [
+          "Compares `x` with 5",
+          "Stores 5 in `x`, and the condition is always true",
+          "Does not compile",
+          "The condition is always false"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Один знак `=` — це присвоєння; його значення 5, тобто не нуль. Для порівняння потрібен `==`; `-Wall` попереджає про таку описку.",
+        "en": "A single `=` is assignment; its value is 5, which is not zero. Comparison needs `==`; `-Wall` warns about this typo."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "`else if` утворює **ланцюжок** перевірок зверху вниз: виконується перша гілка з істинною умовою, решта пропускаються. Тому порядок умов важливий.",
+        "en": "`else if` builds a **chain** of checks from top to bottom: the first branch with a true condition runs, the rest are skipped. So the order of conditions matters."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "chain-order",
+      "q": {
+        "uk": "`score = 95`. Що надрукує цей код?\n\n```c\nif (score >= 60) printf(\"C\");\nelse if (score >= 75) printf(\"B\");\nelse if (score >= 90) printf(\"A\");\n```",
+        "en": "`score = 95`. What does this code print?\n\n```c\nif (score >= 60) printf(\"C\");\nelse if (score >= 75) printf(\"B\");\nelse if (score >= 90) printf(\"A\");\n```"
+      },
+      "options": {
+        "uk": [
+          "A",
+          "B",
+          "C",
+          "CBA"
+        ],
+        "en": [
+          "A",
+          "B",
+          "C",
+          "CBA"
+        ]
+      },
+      "answer": 2,
+      "why": {
+        "uk": "Перша умова `95 >= 60` вже істинна, тож решта гілок пропускається. Перевіряйте від найсуворішої умови.",
+        "en": "The first condition `95 >= 60` is already true, so the other branches are skipped. Check the strictest condition first."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Логічні оператори: `&&` — «і», `||` — «або», `!` — «не». **Скорочене обчислення** (short-circuit evaluation): якщо ліва частина `&&` хибна, права не обчислюється, тому `x != 0 && 10 / x > 1` безпечне.\n\nЗапис `0 < x < 10` не працює як у математиці: це `(0 < x) < 10`, тобто завжди 1.",
+        "en": "Logical operators: `&&` is \"and\", `||` is \"or\", `!` is \"not\". **Short-circuit evaluation**: if the left side of `&&` is false, the right side is not evaluated, so `x != 0 && 10 / x > 1` is safe.\n\n`0 < x < 10` does not work as in maths: it means `(0 < x) < 10`, which is always 1."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "and",
+      "q": {
+        "uk": "«`x` між 0 і 10» мовою C: `0 < x ___ x < 10`",
+        "en": "\"`x` is between 0 and 10\" in C: `0 < x ___ x < 10`"
+      },
+      "answers": {
+        "uk": [
+          "&&"
+        ],
+        "en": [
+          "&&"
+        ]
+      },
+      "why": {
+        "uk": "Обидві умови мають бути істинними, тому «і» — `&&`.",
+        "en": "Both conditions must be true, so you need \"and\": `&&`."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "`switch` порівнює ціле значення з константами `case`. Без `break` виконання **провалюється** (fall through) у наступний `case`; `default` спрацьовує, коли жоден `case` не підійшов.",
+        "en": "`switch` compares an integer value with `case` constants. Without `break`, execution **falls through** into the next `case`; `default` runs when no `case` matches."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "fallthrough",
+      "q": {
+        "uk": "Що надрукує цей код для `n = 2`?\n\n```c\nswitch (n) {\ncase 1: printf(\"a\");\ncase 2: printf(\"b\");\ncase 3: printf(\"c\"); break;\ndefault: printf(\"d\");\n}\n```",
+        "en": "What does this code print for `n = 2`?\n\n```c\nswitch (n) {\ncase 1: printf(\"a\");\ncase 2: printf(\"b\");\ncase 3: printf(\"c\"); break;\ndefault: printf(\"d\");\n}\n```"
+      },
+      "options": {
+        "uk": [
+          "b",
+          "bc",
+          "abc",
+          "bcd"
+        ],
+        "en": [
+          "b",
+          "bc",
+          "abc",
+          "bcd"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Вхід у `case 2`, а без `break` виконання йде далі в `case 3` і зупиняється на його `break`.",
+        "en": "Execution enters `case 2`, and without a `break` continues into `case 3`, stopping at its `break`."
+      }
+    },
+    {
+      "t": "code",
+      "id": "sign",
+      "q": {
+        "uk": "Прочитайте ціле число й виведіть `positive`, `negative` або `zero`.",
+        "en": "Read an integer and print `positive`, `negative` or `zero`."
+      },
+      "starter": "#include <stdio.h>\n\nint main(void) {\n    int x;\n    if (scanf(\"%d\", &x) != 1) return 1;\n    \n    return 0;\n}\n",
+      "solution": "#include <stdio.h>\n\nint main(void) {\n    int x;\n    if (scanf(\"%d\", &x) != 1) return 1;\n    if (x > 0) {\n        printf(\"positive\\n\");\n    } else if (x < 0) {\n        printf(\"negative\\n\");\n    } else {\n        printf(\"zero\\n\");\n    }\n    return 0;\n}\n",
+      "tests": [
+        {
+          "in": "5",
+          "out": "positive\n"
+        },
+        {
+          "in": "-3",
+          "out": "negative\n"
+        },
+        {
+          "in": "0",
+          "out": "zero\n"
+        }
+      ],
+      "hints": {
+        "uk": [
+          "Потрібні три гілки: `if`, `else if` і `else`.",
+          "Нуль не додатний і не від’ємний — він потрапить у `else`."
+        ],
+        "en": [
+          "You need three branches: `if`, `else if` and `else`.",
+          "Zero is neither positive nor negative, so it ends up in `else`."
+        ]
+      }
+    }
+  ]
+}

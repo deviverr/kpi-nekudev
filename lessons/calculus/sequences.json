@@ -1,0 +1,136 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Послідовність** (sequence) — функція натурального аргументу: $x_n = f(n)$.\n\nЧисло $a$ — **границя** (limit), якщо члени з часом стають як завгодно близькими до $a$:\n\n$$\\lim_{n\\to\\infty} x_n = a \\iff \\forall \\varepsilon > 0\\ \\exists N\\ \\forall n > N:\\ |x_n - a| < \\varepsilon.$$",
+        "en": "A **sequence** is a function of a natural argument: $x_n = f(n)$.\n\nA number $a$ is the **limit** if the terms eventually get arbitrarily close to $a$:\n\n$$\\lim_{n\\to\\infty} x_n = a \\iff \\forall \\varepsilon > 0\\ \\exists N\\ \\forall n > N:\\ |x_n - a| < \\varepsilon.$$"
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Для частки многочленів ділимо чисельник і знаменник на найвищий степінь $n$:\n\n$$\\lim_{n\\to\\infty} \\frac{2n^2 + 1}{n^2 + 3} = \\lim_{n\\to\\infty} \\frac{2 + \\frac{1}{n^2}}{1 + \\frac{3}{n^2}} = 2.$$\n\nПри однакових степенях границя — відношення старших коефіцієнтів.",
+        "en": "For a ratio of polynomials, divide the numerator and the denominator by the highest power of $n$:\n\n$$\\lim_{n\\to\\infty} \\frac{2n^2 + 1}{n^2 + 3} = \\lim_{n\\to\\infty} \\frac{2 + \\frac{1}{n^2}}{1 + \\frac{3}{n^2}} = 2.$$\n\nWith equal degrees the limit is the ratio of the leading coefficients."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "poly",
+      "q": {
+        "uk": "$\\lim\\limits_{n\\to\\infty} \\dfrac{3n^2 - n}{1 - n^2} = ___$",
+        "en": "$\\lim\\limits_{n\\to\\infty} \\dfrac{3n^2 - n}{1 - n^2} = ___$"
+      },
+      "answers": {
+        "uk": [
+          "-3",
+          "−3"
+        ],
+        "en": [
+          "-3",
+          "−3"
+        ]
+      },
+      "why": {
+        "uk": "Старші коефіцієнти $3$ і $-1$, тому границя $\\frac{3}{-1} = -3$. Знак старшого члена знаменника легко загубити.",
+        "en": "The leading coefficients are $3$ and $-1$, so the limit is $\\frac{3}{-1} = -3$. The sign of the denominator's leading term is easy to lose."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Перевірка за означенням: для $x_n = \\frac{2n^2 + 1}{n^2 + 3}$ маємо $|x_n - 2| = \\frac{5}{n^2 + 3}$.\n\nДля $\\varepsilon = 0{,}01$ треба $n^2 > 497$, тож годиться $N = 22$ ($22^2 = 484$, $23^2 = 529$). Для меншого $\\varepsilon$ буде більше $N$.",
+        "en": "Checking by the definition: for $x_n = \\frac{2n^2 + 1}{n^2 + 3}$ we get $|x_n - 2| = \\frac{5}{n^2 + 3}$.\n\nFor $\\varepsilon = 0.01$ we need $n^2 > 497$, so $N = 22$ works ($22^2 = 484$, $23^2 = 529$). A smaller $\\varepsilon$ needs a larger $N$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "n-depends",
+      "q": {
+        "uk": "Від чого може залежати номер $N$ в означенні границі?",
+        "en": "What may the index $N$ in the definition of a limit depend on?"
+      },
+      "options": {
+        "uk": [
+          "Лише від $\\varepsilon$",
+          "Від $n$",
+          "Від $\\varepsilon$ і від $n$",
+          "Ні від чого: $N$ одне для всіх $\\varepsilon$"
+        ],
+        "en": [
+          "Only on $\\varepsilon$",
+          "On $n$",
+          "On both $\\varepsilon$ and $n$",
+          "On nothing: one $N$ for all $\\varepsilon$"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Спочатку дають $\\varepsilon$, потім шукаємо $N$, і вже після цього умова має виконуватися для **всіх** $n > N$. Тому $N$ не може залежати від $n$.",
+        "en": "First $\\varepsilon$ is given, then we find $N$, and only then the condition must hold for **all** $n > N$. So $N$ cannot depend on $n$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Послідовність **обмежена** (bounded), якщо $|x_n| \\le M$ для всіх $n$.\n- Збіжна послідовність завжди обмежена.\n- Обернене хибне: $(-1)^n$ обмежена, але стрибає між $-1$ і $1$ і не збігається.\n- **Теорема Вейєрштрасса**: монотонна й обмежена послідовність збігається.",
+        "en": "A sequence is **bounded** if $|x_n| \\le M$ for all $n$.\n- A convergent sequence is always bounded.\n- The converse is false: $(-1)^n$ is bounded but jumps between $-1$ and $1$ and does not converge.\n- **Monotone convergence theorem** (Weierstrass): a monotone bounded sequence converges."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "bounded",
+      "q": {
+        "uk": "Яка послідовність обмежена, але розбіжна?",
+        "en": "Which sequence is bounded but divergent?"
+      },
+      "options": {
+        "uk": [
+          "$(-1)^n$",
+          "$\\frac{1}{n}$",
+          "$n$",
+          "$\\left(1 + \\frac1n\\right)^n$"
+        ],
+        "en": [
+          "$(-1)^n$",
+          "$\\frac{1}{n}$",
+          "$n$",
+          "$\\left(1 + \\frac1n\\right)^n$"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "$(-1)^n$ лежить у $[-1;\\, 1]$, але не прямує до жодного числа. $\\frac1n \\to 0$ і $\\left(1 + \\frac1n\\right)^n \\to e$ збігаються, а $n$ необмежена.",
+        "en": "$(-1)^n$ stays in $[-1;\\, 1]$ but tends to no number. $\\frac1n \\to 0$ and $\\left(1 + \\frac1n\\right)^n \\to e$ converge, and $n$ is unbounded."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Послідовність $\\left(1 + \\frac1n\\right)^n$ зростає і обмежена, отже збігається: $2$; $2{,}5937$; $2{,}7048$; … Її границя — **число $e$** $\\approx 2{,}71828$.\n\nОснова прямує до $1$, а показник — до $\\infty$: це **невизначеність** $1^\\infty$, а не $1$.",
+        "en": "The sequence $\\left(1 + \\frac1n\\right)^n$ increases and is bounded, so it converges: $2$, $2.5937$, $2.7048$, … Its limit is **the number $e$** $\\approx 2.71828$.\n\nThe base tends to $1$ and the exponent to $\\infty$: this is the **indeterminate form** $1^\\infty$, not $1$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "e",
+      "q": {
+        "uk": "$\\lim\\limits_{n\\to\\infty} \\left(1 + \\dfrac1n\\right)^n = ___$",
+        "en": "$\\lim\\limits_{n\\to\\infty} \\left(1 + \\dfrac1n\\right)^n = ___$"
+      },
+      "answers": {
+        "uk": [
+          "e"
+        ],
+        "en": [
+          "e"
+        ]
+      },
+      "why": {
+        "uk": "Це означення числа $e \\approx 2{,}718$. Відповідь $1$ — типова помилка: $1^\\infty$ — невизначеність.",
+        "en": "This is the definition of $e \\approx 2.718$. Answering $1$ is a typical mistake: $1^\\infty$ is indeterminate."
+      }
+    }
+  ]
+}

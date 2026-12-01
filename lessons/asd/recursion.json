@@ -1,0 +1,173 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Рекурсивна функція** викликає саму себе для меншої задачі.\n\n```c\nlong long fact(int n) {\n    if (n <= 1) return 1;     // базовий випадок\n    return n * fact(n - 1);   // рекурсивний крок\n}\n```\n\n**Базовий випадок** (base case) — умова, за якої функція відповідає одразу, без нового виклику. **Рекурсивний крок** (recursive step) — виклик для меншого аргументу.",
+        "en": "A **recursive function** calls itself on a smaller problem.\n\n```c\nlong long fact(int n) {\n    if (n <= 1) return 1;     // base case\n    return n * fact(n - 1);   // recursive step\n}\n```\n\nThe **base case** is the condition under which the function answers at once, with no new call. The **recursive step** is a call with a smaller argument."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "fact5",
+      "q": {
+        "uk": "`fact(5)` повертає ___",
+        "en": "`fact(5)` returns ___"
+      },
+      "answers": {
+        "uk": [
+          "120"
+        ],
+        "en": [
+          "120"
+        ]
+      },
+      "why": {
+        "uk": "$5 \\cdot 4 \\cdot 3 \\cdot 2 \\cdot 1 = 120$: виклики спускаються до `fact(1)`, а потім множення йде у зворотному порядку.",
+        "en": "$5 \\cdot 4 \\cdot 3 \\cdot 2 \\cdot 1 = 120$: the calls go down to `fact(1)`, then the multiplications happen in reverse order."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Кожен виклик отримує власний **кадр** (stack frame) на **стеку викликів** (call stack): параметри, локальні змінні, адресу повернення. Кадри знімаються у зворотному порядку.\n\nГлибина рекурсії $n$ — це $n$ кадрів одночасно, тобто $O(n)$ пам’яті. Стек невеликий (зазвичай кілька мегабайтів), тож надто глибока рекурсія закінчується **переповненням стеку** (stack overflow).",
+        "en": "Every call gets its own **stack frame** on the **call stack**: parameters, local variables, the return address. Frames are removed in reverse order.\n\nRecursion depth $n$ means $n$ frames at once, so $O(n)$ memory. The stack is small (usually a few megabytes), so too deep a recursion ends in a **stack overflow**."
+      }
+    },
+    {
+      "t": "order",
+      "id": "returns",
+      "q": {
+        "uk": "У якому порядку повертають значення виклики під час обчислення `fact(4)`?",
+        "en": "In which order do the calls return their values while computing `fact(4)`?"
+      },
+      "items": {
+        "uk": [
+          "`fact(1)` повертає 1",
+          "`fact(2)` повертає 2",
+          "`fact(3)` повертає 6",
+          "`fact(4)` повертає 24"
+        ],
+        "en": [
+          "`fact(1)` returns 1",
+          "`fact(2)` returns 2",
+          "`fact(3)` returns 6",
+          "`fact(4)` returns 24"
+        ]
+      },
+      "why": {
+        "uk": "Першим завершується найглибший виклик — той, що на вершині стеку. `fact(4)` чекає на всіх і повертається останнім.",
+        "en": "The deepest call, the one on top of the stack, finishes first. `fact(4)` waits for all of them and returns last."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "no-base",
+      "q": {
+        "uk": "У `fact` умову замінили на `if (n == 0) return 1;` і викликали `fact(-1)`. Що станеться?",
+        "en": "In `fact` the condition was changed to `if (n == 0) return 1;` and `fact(-1)` was called. What happens?"
+      },
+      "options": {
+        "uk": [
+          "Поверне 1",
+          "Поверне 0",
+          "Аргумент спадатиме без кінця, і програма впаде через переповнення стеку",
+          "Помилка компіляції"
+        ],
+        "en": [
+          "It returns 1",
+          "It returns 0",
+          "The argument keeps decreasing and the program crashes with a stack overflow",
+          "A compile error"
+        ]
+      },
+      "answer": 2,
+      "why": {
+        "uk": "Від −1 аргумент іде вниз −2, −3, … і ніколи не стане 0. Базовий випадок недосяжний, кадри накопичуються. Умова `n <= 1` безпечніша.",
+        "en": "From −1 the argument goes down −2, −3, … and never becomes 0. The base case is unreachable and frames pile up. The condition `n <= 1` is safer."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Повторні обчислення.** Наївне `fib(n) = fib(n - 1) + fib(n - 2)` знову й знову рахує ті самі значення: для `fib(30)` буде $2\\,692\\,537$ викликів. Цикл із двома змінними рахує те саме за $n$ кроків.\n\n**Швидке піднесення до степеня:** $x^n = (x^{n/2})^2$ для парного $n$ і $x \\cdot (x^{\\lfloor n/2 \\rfloor})^2$ для непарного. Аргумент щоразу ділиться навпіл, тому викликів $O(\\log n)$.",
+        "en": "**Repeated work.** The naive `fib(n) = fib(n - 1) + fib(n - 2)` computes the same values again and again: `fib(30)` makes $2{,}692{,}537$ calls. A loop with two variables computes the same in $n$ steps.\n\n**Fast power:** $x^n = (x^{n/2})^2$ for even $n$ and $x \\cdot (x^{\\lfloor n/2 \\rfloor})^2$ for odd $n$. The argument halves each time, so there are $O(\\log n)$ calls."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "fib-growth",
+      "q": {
+        "uk": "Як росте кількість викликів наївної рекурсивної `fib(n)`?",
+        "en": "How does the number of calls of the naive recursive `fib(n)` grow?"
+      },
+      "options": {
+        "uk": [
+          "Лінійно, $O(n)$",
+          "Логарифмічно, $O(\\log n)$",
+          "Експоненційно",
+          "Квадратично, $O(n^2)$"
+        ],
+        "en": [
+          "Linearly, $O(n)$",
+          "Logarithmically, $O(\\log n)$",
+          "Exponentially",
+          "Quadratically, $O(n^2)$"
+        ]
+      },
+      "answer": 2,
+      "why": {
+        "uk": "Кожен виклик породжує два нові, і ті самі значення рахуються багато разів. Лінійна складність — у циклу, а не в наївної рекурсії.",
+        "en": "Each call spawns two new ones, and the same values are computed many times. Linear complexity belongs to the loop, not to the naive recursion."
+      }
+    },
+    {
+      "t": "code",
+      "id": "digit-sum",
+      "q": {
+        "uk": "Допишіть **рекурсивну** функцію `digit_sum`, що повертає суму цифр невід’ємного числа `n`. Циклів не використовуйте.",
+        "en": "Complete the **recursive** function `digit_sum` that returns the sum of the digits of a non-negative number `n`. Do not use loops."
+      },
+      "starter": "#include <stdio.h>\n\nint digit_sum(int n) {\n    \n    return 0;\n}\n\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) != 1) return 1;\n    printf(\"%d\\n\", digit_sum(n));\n    return 0;\n}\n",
+      "solution": "#include <stdio.h>\n\nint digit_sum(int n) {\n    if (n < 10) return n;\n    return n % 10 + digit_sum(n / 10);\n}\n\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) != 1) return 1;\n    printf(\"%d\\n\", digit_sum(n));\n    return 0;\n}\n",
+      "tests": [
+        {
+          "in": "1234\n",
+          "out": "10\n"
+        },
+        {
+          "in": "0\n",
+          "out": "0\n"
+        },
+        {
+          "in": "7\n",
+          "out": "7\n"
+        },
+        {
+          "in": "1000000\n",
+          "out": "1\n"
+        }
+      ],
+      "hints": {
+        "uk": [
+          "Базовий випадок: однозначне число — це й є сума його цифр.",
+          "Остання цифра — `n % 10`, решта числа — `n / 10`."
+        ],
+        "en": [
+          "Base case: a one-digit number is its own digit sum.",
+          "The last digit is `n % 10`, the rest of the number is `n / 10`."
+        ]
+      },
+      "mustNot": [
+        {
+          "re": "\\b(for|while|goto)\\b",
+          "msg": {
+            "uk": "Розв’яжіть без циклів — лише рекурсією.",
+            "en": "Solve it without loops, with recursion only."
+          }
+        }
+      ]
+    }
+  ]
+}

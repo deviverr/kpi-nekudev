@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import TestsHub from '../components/lesson/TestsHub.svelte';
+import type { Lang } from '../data/subjects';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const title = lang === 'uk' ? 'Тести' : 'Tests';
+const description = lang === 'uk'
+  ? 'Тести за темами, іспит з предмета, щоденне повторення й робота над помилками.'
+  : 'Topic quizzes, subject exams, daily review and mistakes practice.';
+---
+<Base lang={lang} title={title} description={description}>
+  <h1>{title}</h1>
+  <TestsHub client:load lang={lang} />
+</Base>

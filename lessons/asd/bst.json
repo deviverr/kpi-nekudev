@@ -1,0 +1,189 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Бінарне дерево пошуку** (binary search tree, BST): у кожного вузла ключі лівого піддерева менші, а правого — більші. Тому пошук щоразу йде лише в одну гілку.\n\nДерево після вставки `50 30 70 20 40 60 80`:\n\n```text\n          50\n        /    \\\n      30      70\n     /  \\    /  \\\n   20   40  60   80\n```",
+        "en": "In a **binary search tree** (BST), for every node the keys in the left subtree are smaller and those in the right subtree are larger. So a search always goes down just one branch.\n\nThe tree after inserting `50 30 70 20 40 60 80`:\n\n```text\n          50\n        /    \\\n      30      70\n     /  \\    /  \\\n   20   40  60   80\n```"
+      }
+    },
+    {
+      "t": "choice",
+      "id": "insert65",
+      "q": {
+        "uk": "Куди в це дерево стане новий ключ 65?",
+        "en": "Where does a new key 65 go in this tree?"
+      },
+      "options": {
+        "uk": [
+          "Права дитина 60",
+          "Ліва дитина 70",
+          "Ліва дитина 80",
+          "Права дитина 50"
+        ],
+        "en": [
+          "Right child of 60",
+          "Left child of 70",
+          "Left child of 80",
+          "Right child of 50"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "$65 > 50$ → праворуч, $65 < 70$ → ліворуч до 60, $65 > 60$ → праворуч, там порожньо. Новий ключ завжди стає листом.",
+        "en": "$65 > 50$ → right, $65 < 70$ → left to 60, $65 > 60$ → right, which is empty. A new key always becomes a leaf."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Висота** (height) — кількість ребер на найдовшому шляху від кореня до листа: один вузол має висоту 0, порожнє дерево — $-1$. Пошук, вставка й видалення коштують $O(h)$.\n\nЯкщо ключі приходять відсортованими, кожен іде праворуч, і дерево вироджується в ланцюжок висоти $n - 1$: операції стають $O(n)$. Найменша можлива висота — $\\lfloor \\log_2 n \\rfloor$.",
+        "en": "The **height** is the number of edges on the longest path from the root to a leaf: a single node has height 0, an empty tree $-1$. Search, insertion and deletion cost $O(h)$.\n\nIf keys arrive sorted, each one goes right and the tree degenerates into a chain of height $n - 1$: operations become $O(n)$. The smallest possible height is $\\lfloor \\log_2 n \\rfloor$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "chain",
+      "q": {
+        "uk": "Ключі `1 2 3 4 5` вставили в порожнє BST саме в такому порядку. Висота дерева (у ребрах) — ___",
+        "en": "The keys `1 2 3 4 5` were inserted into an empty BST in exactly this order. The tree's height (in edges) is ___"
+      },
+      "answers": {
+        "uk": [
+          "4"
+        ],
+        "en": [
+          "4"
+        ]
+      },
+      "why": {
+        "uk": "Кожен ключ більший за всі попередні, тому дерево — ланцюжок з 5 вузлів, тобто з 4 ребер.",
+        "en": "Each key is larger than all previous ones, so the tree is a chain of 5 nodes, that is 4 edges."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Три обходи:\n- **симетричний** (in-order): ліве, вузол, праве — у BST завжди дає ключі за зростанням: `20 30 40 50 60 70 80`;\n- **прямий** (pre-order): вузол, ліве, праве;\n- **зворотний** (post-order): ліве, праве, вузол.",
+        "en": "Three traversals:\n- **in-order**: left, node, right; in a BST it always gives the keys in ascending order: `20 30 40 50 60 70 80`;\n- **pre-order**: node, left, right;\n- **post-order**: left, right, node."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "preorder",
+      "q": {
+        "uk": "Прямий обхід (pre-order) дерева з `50 30 70 20 40 60 80`:",
+        "en": "The pre-order traversal of the tree built from `50 30 70 20 40 60 80`:"
+      },
+      "options": {
+        "uk": [
+          "`50 30 20 40 70 60 80`",
+          "`20 30 40 50 60 70 80`",
+          "`20 40 30 60 80 70 50`",
+          "`50 30 70 20 40 60 80`"
+        ],
+        "en": [
+          "`50 30 20 40 70 60 80`",
+          "`20 30 40 50 60 70 80`",
+          "`20 40 30 60 80 70 50`",
+          "`50 30 70 20 40 60 80`"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Спершу вузол 50, потім увесь лівий бік (30, 20, 40), потім правий (70, 60, 80). Другий варіант — симетричний обхід, третій — зворотний, четвертий — обхід по рівнях.",
+        "en": "First the node 50, then the whole left side (30, 20, 40), then the right one (70, 60, 80). The second option is in-order, the third post-order, the fourth level order."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Видалення** вузла:\n- лист — просто прибрати;\n- одна дитина — підвісити її на місце вузла;\n- дві дитини — замінити ключ найменшим ключем правого піддерева (**наступником**, successor) і видалити того наступника: лівої дитини в нього немає, тож це один з перших двох випадків.",
+        "en": "**Deleting** a node:\n- a leaf: just remove it;\n- one child: hang the child in the node's place;\n- two children: replace the key with the smallest key of the right subtree (the **successor**) and delete that successor: it has no left child, so it is one of the first two cases."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "successor",
+      "q": {
+        "uk": "З дерева видаляють корінь 50 (у нього дві дитини). Яким ключем його замінять за правилом наступника?",
+        "en": "The root 50 (two children) is deleted from the tree. Which key replaces it by the successor rule?"
+      },
+      "options": {
+        "uk": [
+          "60",
+          "70",
+          "80",
+          "30"
+        ],
+        "en": [
+          "60",
+          "70",
+          "80",
+          "30"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Наступник — найменший ключ правого піддерева: від 70 ідемо ліворуч до 60. Найбільший ключ праворуч (80) порушив би властивість BST.",
+        "en": "The successor is the smallest key of the right subtree: from 70 go left to 60. The largest key on the right (80) would break the BST property."
+      }
+    },
+    {
+      "t": "tool",
+      "tool": "structures-vis",
+      "props": {
+        "structure": "bst",
+        "values": "50 30 70 20 40 60 80"
+      },
+      "task": {
+        "uk": "Видаліть 50 і подивіться, як на його місце стає наступник 60. Потім очистьте дерево, вставте `1 2 3 4 5` і подивіться, як воно вироджується в ланцюжок.",
+        "en": "Delete 50 and watch the successor 60 take its place. Then clear the tree, insert `1 2 3 4 5` and watch it degenerate into a chain."
+      }
+    },
+    {
+      "t": "code",
+      "id": "inorder",
+      "q": {
+        "uk": "Допишіть рекурсивну `inorder`, яка друкує ключі BST за зростанням, кожен як `\"%d \"`. `main` уже будує дерево з вхідних ключів.",
+        "en": "Complete the recursive `inorder` that prints the BST keys in ascending order, each as `\"%d \"`. `main` already builds the tree from the input keys."
+      },
+      "starter": "#include <stdio.h>\n#include <stdlib.h>\n\nstruct tnode { int key; struct tnode *left, *right; };\n\nstruct tnode *insert(struct tnode *t, int key) {\n    if (t == NULL) {\n        t = malloc(sizeof *t);\n        if (t == NULL) exit(1);\n        t->key = key;\n        t->left = t->right = NULL;\n    } else if (key < t->key) t->left = insert(t->left, key);\n    else if (key > t->key) t->right = insert(t->right, key);\n    return t;\n}\n\n/* print the keys in ascending order, each as \"%d \" */\nvoid inorder(struct tnode *t) {\n\n}\n\nint main(void) {\n    int n, key;\n    struct tnode *root = NULL;\n    if (scanf(\"%d\", &n) != 1) return 1;\n    for (int i = 0; i < n; i++) {\n        if (scanf(\"%d\", &key) != 1) return 1;\n        root = insert(root, key);\n    }\n    inorder(root);\n    printf(\"\\n\");\n    return 0;\n}\n",
+      "solution": "#include <stdio.h>\n#include <stdlib.h>\n\nstruct tnode { int key; struct tnode *left, *right; };\n\nstruct tnode *insert(struct tnode *t, int key) {\n    if (t == NULL) {\n        t = malloc(sizeof *t);\n        if (t == NULL) exit(1);\n        t->key = key;\n        t->left = t->right = NULL;\n    } else if (key < t->key) t->left = insert(t->left, key);\n    else if (key > t->key) t->right = insert(t->right, key);\n    return t;\n}\n\n/* print the keys in ascending order, each as \"%d \" */\nvoid inorder(struct tnode *t) {\n    if (t == NULL) return;\n    inorder(t->left);\n    printf(\"%d \", t->key);\n    inorder(t->right);\n}\n\nint main(void) {\n    int n, key;\n    struct tnode *root = NULL;\n    if (scanf(\"%d\", &n) != 1) return 1;\n    for (int i = 0; i < n; i++) {\n        if (scanf(\"%d\", &key) != 1) return 1;\n        root = insert(root, key);\n    }\n    inorder(root);\n    printf(\"\\n\");\n    return 0;\n}\n",
+      "tests": [
+        {
+          "in": "7\n50 30 70 20 40 60 80\n",
+          "out": "20 30 40 50 60 70 80\n"
+        },
+        {
+          "in": "5\n5 4 3 2 1\n",
+          "out": "1 2 3 4 5\n"
+        },
+        {
+          "in": "1\n42\n",
+          "out": "42\n"
+        }
+      ],
+      "hints": {
+        "uk": [
+          "Спершу обробіть порожнє дерево: `if (t == NULL) return;`.",
+          "Порядок: ліве піддерево, сам вузол, праве піддерево."
+        ],
+        "en": [
+          "Handle the empty tree first: `if (t == NULL) return;`.",
+          "The order is: left subtree, the node itself, right subtree."
+        ]
+      },
+      "must": [
+        {
+          "re": "inorder\\s*\\(\\s*t\\s*->\\s*left\\s*\\)",
+          "msg": {
+            "uk": "Викличте `inorder` рекурсивно для лівого піддерева.",
+            "en": "Call `inorder` recursively on the left subtree."
+          }
+        }
+      ]
+    }
+  ]
+}

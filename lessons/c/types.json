@@ -1,0 +1,134 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Змінна** — іменована ділянка пам’яті певного **типу**. Тип каже, скільки байтів вона займає і які значення вміщує.\n\n```c\nint age = 18;\n```\n\nЦе **оголошення** (declaration) змінної `age` типу `int` з **ініціалізацією** (initialization) значенням 18.",
+        "en": "A **variable** is a named piece of memory of a certain **type**. The type says how many bytes it takes and what values it holds.\n\n```c\nint age = 18;\n```\n\nThis is a **declaration** of the variable `age` of type `int` with **initialization** to 18."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Основні типи (розміри типові):\n- `char` — 1 байт, один символ;\n- `int` — 4 байти, ціле число;\n- `float` — 4 байти, дробове, 6–7 значущих цифр;\n- `double` — 8 байтів, дробове, 15–16 цифр.\n\n`36.6f` має тип `float` завдяки суфіксу `f`, а `199.99` без суфікса — `double`.",
+        "en": "The basic types (typical sizes):\n- `char`: 1 byte, one character;\n- `int`: 4 bytes, an integer;\n- `float`: 4 bytes, a fraction, 6–7 significant digits;\n- `double`: 8 bytes, a fraction, 15–16 digits.\n\n`36.6f` is a `float` thanks to the `f` suffix, while `199.99` without a suffix is a `double`."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "literal",
+      "q": {
+        "uk": "Який тип має літерал `3.5`?",
+        "en": "What is the type of the literal `3.5`?"
+      },
+      "options": {
+        "uk": [
+          "float",
+          "double",
+          "int",
+          "char"
+        ],
+        "en": [
+          "float",
+          "double",
+          "int",
+          "char"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Дробовий літерал без суфікса має тип `double`; `float` був би з суфіксом: `3.5f`.",
+        "en": "A floating literal without a suffix is a `double`; a `float` needs a suffix: `3.5f`."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "truncate",
+      "q": {
+        "uk": "Після `int n = 3.9;` змінна `n` дорівнює ___",
+        "en": "After `int n = 3.9;` the variable `n` equals ___"
+      },
+      "answers": {
+        "uk": [
+          "3"
+        ],
+        "en": [
+          "3"
+        ]
+      },
+      "why": {
+        "uk": "Під час запису в `int` дробова частина відкидається, а не округлюється.",
+        "en": "When stored in an `int`, the fractional part is dropped, not rounded."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "`char` — це маленьке ціле число, код символу: `'A'` дорівнює 65. Символ пишуть в **одинарних** лапках, а `\"A\"` у подвійних — це вже рядок.\n\nРозмір типу дає `sizeof(int)`; друкують його через `%zu`.",
+        "en": "A `char` is a small integer, the character code: `'A'` equals 65. A character goes in **single** quotes; `\"A\"` in double quotes is a string.\n\n`sizeof(int)` gives the size of a type; print it with `%zu`."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "char-math",
+      "q": {
+        "uk": "Що надрукує `char c = 'A'; printf(\"%c\", c + 2);`?",
+        "en": "What does `char c = 'A'; printf(\"%c\", c + 2);` print?"
+      },
+      "options": {
+        "uk": [
+          "B",
+          "C",
+          "67",
+          "A2"
+        ],
+        "en": [
+          "B",
+          "C",
+          "67",
+          "A2"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "65 + 2 = 67, а `%c` друкує символ із кодом 67, тобто `C`. Число 67 надрукував би `%d`.",
+        "en": "65 + 2 = 67, and `%c` prints the character with code 67, which is `C`. `%d` would print the number 67."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Локальна змінна без ініціалізації містить «сміття». Читати її до присвоєння — **невизначена поведінка** (undefined behavior, UB): стандарт нічого не гарантує.",
+        "en": "A local variable without initialization holds garbage. Reading it before assigning is **undefined behavior** (UB): the standard guarantees nothing."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "uninit",
+      "q": {
+        "uk": "Що надрукує `int x; printf(\"%d\", x);` усередині `main`?",
+        "en": "What does `int x; printf(\"%d\", x);` inside `main` print?"
+      },
+      "options": {
+        "uk": [
+          "0",
+          "Що завгодно: це невизначена поведінка",
+          "Помилку компіляції",
+          "-1"
+        ],
+        "en": [
+          "0",
+          "Anything: this is undefined behavior",
+          "A compile error",
+          "-1"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Локальні змінні не обнуляються автоматично. Код компілюється (з `-Wall` — з попередженням), але результат непередбачуваний.",
+        "en": "Local variables are not zeroed automatically. The code compiles (with a warning under `-Wall`), but the result is unpredictable."
+      }
+    }
+  ]
+}

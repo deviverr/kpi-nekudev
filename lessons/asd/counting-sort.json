@@ -1,0 +1,181 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Сортування підрахунком** (counting sort) годиться для цілих чисел з невеликого діапазону $k$. Один прохід рахує `count[a[i]]++`, далі для кожного значення `v` записуємо його `count[v]` разів. Елементи взагалі не порівнюються між собою: $O(n + k)$.",
+        "en": "**Counting sort** suits integers from a small range $k$. One pass counts `count[a[i]]++`, then each value `v` is written `count[v]` times. Elements are never compared with each other: $O(n + k)$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "count3",
+      "q": {
+        "uk": "Для масиву `4 2 2 8 3 3 1` маємо `count[3] =` ___",
+        "en": "For the array `4 2 2 8 3 3 1` we get `count[3] =` ___"
+      },
+      "answers": {
+        "uk": [
+          "2"
+        ],
+        "en": [
+          "2"
+        ]
+      },
+      "why": {
+        "uk": "Трійка трапляється двічі, тож у результаті `1 2 2 3 3 4 8` вона записана два рази.",
+        "en": "The three occurs twice, so it is written two times in the result `1 2 2 3 3 4 8`."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Коли сортують **записи за ключем** (наприклад, студентів за оцінкою), рівні записи мають зберегти порядок — сортування має бути **стійким** (stable):\n1. порахувати `count[v]`;\n2. перетворити `count` на префіксні суми: тепер це позиція **після** останнього запису з ключем `v`;\n3. пройти вхід **справа наліво** і ставити запис у `out[--count[key]]`.",
+        "en": "When you sort **records by key** (say, students by grade), equal records must keep their order, so the sort must be **stable**:\n1. count `count[v]`;\n2. turn `count` into prefix sums: now it is the position **after** the last record with key `v`;\n3. walk the input **right to left** and put each record into `out[--count[key]]`."
+      }
+    },
+    {
+      "t": "order",
+      "id": "stable-steps",
+      "q": {
+        "uk": "Розставте кроки стійкого сортування підрахунком",
+        "en": "Put the steps of stable counting sort in order"
+      },
+      "items": {
+        "uk": [
+          "Порахувати `count[v]` для кожного ключа",
+          "Перетворити `count` на префіксні суми",
+          "Пройти вхідний масив справа наліво",
+          "Поставити запис у `out[--count[key]]`"
+        ],
+        "en": [
+          "Count `count[v]` for every key",
+          "Turn `count` into prefix sums",
+          "Walk the input array right to left",
+          "Put the record into `out[--count[key]]`"
+        ]
+      },
+      "why": {
+        "uk": "Префіксні суми кажуть, де закінчується блок кожного ключа, а прохід з кінця заповнює блок теж з кінця.",
+        "en": "Prefix sums tell where the block of each key ends, and the pass from the end fills each block from its end too."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "left-to-right",
+      "q": {
+        "uk": "Що станеться, якщо в стійкому варіанті з `out[--count[key]]` іти вхідним масивом зліва направо?",
+        "en": "What happens if in the stable version with `out[--count[key]]` you walk the input left to right?"
+      },
+      "options": {
+        "uk": [
+          "Нічого, результат той самий",
+          "Рівні записи стануть у зворотному порядку",
+          "Вихід за межі масиву `out`",
+          "Масив відсортується за спаданням"
+        ],
+        "en": [
+          "Nothing, the result is the same",
+          "Equal records end up in reverse order",
+          "Out of bounds of the `out` array",
+          "The array is sorted in descending order"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "`--count` заповнює блок ключа з кінця, тож першим туди має потрапити останній запис. Ключі й далі зростають, але стійкість губиться.",
+        "en": "`--count` fills a key's block from its end, so the last record must go there first. Keys still increase, but stability is lost."
+      }
+    },
+    {
+      "t": "tool",
+      "tool": "sort-vis",
+      "props": {
+        "algo": "counting",
+        "input": "4 2 2 8 3 3 1"
+      },
+      "task": {
+        "uk": "Простежте, як заповнюється масив лічильників і як з нього збирається відсортований масив. Додайте у вхід число 50 і подивіться, наскільки зросте масив `count`.",
+        "en": "Follow how the counter array fills up and how the sorted array is built from it. Add the number 50 to the input and see how much the `count` array grows."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Коли підходить: цілі ключі з малого діапазону — оцінки 0–100, вік, цифри. Коли ні: діапазон набагато більший за $n$ (числа до $10^9$), дробові числа.\n\nМасив `count` потрібен на `max + 1` клітинок, його треба обнулити, а від’ємні ключі — зсунути: `count[a[i] - min]`.",
+        "en": "When it fits: integer keys from a small range, such as grades 0–100, ages, digits. When it does not: a range much larger than $n$ (numbers up to $10^9$), fractional numbers.\n\nThe `count` array needs `max + 1` cells, must be zeroed, and negative keys must be shifted: `count[a[i] - min]`."
+      }
+    },
+    {
+      "t": "code",
+      "id": "digits-sort",
+      "q": {
+        "uk": "Прочитайте `n` (1 ≤ n ≤ 100) і `n` цифр від 0 до 9. Відсортуйте їх **підрахунком** і виведіть через пробіл.",
+        "en": "Read `n` (1 ≤ n ≤ 100) and `n` digits from 0 to 9. Sort them with **counting sort** and print them separated by spaces."
+      },
+      "starter": "#include <stdio.h>\n\nint main(void) {\n    int n, x;\n    int count[10] = {0};\n    if (scanf(\"%d\", &n) != 1) return 1;\n    for (int i = 0; i < n; i++) {\n        if (scanf(\"%d\", &x) != 1) return 1;\n        \n    }\n\n    printf(\"\\n\");\n    return 0;\n}\n",
+      "solution": "#include <stdio.h>\n\nint main(void) {\n    int n, x;\n    int count[10] = {0};\n    if (scanf(\"%d\", &n) != 1) return 1;\n    for (int i = 0; i < n; i++) {\n        if (scanf(\"%d\", &x) != 1) return 1;\n        count[x]++;\n    }\n    for (int v = 0; v < 10; v++)\n        for (int j = 0; j < count[v]; j++)\n            printf(\"%d \", v);\n    printf(\"\\n\");\n    return 0;\n}\n",
+      "tests": [
+        {
+          "in": "7\n4 2 2 8 3 3 1\n",
+          "out": "1 2 2 3 3 4 8\n"
+        },
+        {
+          "in": "1\n0\n",
+          "out": "0\n"
+        },
+        {
+          "in": "5\n9 9 0 9 0\n",
+          "out": "0 0 9 9 9\n"
+        }
+      ],
+      "hints": {
+        "uk": [
+          "Під час читання збільшуйте `count[x]`.",
+          "Потім для кожного `v` від 0 до 9 надрукуйте `v` рівно `count[v]` разів."
+        ],
+        "en": [
+          "While reading, increment `count[x]`.",
+          "Then for every `v` from 0 to 9 print `v` exactly `count[v]` times."
+        ]
+      },
+      "mustNot": [
+        {
+          "re": "\\bqsort\\b",
+          "msg": {
+            "uk": "Тут потрібен саме підрахунок, без `qsort`.",
+            "en": "Counting is required here, without `qsort`."
+          }
+        }
+      ]
+    },
+    {
+      "t": "choice",
+      "id": "negative",
+      "q": {
+        "uk": "У масиві трапляються від’ємні числа від −5 до 5. Як правильно рахувати?",
+        "en": "The array contains negative numbers from −5 to 5. How should you count?"
+      },
+      "options": {
+        "uk": [
+          "`count[a[i]]++` з масивом на 11 клітинок",
+          "`count[a[i] - min]++`, де `min = -5`, з масивом на 11 клітинок",
+          "`count[abs(a[i])]++`",
+          "Сортування підрахунком з від’ємними числами неможливе"
+        ],
+        "en": [
+          "`count[a[i]]++` with an 11-cell array",
+          "`count[a[i] - min]++` where `min = -5`, with an 11-cell array",
+          "`count[abs(a[i])]++`",
+          "Counting sort cannot handle negative numbers"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Зсув на `min` переводить −5…5 в індекси 0…10. `count[-3]` виходить за межі масиву, а `abs` злиє −3 і 3 в один лічильник.",
+        "en": "Shifting by `min` maps −5…5 to indices 0…10. `count[-3]` goes out of bounds, and `abs` would merge −3 and 3 into one counter."
+      }
+    }
+  ]
+}

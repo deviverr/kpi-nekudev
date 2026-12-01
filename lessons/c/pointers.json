@@ -1,0 +1,161 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Вказівник** (pointer) — змінна, що зберігає адресу іншої змінної.\n\n```c\nint x = 10;\nint *p = &x;\n```\n\n`int *p` оголошує вказівник на `int`, а `&x` — **взяття адреси** (address-of): місце в пам’яті, де лежить `x`.",
+        "en": "A **pointer** is a variable that stores the address of another variable.\n\n```c\nint x = 10;\nint *p = &x;\n```\n\n`int *p` declares a pointer to `int`, and `&x` is **address-of**: the place in memory where `x` lives."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "`*p` у виразі — **розіменування** (dereference): «значення за адресою з `p`». Через нього можна читати й змінювати саму змінну: після `*p = 20;` змінна `x` дорівнює 20.",
+        "en": "`*p` in an expression is a **dereference**: \"the value at the address in `p`\". It reads and changes the variable itself: after `*p = 20;` the variable `x` is 20."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "deref",
+      "q": {
+        "uk": "`int x = 10; int *p = &x; *p = *p + 5;` Чому тепер дорівнює `x`?",
+        "en": "`int x = 10; int *p = &x; *p = *p + 5;` What is `x` now?"
+      },
+      "options": {
+        "uk": [
+          "10",
+          "15",
+          "Адресі `x` плюс 5",
+          "Код не компілюється"
+        ],
+        "en": [
+          "10",
+          "15",
+          "The address of `x` plus 5",
+          "The code does not compile"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "`*p` — це сама `x`, тож рядок означає `x = x + 5`.",
+        "en": "`*p` is `x` itself, so the line means `x = x + 5`."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Функція отримує копії аргументів. Щоб вона змінила змінну викликача, передають її адресу — **передача за вказівником** (pass by pointer):\n\n```c\nvoid add_bonus(int *score, int bonus) {\n    *score += bonus;\n}\n// виклик: add_bonus(&x, 5);\n```",
+        "en": "A function receives copies of its arguments. To let it change the caller's variable, pass its address, **pass by pointer**:\n\n```c\nvoid add_bonus(int *score, int bonus) {\n    *score += bonus;\n}\n// call: add_bonus(&x, 5);\n```"
+      }
+    },
+    {
+      "t": "gap",
+      "id": "pass-addr",
+      "q": {
+        "uk": "Виклик, після якого функція `void reset(int *p)` змінить `x`: `reset(___x);`",
+        "en": "A call that lets `void reset(int *p)` change `x`: `reset(___x);`"
+      },
+      "answers": {
+        "uk": [
+          "&"
+        ],
+        "en": [
+          "&"
+        ]
+      },
+      "why": {
+        "uk": "Параметр має тип `int *`, тому передають адресу `&x`, а не значення.",
+        "en": "The parameter has type `int *`, so you pass the address `&x`, not the value."
+      }
+    },
+    {
+      "t": "tool",
+      "tool": "memory",
+      "props": {
+        "scenario": "swap"
+      },
+      "task": {
+        "uk": "Пройдіть виклик `swap(&x, &y)` крок за кроком. Подивіться, куди вказують стрілки параметрів і чому значення в `main` справді міняються місцями.",
+        "en": "Step through the call `swap(&x, &y)`. Watch where the parameter arrows point and why the values in `main` really swap."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Ім’я масиву у виразі — адреса першого елемента. Для `int *p = a;`:\n- `p + i` — адреса `a[i]`: зсув на `i` **елементів**, а не байтів;\n- `*(p + i)` — те саме, що `p[i]` і `a[i]`.",
+        "en": "An array name in an expression is the address of its first element. For `int *p = a;`:\n- `p + i` is the address of `a[i]`: a shift by `i` **elements**, not bytes;\n- `*(p + i)` is the same as `p[i]` and `a[i]`."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "arith",
+      "q": {
+        "uk": "`int a[4] = {10, 20, 30, 40}; int *p = a;` Чому дорівнює `*(p + 2)`?",
+        "en": "`int a[4] = {10, 20, 30, 40}; int *p = a;` What is `*(p + 2)`?"
+      },
+      "options": {
+        "uk": [
+          "10",
+          "12",
+          "30",
+          "20"
+        ],
+        "en": [
+          "10",
+          "12",
+          "30",
+          "20"
+        ]
+      },
+      "answer": 2,
+      "why": {
+        "uk": "`p + 2` указує на `a[2]`, бо зсув рахується в елементах. Тому `*(p + 2)` дорівнює 30.",
+        "en": "`p + 2` points to `a[2]` because the shift counts elements. So `*(p + 2)` is 30."
+      }
+    },
+    {
+      "t": "code",
+      "id": "twice",
+      "q": {
+        "uk": "Допишіть функцію `twice`, яка подвоює число за вказівником. `main` викликає `twice(&n)` і друкує `n`.",
+        "en": "Complete the function `twice` so that it doubles the number behind the pointer. `main` calls `twice(&n)` and prints `n`."
+      },
+      "starter": "#include <stdio.h>\n\nvoid twice(int *x) {\n    \n}\n\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) != 1) return 1;\n    twice(&n);\n    printf(\"%d\\n\", n);\n    return 0;\n}\n",
+      "solution": "#include <stdio.h>\n\nvoid twice(int *x) {\n    *x = *x * 2;\n}\n\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) != 1) return 1;\n    twice(&n);\n    printf(\"%d\\n\", n);\n    return 0;\n}\n",
+      "tests": [
+        {
+          "in": "4",
+          "out": "8\n"
+        },
+        {
+          "in": "-3",
+          "out": "-6\n"
+        },
+        {
+          "in": "0",
+          "out": "0\n"
+        }
+      ],
+      "hints": {
+        "uk": [
+          "Значення за адресою — це `*x`.",
+          "Запишіть у `*x` його подвоєне значення."
+        ],
+        "en": [
+          "The value at the address is `*x`.",
+          "Store twice its value back into `*x`."
+        ]
+      },
+      "must": [
+        {
+          "re": "void\\s+twice\\s*\\(\\s*int\\s*\\*\\s*\\w+\\s*\\)",
+          "msg": {
+            "uk": "Залиште функцію `void twice(int *x)`.",
+            "en": "Keep the function `void twice(int *x)`."
+          }
+        }
+      ]
+    }
+  ]
+}

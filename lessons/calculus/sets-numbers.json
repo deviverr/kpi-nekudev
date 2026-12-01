@@ -1,0 +1,162 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Числа вкладені одне в одне: $\\mathbb{N} \\subset \\mathbb{Z} \\subset \\mathbb{Q} \\subset \\mathbb{R}$.\n- $\\mathbb{N}$ — натуральні: $1, 2, 3, \\dots$\n- $\\mathbb{Z}$ — цілі: $0, \\pm 1, \\pm 2, \\dots$\n- $\\mathbb{Q}$ — **раціональні** (rational): дроби $\\frac{p}{q}$, $p \\in \\mathbb{Z}$, $q \\in \\mathbb{N}$.\n- $\\mathbb{R}$ — **дійсні** (real): раціональні разом з ірраціональними, як-от $\\sqrt2$, $\\pi$, $e$.",
+        "en": "The number sets are nested: $\\mathbb{N} \\subset \\mathbb{Z} \\subset \\mathbb{Q} \\subset \\mathbb{R}$.\n- $\\mathbb{N}$: natural numbers $1, 2, 3, \\dots$\n- $\\mathbb{Z}$: integers $0, \\pm 1, \\pm 2, \\dots$\n- $\\mathbb{Q}$: **rational** numbers, fractions $\\frac{p}{q}$ with $p \\in \\mathbb{Z}$, $q \\in \\mathbb{N}$.\n- $\\mathbb{R}$: **real** numbers, the rationals together with irrationals such as $\\sqrt2$, $\\pi$, $e$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "irrational",
+      "q": {
+        "uk": "Яке з чисел ірраціональне?",
+        "en": "Which number is irrational?"
+      },
+      "options": {
+        "uk": [
+          "$0{,}5$",
+          "$-\\frac34$",
+          "$\\sqrt2$",
+          "$\\sqrt4$"
+        ],
+        "en": [
+          "$0{,}5$",
+          "$-\\frac34$",
+          "$\\sqrt2$",
+          "$\\sqrt4$"
+        ]
+      },
+      "answer": 2,
+      "why": {
+        "uk": "$\\sqrt2$ не записується дробом $\\frac{p}{q}$. А $\\sqrt4 = 2$ — ціле число, тож раціональне.",
+        "en": "$\\sqrt2$ cannot be written as a fraction $\\frac{p}{q}$. But $\\sqrt4 = 2$ is an integer, so it is rational."
+      }
+    },
+    {
+      "t": "order",
+      "id": "nested",
+      "q": {
+        "uk": "Розташуйте множини від найменшої до найбільшої (кожна міститься в наступній).",
+        "en": "Order the sets from smallest to largest (each lies inside the next)."
+      },
+      "items": {
+        "uk": [
+          "$\\mathbb{N}$",
+          "$\\mathbb{Z}$",
+          "$\\mathbb{Q}$",
+          "$\\mathbb{R}$"
+        ],
+        "en": [
+          "$\\mathbb{N}$",
+          "$\\mathbb{Z}$",
+          "$\\mathbb{Q}$",
+          "$\\mathbb{R}$"
+        ]
+      },
+      "why": {
+        "uk": "Кожне натуральне число ціле, кожне ціле — дріб зі знаменником $1$, кожен дріб — дійсне число.",
+        "en": "Every natural number is an integer, every integer is a fraction with denominator $1$, every fraction is a real number."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Проміжки**: квадратна дужка — кінець входить, кругла — ні.\n- $[a;\\, b]$: $a \\le x \\le b$ — **відрізок** (closed interval);\n- $(a;\\, b)$: $a < x < b$ — **інтервал** (open interval);\n- $(a;\\, +\\infty)$: $x > a$ — промінь.\n\nБіля $\\infty$ дужка завжди кругла: нескінченність — не число.",
+        "en": "**Intervals**: a square bracket means the endpoint is included, a round one means it is not.\n- $[a;\\, b]$: $a \\le x \\le b$, a **closed interval**;\n- $(a;\\, b)$: $a < x < b$, an **open interval**;\n- $(a;\\, +\\infty)$: $x > a$, a ray.\n\nNext to $\\infty$ the bracket is always round: infinity is not a number."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "bracket",
+      "q": {
+        "uk": "Як правильно записати множину $x \\ge 3$?",
+        "en": "How do you write the set $x \\ge 3$?"
+      },
+      "options": {
+        "uk": [
+          "$[3;\\, +\\infty)$",
+          "$(3;\\, +\\infty)$",
+          "$[3;\\, +\\infty]$",
+          "$(3;\\, +\\infty]$"
+        ],
+        "en": [
+          "$[3;\\, +\\infty)$",
+          "$(3;\\, +\\infty)$",
+          "$[3;\\, +\\infty]$",
+          "$(3;\\, +\\infty]$"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "$3$ входить, тому біля нього квадратна дужка; біля $+\\infty$ — кругла, бо це не число.",
+        "en": "$3$ is included, so its bracket is square; next to $+\\infty$ it is round, since infinity is not a number."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Модуль** (absolute value) $|x - a|$ — відстань між точками $x$ і $a$ на прямій. Тому\n\n$$|t| < r \\iff -r < t < r.$$\n\n**$\\varepsilon$-окіл** точки $a$ — усі точки, ближчі до $a$, ніж на $\\varepsilon$: $(a - \\varepsilon;\\, a + \\varepsilon)$.",
+        "en": "The **absolute value** $|x - a|$ is the distance between the points $x$ and $a$ on the line. So\n\n$$|t| < r \\iff -r < t < r.$$\n\nThe **$\\varepsilon$-neighbourhood** of $a$ is all points closer to $a$ than $\\varepsilon$: $(a - \\varepsilon;\\, a + \\varepsilon)$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "abs-ineq",
+      "q": {
+        "uk": "$|x - 1| < 4 \\iff ___ < x < 5$",
+        "en": "$|x - 1| < 4 \\iff ___ < x < 5$"
+      },
+      "answers": {
+        "uk": [
+          "-3",
+          "−3"
+        ],
+        "en": [
+          "-3",
+          "−3"
+        ]
+      },
+      "why": {
+        "uk": "$-4 < x - 1 < 4$; додаємо $1$ до всіх частин: $-3 < x < 5$.",
+        "en": "$-4 < x - 1 < 4$; add $1$ to every part: $-3 < x < 5$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Точна верхня межа** (supremum) $\\sup A$ — найменше число, що не менше за всі елементи $A$. Вона може не належати $A$.\n\nДля $A = \\left\\{1 - \\frac1n : n \\in \\mathbb{N}\\right\\} = \\left\\{0, \\frac12, \\frac23, \\dots\\right\\}$ маємо $\\sup A = 1$, хоча $1 \\notin A$.\n\n**Аксіома повноти**: непорожня обмежена зверху множина дійсних чисел завжди має $\\sup$.",
+        "en": "The **supremum** $\\sup A$ is the smallest number that is not less than every element of $A$. It may not belong to $A$.\n\nFor $A = \\left\\{1 - \\frac1n : n \\in \\mathbb{N}\\right\\} = \\left\\{0, \\frac12, \\frac23, \\dots\\right\\}$ we have $\\sup A = 1$, although $1 \\notin A$.\n\n**Completeness axiom**: a non-empty set of reals that is bounded above always has a $\\sup$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "sup",
+      "q": {
+        "uk": "Чому дорівнює $\\sup A$ для $A = (0;\\, 1)$?",
+        "en": "What is $\\sup A$ for $A = (0;\\, 1)$?"
+      },
+      "options": {
+        "uk": [
+          "$1$, і $1 \\in A$",
+          "$1$, але $1 \\notin A$",
+          "Не існує, бо найбільшого елемента немає",
+          "$0$"
+        ],
+        "en": [
+          "$1$, and $1 \\in A$",
+          "$1$, but $1 \\notin A$",
+          "It does not exist, since there is no largest element",
+          "$0$"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Усі елементи менші за $1$, і є елементи як завгодно близькі до $1$. Найбільшого елемента немає, але $\\sup$ існує — так каже аксіома повноти.",
+        "en": "All elements are below $1$, and some are arbitrarily close to $1$. There is no largest element, but the $\\sup$ exists, by the completeness axiom."
+      }
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "v": 1,
+  "steps": [
+    { "t": "explain", "text": {
+      "uk": "**Налагодження** (debugging) — пошук місця, де реальна поведінка програми вперше розходиться з очікуваною. Перша підказка — повідомлення компілятора:\n\n```text\nmain.c:6:20: error: use of undeclared identifier 'conut'\n```\n\n`main.c:6:20` — файл, рядок 6, стовпчик 20.",
+      "en": "**Debugging** is finding the place where the program's real behavior first differs from the expected one. The first clue is the compiler message:\n\n```text\nmain.c:6:20: error: use of undeclared identifier 'conut'\n```\n\n`main.c:6:20` means file, line 6, column 20." } },
+    { "t": "choice", "id": "first-error", "q": { "uk": "Компілятор видав 7 помилок. Яку виправляти першою?", "en": "The compiler printed 7 errors. Which one do you fix first?" },
+      "options": { "uk": ["Останню в списку", "Першу: наступні часто є її наслідком", "Ту, що в найдовшому рядку", "Будь-яку, порядок не важить"], "en": ["The last one in the list", "The first: the later ones are often its consequences", "The one on the longest line", "Any, the order does not matter"] }, "answer": 1,
+      "why": { "uk": "Читайте згори вниз: одна пропущена `;` чи дужка може породити кілька помилок нижче, і вони зникнуть самі.", "en": "Read top to bottom: one missing `;` or brace can cause several errors below, and they go away by themselves." } },
+    { "t": "explain", "text": {
+      "uk": "Найпростіший інструмент — **друк для налагодження** у stderr: він не змішується з результатом у stdout і не ламає перевірку відповіді.\n\n```c\nfprintf(stderr, \"i=%d s=%d\\n\", i, s);\n```",
+      "en": "The simplest tool is **debug printing** to stderr: it does not mix with the result on stdout and does not break answer checking.\n\n```c\nfprintf(stderr, \"i=%d s=%d\\n\", i, s);\n```" } },
+    { "t": "explain", "text": {
+      "uk": "`assert(умова)` з `<assert.h>` зупиняє програму з файлом і рядком, якщо умова хибна: `assert(n >= 0);`. Із прапорцем `-DNDEBUG` перевірки зникають, тому всередину `assert` не пишуть дій із побічним ефектом.",
+      "en": "`assert(condition)` from `<assert.h>` stops the program with the file and line if the condition is false: `assert(n >= 0);`. With `-DNDEBUG` the checks disappear, so never put actions with side effects inside `assert`." } },
+    { "t": "choice", "id": "assert-scanf", "q": { "uk": "Що не так із `assert(scanf(\"%d\", &n) == 1);`?", "en": "What is wrong with `assert(scanf(\"%d\", &n) == 1);`?" },
+      "options": { "uk": ["`assert` не приймає порівнянь", "Із `-DNDEBUG` зникне і саме читання `n`", "`scanf` не можна викликати у виразі", "Нічого"], "en": ["`assert` does not accept comparisons", "With `-DNDEBUG` the read of `n` disappears too", "`scanf` cannot be called inside an expression", "Nothing"] }, "answer": 1,
+      "why": { "uk": "З `NDEBUG` увесь вираз в `assert` не обчислюється. Спершу прочитайте в змінну, потім перевіряйте результат звичайним `if`.", "en": "With `NDEBUG` the whole expression inside `assert` is not evaluated. Read first, then check the result with an ordinary `if`." } },
+    { "t": "explain", "text": {
+      "uk": "**Налагоджувач** (debugger) `gdb` (на macOS — `lldb`) виконує програму покроково. Збирайте з `-g -O0`. Основні команди: `break` — точка зупинки, `run`, `next` — наступний рядок, `step` — зайти у функцію, `print x`, `backtrace` — ланцюжок викликів.",
+      "en": "A **debugger** such as `gdb` (`lldb` on macOS) runs the program step by step. Build with `-g -O0`. Main commands: `break` sets a breakpoint, `run`, `next` goes to the next line, `step` enters a function, `print x`, `backtrace` shows the call chain." } },
+    { "t": "gap", "id": "gdb-step", "q": { "uk": "Команда gdb, що виконує наступний рядок **із заходом** у викликану функцію: ___", "en": "The gdb command that runs the next line **stepping into** a called function: ___" },
+      "answers": { "uk": ["step", "s"], "en": ["step", "s"] },
+      "why": { "uk": "`step` (`s`) заходить у функцію, `next` (`n`) виконує виклик цілком і зупиняється на наступному рядку.", "en": "`step` (`s`) enters the function, `next` (`n`) runs the whole call and stops at the next line." } },
+    { "t": "code", "id": "fix-sum", "q": { "uk": "Функція `sum_to(n)` має повертати $1 + 2 + \\dots + n$, але для `4` дає `6`. Знайдіть і виправте помилку (можна додати друк у stderr, щоб побачити хід циклу).", "en": "`sum_to(n)` should return $1 + 2 + \\dots + n$, but gives `6` for `4`. Find and fix the bug (you may add a print to stderr to watch the loop)." },
+      "starter": "#include <stdio.h>\n\nint sum_to(int n) {\n    int s = 0;\n    for (int i = 1; i < n; i++)\n        s += i;\n    return s;\n}\n\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) != 1) return 1;\n    printf(\"%d\\n\", sum_to(n));\n    return 0;\n}\n",
+      "solution": "#include <stdio.h>\n\nint sum_to(int n) {\n    int s = 0;\n    for (int i = 1; i <= n; i++)\n        s += i;\n    return s;\n}\n\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) != 1) return 1;\n    printf(\"%d\\n\", sum_to(n));\n    return 0;\n}\n",
+      "tests": [{ "in": "4\n", "out": "10\n" }, { "in": "1\n", "out": "1\n" }, { "in": "0\n", "out": "0\n" }],
+      "hints": { "uk": ["Надрукуйте `i` і `s` у stderr на кожному кроці: яке останнє `i`?", "Цикл має дійти до самого `n` включно."], "en": ["Print `i` and `s` to stderr on each step: what is the last `i`?", "The loop must reach `n` itself, inclusive."] } }
+  ]
+}

@@ -1,0 +1,165 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Двовимірний масив** — масив рядків однакової довжини.\n\n```c\nint m[2][3] = {\n    {1, 2, 3},\n    {4, 5, 6}\n};\n```\n\nТут 2 рядки (rows) по 3 стовпчики (columns). `m[r][c]` — спершу номер рядка, потім стовпчика, обидва від 0.",
+        "en": "A **two-dimensional array** is an array of rows of equal length.\n\n```c\nint m[2][3] = {\n    {1, 2, 3},\n    {4, 5, 6}\n};\n```\n\nThat is 2 rows of 3 columns. In `m[r][c]` the row number comes first, then the column, both from 0."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "index",
+      "q": {
+        "uk": "Що означає `m[1][2]`?",
+        "en": "What does `m[1][2]` mean?"
+      },
+      "options": {
+        "uk": [
+          "Другий рядок, третій стовпчик",
+          "Перший рядок, другий стовпчик",
+          "Третій рядок, другий стовпчик",
+          "Елемент номер 12"
+        ],
+        "en": [
+          "Second row, third column",
+          "First row, second column",
+          "Third row, second column",
+          "Element number 12"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Індекси починаються з 0, а першим іде рядок: рядок 1 — другий, стовпчик 2 — третій.",
+        "en": "Indices start at 0 and the row comes first: row 1 is the second, column 2 is the third."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Матрицю обходять двома **вкладеними циклами** (nested loops): зовнішній іде по рядках, внутрішній — по стовпчиках поточного рядка. Перехід на новий рядок друкують після внутрішнього циклу.",
+        "en": "A matrix is traversed with two **nested loops**: the outer one goes over rows, the inner one over the columns of the current row. The newline is printed after the inner loop."
+      }
+    },
+    {
+      "t": "order",
+      "id": "print-matrix",
+      "q": {
+        "uk": "Розставте рядки, що друкують матрицю `int m[2][3]` по рядках",
+        "en": "Put in order the lines that print the matrix `int m[2][3]` row by row"
+      },
+      "items": {
+        "uk": [
+          "for (int r = 0; r < 2; r++) {",
+          "    for (int c = 0; c < 3; c++)",
+          "        printf(\"%4d\", m[r][c]);",
+          "    printf(\"\\n\");",
+          "}"
+        ],
+        "en": [
+          "for (int r = 0; r < 2; r++) {",
+          "    for (int c = 0; c < 3; c++)",
+          "        printf(\"%4d\", m[r][c]);",
+          "    printf(\"\\n\");",
+          "}"
+        ]
+      },
+      "why": {
+        "uk": "Зовнішній цикл по рядках, у ньому внутрішній по стовпчиках, а `\\n` — після кожного рядка.",
+        "en": "The outer loop is over rows, the inner over columns, and `\\n` comes after each row."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "C зберігає двовимірний масив **по рядках** (row-major order): спершу весь рядок 0, потім рядок 1. Елемент `m[r][c]` стоїть на позиції `r * cols + c`, де `cols` — кількість стовпчиків.",
+        "en": "C stores a two-dimensional array **row by row** (row-major order): first all of row 0, then row 1. The element `m[r][c]` sits at position `r * cols + c`, where `cols` is the number of columns."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "position",
+      "q": {
+        "uk": "У `int m[3][4]` елемент `m[2][1]` стоїть на позиції ___ (рахуючи від 0)",
+        "en": "In `int m[3][4]` the element `m[2][1]` is at position ___ (counting from 0)"
+      },
+      "answers": {
+        "uk": [
+          "9"
+        ],
+        "en": [
+          "9"
+        ]
+      },
+      "why": {
+        "uk": "`r * cols + c` = 2 · 4 + 1 = 9: перед ним два повні рядки по 4 елементи і ще один елемент.",
+        "en": "`r * cols + c` = 2 · 4 + 1 = 9: two full rows of 4 elements and one more element come before it."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "У параметрі функції кількість рядків можна не вказувати (її передають окремо), а кількість стовпчиків **обов’язкова**: без неї компілятор не знає, де починається наступний рядок.\n\n```c\nint total(int m[][3], int rows);\n```",
+        "en": "In a function parameter the number of rows may be omitted (it is passed separately), but the number of columns is **required**: without it the compiler cannot tell where the next row starts.\n\n```c\nint total(int m[][3], int rows);\n```"
+      }
+    },
+    {
+      "t": "choice",
+      "id": "param",
+      "q": {
+        "uk": "Який параметр правильний для матриці з 3 стовпчиками?",
+        "en": "Which parameter is correct for a matrix with 3 columns?"
+      },
+      "options": {
+        "uk": [
+          "int m[][]",
+          "int m[][3]",
+          "int m[2][]",
+          "int m[3]"
+        ],
+        "en": [
+          "int m[][]",
+          "int m[][3]",
+          "int m[2][]",
+          "int m[3]"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Можна пропустити лише першу розмірність. `int m[][]` і `int m[2][]` не компілюються, а `int m[3]` — одновимірний масив.",
+        "en": "Only the first dimension may be omitted. `int m[][]` and `int m[2][]` do not compile, and `int m[3]` is a one-dimensional array."
+      }
+    },
+    {
+      "t": "code",
+      "id": "trace",
+      "q": {
+        "uk": "Прочитайте матрицю 3 × 3 (по рядках) і виведіть суму елементів головної діагоналі.",
+        "en": "Read a 3 × 3 matrix (row by row) and print the sum of its main diagonal."
+      },
+      "starter": "#include <stdio.h>\n\nint main(void) {\n    int m[3][3];\n    for (int r = 0; r < 3; r++)\n        for (int c = 0; c < 3; c++)\n            if (scanf(\"%d\", &m[r][c]) != 1) return 1;\n    \n    return 0;\n}\n",
+      "solution": "#include <stdio.h>\n\nint main(void) {\n    int m[3][3];\n    for (int r = 0; r < 3; r++)\n        for (int c = 0; c < 3; c++)\n            if (scanf(\"%d\", &m[r][c]) != 1) return 1;\n    int sum = 0;\n    for (int i = 0; i < 3; i++) sum += m[i][i];\n    printf(\"%d\\n\", sum);\n    return 0;\n}\n",
+      "tests": [
+        {
+          "in": "1 2 3\n4 5 6\n7 8 9\n",
+          "out": "15\n"
+        },
+        {
+          "in": "0 0 0\n0 0 0\n0 0 -1\n",
+          "out": "-1\n"
+        }
+      ],
+      "hints": {
+        "uk": [
+          "На головній діагоналі номер рядка дорівнює номеру стовпчика.",
+          "Досить одного циклу: додавайте `m[i][i]`."
+        ],
+        "en": [
+          "On the main diagonal the row number equals the column number.",
+          "One loop is enough: add up `m[i][i]`."
+        ]
+      }
+    }
+  ]
+}

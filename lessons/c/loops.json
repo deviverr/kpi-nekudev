@@ -1,0 +1,152 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "`for (початок; умова; крок)`: початок виконується раз, умова перевіряється перед кожною **ітерацією** (iteration), крок — після кожної.\n\n```c\nfor (int i = 1; i <= 5; i++) {\n    printf(\"%d \", i * i);\n}\n```\n\nДрукує `1 4 9 16 25`.",
+        "en": "`for (start; condition; step)`: the start runs once, the condition is checked before every **iteration**, the step after each one.\n\n```c\nfor (int i = 1; i <= 5; i++) {\n    printf(\"%d \", i * i);\n}\n```\n\nPrints `1 4 9 16 25`."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "count",
+      "q": {
+        "uk": "Скільки разів виконається тіло `for (int i = 0; i < 5; i++)`?",
+        "en": "How many times does the body of `for (int i = 0; i < 5; i++)` run?"
+      },
+      "options": {
+        "uk": [
+          "4",
+          "5",
+          "6",
+          "Нескінченно"
+        ],
+        "en": [
+          "4",
+          "5",
+          "6",
+          "Forever"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "`i` пробігає 0, 1, 2, 3, 4 — п’ять значень; при `i == 5` умова хибна.",
+        "en": "`i` takes 0, 1, 2, 3, 4, five values; at `i == 5` the condition is false."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "`while (умова)` перевіряє умову **перед** тілом: якщо вона одразу хибна, тіло не виконається жодного разу. `do { … } while (умова);` спершу виконує тіло, потім перевіряє, тож тіло виконається **щонайменше раз**.",
+        "en": "`while (condition)` checks the condition **before** the body: if it is false right away, the body never runs. `do { … } while (condition);` runs the body first and checks afterwards, so the body runs **at least once**."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "do-once",
+      "q": {
+        "uk": "Який цикл завжди виконує тіло хоча б раз?",
+        "en": "Which loop always runs its body at least once?"
+      },
+      "options": {
+        "uk": [
+          "for",
+          "while",
+          "do-while",
+          "Усі три"
+        ],
+        "en": [
+          "for",
+          "while",
+          "do-while",
+          "All three"
+        ]
+      },
+      "answer": 2,
+      "why": {
+        "uk": "Лише `do-while` перевіряє умову після тіла. `for` і `while` можуть не виконати тіло жодного разу.",
+        "en": "Only `do-while` checks the condition after the body. `for` and `while` may not run the body at all."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "`break` негайно виходить із найближчого циклу. `continue` пропускає решту тіла й переходить до наступної ітерації.\n\n```c\nfor (int i = 1; i <= 10; i++) {\n    if (i % 2 == 0) continue;\n    if (i > 7) break;\n    printf(\"%d \", i);   // 1 3 5 7\n}\n```",
+        "en": "`break` leaves the nearest loop immediately. `continue` skips the rest of the body and goes to the next iteration.\n\n```c\nfor (int i = 1; i <= 10; i++) {\n    if (i % 2 == 0) continue;\n    if (i > 7) break;\n    printf(\"%d \", i);   // 1 3 5 7\n}\n```"
+      }
+    },
+    {
+      "t": "gap",
+      "id": "continue",
+      "q": {
+        "uk": "Щоб пропустити решту тіла й перейти до наступної ітерації, пишуть ___",
+        "en": "To skip the rest of the body and go to the next iteration, write ___"
+      },
+      "answers": {
+        "uk": [
+          "continue",
+          "continue;"
+        ],
+        "en": [
+          "continue",
+          "continue;"
+        ]
+      },
+      "why": {
+        "uk": "`continue` переходить до наступної ітерації, а `break` виходить із циклу зовсім.",
+        "en": "`continue` moves to the next iteration, while `break` leaves the loop entirely."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Помилка на одиницю** (off-by-one error): старт із 1 і `i <= n` дає n повторень, старт із 0 і `i < n` — теж n. Змішувати не можна. **Нескінченний цикл** (infinite loop) виникає, коли змінна умови не змінюється.",
+        "en": "**Off-by-one error**: starting at 1 with `i <= n` gives n repetitions, and so does starting at 0 with `i < n`. Do not mix them. An **infinite loop** happens when the condition variable never changes."
+      }
+    },
+    {
+      "t": "code",
+      "id": "countdown",
+      "q": {
+        "uk": "Прочитайте `n` і виведіть через пробіл числа від `n` до 1, потім перехід на новий рядок.",
+        "en": "Read `n` and print the numbers from `n` down to 1 separated by spaces, then a newline."
+      },
+      "starter": "#include <stdio.h>\n\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) != 1) return 1;\n    \n    printf(\"\\n\");\n    return 0;\n}\n",
+      "solution": "#include <stdio.h>\n\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) != 1) return 1;\n    for (int i = n; i >= 1; i--) {\n        printf(\"%d \", i);\n    }\n    printf(\"\\n\");\n    return 0;\n}\n",
+      "tests": [
+        {
+          "in": "3",
+          "out": "3 2 1\n"
+        },
+        {
+          "in": "1",
+          "out": "1\n"
+        },
+        {
+          "in": "0",
+          "out": "\n"
+        }
+      ],
+      "hints": {
+        "uk": [
+          "Почніть з `i = n` і зменшуйте `i` на кожному кроці.",
+          "Умова продовження — `i >= 1`; для `n = 0` тіло не виконається жодного разу."
+        ],
+        "en": [
+          "Start with `i = n` and decrease `i` each step.",
+          "The loop continues while `i >= 1`; for `n = 0` the body never runs."
+        ]
+      },
+      "must": [
+        {
+          "re": "\\b(for|while)\\b",
+          "msg": {
+            "uk": "Розв’яжіть задачу циклом.",
+            "en": "Solve it with a loop."
+          }
+        }
+      ]
+    }
+  ]
+}

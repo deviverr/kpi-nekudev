@@ -1,0 +1,156 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Час рекурсивного алгоритму записують **рекурентним співвідношенням** (recurrence relation). Сортування злиттям ділить масив навпіл, сортує дві половини й зливає їх за $n$ кроків:\n\n$$T(n) = 2\\,T(n/2) + n, \\qquad T(1) = 0.$$",
+        "en": "The running time of a recursive algorithm is written as a **recurrence relation**. Merge sort splits the array in half, sorts both halves and merges them in $n$ steps:\n\n$$T(n) = 2\\,T(n/2) + n, \\qquad T(1) = 0.$$"
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Дерево рекурсії** (recursion tree): на рівні $j$ є $2^j$ задач розміру $n / 2^j$, разом $n$ роботи. Рівнів із роботою $\\log_2 n$, тому $T(n) = n \\log_2 n$ для $n$, що є степенем двійки.",
+        "en": "**Recursion tree**: level $j$ has $2^j$ problems of size $n / 2^j$, together $n$ work. There are $\\log_2 n$ levels with work, so $T(n) = n \\log_2 n$ when $n$ is a power of two."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "t8",
+      "q": {
+        "uk": "Для $T(n) = 2T(n/2) + n$, $T(1) = 0$ маємо $T(8) =$ ___",
+        "en": "For $T(n) = 2T(n/2) + n$, $T(1) = 0$ we get $T(8) =$ ___"
+      },
+      "answers": {
+        "uk": [
+          "24"
+        ],
+        "en": [
+          "24"
+        ]
+      },
+      "why": {
+        "uk": "Три рівні по 8 одиниць роботи: $8 + 8 + 8 = 24 = 8 \\log_2 8$.",
+        "en": "Three levels of 8 units of work each: $8 + 8 + 8 = 24 = 8 \\log_2 8$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Основна теорема** (master theorem). Для $T(n) = a\\,T(n/b) + \\Theta(n^d)$, де $a \\ge 1$, $b > 1$, $d \\ge 0$, порівнюємо $d$ із $\\log_b a$:\n- $d < \\log_b a$: $\\Theta(n^{\\log_b a})$ — переважає робота в листках;\n- $d = \\log_b a$: $\\Theta(n^d \\log n)$ — кожен рівень робить однаково;\n- $d > \\log_b a$: $\\Theta(n^d)$ — переважає робота в корені.",
+        "en": "**Master theorem.** For $T(n) = a\\,T(n/b) + \\Theta(n^d)$ with $a \\ge 1$, $b > 1$, $d \\ge 0$, compare $d$ with $\\log_b a$:\n- $d < \\log_b a$: $\\Theta(n^{\\log_b a})$, the work in the leaves dominates;\n- $d = \\log_b a$: $\\Theta(n^d \\log n)$, every level does the same work;\n- $d > \\log_b a$: $\\Theta(n^d)$, the work at the root dominates."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "tree-walk",
+      "q": {
+        "uk": "Яка асимптотика в $T(n) = 2T(n/2) + 1$?",
+        "en": "What is the growth of $T(n) = 2T(n/2) + 1$?"
+      },
+      "options": {
+        "uk": [
+          "$\\Theta(\\log n)$",
+          "$\\Theta(n)$",
+          "$\\Theta(n \\log n)$",
+          "$\\Theta(n^2)$"
+        ],
+        "en": [
+          "$\\Theta(\\log n)$",
+          "$\\Theta(n)$",
+          "$\\Theta(n \\log n)$",
+          "$\\Theta(n^2)$"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "$a = 2$, $b = 2$, $d = 0 < \\log_2 2 = 1$: перший випадок, $\\Theta(n^1)$. Відповідь $n \\log n$ була б для доданка $n$, а не 1.",
+        "en": "$a = 2$, $b = 2$, $d = 0 < \\log_2 2 = 1$: the first case, $\\Theta(n^1)$. The answer $n \\log n$ would be for the term $n$, not 1."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "karatsuba",
+      "q": {
+        "uk": "Множення Карацуби: $T(n) = 3T(n/2) + n$. Яка відповідь?",
+        "en": "Karatsuba multiplication: $T(n) = 3T(n/2) + n$. What is the answer?"
+      },
+      "options": {
+        "uk": [
+          "$\\Theta(n \\log n)$",
+          "$\\Theta(n^{\\log_3 2})$",
+          "$\\Theta(n^{\\log_2 3}) \\approx \\Theta(n^{1{,}585})$",
+          "$\\Theta(n)$"
+        ],
+        "en": [
+          "$\\Theta(n \\log n)$",
+          "$\\Theta(n^{\\log_3 2})$",
+          "$\\Theta(n^{\\log_2 3}) \\approx \\Theta(n^{1.585})$",
+          "$\\Theta(n)$"
+        ]
+      },
+      "answer": 2,
+      "why": {
+        "uk": "$\\log_b a = \\log_2 3 \\approx 1{,}585 > d = 1$, тож переважають листки. Частий промах — переплутати $\\log_b a$ з $\\log_a b$.",
+        "en": "$\\log_b a = \\log_2 3 \\approx 1.585 > d = 1$, so the leaves dominate. A common slip is to confuse $\\log_b a$ with $\\log_a b$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Теорема не діє, коли задача зменшується на сталу, а не в $b$ разів: $T(n) = T(n - 1) + n$ (сортування вставками) дає суму $1 + 2 + \\dots + n = \\Theta(n^2)$.\n\n**Нижня межа.** Сортування **порівняннями** — це **дерево рішень** (decision tree): вузол — порівняння, листок — перестановка. Листків щонайменше $n!$, а дерево висоти $h$ має не більше $2^h$ листків, тому $h \\ge \\log_2 n! = \\Omega(n \\log n)$.",
+        "en": "The theorem does not apply when the problem shrinks by a constant rather than by a factor $b$: $T(n) = T(n - 1) + n$ (insertion sort) gives the sum $1 + 2 + \\dots + n = \\Theta(n^2)$.\n\n**Lower bound.** A **comparison** sort is a **decision tree**: a node is a comparison, a leaf is a permutation. There are at least $n!$ leaves, and a tree of height $h$ has at most $2^h$ leaves, so $h \\ge \\log_2 n! = \\Omega(n \\log n)$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "three",
+      "q": {
+        "uk": "Три елементи порівняннями не відсортувати в гіршому випадку менш ніж за ___ порівняння.",
+        "en": "Three elements cannot be sorted by comparisons in fewer than ___ comparisons in the worst case."
+      },
+      "answers": {
+        "uk": [
+          "3",
+          "три"
+        ],
+        "en": [
+          "3",
+          "three"
+        ]
+      },
+      "why": {
+        "uk": "$3! = 6$ листків, $\\log_2 6 \\approx 2{,}58$, а висота дерева — ціле число, отже щонайменше 3.",
+        "en": "$3! = 6$ leaves, $\\log_2 6 \\approx 2.58$, and the tree height is a whole number, so at least 3."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "bound-scope",
+      "q": {
+        "uk": "Яке твердження про межу $\\Omega(n \\log n)$ правильне?",
+        "en": "Which statement about the $\\Omega(n \\log n)$ bound is true?"
+      },
+      "options": {
+        "uk": [
+          "Вона стосується будь-якого сортування, зокрема підрахунком",
+          "Вона стосується лише алгоритмів, які дізнаються про дані тільки з порівнянь",
+          "Сортування злиттям працює швидше за неї",
+          "$\\log_2 n!$ точно дорівнює $n \\log_2 n$"
+        ],
+        "en": [
+          "It applies to any sort, counting sort included",
+          "It applies only to algorithms that learn about the data through comparisons alone",
+          "Merge sort runs faster than this bound",
+          "$\\log_2 n!$ is exactly $n \\log_2 n$"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Сортування підрахунком не порівнює елементи, а використовує значення як індекси, тому межу «обходить». Злиття лише досягає межі, а $\\log_2 n!$ збігається з $n \\log_2 n$ тільки асимптотично.",
+        "en": "Counting sort does not compare elements but uses values as indices, so it \"beats\" the bound. Merge sort only reaches the bound, and $\\log_2 n!$ matches $n \\log_2 n$ only asymptotically."
+      }
+    }
+  ]
+}

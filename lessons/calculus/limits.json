@@ -1,0 +1,134 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "$\\lim\\limits_{x\\to a} f(x) = A$ означає: коли $x$ наближається до $a$, значення $f(x)$ наближаються до $A$. Значення в самій точці $a$ не важливе — його може навіть не бути.\n\nСпершу пробуємо підставити $a$. Якщо вийшло $\\frac00$, це **невизначеність** (indeterminate form): вираз треба перетворити.",
+        "en": "$\\lim\\limits_{x\\to a} f(x) = A$ means: as $x$ approaches $a$, the values $f(x)$ approach $A$. The value at $a$ itself does not matter; it may not even exist.\n\nFirst try substituting $a$. If you get $\\frac00$, this is an **indeterminate form**: the expression must be transformed."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Розкладаємо на множники і скорочуємо:\n\n$$\\lim_{x\\to 2} \\frac{x^2 - 4}{x - 2} = \\lim_{x\\to 2} \\frac{(x - 2)(x + 2)}{x - 2} = \\lim_{x\\to 2} (x + 2) = 4.$$\n\nСкорочувати на $x - 2$ можна: при $x \\to 2$ маємо $x \\ne 2$.",
+        "en": "Factor and cancel:\n\n$$\\lim_{x\\to 2} \\frac{x^2 - 4}{x - 2} = \\lim_{x\\to 2} \\frac{(x - 2)(x + 2)}{x - 2} = \\lim_{x\\to 2} (x + 2) = 4.$$\n\nCancelling $x - 2$ is allowed: as $x \\to 2$, $x \\ne 2$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "factor",
+      "q": {
+        "uk": "$\\lim\\limits_{x\\to 3} \\dfrac{x^2 - 9}{x - 3} = ___$",
+        "en": "$\\lim\\limits_{x\\to 3} \\dfrac{x^2 - 9}{x - 3} = ___$"
+      },
+      "answers": {
+        "uk": [
+          "6"
+        ],
+        "en": [
+          "6"
+        ]
+      },
+      "why": {
+        "uk": "$\\frac{(x - 3)(x + 3)}{x - 3} = x + 3 \\to 6$.",
+        "en": "$\\frac{(x - 3)(x + 3)}{x - 3} = x + 3 \\to 6$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Корінь у чисельнику прибираємо множенням на **спряжений** вираз (conjugate):\n\n$$\\lim_{x\\to 0} \\frac{\\sqrt{x + 4} - 2}{x} = \\lim_{x\\to 0} \\frac{x}{x\\left(\\sqrt{x + 4} + 2\\right)} = \\frac14.$$",
+        "en": "Remove a root from the numerator by multiplying by the **conjugate**:\n\n$$\\lim_{x\\to 0} \\frac{\\sqrt{x + 4} - 2}{x} = \\lim_{x\\to 0} \\frac{x}{x\\left(\\sqrt{x + 4} + 2\\right)} = \\frac14.$$"
+      }
+    },
+    {
+      "t": "choice",
+      "id": "conjugate",
+      "q": {
+        "uk": "$\\lim\\limits_{x\\to 0} \\dfrac{\\sqrt{x + 9} - 3}{x} = ?$",
+        "en": "$\\lim\\limits_{x\\to 0} \\dfrac{\\sqrt{x + 9} - 3}{x} = ?$"
+      },
+      "options": {
+        "uk": [
+          "$\\frac16$",
+          "$\\frac13$",
+          "$0$",
+          "$6$"
+        ],
+        "en": [
+          "$\\frac16$",
+          "$\\frac13$",
+          "$0$",
+          "$6$"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Після множення на $\\sqrt{x + 9} + 3$ лишається $\\frac{1}{\\sqrt{x + 9} + 3} \\to \\frac{1}{3 + 3} = \\frac16$.",
+        "en": "After multiplying by $\\sqrt{x + 9} + 3$ we get $\\frac{1}{\\sqrt{x + 9} + 3} \\to \\frac{1}{3 + 3} = \\frac16$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Однобічні границі** (one-sided limits): ліва $x \\to a - 0$ і права $x \\to a + 0$. Границя існує тоді й лише тоді, коли обидві існують і рівні.\n\nПриклад: $\\lim\\limits_{x\\to 0-0} \\frac1x = -\\infty$, $\\lim\\limits_{x\\to 0+0} \\frac1x = +\\infty$.",
+        "en": "**One-sided limits**: from the left, $x \\to a - 0$, and from the right, $x \\to a + 0$. The limit exists if and only if both exist and are equal.\n\nExample: $\\lim\\limits_{x\\to 0-0} \\frac1x = -\\infty$, $\\lim\\limits_{x\\to 0+0} \\frac1x = +\\infty$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "one-sided",
+      "q": {
+        "uk": "Чому дорівнює $\\lim\\limits_{x\\to 0} \\dfrac{|x|}{x}$?",
+        "en": "What is $\\lim\\limits_{x\\to 0} \\dfrac{|x|}{x}$?"
+      },
+      "options": {
+        "uk": [
+          "$-1$",
+          "$1$",
+          "$0$",
+          "Не існує"
+        ],
+        "en": [
+          "$-1$",
+          "$1$",
+          "$0$",
+          "It does not exist"
+        ]
+      },
+      "answer": 3,
+      "why": {
+        "uk": "Зліва $\\frac{|x|}{x} = -1$, справа $1$. Однобічні границі різні, тому границі немає.",
+        "en": "From the left $\\frac{|x|}{x} = -1$, from the right $1$. The one-sided limits differ, so there is no limit."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "При $x \\to \\infty$ частку многочленів ділимо на старший степінь: $\\lim\\limits_{x\\to\\infty} \\frac{3x^2 - x}{x^2 + 5} = 3$.\n\nІнші невизначеності: $\\frac{\\infty}{\\infty}$, $0 \\cdot \\infty$, $\\infty - \\infty$, $1^\\infty$, $0^0$, $\\infty^0$. Їх теж розкривають перетвореннями.",
+        "en": "As $x \\to \\infty$, divide a ratio of polynomials by the highest power: $\\lim\\limits_{x\\to\\infty} \\frac{3x^2 - x}{x^2 + 5} = 3$.\n\nOther indeterminate forms: $\\frac{\\infty}{\\infty}$, $0 \\cdot \\infty$, $\\infty - \\infty$, $1^\\infty$, $0^0$, $\\infty^0$. They are also resolved by transformations."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "infinity",
+      "q": {
+        "uk": "$\\lim\\limits_{x\\to\\infty} \\dfrac{4x^3 + x}{2x^3 - 7} = ___$",
+        "en": "$\\lim\\limits_{x\\to\\infty} \\dfrac{4x^3 + x}{2x^3 - 7} = ___$"
+      },
+      "answers": {
+        "uk": [
+          "2"
+        ],
+        "en": [
+          "2"
+        ]
+      },
+      "why": {
+        "uk": "Після ділення на $x^3$: $\\frac{4 + 1/x^2}{2 - 7/x^3} \\to \\frac42 = 2$.",
+        "en": "After dividing by $x^3$: $\\frac{4 + 1/x^2}{2 - 7/x^3} \\to \\frac42 = 2$."
+      }
+    }
+  ]
+}

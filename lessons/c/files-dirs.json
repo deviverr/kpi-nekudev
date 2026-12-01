@@ -1,0 +1,29 @@
+{
+  "v": 1,
+  "steps": [
+    { "t": "explain", "text": {
+      "uk": "**Абсолютний** шлях (absolute path) починається від кореня `/`: `/home/student/lab/data.txt`. **Відносний** (relative) — від **робочого каталогу** (working directory): `data.txt`, `out/a.txt`. `.` — поточний каталог, `..` — батьківський.",
+      "en": "An **absolute path** starts at the root `/`: `/home/student/lab/data.txt`. A **relative path** starts at the **working directory**: `data.txt`, `out/a.txt`. `.` is the current directory, `..` the parent one." } },
+    { "t": "choice", "id": "cwd-where", "q": { "uk": "Виконано `cd /tmp && ~/lab/app`, а програма робить `fopen(\"out.txt\", \"w\")`. Де з’явиться файл?", "en": "You run `cd /tmp && ~/lab/app`, and the program does `fopen(\"out.txt\", \"w\")`. Where does the file appear?" },
+      "options": { "uk": ["У `~/lab`, поруч із програмою", "У `/tmp`", "У домашньому каталозі `~`", "У каталозі з файлом `main.c`"], "en": ["In `~/lab`, next to the program", "In `/tmp`", "In the home directory `~`", "In the directory of `main.c`"] }, "answer": 1,
+      "why": { "uk": "Відносний шлях рахується від робочого каталогу — місця запуску, а не місця, де лежить програма. Тут це `/tmp`.", "en": "A relative path counts from the working directory, the place you launched from, not where the program lives. Here that is `/tmp`." } },
+    { "t": "explain", "text": {
+      "uk": "Шлях складають із частин через `snprintf`: він не виходить за розмір буфера, на відміну від `strcat`.\n\n```c\nchar path[64];\nsnprintf(path, sizeof path, \"%s/%s\", \"out\", \"day1.txt\");\n/* path = \"out/day1.txt\" */\n```\n\nСимвол `~` розгортає оболонка; `fopen` його не розуміє.",
+      "en": "A path is built from parts with `snprintf`: unlike `strcat`, it never writes past the buffer.\n\n```c\nchar path[64];\nsnprintf(path, sizeof path, \"%s/%s\", \"out\", \"day1.txt\");\n/* path = \"out/day1.txt\" */\n```\n\nThe shell expands `~`; `fopen` does not understand it." } },
+    { "t": "explain", "text": {
+      "uk": "Каталоги створюють і читають функціями **POSIX** (стандарт Unix, Linux, macOS), а не стандартного C:\n- `mkdir(\"out\", 0755)` з `sys/stat.h`; якщо каталог уже є — `-1` і `errno == EEXIST`;\n- `opendir` → `readdir` у циклі до `NULL` → `closedir` з `dirent.h`.",
+      "en": "Directories are created and read with **POSIX** functions (the Unix, Linux and macOS standard), not standard C:\n- `mkdir(\"out\", 0755)` from `sys/stat.h`; if the directory already exists it returns `-1` with `errno == EEXIST`;\n- `opendir` → `readdir` in a loop until `NULL` → `closedir` from `dirent.h`." } },
+    { "t": "choice", "id": "octal", "q": { "uk": "Чому права пишуть `mkdir(\"out\", 0755)`, а не `mkdir(\"out\", 755)`?", "en": "Why are permissions written `mkdir(\"out\", 0755)` and not `mkdir(\"out\", 755)`?" },
+      "options": { "uk": ["Провідний `0` робить число вісімковим: 7 = rwx власнику, 5 = r-x іншим", "`0` вимикає `umask`", "Без `0` каталог стане прихованим", "Різниці немає"], "en": ["The leading `0` makes the number octal: 7 = rwx for the owner, 5 = r-x for others", "The `0` turns off `umask`", "Without `0` the directory becomes hidden", "There is no difference"] }, "answer": 0,
+      "why": { "uk": "Десяткове 755 — зовсім інші біти прав. Кожна вісімкова цифра — це `r = 4`, `w = 2`, `x = 1` для власника, групи й інших.", "en": "Decimal 755 is completely different permission bits. Each octal digit is `r = 4`, `w = 2`, `x = 1` for owner, group and others." } },
+    { "t": "choice", "id": "dot-entries", "q": { "uk": "У каталозі `out` три файли, але цикл `readdir` нарахував 5 записів. Чому?", "en": "The directory `out` holds three files, but a `readdir` loop counted 5 entries. Why?" },
+      "options": { "uk": ["`readdir` рахує кожен файл двічі", "У кожному каталозі є записи `.` і `..`, їх треба пропускати", "Два файли приховані й не відкриваються", "`closedir` не викликано"], "en": ["`readdir` counts every file twice", "Every directory has the entries `.` and `..`, which must be skipped", "Two files are hidden and cannot be opened", "`closedir` was not called"] }, "answer": 1,
+      "why": { "uk": "`.` і `..` є завжди; їх пропускають через `strcmp`. Порядок записів `readdir` не гарантовано.", "en": "`.` and `..` are always present; skip them with `strcmp`. The order of `readdir` entries is not guaranteed." } },
+    { "t": "code", "id": "build-paths", "q": { "uk": "Прочитайте назву каталогу (одне слово) і число `n`. Надрукуйте `n` шляхів виду `каталог/day1.txt` … `каталог/dayN.txt`, складаючи кожен у буфер через `snprintf`.", "en": "Read a directory name (one word) and a number `n`. Print `n` paths of the form `dir/day1.txt` … `dir/dayN.txt`, building each one in a buffer with `snprintf`." },
+      "starter": "#include <stdio.h>\n\nint main(void) {\n    char dir[32];\n    int n;\n    if (scanf(\"%31s %d\", dir, &n) != 2) return 1;\n    char path[64];\n    \n    return 0;\n}\n",
+      "solution": "#include <stdio.h>\n\nint main(void) {\n    char dir[32];\n    int n;\n    if (scanf(\"%31s %d\", dir, &n) != 2) return 1;\n    char path[64];\n    for (int i = 1; i <= n; i++) {\n        snprintf(path, sizeof path, \"%s/day%d.txt\", dir, i);\n        printf(\"%s\\n\", path);\n    }\n    return 0;\n}\n",
+      "tests": [{ "in": "out 3\n", "out": "out/day1.txt\nout/day2.txt\nout/day3.txt\n" }, { "in": "logs 1\n", "out": "logs/day1.txt\n" }, { "in": "x 0\n", "out": "" }],
+      "hints": { "uk": ["Формат шляху: `\"%s/day%d.txt\"`.", "`snprintf(path, sizeof path, …)` у циклі від 1 до `n`, потім `printf(\"%s\\n\", path);`."], "en": ["The path format is `\"%s/day%d.txt\"`.", "`snprintf(path, sizeof path, …)` in a loop from 1 to `n`, then `printf(\"%s\\n\", path);`."] },
+      "must": [{ "re": "snprintf\\s*\\(", "msg": { "uk": "Складіть шлях через `snprintf`.", "en": "Build the path with `snprintf`." } }] }
+  ]
+}

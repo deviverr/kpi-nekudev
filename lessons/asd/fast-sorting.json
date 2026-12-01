@@ -1,0 +1,168 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Розділяй і володарюй** (divide and conquer): поділити задачу на менші такого самого виду, розв’язати їх рекурсивно й поєднати відповіді.\n\n**Сортування злиттям** (merge sort) ділить масив навпіл до одиничних частин, а потім **зливає** (merge) відсортовані частини: дивиться на перші елементи обох і переносить менший. Рівнів $\\log_2 n$, на кожному $n$ кроків — разом $O(n \\log n)$, плюс допоміжний масив на $n$ елементів.",
+        "en": "**Divide and conquer**: split the problem into smaller ones of the same kind, solve them recursively and combine the answers.\n\n**Merge sort** splits the array in half down to single elements, then **merges** sorted parts: it looks at the first elements of both and moves the smaller one. There are $\\log_2 n$ levels with $n$ steps each, $O(n \\log n)$ in total, plus a helper array of $n$ elements."
+      }
+    },
+    {
+      "t": "order",
+      "id": "merge-steps",
+      "q": {
+        "uk": "Розставте кроки сортування злиттям",
+        "en": "Put the steps of merge sort in order"
+      },
+      "items": {
+        "uk": [
+          "Якщо в частині не більше одного елемента, вона вже відсортована",
+          "Поділити частину навпіл",
+          "Рекурсивно відсортувати ліву й праву половини",
+          "Злити дві відсортовані половини в одну"
+        ],
+        "en": [
+          "If a part has at most one element, it is already sorted",
+          "Split the part in half",
+          "Recursively sort the left and right halves",
+          "Merge the two sorted halves into one"
+        ]
+      },
+      "why": {
+        "uk": "Спершу базовий випадок рекурсії, далі поділ, рекурсивні виклики, а злиття — наприкінці, коли обидві половини готові.",
+        "en": "First the base case of the recursion, then the split and the recursive calls; the merge comes last, when both halves are ready."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Швидке сортування** (quicksort): вибрати **опорний елемент** (pivot), переставити масив так, щоб менші стояли ліворуч, а більші праворуч (**розбиття**, partition), і рекурсивно відсортувати обидві частини. Злиття вже не потрібне. У середньому $O(n \\log n)$.",
+        "en": "**Quicksort**: pick a **pivot**, rearrange the array so that smaller elements stand to the left and larger ones to the right (**partition**), and recursively sort both parts. No merge is needed. On average $O(n \\log n)$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "quick-worst",
+      "q": {
+        "uk": "Опорний елемент — завжди останній. Що буде на вже відсортованому масиві?",
+        "en": "The pivot is always the last element. What happens on an already sorted array?"
+      },
+      "options": {
+        "uk": [
+          "$O(n)$: масив уже готовий",
+          "$O(n \\log n)$, як завжди",
+          "$O(n^2)$ і рекурсія глибини $n$",
+          "Нескінченна рекурсія"
+        ],
+        "en": [
+          "$O(n)$: the array is already done",
+          "$O(n \\log n)$ as always",
+          "$O(n^2)$ and recursion depth $n$",
+          "Infinite recursion"
+        ]
+      },
+      "answer": 2,
+      "why": {
+        "uk": "Розбиття щоразу відкушує лише один елемент, тож рівнів $n$, а не $\\log n$. Тому опорний часто беруть випадковим або як медіану трьох.",
+        "en": "Each partition bites off only one element, so there are $n$ levels instead of $\\log n$. That is why the pivot is often random or the median of three."
+      }
+    },
+    {
+      "t": "tool",
+      "tool": "sort-vis",
+      "props": {
+        "algo": "quick",
+        "input": "5 2 4 7 1 3 2 6"
+      },
+      "task": {
+        "uk": "Подивіться, як розбиття ставить опорний елемент на його остаточне місце. Потім уведіть відсортований масив `1 2 3 4 5 6 7 8` і порівняйте кількість кроків.",
+        "en": "Watch how a partition puts the pivot into its final place. Then enter the sorted array `1 2 3 4 5 6 7 8` and compare the number of steps."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Пірамідальне сортування** (heapsort) будує з масиву max-купу й $n$ разів переносить корінь (максимум) у кінець.\n\n- Злиттям: завжди $O(n \\log n)$, $O(n)$ пам’яті, **стійке**.\n- Швидке: у найгіршому $O(n^2)$, стек $O(\\log n)$ у середньому, нестійке.\n- Пірамідальне: завжди $O(n \\log n)$, $O(1)$ пам’яті, нестійке.",
+        "en": "**Heapsort** builds a max-heap from the array and $n$ times moves the root (the maximum) to the end.\n\n- Merge sort: always $O(n \\log n)$, $O(n)$ memory, **stable**.\n- Quicksort: $O(n^2)$ in the worst case, $O(\\log n)$ stack on average, unstable.\n- Heapsort: always $O(n \\log n)$, $O(1)$ memory, unstable."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "stable-fast",
+      "q": {
+        "uk": "Яке з трьох сортувань стійке й гарантує $O(n \\log n)$ у найгіршому випадку?",
+        "en": "Which of the three sorts is stable and guarantees $O(n \\log n)$ in the worst case?"
+      },
+      "options": {
+        "uk": [
+          "Злиттям",
+          "Швидке",
+          "Пірамідальне",
+          "Жодне"
+        ],
+        "en": [
+          "Merge sort",
+          "Quicksort",
+          "Heapsort",
+          "None"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Пірамідальне теж гарантує $O(n \\log n)$, але нестійке. Швидке нестійке й у найгіршому випадку квадратичне.",
+        "en": "Heapsort also guarantees $O(n \\log n)$ but is unstable. Quicksort is unstable and quadratic in the worst case."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Бібліотечна `qsort(масив, кількість, розмір_елемента, компаратор)` сортує будь-які дані. **Компаратор** (comparator) повертає від’ємне число, якщо перший елемент має стояти раніше, нуль, якщо рівні, і додатне, якщо пізніше.\n\n```c\nint cmp_int(const void *pa, const void *pb) {\n    int x = *(const int *)pa, y = *(const int *)pb;\n    return (x > y) - (x < y);\n}\n```\n\nНе пишіть `return x - y;`: для `INT_MIN` і `1` різниця переповнюється.",
+        "en": "The library `qsort(array, count, element_size, comparator)` sorts any data. The **comparator** returns a negative number if the first element must come earlier, zero if they are equal, and a positive one if it must come later.\n\n```c\nint cmp_int(const void *pa, const void *pb) {\n    int x = *(const int *)pa, y = *(const int *)pb;\n    return (x > y) - (x < y);\n}\n```\n\nDo not write `return x - y;`: for `INT_MIN` and `1` the difference overflows."
+      }
+    },
+    {
+      "t": "code",
+      "id": "qsort-desc",
+      "q": {
+        "uk": "Допишіть компаратор так, щоб `qsort` сортувала числа **за спаданням**. Програма читає `n` і `n` чисел та друкує результат.",
+        "en": "Complete the comparator so that `qsort` sorts the numbers in **descending** order. The program reads `n` and `n` numbers and prints the result."
+      },
+      "starter": "#include <stdio.h>\n#include <stdlib.h>\n\nint cmp_desc(const void *pa, const void *pb) {\n    int x = *(const int *)pa, y = *(const int *)pb;\n    \n    return 0;\n}\n\nint main(void) {\n    int n, a[100];\n    if (scanf(\"%d\", &n) != 1) return 1;\n    for (int i = 0; i < n; i++)\n        if (scanf(\"%d\", &a[i]) != 1) return 1;\n    qsort(a, n, sizeof a[0], cmp_desc);\n    for (int i = 0; i < n; i++) printf(\"%d \", a[i]);\n    printf(\"\\n\");\n    return 0;\n}\n",
+      "solution": "#include <stdio.h>\n#include <stdlib.h>\n\nint cmp_desc(const void *pa, const void *pb) {\n    int x = *(const int *)pa, y = *(const int *)pb;\n    return (x < y) - (x > y);\n}\n\nint main(void) {\n    int n, a[100];\n    if (scanf(\"%d\", &n) != 1) return 1;\n    for (int i = 0; i < n; i++)\n        if (scanf(\"%d\", &a[i]) != 1) return 1;\n    qsort(a, n, sizeof a[0], cmp_desc);\n    for (int i = 0; i < n; i++) printf(\"%d \", a[i]);\n    printf(\"\\n\");\n    return 0;\n}\n",
+      "tests": [
+        {
+          "in": "5\n5 2 4 7 1\n",
+          "out": "7 5 4 2 1\n"
+        },
+        {
+          "in": "1\n3\n",
+          "out": "3\n"
+        },
+        {
+          "in": "3\n-2147483648 1 0\n",
+          "out": "1 0 -2147483648\n"
+        }
+      ],
+      "hints": {
+        "uk": [
+          "Для спадання поміняйте ролі `x` і `y` у порівняннях.",
+          "Поверніть `(x < y) - (x > y)`: це −1, 0 або 1 без ризику переповнення."
+        ],
+        "en": [
+          "For descending order swap the roles of `x` and `y` in the comparisons.",
+          "Return `(x < y) - (x > y)`: that is −1, 0 or 1 with no risk of overflow."
+        ]
+      },
+      "must": [
+        {
+          "re": "\\bqsort\\s*\\(",
+          "msg": {
+            "uk": "Залиште виклик `qsort`.",
+            "en": "Keep the call to `qsort`."
+          }
+        }
+      ]
+    }
+  ]
+}

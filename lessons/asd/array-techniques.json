@@ -1,0 +1,167 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Префіксні суми** (prefix sums): `p[i]` — сума перших `i` елементів, `p[0] = 0`.\n\n```c\nint a[5] = {3, 1, 4, 1, 5};\nint p[6] = {0};\nfor (int i = 0; i < 5; i++)\n    p[i + 1] = p[i] + a[i];   // p = 0 3 4 8 9 14\n```\n\nСума відрізка `a[l..r]` — це `p[r + 1] - p[l]`: підготовка $O(n)$, кожен запит $O(1)$.",
+        "en": "**Prefix sums**: `p[i]` is the sum of the first `i` elements, `p[0] = 0`.\n\n```c\nint a[5] = {3, 1, 4, 1, 5};\nint p[6] = {0};\nfor (int i = 0; i < 5; i++)\n    p[i + 1] = p[i] + a[i];   // p = 0 3 4 8 9 14\n```\n\nThe sum of a segment `a[l..r]` is `p[r + 1] - p[l]`: preparation $O(n)$, each query $O(1)$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "prefix-index",
+      "q": {
+        "uk": "Для цього прикладу сума `a[1] + a[2] + a[3]` дорівнює `p[___] - p[1]`.",
+        "en": "For this example the sum `a[1] + a[2] + a[3]` equals `p[___] - p[1]`."
+      },
+      "answers": {
+        "uk": [
+          "4"
+        ],
+        "en": [
+          "4"
+        ]
+      },
+      "why": {
+        "uk": "Тут $r = 3$, тож потрібне `p[r + 1] = p[4] = 9`; $9 - 3 = 6 = 1 + 4 + 1$.",
+        "en": "Here $r = 3$, so we need `p[r + 1] = p[4] = 9`; $9 - 3 = 6 = 1 + 4 + 1$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Два вказівники** (two pointers): у **відсортованому** масиві `lo` стартує з початку, `hi` — з кінця. Якщо сума `a[lo] + a[hi]` замала, рухаємо `lo` праворуч, якщо завелика — `hi` ліворуч. Пара знаходиться за $O(n)$ замість перебору всіх пар за $O(n^2)$.",
+        "en": "**Two pointers**: in a **sorted** array `lo` starts at the beginning and `hi` at the end. If the sum `a[lo] + a[hi]` is too small, move `lo` right; if too large, move `hi` left. The pair is found in $O(n)$ instead of checking all pairs in $O(n^2)$."
+      }
+    },
+    {
+      "t": "order",
+      "id": "two-ptr",
+      "q": {
+        "uk": "Шукаємо в `1 2 4 5 7 11` пару із сумою 9. Розставте кроки",
+        "en": "Find a pair with sum 9 in `1 2 4 5 7 11`. Put the steps in order"
+      },
+      "items": {
+        "uk": [
+          "$1 + 11 = 12 > 9$, тому `hi--`",
+          "$1 + 7 = 8 < 9$, тому `lo++`",
+          "$2 + 7 = 9$ — пару знайдено"
+        ],
+        "en": [
+          "$1 + 11 = 12 > 9$, so `hi--`",
+          "$1 + 7 = 8 < 9$, so `lo++`",
+          "$2 + 7 = 9$: the pair is found"
+        ]
+      },
+      "why": {
+        "uk": "Три кроки замість $\\frac{6 \\cdot 5}{2} = 15$ перевірок усіх пар.",
+        "en": "Three steps instead of checking all $\\frac{6 \\cdot 5}{2} = 15$ pairs."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "why-sorted",
+      "q": {
+        "uk": "Чому прийом двох вказівників потребує відсортованого масиву?",
+        "en": "Why does the two-pointer technique need a sorted array?"
+      },
+      "options": {
+        "uk": [
+          "Інакше він працює за $O(n^2)$",
+          "Рішення, який вказівник рухати, спирається на порядок: без нього пару можна пропустити",
+          "Без сортування `lo` і `hi` вийдуть за межі масиву",
+          "Не потребує, працює на будь-якому масиві"
+        ],
+        "en": [
+          "Otherwise it runs in $O(n^2)$",
+          "The choice of which pointer to move relies on order: without it a pair can be missed",
+          "Without sorting `lo` and `hi` go out of bounds",
+          "It does not, it works on any array"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Рух `hi--` має сенс лише тоді, коли всі елементи ліворуч від `hi` не більші. На невідсортованому масиві такий крок може відкинути потрібний елемент.",
+        "en": "Moving `hi--` makes sense only when every element to the left of `hi` is not larger. On an unsorted array such a step can throw away the element you need."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Запис на місці** (in place) — алгоритм змінює сам масив і бере лише $O(1)$ додаткової пам’яті. Типовий прийом — індекс читання `i` та індекс запису `w`: хороші елементи копіюємо в `a[w++]`. Оскільки `w` ніколи не випереджає `i`, ще не прочитані дані не затираються.\n\n**Прохід справа наліво**: тримаємо максимум уже пройденої правої частини, щоб не шукати його вкладеним циклом.",
+        "en": "**In place** means the algorithm changes the array itself and takes only $O(1)$ extra memory. A typical technique is a read index `i` and a write index `w`: good elements are copied to `a[w++]`. Since `w` never overtakes `i`, data not read yet is never overwritten.\n\n**Right-to-left pass**: keep the maximum of the right part already visited instead of searching for it with a nested loop."
+      }
+    },
+    {
+      "t": "code",
+      "id": "zeros-end",
+      "q": {
+        "uk": "Прочитайте `n` (1 ≤ n ≤ 100) і `n` цілих чисел. **На місці** перенесіть усі нулі в кінець, зберігши порядок ненульових, і виведіть масив через пробіл.",
+        "en": "Read `n` (1 ≤ n ≤ 100) and `n` integers. **In place**, move all zeros to the end while keeping the order of the non-zero ones, and print the array separated by spaces."
+      },
+      "starter": "#include <stdio.h>\n\nint main(void) {\n    int n, a[100];\n    if (scanf(\"%d\", &n) != 1) return 1;\n    for (int i = 0; i < n; i++)\n        if (scanf(\"%d\", &a[i]) != 1) return 1;\n\n    \n\n    for (int i = 0; i < n; i++) printf(\"%d \", a[i]);\n    printf(\"\\n\");\n    return 0;\n}\n",
+      "solution": "#include <stdio.h>\n\nint main(void) {\n    int n, a[100];\n    if (scanf(\"%d\", &n) != 1) return 1;\n    for (int i = 0; i < n; i++)\n        if (scanf(\"%d\", &a[i]) != 1) return 1;\n\n    int w = 0;\n    for (int i = 0; i < n; i++)\n        if (a[i] != 0) a[w++] = a[i];\n    while (w < n) a[w++] = 0;\n\n    for (int i = 0; i < n; i++) printf(\"%d \", a[i]);\n    printf(\"\\n\");\n    return 0;\n}\n",
+      "tests": [
+        {
+          "in": "5\n0 1 0 3 12\n",
+          "out": "1 3 12 0 0\n"
+        },
+        {
+          "in": "3\n0 0 0\n",
+          "out": "0 0 0\n"
+        },
+        {
+          "in": "4\n-2 5 0 7\n",
+          "out": "-2 5 7 0\n"
+        }
+      ],
+      "hints": {
+        "uk": [
+          "Заведіть індекс запису `w = 0`: кожен ненульовий `a[i]` копіюйте в `a[w++]`.",
+          "Після проходу клітинки від `w` до `n - 1` заповніть нулями."
+        ],
+        "en": [
+          "Keep a write index `w = 0`: copy each non-zero `a[i]` to `a[w++]`.",
+          "After the pass, fill the cells from `w` to `n - 1` with zeros."
+        ]
+      },
+      "mustNot": [
+        {
+          "re": "\\[\\s*100\\s*\\][\\s\\S]*\\[\\s*100\\s*\\]",
+          "msg": {
+            "uk": "Обійдіться без другого масиву: перестановка має бути на місці.",
+            "en": "Do without a second array: the rearrangement must be in place."
+          }
+        }
+      ]
+    },
+    {
+      "t": "choice",
+      "id": "right-max",
+      "q": {
+        "uk": "Кожен елемент `17 18 5 4 6 1` замінили на найбільший праворуч від нього (останній — на −1). Що вийшло?",
+        "en": "Each element of `17 18 5 4 6 1` was replaced with the largest one to its right (the last one with −1). What is the result?"
+      },
+      "options": {
+        "uk": [
+          "`18 6 6 6 1 -1`",
+          "`18 18 6 6 6 -1`",
+          "`-1 17 18 18 18 18`",
+          "`18 6 6 6 6 -1`"
+        ],
+        "en": [
+          "`18 6 6 6 1 -1`",
+          "`18 18 6 6 6 -1`",
+          "`-1 17 18 18 18 18`",
+          "`18 6 6 6 6 -1`"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Ідемо з кінця: спершу записуємо поточний максимум, потім оновлюємо його значенням `a[i]`. Праворуч від 6 є лише 1, тому на місці 6 стоїть 1.",
+        "en": "Walk from the end: first write the current maximum, then update it with `a[i]`. To the right of 6 there is only 1, so 6 is replaced with 1."
+      }
+    }
+  ]
+}

@@ -1,0 +1,169 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Блок-схема** (flowchart) показує алгоритм стандартними фігурами:\n- овал — **термінатор**: «Початок» і «Кінець»;\n- паралелограм — **дані**: введення й виведення;\n- прямокутник — **процес**: обчислення, присвоєння;\n- ромб — **рішення**: умова.",
+        "en": "A **flowchart** shows an algorithm with standard shapes:\n- oval: **terminator**, \"Start\" and \"End\";\n- parallelogram: **data**, input and output;\n- rectangle: **process**, calculations and assignments;\n- diamond: **decision**, a condition."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "data-shape",
+      "q": {
+        "uk": "Якою фігурою зображують `scanf(\"%d\", &n)`?",
+        "en": "Which shape stands for `scanf(\"%d\", &n)`?"
+      },
+      "options": {
+        "uk": [
+          "овал",
+          "прямокутник",
+          "паралелограм",
+          "ромб"
+        ],
+        "en": [
+          "oval",
+          "rectangle",
+          "parallelogram",
+          "diamond"
+        ]
+      },
+      "answer": 2,
+      "why": {
+        "uk": "Введення й виведення — це блок «дані», паралелограм. Прямокутник — для обчислень.",
+        "en": "Input and output use the data block, a parallelogram. The rectangle is for calculations."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Ромб має один вхід і щонайменше два **підписані** виходи. Для `if … else` дві гілки сходяться в одній точці під ромбом; без `else` одна гілка — просто лінія.",
+        "en": "A diamond has one entry and at least two **labelled** exits. For `if … else` the two branches meet at one point below the diamond; without `else` one branch is just a line."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "no-label",
+      "q": {
+        "uk": "Виходи ромба підписують «так» і «___»",
+        "en": "The exits of a diamond are labelled \"yes\" and \"___\""
+      },
+      "answers": {
+        "uk": [
+          "ні"
+        ],
+        "en": [
+          "no"
+        ]
+      },
+      "why": {
+        "uk": "Ромб без підписів на виходах — типова помилка: не видно, куди йти за якої умови.",
+        "en": "A diamond without labelled exits is a classic mistake: you cannot tell which way to go."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Основний напрям ліній — згори вниз і зліва направо, тут стрілки можна не ставити. Лінія вгору чи справа наліво — **обов’язково зі стрілкою**. У `while` ромб стоїть **перед** тілом, а після тіла лінія повертається вгору до ромба.",
+        "en": "The main direction of lines is top to bottom and left to right; arrows there are optional. A line going up or right to left **must have an arrow**. In `while` the diamond comes **before** the body, and after the body the line goes back up to the diamond."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "loop-arrow",
+      "q": {
+        "uk": "Лінія від кінця тіла циклу `while` повертається до ромба. Як її малюють?",
+        "en": "The line from the end of a `while` body goes back to the diamond. How is it drawn?"
+      },
+      "options": {
+        "uk": [
+          "Без стрілки: так видно й без неї",
+          "Зі стрілкою, бо вона йде вгору",
+          "Униз, повз ромб",
+          "Окремим овалом «Кінець»"
+        ],
+        "en": [
+          "Without an arrow, it is obvious",
+          "With an arrow, because it goes up",
+          "Downwards, past the diamond",
+          "As a separate \"End\" oval"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Стрілку можна не ставити лише згори вниз і зліва направо; лінія повернення йде вгору.",
+        "en": "Arrows are optional only top to bottom and left to right; the return line goes up."
+      }
+    },
+    {
+      "t": "tool",
+      "tool": "flowchart",
+      "props": {
+        "code": "#include <stdio.h>\n\nint main(void) {\n    int n;\n    scanf(\"%d\", &n);\n    int s = 0;\n    int i = 1;\n    while (i <= n) {\n        s = s + i;\n        i = i + 1;\n    }\n    printf(\"%d\\n\", s);\n    return 0;\n}\n",
+        "stdin": "3"
+      },
+      "task": {
+        "uk": "Натискайте «Крок» і стежте за ромбом `i <= n` для $n = 3$. Скільки разів умова дасть «так», перш ніж програма піде до виведення?",
+        "en": "Press \"Step\" and watch the diamond `i <= n` for $n = 3$. How many times is the answer \"yes\" before the program moves on to the output?"
+      }
+    },
+    {
+      "t": "order",
+      "id": "sum-chart",
+      "q": {
+        "uk": "Розставте блоки схеми «сума від 1 до n» згори вниз",
+        "en": "Put the blocks of the \"sum from 1 to n\" chart in top-to-bottom order"
+      },
+      "items": {
+        "uk": [
+          "Початок",
+          "Введення n",
+          "s = 0, i = 1",
+          "Ромб: i <= n",
+          "s = s + i, i = i + 1",
+          "Виведення s"
+        ],
+        "en": [
+          "Start",
+          "Input n",
+          "s = 0, i = 1",
+          "Diamond: i <= n",
+          "s = s + i, i = i + 1",
+          "Output s"
+        ]
+      },
+      "why": {
+        "uk": "Спочатку дані, далі початкові значення, ромб перед тілом циклу, а виведення — на виході «ні».",
+        "en": "First the input, then the initial values, the diamond before the loop body, and the output on the \"no\" exit."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "short-text",
+      "q": {
+        "uk": "Що писати в блоці для `for (int i = 1; i <= n; i++)` у звіті з лабораторної?",
+        "en": "What goes inside the block for `for (int i = 1; i <= n; i++)` in a lab report?"
+      },
+      "options": {
+        "uk": [
+          "Увесь рядок C як є",
+          "Коротко: `i = 1, n`",
+          "Нічого, блок порожній",
+          "Лише слово `for`"
+        ],
+        "en": [
+          "The whole C line as is",
+          "Briefly: `i = 1, n`",
+          "Nothing, the block stays empty",
+          "Just the word `for`"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "У блоках пишуть дію коротко; для пари «межа циклу» — заголовок на зразок `i = 1, n`, а не рядок коду.",
+        "en": "Blocks state the action briefly; a loop-limit pair gets a header like `i = 1, n`, not a line of code."
+      }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "v": 1,
+  "steps": [
+    { "t": "explain", "text": {
+      "uk": "Git зберігає історію проєкту як послідовність знімків — **комітів** (commits). `git init` створює прихований каталог `.git`, де лежить уся історія; `git status` показує змінені й ще не відстежувані (untracked) файли.",
+      "en": "Git stores a project's history as a sequence of snapshots called **commits**. `git init` creates the hidden `.git` directory that holds the whole history; `git status` shows changed and not yet tracked (untracked) files." } },
+    { "t": "explain", "text": {
+      "uk": "Зміна проходить три місця: **робочий каталог** (working tree) → `git add` → **індекс** (staging area) → `git commit` → репозиторій.\n\n```bash\ngit add main.c\ngit commit -m \"Add input validation for n\"\n```",
+      "en": "A change passes through three places: the **working tree** → `git add` → the **staging area** (index) → `git commit` → the repository.\n\n```bash\ngit add main.c\ngit commit -m \"Add input validation for n\"\n```" } },
+    { "t": "choice", "id": "commit-no-add", "q": { "uk": "Ви змінили `main.c` і одразу виконали `git commit -m \"Fix loop\"`. Що потрапить у коміт?", "en": "You changed `main.c` and immediately ran `git commit -m \"Fix loop\"`. What goes into the commit?" },
+      "options": { "uk": ["Усі змінені файли", "Лише те, що вже в індексі; зміни в `main.c` без `git add` не ввійдуть", "Лише `main.c`", "Git сам виконає `git add .`"], "en": ["All changed files", "Only what is already staged; changes to `main.c` without `git add` are left out", "Only `main.c`", "Git runs `git add .` by itself"] }, "answer": 1,
+      "why": { "uk": "Коміт бере лише вміст індексу. Якщо там нічого нового, git відмовиться створювати коміт.", "en": "A commit takes only what is staged. If nothing new is staged, git refuses to make a commit." } },
+    { "t": "order", "id": "first-push", "q": { "uk": "Розставте команди в порядку: від нового каталогу до надсилання на сервер", "en": "Put the commands in order: from a new directory to sending to the server" },
+      "items": { "uk": ["git init", "git add main.c", "git commit -m \"Add main program\"", "git remote add origin <URL>", "git push -u origin main"], "en": ["git init", "git add main.c", "git commit -m \"Add main program\"", "git remote add origin <URL>", "git push -u origin main"] },
+      "why": { "uk": "Створити репозиторій, підготувати зміни, зробити коміт, під’єднати віддалений репозиторій (remote) і надіслати коміти.", "en": "Create the repository, stage changes, commit, connect the remote, and push the commits." } },
+    { "t": "explain", "text": {
+      "uk": "`git log --oneline` показує історію, `git diff` — зміни, ще не додані в індекс (`git diff --staged` — уже додані).\n\nДобре повідомлення коміту — короткий наказовий рядок про те, що робить зміна: «Fix off-by-one in array loop», а не «fix» чи «update».",
+      "en": "`git log --oneline` shows the history, `git diff` shows changes not yet staged (`git diff --staged` shows staged ones).\n\nA good commit message is a short imperative line saying what the change does: \"Fix off-by-one in array loop\", not \"fix\" or \"update\"." } },
+    { "t": "choice", "id": "good-message", "q": { "uk": "Яке повідомлення коміту найкраще?", "en": "Which commit message is best?" },
+      "options": { "uk": ["final2", "update", "Fix off-by-one in array loop", "asdf"], "en": ["final2", "update", "Fix off-by-one in array loop", "asdf"] }, "answer": 2,
+      "why": { "uk": "Воно коротке, наказове й каже, що саме змінилося. За тиждень з «final2» чи «update» нічого не зрозуміти.", "en": "It is short, imperative and says exactly what changed. A week later \"final2\" or \"update\" tells you nothing." } },
+    { "t": "explain", "text": {
+      "uk": "`.gitignore` перелічує те, що не треба зберігати: виконувані файли, `*.o`, налаштування редактора. Він не діє на файли, які вже відстежуються: спершу `git rm --cached app`.\n\nПаролі й токени в репозиторій не кладуть — вони лишаються в історії навіть після видалення файлу.",
+      "en": "`.gitignore` lists what should not be stored: executables, `*.o`, editor settings. It does not affect files that are already tracked: run `git rm --cached app` first.\n\nNever put passwords or tokens in a repository: they stay in the history even after the file is deleted." } },
+    { "t": "gap", "id": "gitignore", "q": { "uk": "Файл, що каже git не відстежувати `*.o` і `app`, називається ___", "en": "The file that tells git not to track `*.o` and `app` is called ___" },
+      "answers": { "uk": [".gitignore", "gitignore"], "en": [".gitignore", "gitignore"] },
+      "why": { "uk": "Додайте `.gitignore` до першого коміту, щоб результати збирання не роздували історію.", "en": "Add `.gitignore` before the first commit so build results do not bloat the history." } },
+    { "t": "choice", "id": "push-rejected", "q": { "uk": "`git push` відхилено (`rejected`), бо на сервері є нові коміти. Що робити?", "en": "`git push` was `rejected` because the server has new commits. What do you do?" },
+      "options": { "uk": ["Видалити каталог `.git` і почати заново", "Спершу `git pull`, потім `git push`", "Повторювати `git push`, доки не пройде", "Зробити `git init` ще раз"], "en": ["Delete `.git` and start over", "Run `git pull` first, then `git push`", "Repeat `git push` until it works", "Run `git init` again"] }, "answer": 1,
+      "why": { "uk": "`git pull` забирає чужі зміни й поєднує їх із вашими; після цього `git push` пройде.", "en": "`git pull` fetches the other changes and combines them with yours; after that `git push` goes through." } }
+  ]
+}

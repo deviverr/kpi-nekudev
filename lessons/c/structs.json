@@ -1,0 +1,34 @@
+{
+  "v": 1,
+  "steps": [
+    { "t": "explain", "text": {
+      "uk": "**Структура** (structure) збирає кілька пов’язаних значень різних типів в одну змінну. Кожне значення — це **поле** (member) зі своїм іменем.\n\n```c\nstruct Item {\n    char name[16];\n    int qty;\n    double price;\n};\n```\n\nКрапка з комою після `}` обов’язкова.",
+      "en": "A **structure** groups several related values of different types into one variable. Each value is a **member** with its own name.\n\n```c\nstruct Item {\n    char name[16];\n    int qty;\n    double price;\n};\n```\n\nThe semicolon after `}` is required." } },
+    { "t": "explain", "text": {
+      "uk": "Поля можна задати по порядку або за іменами (позначена ініціалізація, designated initializer). Пропущені поля стають нулями. До поля звертаються через крапку.\n\n```c\nstruct Item pen = {\"pen\", 3, 12.5};\nstruct Item ruler = {.price = 20.0, .name = \"ruler\"};\nprintf(\"%d\\n\", ruler.qty);   /* 0 */\n```",
+      "en": "Members can be set in order or by name (a designated initializer). Members you skip become zero. A member is accessed with a dot.\n\n```c\nstruct Item pen = {\"pen\", 3, 12.5};\nstruct Item ruler = {.price = 20.0, .name = \"ruler\"};\nprintf(\"%d\\n\", ruler.qty);   /* 0 */\n```" } },
+    { "t": "choice", "id": "skipped-member", "q": { "uk": "`struct Item ruler = {.price = 20.0, .name = \"ruler\"};` Чому дорівнює `ruler.qty`?", "en": "`struct Item ruler = {.price = 20.0, .name = \"ruler\"};` What is `ruler.qty`?" },
+      "options": { "uk": ["Сміття, бо поле не задано", "0", "20", "Помилка компіляції"], "en": ["Garbage, because it was not set", "0", "20", "A compile error"] }, "answer": 1,
+      "why": { "uk": "Якщо структуру ініціалізовано хоча б частково, усі пропущені поля стають нулями. Сміття було б лише без ініціалізатора взагалі.", "en": "When a struct is initialized even partly, every skipped member becomes zero. Garbage appears only with no initializer at all." } },
+    { "t": "explain", "text": {
+      "uk": "Структура передається у функцію **за значенням**: функція отримує копію, і зміни не повертаються. Щоб змінити оригінал, передайте вказівник. Поле через вказівник пишуть як `it->qty` — це те саме, що `(*it).qty`.\n\n```c\nvoid add_stock(struct Item *it, int n) {\n    it->qty += n;\n}\n/* виклик: add_stock(&pen, 2); */\n```",
+      "en": "A struct is passed to a function **by value**: the function gets a copy, and changes do not come back. To change the original, pass a pointer. A member through a pointer is written `it->qty`, which is the same as `(*it).qty`.\n\n```c\nvoid add_stock(struct Item *it, int n) {\n    it->qty += n;\n}\n/* call: add_stock(&pen, 2); */\n```" } },
+    { "t": "gap", "id": "arrow", "q": { "uk": "`p` — вказівник на структуру. Поле `x` через нього: `p___x`", "en": "`p` is a pointer to a struct. Its member `x` is: `p___x`" },
+      "answers": { "uk": ["->"], "en": ["->"] },
+      "why": { "uk": "Для вказівника — `->`. Запис `*p.x` означає `*(p.x)`, бо `.` сильніший за `*`; правильно `p->x` або `(*p).x`.", "en": "For a pointer use `->`. Writing `*p.x` means `*(p.x)` because `.` binds tighter than `*`; use `p->x` or `(*p).x`." } },
+    { "t": "tool", "tool": "memory", "props": { "scenario": "struct" }, "task": {
+      "uk": "Пройдіть кроки й зверніть увагу: адреса структури `a` збігається з адресою її першого поля, а `p->x` змінює саме `a.x`.",
+      "en": "Step through and notice that the address of struct `a` equals the address of its first member, and `p->x` changes `a.x` itself." } },
+    { "t": "choice", "id": "compare", "q": { "uk": "Що з цього **не** компілюється для двох змінних `struct Item a, b`?", "en": "Which of these does **not** compile for two variables `struct Item a, b`?" },
+      "options": { "uk": ["b = a;", "a == b", "b.qty = a.qty;", "struct Item c = a;"], "en": ["b = a;", "a == b", "b.qty = a.qty;", "struct Item c = a;"] }, "answer": 1,
+      "why": { "uk": "Структури можна копіювати присвоєнням (разом із масивами всередині), але не порівнювати через `==`: порівнюйте поля.", "en": "Structs can be copied by assignment (arrays inside included) but not compared with `==`: compare the members." } },
+    { "t": "explain", "text": {
+      "uk": "`typedef` дає типу коротке ім’я, тож далі пишемо `Point p;` замість `struct Point p;`.\n\n```c\ntypedef struct {\n    int x, y;\n} Point;\n```\n\nБез `typedef` запис `Item pen;` — помилка: повне ім’я типу `struct Item`.",
+      "en": "`typedef` gives a type a short name, so you write `Point p;` instead of `struct Point p;`.\n\n```c\ntypedef struct {\n    int x, y;\n} Point;\n```\n\nWithout `typedef`, `Item pen;` is an error: the full type name is `struct Item`." } },
+    { "t": "code", "id": "point-scale", "q": { "uk": "Допишіть функцію `scale`, яка множить обидва поля точки на `k`. Програма читає `x y k` і друкує нову точку.", "en": "Complete `scale` so it multiplies both members of the point by `k`. The program reads `x y k` and prints the new point." },
+      "starter": "#include <stdio.h>\n\ntypedef struct {\n    int x, y;\n} Point;\n\nvoid scale(Point *p, int k) {\n    \n}\n\nint main(void) {\n    Point p;\n    int k;\n    if (scanf(\"%d %d %d\", &p.x, &p.y, &k) != 3) return 1;\n    scale(&p, k);\n    printf(\"(%d, %d)\\n\", p.x, p.y);\n    return 0;\n}\n",
+      "solution": "#include <stdio.h>\n\ntypedef struct {\n    int x, y;\n} Point;\n\nvoid scale(Point *p, int k) {\n    p->x *= k;\n    p->y *= k;\n}\n\nint main(void) {\n    Point p;\n    int k;\n    if (scanf(\"%d %d %d\", &p.x, &p.y, &k) != 3) return 1;\n    scale(&p, k);\n    printf(\"(%d, %d)\\n\", p.x, p.y);\n    return 0;\n}\n",
+      "tests": [{ "in": "2 3 4\n", "out": "(8, 12)\n" }, { "in": "-5 7 0\n", "out": "(0, 0)\n" }],
+      "hints": { "uk": ["`p` — вказівник, тому поля пишуться через `->`.", "Змініть обидва поля: `x` і `y`."], "en": ["`p` is a pointer, so use `->` for the members.", "Change both members: `x` and `y`."] } }
+  ]
+}

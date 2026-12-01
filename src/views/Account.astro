@@ -1,12 +1,35 @@
 ---
 import Base from '../layouts/Base.astro';
 import type { Lang } from '../data/subjects';
-import { t } from '../i18n/ui';
+import { t, href } from '../i18n/ui';
 import AccountPanel from '../components/AccountPanel.svelte';
+import DailyGoal from '../components/lesson/DailyGoal.svelte';
+import CatCustomizer from '../components/lesson/CatCustomizer.svelte';
+import Achievements from '../components/lesson/Achievements.svelte';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
+const L = lang === 'uk'
+  ? { goal: 'Щоденна ціль', cat: 'Кошеня', ach: 'Досягнення', tour: 'Пройти знайомство знову' }
+  : { goal: 'Daily goal', cat: 'Kitten', ach: 'Achievements', tour: 'Replay the welcome tour' };
 ---
 <Base lang={lang} title={t(lang, 'acct.title')} noindex>
   <h1>{t(lang, 'acct.title')}</h1>
   <AccountPanel client:load lang={lang} />
+
+  <h2>{L.goal}</h2>
+  <DailyGoal client:visible lang={lang} />
+
+  <h2>{L.cat}</h2>
+  <CatCustomizer client:visible lang={lang} />
+
+  <h2>{L.ach}</h2>
+  <Achievements client:visible lang={lang} />
+
+  <p><a class="btn" id="tour-again" href={href(lang, '/')}>{L.tour}</a></p>
 </Base>
+
+<script>
+  document.getElementById('tour-again')?.addEventListener('click', () => {
+    try { localStorage.removeItem('kpi-tour'); } catch { /* ignore */ }
+  });
+</script>

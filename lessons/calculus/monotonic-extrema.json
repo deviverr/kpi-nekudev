@@ -1,0 +1,155 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Ознака монотонності**: якщо $f'(x) > 0$ на інтервалі, $f$ там зростає; якщо $f'(x) < 0$ — спадає.\n\nДля $f(x) = x^3 - 3x$: $f'(x) = 3(x - 1)(x + 1)$, тому $f$ зростає на $(-\\infty;\\, -1)$ і $(1;\\, +\\infty)$, спадає на $(-1;\\, 1)$.",
+        "en": "**Monotonicity test**: if $f'(x) > 0$ on an interval, $f$ increases there; if $f'(x) < 0$, it decreases.\n\nFor $f(x) = x^3 - 3x$: $f'(x) = 3(x - 1)(x + 1)$, so $f$ increases on $(-\\infty;\\, -1)$ and $(1;\\, +\\infty)$ and decreases on $(-1;\\, 1)$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Критичні точки** (critical points) — де $f'(x) = 0$ або $f'(x)$ не існує. **Теорема Ферма**: екстремум може бути лише в критичній точці.\n\n**Екстремум** (extremum) — локальне поняття: значення найбільше чи найменше серед близьких точок.",
+        "en": "**Critical points** are where $f'(x) = 0$ or $f'(x)$ does not exist. **Fermat’s theorem**: an extremum can only be at a critical point.\n\nAn **extremum** is a local notion: the value is the largest or smallest among nearby points."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "critical",
+      "q": {
+        "uk": "Критична точка $f(x) = x^2 - 6x + 1$: $x = ___$",
+        "en": "The critical point of $f(x) = x^2 - 6x + 1$: $x = ___$"
+      },
+      "answers": {
+        "uk": [
+          "3"
+        ],
+        "en": [
+          "3"
+        ]
+      },
+      "why": {
+        "uk": "$f'(x) = 2x - 6 = 0 \\Rightarrow x = 3$.",
+        "en": "$f'(x) = 2x - 6 = 0 \\Rightarrow x = 3$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Перша достатня умова**: якщо $f'$ у критичній точці змінює знак з $+$ на $-$ — це максимум, з $-$ на $+$ — мінімум. Якщо знак не змінюється, екстремуму немає.\n\n$x^3 - 3x$: максимум $f(-1) = 2$, мінімум $f(1) = -2$.",
+        "en": "**First derivative test**: if $f'$ changes sign at a critical point from $+$ to $-$, it is a maximum; from $-$ to $+$, a minimum. If the sign does not change, there is no extremum.\n\n$x^3 - 3x$: maximum $f(-1) = 2$, minimum $f(1) = -2$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "cube",
+      "q": {
+        "uk": "$f(x) = x^3$, $f'(0) = 0$. Що в точці $x = 0$?",
+        "en": "$f(x) = x^3$, $f'(0) = 0$. What happens at $x = 0$?"
+      },
+      "options": {
+        "uk": [
+          "Максимум",
+          "Мінімум",
+          "Екстремуму немає",
+          "Функція там не визначена"
+        ],
+        "en": [
+          "A maximum",
+          "A minimum",
+          "No extremum",
+          "The function is undefined there"
+        ]
+      },
+      "answer": 2,
+      "why": {
+        "uk": "$f'(x) = 3x^2 \\ge 0$ з обох боків, знак не змінюється: функція лише «зупиняється» і зростає далі. $f'(x_0) = 0$ — необхідна, але не достатня умова.",
+        "en": "$f'(x) = 3x^2 \\ge 0$ on both sides, the sign does not change: the function just pauses and keeps increasing. $f'(x_0) = 0$ is necessary but not sufficient."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Друга достатня умова**: якщо $f'(x_0) = 0$ і $f''(x_0) < 0$ — максимум, $f''(x_0) > 0$ — мінімум.\n\nДля $x^3 - 3x$: $f''(x) = 6x$, $f''(-1) = -6 < 0$ (максимум), $f''(1) = 6 > 0$ (мінімум).",
+        "en": "**Second derivative test**: if $f'(x_0) = 0$ and $f''(x_0) < 0$, it is a maximum; if $f''(x_0) > 0$, a minimum.\n\nFor $x^3 - 3x$: $f''(x) = 6x$, $f''(-1) = -6 < 0$ (maximum), $f''(1) = 6 > 0$ (minimum)."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "min",
+      "q": {
+        "uk": "Локальний мінімум функції $f(x) = x^3 - 12x$ дорівнює ___",
+        "en": "The local minimum of $f(x) = x^3 - 12x$ equals ___"
+      },
+      "answers": {
+        "uk": [
+          "-16",
+          "−16"
+        ],
+        "en": [
+          "-16",
+          "−16"
+        ]
+      },
+      "why": {
+        "uk": "$f'(x) = 3x^2 - 12 = 0 \\Rightarrow x = \\pm 2$; $f''(2) = 12 > 0$ — мінімум, $f(2) = 8 - 24 = -16$. Питають значення, а не точку $x = 2$.",
+        "en": "$f'(x) = 3x^2 - 12 = 0 \\Rightarrow x = \\pm 2$; $f''(2) = 12 > 0$ is a minimum, $f(2) = 8 - 24 = -16$. The question asks for the value, not the point $x = 2$."
+      }
+    },
+    {
+      "t": "order",
+      "id": "segment",
+      "q": {
+        "uk": "Розташуйте кроки пошуку найбільшого й найменшого значень функції на відрізку $[a;\\, b]$.",
+        "en": "Order the steps for finding the largest and smallest values of a function on $[a;\\, b]$."
+      },
+      "items": {
+        "uk": [
+          "Знайти $f'(x)$",
+          "Знайти критичні точки всередині $(a;\\, b)$",
+          "Обчислити $f$ у критичних точках і на кінцях $a$, $b$",
+          "Вибрати найбільше й найменше з цих чисел"
+        ],
+        "en": [
+          "Find $f'(x)$",
+          "Find the critical points inside $(a;\\, b)$",
+          "Compute $f$ at the critical points and at the ends $a$, $b$",
+          "Pick the largest and smallest of these numbers"
+        ]
+      },
+      "why": {
+        "uk": "Найбільше значення на відрізку може бути на кінці, тому кінці обов’язково входять до порівняння.",
+        "en": "The largest value on a segment may be at an end, so the ends must be included in the comparison."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "global",
+      "q": {
+        "uk": "Найбільше значення $f(x) = x^3 - 3x$ на $[0;\\, 2]$ —",
+        "en": "The largest value of $f(x) = x^3 - 3x$ on $[0;\\, 2]$ is"
+      },
+      "options": {
+        "uk": [
+          "$2$",
+          "$0$",
+          "$-2$",
+          "$4$"
+        ],
+        "en": [
+          "$2$",
+          "$0$",
+          "$-2$",
+          "$4$"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Усередині лише критична точка $x = 1$: $f(1) = -2$. На кінцях $f(0) = 0$, $f(2) = 8 - 6 = 2$. Найбільше — $2$, на кінці відрізка.",
+        "en": "The only critical point inside is $x = 1$: $f(1) = -2$. At the ends $f(0) = 0$, $f(2) = 8 - 6 = 2$. The largest is $2$, at an end."
+      }
+    }
+  ]
+}

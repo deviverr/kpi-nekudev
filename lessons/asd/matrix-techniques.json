@@ -1,0 +1,194 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Матрицю обходять двома вкладеними циклами: зовнішній — по рядках (row) `r`, внутрішній — по стовпцях (column) `c`.\n\n```c\nfor (int r = 0; r < R; r++)\n    for (int c = 0; c < C; c++)\n        sum += m[r][c];\n```\n\nЩоб отримати суми стовпців, цикли міняють місцями: зовнішній по `c`, внутрішній по `r`.",
+        "en": "A matrix is traversed with two nested loops: the outer one over rows `r`, the inner one over columns `c`.\n\n```c\nfor (int r = 0; r < R; r++)\n    for (int c = 0; c < C; c++)\n        sum += m[r][c];\n```\n\nTo get column sums, swap the loops: the outer one over `c`, the inner one over `r`."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "C зберігає матрицю **порядком рядків** (row-major order): спершу весь рядок 0, потім рядок 1 і так далі. Тому елемент `(r, c)` має номер\n\n$$k = r \\cdot \\text{cols} + c, \\qquad r = k \\;/\\; \\text{cols}, \\quad c = k \\;\\%\\; \\text{cols}.$$\n\nМножать на кількість **стовпців**, тобто на довжину рядка.",
+        "en": "C stores a matrix in **row-major order**: first the whole row 0, then row 1 and so on. So element `(r, c)` has the number\n\n$$k = r \\cdot \\text{cols} + c, \\qquad r = k \\;/\\; \\text{cols}, \\quad c = k \\;\\%\\; \\text{cols}.$$\n\nYou multiply by the number of **columns**, that is, the row length."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "k-index",
+      "q": {
+        "uk": "У матриці $3 \\times 4$ елемент `m[2][1]` має номер $k =$ ___",
+        "en": "In a $3 \\times 4$ matrix the element `m[2][1]` has the number $k =$ ___"
+      },
+      "answers": {
+        "uk": [
+          "9"
+        ],
+        "en": [
+          "9"
+        ]
+      },
+      "why": {
+        "uk": "$k = 2 \\cdot 4 + 1 = 9$: перед рядком 2 стоять два повні рядки по 4 елементи.",
+        "en": "$k = 2 \\cdot 4 + 1 = 9$: two full rows of 4 elements come before row 2."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "k-back",
+      "q": {
+        "uk": "Матриця має 5 стовпців. Який елемент має номер $k = 7$?",
+        "en": "A matrix has 5 columns. Which element has the number $k = 7$?"
+      },
+      "options": {
+        "uk": [
+          "`m[1][2]`",
+          "`m[2][1]`",
+          "`m[2][3]`",
+          "`m[0][7]`"
+        ],
+        "en": [
+          "`m[1][2]`",
+          "`m[2][1]`",
+          "`m[2][3]`",
+          "`m[0][7]`"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "$r = 7 / 5 = 1$, $c = 7 \\% 5 = 2$. Варіант `m[2][1]` — це переплутані рядок і стовпець.",
+        "en": "$r = 7 / 5 = 1$, $c = 7 \\% 5 = 2$. The option `m[2][1]` mixes up the row and the column."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Частини квадратної матриці $n \\times n$:\n- головна діагональ (main diagonal): `r == c`;\n- побічна діагональ (anti-diagonal): `r + c == n - 1`;\n- над головною діагоналлю: `c > r`, під нею: `c < r`.",
+        "en": "Parts of a square $n \\times n$ matrix:\n- main diagonal: `r == c`;\n- anti-diagonal: `r + c == n - 1`;\n- above the main diagonal: `c > r`, below it: `c < r`."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "anti-diag",
+      "q": {
+        "uk": "Яка умова задає побічну діагональ матриці $n \\times n$?",
+        "en": "Which condition defines the anti-diagonal of an $n \\times n$ matrix?"
+      },
+      "options": {
+        "uk": [
+          "`r == c`",
+          "`r + c == n`",
+          "`r + c == n - 1`",
+          "`c > r`"
+        ],
+        "en": [
+          "`r == c`",
+          "`r + c == n`",
+          "`r + c == n - 1`",
+          "`c > r`"
+        ]
+      },
+      "answer": 2,
+      "why": {
+        "uk": "Індекси йдуть від 0 до $n - 1$: побічна діагональ з’єднує `(0, n - 1)` і `(n - 1, 0)`, і сума індексів скрізь $n - 1$.",
+        "en": "Indices run from 0 to $n - 1$: the anti-diagonal connects `(0, n - 1)` and `(n - 1, 0)`, and the index sum is $n - 1$ everywhere."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Спіраль** (spiral) тримає чотири межі `top`, `bottom`, `left`, `right`; пройдена сторона зсуває свою межу всередину. Перед нижньою й лівою сторонами треба перевірити `top <= bottom` і `left <= right`, інакше для одного рядка чи стовпця елементи надрукуються двічі.\n\nКожен елемент відвідується рівно раз, тож обхід займає $O(R \\cdot C)$.",
+        "en": "A **spiral** keeps four bounds `top`, `bottom`, `left`, `right`; a finished side moves its bound inwards. Before the bottom and left sides you must check `top <= bottom` and `left <= right`, otherwise a single row or column is printed twice.\n\nEvery element is visited exactly once, so the traversal takes $O(R \\cdot C)$."
+      }
+    },
+    {
+      "t": "order",
+      "id": "spiral",
+      "q": {
+        "uk": "Розставте сторони одного витка спіралі в порядку обходу",
+        "en": "Put the sides of one spiral turn in traversal order"
+      },
+      "items": {
+        "uk": [
+          "верхній рядок зліва направо, потім `top++`",
+          "правий стовпець згори вниз, потім `right--`",
+          "нижній рядок справа наліво, потім `bottom--`",
+          "лівий стовпець знизу вгору, потім `left++`"
+        ],
+        "en": [
+          "top row left to right, then `top++`",
+          "right column top to bottom, then `right--`",
+          "bottom row right to left, then `bottom--`",
+          "left column bottom to top, then `left++`"
+        ]
+      },
+      "why": {
+        "uk": "Обхід іде за годинниковою стрілкою; для матриці 1…12 розміру $3 \\times 4$ виходить `1 2 3 4 8 12 11 10 9 5 6 7`.",
+        "en": "The walk goes clockwise; for the $3 \\times 4$ matrix 1…12 it gives `1 2 3 4 8 12 11 10 9 5 6 7`."
+      }
+    },
+    {
+      "t": "code",
+      "id": "col-sums",
+      "q": {
+        "uk": "Прочитайте `R` і `C` (1 ≤ R, C ≤ 10), потім матрицю `R × C` по рядках. Виведіть через пробіл суми стовпців.",
+        "en": "Read `R` and `C` (1 ≤ R, C ≤ 10), then an `R × C` matrix row by row. Print the column sums separated by spaces."
+      },
+      "starter": "#include <stdio.h>\n\nint main(void) {\n    int R, C, m[10][10];\n    if (scanf(\"%d %d\", &R, &C) != 2) return 1;\n    for (int r = 0; r < R; r++)\n        for (int c = 0; c < C; c++)\n            if (scanf(\"%d\", &m[r][c]) != 1) return 1;\n\n    \n\n    printf(\"\\n\");\n    return 0;\n}\n",
+      "solution": "#include <stdio.h>\n\nint main(void) {\n    int R, C, m[10][10];\n    if (scanf(\"%d %d\", &R, &C) != 2) return 1;\n    for (int r = 0; r < R; r++)\n        for (int c = 0; c < C; c++)\n            if (scanf(\"%d\", &m[r][c]) != 1) return 1;\n\n    for (int c = 0; c < C; c++) {\n        int sum = 0;\n        for (int r = 0; r < R; r++)\n            sum += m[r][c];\n        printf(\"%d \", sum);\n    }\n\n    printf(\"\\n\");\n    return 0;\n}\n",
+      "tests": [
+        {
+          "in": "3 4\n1 2 3 4\n5 6 7 8\n9 10 11 12\n",
+          "out": "15 18 21 24\n"
+        },
+        {
+          "in": "1 1\n-5\n",
+          "out": "-5\n"
+        },
+        {
+          "in": "2 3\n1 0 -1\n2 0 -2\n",
+          "out": "3 0 -3\n"
+        }
+      ],
+      "hints": {
+        "uk": [
+          "Зовнішній цикл — по стовпцях `c`, внутрішній — по рядках `r`.",
+          "Обнуляйте суму на початку кожного стовпця й друкуйте її після внутрішнього циклу."
+        ],
+        "en": [
+          "The outer loop goes over columns `c`, the inner one over rows `r`.",
+          "Reset the sum at the start of every column and print it after the inner loop."
+        ]
+      }
+    },
+    {
+      "t": "choice",
+      "id": "transpose",
+      "q": {
+        "uk": "Транспонуємо квадратну матрицю на місці обміном `m[r][c]` ↔ `m[c][r]`. Для яких `c` у рядку `r` робити обмін?",
+        "en": "We transpose a square matrix in place by swapping `m[r][c]` ↔ `m[c][r]`. For which `c` in row `r` should we swap?"
+      },
+      "options": {
+        "uk": [
+          "Для всіх `c` від 0 до `n - 1`",
+          "Лише для `c > r`",
+          "Лише для `c == r`",
+          "Лише для `c < n - 1 - r`"
+        ],
+        "en": [
+          "For all `c` from 0 to `n - 1`",
+          "Only for `c > r`",
+          "Only for `c == r`",
+          "Only for `c < n - 1 - r`"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Якщо пройти всі пари, кожну поміняють двічі й отримають вихідну матрицю. Діагональ (`c == r`) при транспонуванні не змінюється.",
+        "en": "If you go over all pairs, each one is swapped twice and you get the original matrix back. The diagonal (`c == r`) does not change in a transpose."
+      }
+    }
+  ]
+}

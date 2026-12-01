@@ -1,0 +1,150 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Функція** — іменований шматок коду з параметрами й результатом.\n\n```c\nint max2(int a, int b) {\n    return a > b ? a : b;\n}\n```\n\n`int` перед назвою — тип результату, `a` і `b` — **параметри** (parameters). `return` повертає значення й одразу завершує функцію.",
+        "en": "A **function** is a named piece of code with parameters and a result.\n\n```c\nint max2(int a, int b) {\n    return a > b ? a : b;\n}\n```\n\n`int` before the name is the result type, `a` and `b` are **parameters**. `return` gives back a value and ends the function at once."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Прототип** (prototype) — оголошення без тіла: `int power(int base, int exp);`. Якщо поставити його над `main`, функцію можна викликати, хоча **визначення** (definition) з тілом стоїть нижче.",
+        "en": "A **prototype** is a declaration without a body: `int power(int base, int exp);`. Put it above `main`, and you can call the function even though its **definition** with the body comes later."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "implicit",
+      "q": {
+        "uk": "Компілятор пише `implicit declaration of function 'power'`, а визначення `power` стоїть під `main`. Як виправити?",
+        "en": "The compiler says `implicit declaration of function 'power'`, and `power` is defined below `main`. How do you fix it?"
+      },
+      "options": {
+        "uk": [
+          "Додати прототип `power` над `main`",
+          "Додати `#include <stdio.h>`",
+          "Прибрати `return` з `power`",
+          "Перейменувати `main`"
+        ],
+        "en": [
+          "Add a prototype of `power` above `main`",
+          "Add `#include <stdio.h>`",
+          "Remove `return` from `power`",
+          "Rename `main`"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Компілятор читає файл згори вниз і в місці виклику ще не знає `power`. Прототип угорі розповідає про неї заздалегідь.",
+        "en": "The compiler reads the file top to bottom and does not know `power` yet at the call. A prototype at the top tells it in advance."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Значення у виклику `power(x, 4)` — це **аргументи** (arguments). Вони передаються **за значенням** (by value): параметр — копія, і зміна параметра не змінює змінну викликача.",
+        "en": "The values in the call `power(x, 4)` are **arguments**. They are passed **by value**: the parameter is a copy, and changing it does not change the caller's variable."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "by-value",
+      "q": {
+        "uk": "Що надрукує `printf(\"%d\", v)`?\n\n```c\nvoid inc(int x) { x++; }\n// у main:\nint v = 5;\ninc(v);\n```",
+        "en": "What does `printf(\"%d\", v)` print?\n\n```c\nvoid inc(int x) { x++; }\n// in main:\nint v = 5;\ninc(v);\n```"
+      },
+      "options": {
+        "uk": [
+          "5",
+          "6",
+          "0",
+          "Помилку компіляції"
+        ],
+        "en": [
+          "5",
+          "6",
+          "0",
+          "A compile error"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "`inc` збільшує свою копію `x`, а `v` у `main` лишається 5. Щоб змінити оригінал, потрібен вказівник.",
+        "en": "`inc` increments its own copy `x`, and `v` in `main` stays 5. Changing the original needs a pointer."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "void",
+      "q": {
+        "uk": "Функція, що нічого не повертає, має тип результату ___",
+        "en": "A function that returns nothing has the return type ___"
+      },
+      "answers": {
+        "uk": [
+          "void"
+        ],
+        "en": [
+          "void"
+        ]
+      },
+      "why": {
+        "uk": "`void` означає «немає значення»; у такій функції пишуть `return;` без значення або нічого.",
+        "en": "`void` means \"no value\"; such a function uses `return;` without a value, or none at all."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Локальна змінна** (local variable) видима лише у своєму блоці `{ … }` і зникає після виходу з нього. Однакові імена в різних функціях — різні змінні.",
+        "en": "A **local variable** is visible only inside its block `{ … }` and disappears when the block ends. The same name in different functions means different variables."
+      }
+    },
+    {
+      "t": "code",
+      "id": "cube",
+      "q": {
+        "uk": "Допишіть функцію `cube`, яка повертає куб цілого числа. `main` уже читає число й друкує результат.",
+        "en": "Complete the function `cube` so that it returns the cube of an integer. `main` already reads the number and prints the result."
+      },
+      "starter": "#include <stdio.h>\n\nint cube(int x) {\n    return 0;\n}\n\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) != 1) return 1;\n    printf(\"%d\\n\", cube(n));\n    return 0;\n}\n",
+      "solution": "#include <stdio.h>\n\nint cube(int x) {\n    return x * x * x;\n}\n\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) != 1) return 1;\n    printf(\"%d\\n\", cube(n));\n    return 0;\n}\n",
+      "tests": [
+        {
+          "in": "3",
+          "out": "27\n"
+        },
+        {
+          "in": "-2",
+          "out": "-8\n"
+        },
+        {
+          "in": "0",
+          "out": "0\n"
+        }
+      ],
+      "hints": {
+        "uk": [
+          "Результат функції задає `return`.",
+          "Куб — це `x`, помножене на себе тричі."
+        ],
+        "en": [
+          "`return` sets the function's result.",
+          "A cube is `x` multiplied by itself three times."
+        ]
+      },
+      "must": [
+        {
+          "re": "int\\s+cube\\s*\\(\\s*int\\s+\\w+\\s*\\)",
+          "msg": {
+            "uk": "Залиште функцію `int cube(int x)`.",
+            "en": "Keep the function `int cube(int x)`."
+          }
+        }
+      ]
+    }
+  ]
+}

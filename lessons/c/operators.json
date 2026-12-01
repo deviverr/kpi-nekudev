@@ -1,0 +1,168 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Якщо обидва операнди цілі, `/` — це **цілочисельне ділення** (integer division): дробова частина відкидається. `%` дає **остачу** (remainder) і працює лише з цілими.\n\n```c\nint a = 7, b = 2;\nprintf(\"%d %d\\n\", a / b, a % b);  // 3 1\n```",
+        "en": "When both operands are integers, `/` is **integer division**: the fractional part is dropped. `%` gives the **remainder** and works only with integers.\n\n```c\nint a = 7, b = 2;\nprintf(\"%d %d\\n\", a / b, a % b);  // 3 1\n```"
+      }
+    },
+    {
+      "t": "choice",
+      "id": "int-div",
+      "q": {
+        "uk": "Чому дорівнює `7 / 2 * 2` у C?",
+        "en": "What is `7 / 2 * 2` in C?"
+      },
+      "options": {
+        "uk": [
+          "6",
+          "7",
+          "7.0",
+          "8"
+        ],
+        "en": [
+          "6",
+          "7",
+          "7.0",
+          "8"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "`7 / 2` дає 3 (ціле ділення), потім `3 * 2 = 6`. Дробова частина зникла ще на першому кроці.",
+        "en": "`7 / 2` gives 3 (integer division), then `3 * 2 = 6`. The fraction was lost in the first step."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Явне перетворення** (cast) змінює тип значення: `(double)a / b` — спершу `a` стає 7.0, тоді й `b` неявно стає `double`, і результат 3.5. А `(double)(a / b)` — спершу ціле ділення (3), потім 3.0.",
+        "en": "An explicit **cast** changes the type of a value: in `(double)a / b`, `a` first becomes 7.0, then `b` is converted to `double` implicitly, and the result is 3.5. But `(double)(a / b)` divides as integers first (3), then gives 3.0."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "cast",
+      "q": {
+        "uk": "`int sum = 7, n = 2;` Який вираз дає 3.5?",
+        "en": "`int sum = 7, n = 2;` Which expression gives 3.5?"
+      },
+      "options": {
+        "uk": [
+          "sum / n",
+          "(double)(sum / n)",
+          "(double)sum / n",
+          "(int)sum / n"
+        ],
+        "en": [
+          "sum / n",
+          "(double)(sum / n)",
+          "(double)sum / n",
+          "(int)sum / n"
+        ]
+      },
+      "answer": 2,
+      "why": {
+        "uk": "Перетворити треба операнд **до** ділення. У `(double)(sum / n)` ділення вже відбулося цілочисельно, тому буде 3.0.",
+        "en": "You must convert an operand **before** dividing. In `(double)(sum / n)` the integer division has already happened, so the result is 3.0."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "`x += 5` — **складене присвоєння** (compound assignment), те саме, що `x = x + 5`. `++i` спершу збільшує й віддає нове значення, `i++` віддає старе, а потім збільшує.",
+        "en": "`x += 5` is a **compound assignment**, the same as `x = x + 5`. `++i` increments first and yields the new value; `i++` yields the old value, then increments."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "post",
+      "q": {
+        "uk": "`int i = 5; int post = i++;` Тепер `post` дорівнює ___",
+        "en": "`int i = 5; int post = i++;` Now `post` equals ___"
+      },
+      "answers": {
+        "uk": [
+          "5"
+        ],
+        "en": [
+          "5"
+        ]
+      },
+      "why": {
+        "uk": "Постфіксний `i++` віддає старе значення (5), а `i` стає 6 уже після цього.",
+        "en": "Postfix `i++` yields the old value (5); `i` becomes 6 only afterwards."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Пріоритет** (precedence): `*`, `/`, `%` виконуються раніше за `+` і `-`, тому `2 + 3 * 4` дорівнює 14. Ділення від’ємних округлює до нуля: `-7 / 2` дає −3, а остача `-7 % 2` має знак діленого: −1.",
+        "en": "**Precedence**: `*`, `/`, `%` come before `+` and `-`, so `2 + 3 * 4` is 14. Division of negatives rounds toward zero: `-7 / 2` is −3, and the remainder `-7 % 2` takes the sign of the dividend: −1."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "neg-div",
+      "q": {
+        "uk": "Чому дорівнює `-7 / 2` у C?",
+        "en": "What is `-7 / 2` in C?"
+      },
+      "options": {
+        "uk": [
+          "-3",
+          "-4",
+          "-3.5",
+          "3"
+        ],
+        "en": [
+          "-3",
+          "-4",
+          "-3.5",
+          "3"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Цілочисельне ділення в C округлює до нуля, а не вниз, тому −3, а не −4.",
+        "en": "Integer division in C rounds toward zero, not down, so −3 rather than −4."
+      }
+    },
+    {
+      "t": "code",
+      "id": "avg-two",
+      "q": {
+        "uk": "Прочитайте два цілі числа й виведіть їхнє середнє з одним знаком після коми.",
+        "en": "Read two integers and print their average with one digit after the point."
+      },
+      "starter": "#include <stdio.h>\n\nint main(void) {\n    int a, b;\n    if (scanf(\"%d %d\", &a, &b) != 2) return 1;\n    \n    return 0;\n}\n",
+      "solution": "#include <stdio.h>\n\nint main(void) {\n    int a, b;\n    if (scanf(\"%d %d\", &a, &b) != 2) return 1;\n    printf(\"%.1f\\n\", (double)(a + b) / 2);\n    return 0;\n}\n",
+      "tests": [
+        {
+          "in": "3 4",
+          "out": "3.5\n"
+        },
+        {
+          "in": "2 4",
+          "out": "3.0\n"
+        },
+        {
+          "in": "-1 0",
+          "out": "-0.5\n"
+        }
+      ],
+      "hints": {
+        "uk": [
+          "`(a + b) / 2` для цілих відкине дробову частину.",
+          "Перетворіть суму на `double` до ділення й друкуйте через `%.1f`."
+        ],
+        "en": [
+          "`(a + b) / 2` with integers drops the fraction.",
+          "Convert the sum to `double` before dividing and print with `%.1f`."
+        ]
+      }
+    }
+  ]
+}

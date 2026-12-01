@@ -84,7 +84,7 @@ app
 
 <div class="mistake">
 
-- `git commit` without `git add`: the commit is empty or lacks the new files, since git takes only what is in the index.
+- `git commit` without `git add`: no commit is made, or it lacks the new changes, since git takes only what is in the index.
 - Committing executables and `.o` files bloats the history; add them to `.gitignore` before the first commit.
 - `.gitignore` has no effect on files that are already tracked: run `git rm --cached app` first.
 - Messages like "asdf", "fix", "final2": a week later nobody can tell what changed.

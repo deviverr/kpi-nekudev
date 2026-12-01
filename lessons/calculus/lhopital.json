@@ -1,0 +1,158 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Правило Лопіталя** (L’Hôpital’s rule): якщо $\\frac{f}{g}$ дає $\\frac00$ або $\\frac{\\infty}{\\infty}$ і існує границя $\\frac{f'}{g'}$, то $$\\lim_{x\\to a} \\frac{f(x)}{g(x)} = \\lim_{x\\to a} \\frac{f'(x)}{g'(x)}.$$\n\nПохідні чисельника і знаменника беруть **окремо**, а не похідну частки.",
+        "en": "**L’Hôpital’s rule**: if $\\frac{f}{g}$ gives $\\frac00$ or $\\frac{\\infty}{\\infty}$ and the limit of $\\frac{f'}{g'}$ exists, then $$\\lim_{x\\to a} \\frac{f(x)}{g(x)} = \\lim_{x\\to a} \\frac{f'(x)}{g'(x)}.$$\n\nDifferentiate the numerator and the denominator **separately**, not the quotient as a whole."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "basic",
+      "q": {
+        "uk": "$\\lim\\limits_{x\\to 0} \\dfrac{e^{2x} - 1}{x} = ___$",
+        "en": "$\\lim\\limits_{x\\to 0} \\dfrac{e^{2x} - 1}{x} = ___$"
+      },
+      "answers": {
+        "uk": [
+          "2"
+        ],
+        "en": [
+          "2"
+        ]
+      },
+      "why": {
+        "uk": "$\\frac00$; за правилом $\\frac{2e^{2x}}{1} \\to 2$.",
+        "en": "$\\frac00$; by the rule, $\\frac{2e^{2x}}{1} \\to 2$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "no-indet",
+      "q": {
+        "uk": "$\\lim\\limits_{x\\to 0} \\dfrac{\\cos x}{x + 1} = ?$",
+        "en": "$\\lim\\limits_{x\\to 0} \\dfrac{\\cos x}{x + 1} = ?$"
+      },
+      "options": {
+        "uk": [
+          "$1$",
+          "$0$",
+          "$-1$",
+          "Невизначеність"
+        ],
+        "en": [
+          "$1$",
+          "$0$",
+          "$-1$",
+          "Indeterminate"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Підстановка дає $\\frac11 = 1$ — невизначеності немає, правило не потрібне. «За Лопіталем» вийшло б хибне $\\frac{-\\sin 0}{1} = 0$.",
+        "en": "Substitution gives $\\frac11 = 1$: no indeterminate form, so no rule is needed. Applying L’Hôpital would give the wrong $\\frac{-\\sin 0}{1} = 0$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Правило можна застосовувати кілька разів, щоразу перевіряючи, що невизначеність лишилася:\n\n$$\\lim_{x\\to 0} \\frac{x - \\sin x}{x^3} = \\lim_{x\\to 0} \\frac{1 - \\cos x}{3x^2} = \\lim_{x\\to 0} \\frac{\\sin x}{6x} = \\frac16.$$",
+        "en": "The rule may be applied several times, each time checking that the form is still indeterminate:\n\n$$\\lim_{x\\to 0} \\frac{x - \\sin x}{x^3} = \\lim_{x\\to 0} \\frac{1 - \\cos x}{3x^2} = \\lim_{x\\to 0} \\frac{\\sin x}{6x} = \\frac16.$$"
+      }
+    },
+    {
+      "t": "gap",
+      "id": "twice",
+      "q": {
+        "uk": "$\\lim\\limits_{x\\to 0} \\dfrac{1 - \\cos x}{x^2} = ___$",
+        "en": "$\\lim\\limits_{x\\to 0} \\dfrac{1 - \\cos x}{x^2} = ___$"
+      },
+      "answers": {
+        "uk": [
+          "1/2",
+          "0,5",
+          "0.5"
+        ],
+        "en": [
+          "1/2",
+          "0.5",
+          "0,5"
+        ]
+      },
+      "why": {
+        "uk": "$\\frac{\\sin x}{2x}$ — ще $\\frac00$; ще раз: $\\frac{\\cos x}{2} \\to \\frac12$.",
+        "en": "$\\frac{\\sin x}{2x}$ is still $\\frac00$; once more: $\\frac{\\cos x}{2} \\to \\frac12$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Інші невизначеності спершу зводять до частки:\n- $0 \\cdot \\infty$: $fg = \\frac{f}{1/g}$, наприклад $x \\ln x = \\frac{\\ln x}{1/x} \\to 0$ при $x \\to 0 + 0$;\n- $\\infty - \\infty$: зводимо до спільного знаменника.",
+        "en": "Other indeterminate forms are first turned into a quotient:\n- $0 \\cdot \\infty$: $fg = \\frac{f}{1/g}$, for example $x \\ln x = \\frac{\\ln x}{1/x} \\to 0$ as $x \\to 0 + 0$;\n- $\\infty - \\infty$: bring to a common denominator."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "exp-wins",
+      "q": {
+        "uk": "$\\lim\\limits_{x\\to +\\infty} \\dfrac{x^2}{e^x} = ?$",
+        "en": "$\\lim\\limits_{x\\to +\\infty} \\dfrac{x^2}{e^x} = ?$"
+      },
+      "options": {
+        "uk": [
+          "$0$",
+          "$1$",
+          "$+\\infty$",
+          "$2$"
+        ],
+        "en": [
+          "$0$",
+          "$1$",
+          "$+\\infty$",
+          "$2$"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Двічі за правилом: $\\frac{2x}{e^x}$, потім $\\frac{2}{e^x} \\to 0$. Показникова функція росте швидше за будь-який степінь.",
+        "en": "Twice by the rule: $\\frac{2x}{e^x}$, then $\\frac{2}{e^x} \\to 0$. The exponential grows faster than any power."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Для $1^\\infty$, $0^0$, $\\infty^0$ записуємо $u^v = e^{v \\ln u}$ і шукаємо $\\lim v \\ln u$.\n\n$\\lim\\limits_{x\\to 0} (\\cos x)^{1/x^2}$: $\\frac{\\ln \\cos x}{x^2} \\to \\frac{-\\operatorname{tg} x}{2x} \\to -\\frac12$. Не забуваємо повернутися від логарифма до самої функції.",
+        "en": "For $1^\\infty$, $0^0$, $\\infty^0$ write $u^v = e^{v \\ln u}$ and find $\\lim v \\ln u$.\n\n$\\lim\\limits_{x\\to 0} (\\cos x)^{1/x^2}$: $\\frac{\\ln \\cos x}{x^2} \\to \\frac{-\\tan x}{2x} \\to -\\frac12$. Do not forget to go back from the logarithm to the function itself."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "power",
+      "q": {
+        "uk": "$\\lim\\limits_{x\\to 0} (\\cos x)^{1/x^2} = ?$",
+        "en": "$\\lim\\limits_{x\\to 0} (\\cos x)^{1/x^2} = ?$"
+      },
+      "options": {
+        "uk": [
+          "$e^{-1/2}$",
+          "$-\\frac12$",
+          "$1$",
+          "$e$"
+        ],
+        "en": [
+          "$e^{-1/2}$",
+          "$-\\frac12$",
+          "$1$",
+          "$e$"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Границя логарифма $-\\frac12$, тож сама границя $e^{-1/2} = \\frac{1}{\\sqrt e} \\approx 0{,}61$. $-\\frac12$ — забутий останній крок, $1$ — хибне «$1^\\infty = 1$».",
+        "en": "The limit of the logarithm is $-\\frac12$, so the limit itself is $e^{-1/2} = \\frac{1}{\\sqrt e} \\approx 0.61$. $-\\frac12$ forgets the last step, $1$ is the false “$1^\\infty = 1$”."
+      }
+    }
+  ]
+}

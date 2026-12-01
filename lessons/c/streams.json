@@ -1,0 +1,32 @@
+{
+  "v": 1,
+  "steps": [
+    { "t": "explain", "text": {
+      "uk": "Кожна програма має три вже відкриті потоки: **stdin** (введення, дескриптор 0), **stdout** (виведення, 1) і **stderr** (помилки, 2). `scanf` читає stdin, `printf` пише в stdout, а помилки пишуть так:\n\n```c\nfprintf(stderr, \"error: not a number\\n\");\n```",
+      "en": "Every program has three streams already open: **stdin** (input, descriptor 0), **stdout** (output, 1) and **stderr** (errors, 2). `scanf` reads stdin, `printf` writes to stdout, and errors are written like this:\n\n```c\nfprintf(stderr, \"error: not a number\\n\");\n```" } },
+    { "t": "choice", "id": "why-stderr", "q": { "uk": "Навіщо писати повідомлення про помилки в stderr, а не через `printf`?", "en": "Why write error messages to stderr instead of with `printf`?" },
+      "options": { "uk": ["stderr працює швидше", "Тоді вони не потрапляють у файл результатів чи в наступну програму конвеєра", "`printf` не вміє друкувати слово error", "stderr автоматично зупиняє програму"], "en": ["stderr is faster", "Then they do not end up in the result file or the next program in a pipe", "`printf` cannot print the word error", "stderr stops the program automatically"] }, "answer": 1,
+      "why": { "uk": "При `./app > out.txt` stdout іде у файл, а stderr лишається на екрані. Дані й повідомлення не змішуються.", "en": "With `./app > out.txt` stdout goes to the file while stderr stays on the screen. Data and messages do not mix." } },
+    { "t": "explain", "text": {
+      "uk": "Оболонка під’єднує потоки до файлів без зміни коду:\n- `< in.txt` — stdin із файла;\n- `> out.txt` — stdout у файл (перезаписує), `>>` — дописує;\n- `2> log.txt` — stderr у файл;\n- `a | b` — **конвеєр** (pipe): stdout програми `a` стає stdin програми `b`.",
+      "en": "The shell connects streams to files without changing the code:\n- `< in.txt`: stdin from a file;\n- `> out.txt`: stdout to a file (overwrites), `>>` appends;\n- `2> log.txt`: stderr to a file;\n- `a | b`: a **pipe**, stdout of `a` becomes stdin of `b`." } },
+    { "t": "gap", "id": "pipe", "q": { "uk": "Передати виведення `./double` на вхід `sort -n`: `./double < in.txt ___ sort -n`", "en": "Feed the output of `./double` into `sort -n`: `./double < in.txt ___ sort -n`" },
+      "answers": { "uk": ["|"], "en": ["|"] },
+      "why": { "uk": "`|` з’єднує stdout лівої програми зі stdin правої. Так складну обробку збирають із маленьких програм.", "en": "`|` connects stdout of the left program to stdin of the right one. That is how complex processing is built from small programs." } },
+    { "t": "choice", "id": "input-redirect", "q": { "uk": "Вхідні дані лежать у `data.txt`. Що станеться після `./app > data.txt`?", "en": "The input data is in `data.txt`. What happens after `./app > data.txt`?" },
+      "options": { "uk": ["Програма прочитає `data.txt`", "Оболонка спершу очистить `data.txt`, і дані зникнуть", "Результат допишеться в кінець `data.txt`", "Оболонка видасть помилку"], "en": ["The program reads `data.txt`", "The shell first empties `data.txt` and the data is gone", "The output is appended to `data.txt`", "The shell reports an error"] }, "answer": 1,
+      "why": { "uk": "`>` перенаправляє stdout і одразу очищає файл. Для введення з файла потрібен `<`.", "en": "`>` redirects stdout and empties the file right away. Input from a file needs `<`." } },
+    { "t": "explain", "text": {
+      "uk": "Значення, яке повертає `main`, — **код завершення** (exit status). 0 (`EXIT_SUCCESS`) означає успіх, інше — помилку. Оболонка показує його через `echo $?`, а `a && b` запускає `b` лише після успіху `a`.\n\nПомилка має і текст у stderr, і ненульовий код.",
+      "en": "The value `main` returns is the **exit status**. 0 (`EXIT_SUCCESS`) means success, anything else an error. The shell shows it with `echo $?`, and `a && b` runs `b` only if `a` succeeded.\n\nAn error has both a message on stderr and a non-zero status." } },
+    { "t": "choice", "id": "getchar-int", "q": { "uk": "Чому в циклі `while ((c = getchar()) != EOF)` змінна `c` має бути `int`, а не `char`?", "en": "Why must `c` in `while ((c = getchar()) != EOF)` be an `int`, not a `char`?" },
+      "options": { "uk": ["`char` не вміщує літери", "`getchar` повертає або код символу, або `EOF`, і `EOF` не вміщується в `char` коректно", "`int` читається швидше", "Так вимагає `putchar`"], "en": ["`char` cannot hold letters", "`getchar` returns a character code or `EOF`, and `EOF` does not fit into `char` correctly", "`int` is read faster", "`putchar` requires it"] }, "answer": 1,
+      "why": { "uk": "`EOF` — від’ємне значення поза діапазоном звичайних символів; у `char` воно або збігається з якимсь символом, або ніколи не буде знайдене.", "en": "`EOF` is a negative value outside the range of ordinary characters; in a `char` it either clashes with a real character or is never detected." } },
+    { "t": "code", "id": "double-stderr", "q": { "uk": "Читайте цілі числа до кінця введення і друкуйте кожне, помножене на 2, в окремому рядку stdout. Наприкінці надрукуйте `done: N values` у **stderr** (у stdout цього рядка бути не має).", "en": "Read integers until the end of input and print each one times 2 on its own line of stdout. At the end print `done: N values` to **stderr** (that line must not appear on stdout)." },
+      "starter": "#include <stdio.h>\n\nint main(void) {\n    int x, n = 0;\n    \n    return 0;\n}\n",
+      "solution": "#include <stdio.h>\n\nint main(void) {\n    int x, n = 0;\n    while (scanf(\"%d\", &x) == 1) {\n        printf(\"%d\\n\", 2 * x);\n        n++;\n    }\n    fprintf(stderr, \"done: %d values\\n\", n);\n    return 0;\n}\n",
+      "tests": [{ "in": "1 2 3\n", "out": "2\n4\n6\n" }, { "in": "-5\n", "out": "-10\n" }],
+      "hints": { "uk": ["Цикл `while (scanf(\"%d\", &x) == 1)` зупиняється на кінці введення.", "Підсумок — `fprintf(stderr, \"done: %d values\\n\", n);` після циклу."], "en": ["The loop `while (scanf(\"%d\", &x) == 1)` stops at the end of input.", "The summary is `fprintf(stderr, \"done: %d values\\n\", n);` after the loop."] },
+      "must": [{ "re": "stderr", "msg": { "uk": "Підсумок треба надрукувати в `stderr`.", "en": "Print the summary to `stderr`." } }] }
+  ]
+}

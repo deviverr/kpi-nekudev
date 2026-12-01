@@ -1,0 +1,162 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Відкрита адресація** (open addressing): усі ключі лежать у самому масиві, без списків. Якщо комірка зайнята, ключ пробує інші за правилом проб.\n\n**Лінійне пробування** (linear probing) бере наступну комірку по колу:\n\n$$h(k, i) = (h(k) + i) \\bmod m, \\quad i = 0, 1, 2, \\dots$$",
+        "en": "**Open addressing**: all keys live in the array itself, with no lists. If a slot is taken, the key tries others by a probing rule.\n\n**Linear probing** takes the next slot, wrapping around:\n\n$$h(k, i) = (h(k) + i) \\bmod m, \\quad i = 0, 1, 2, \\dots$$"
+      }
+    },
+    {
+      "t": "choice",
+      "id": "probe",
+      "q": {
+        "uk": "$m = 7$, $h(k) = k \\bmod 7$, комірки 3 і 4 зайняті, решта вільні. Куди лінійне пробування поставить ключ 17?",
+        "en": "$m = 7$, $h(k) = k \\bmod 7$, slots 3 and 4 are taken, the rest are free. Where does linear probing put the key 17?"
+      },
+      "options": {
+        "uk": [
+          "3",
+          "4",
+          "5",
+          "0"
+        ],
+        "en": [
+          "3",
+          "4",
+          "5",
+          "0"
+        ]
+      },
+      "answer": 2,
+      "why": {
+        "uk": "$h(17) = 3$ — зайнято, проба 4 — зайнято, проба 5 — вільно. Ключ стає в першу вільну комірку на шляху проб.",
+        "en": "$h(17) = 3$ is taken, probe 4 is taken, probe 5 is free. The key goes to the first free slot on its probe path."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Пошук іде тими самими пробами й зупиняється на ключі або на **порожній** комірці.\n\nТому видаляти очищенням не можна: порожнеча обірве пошук ключів, що стоять далі. Замість цього ставлять **надгробок** (tombstone, позначка «видалено»): пошук його проходить, а вставка може зайняти.",
+        "en": "A search follows the same probes and stops at the key or at an **empty** slot.\n\nSo you cannot delete by clearing a slot: the gap would cut off the search for keys further along. Instead a **tombstone** (\"deleted\" mark) is left: a search passes over it, and an insertion may reuse it."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "delete",
+      "q": {
+        "uk": "Таблиця `28 22 15 10 31 4 _` (лінійне пробування, $m = 7$). Комірку 4 з ключем 31 просто очистили. Що поверне пошук ключа 4 ($h(4) = 4$)?",
+        "en": "The table `28 22 15 10 31 4 _` (linear probing, $m = 7$). Slot 4 holding 31 was simply cleared. What does a search for the key 4 ($h(4) = 4$) return?"
+      },
+      "options": {
+        "uk": [
+          "Знайде 4 у комірці 5",
+          "«Немає», хоча 4 лежить у комірці 5",
+          "Знайде 4 у комірці 4",
+          "Зациклиться"
+        ],
+        "en": [
+          "Finds 4 in slot 5",
+          "\"Absent\", although 4 is in slot 5",
+          "Finds 4 in slot 4",
+          "Loops forever"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Пошук починає з комірки 4, бачить порожнечу й зупиняється. Надгробок замість очищення змусив би пошук іти далі, до комірки 5.",
+        "en": "The search starts at slot 4, sees an empty slot and stops. A tombstone instead of clearing would make the search go on to slot 5."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Правила проб:\n- лінійне $(h(k) + i) \\bmod m$ — зайняті комірки злипаються в довгі відрізки (**первинне скупчення**, primary clustering);\n- квадратичне $(h(k) + i^2) \\bmod m$;\n- **подвійне хешування** (double hashing) $(h_1(k) + i \\cdot h_2(k)) \\bmod m$ — крок залежить від ключа, $h_2(k) \\ne 0$ і взаємно простий з $m$.\n\nТут завжди $\\alpha = n / m < 1$; таблицю збільшують, щойно $\\alpha$ перевищує приблизно 0,5–0,7.",
+        "en": "Probing rules:\n- linear $(h(k) + i) \\bmod m$: taken slots merge into long runs (**primary clustering**);\n- quadratic $(h(k) + i^2) \\bmod m$;\n- **double hashing** $(h_1(k) + i \\cdot h_2(k)) \\bmod m$: the step depends on the key, $h_2(k) \\ne 0$ and coprime with $m$.\n\nHere always $\\alpha = n / m < 1$; the table is grown as soon as $\\alpha$ exceeds about 0.5–0.7."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "h2-zero",
+      "q": {
+        "uk": "У подвійному хешуванні крок $h_2(k)$ ніколи не може дорівнювати ___",
+        "en": "In double hashing the step $h_2(k)$ must never equal ___"
+      },
+      "answers": {
+        "uk": [
+          "0",
+          "нулю",
+          "нуль"
+        ],
+        "en": [
+          "0",
+          "zero"
+        ]
+      },
+      "why": {
+        "uk": "При $h_2(k) = 0$ усі проби — та сама комірка, і вільне місце ніколи не знайдеться. Тому беруть, наприклад, $h_2(k) = 1 + (k \\bmod 5)$.",
+        "en": "With $h_2(k) = 0$ every probe is the same slot, and a free one is never found. So one uses, for example, $h_2(k) = 1 + (k \\bmod 5)$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "alpha",
+      "q": {
+        "uk": "Чому таблицю з лінійним пробуванням не заповнюють до $\\alpha = 0{,}95$?",
+        "en": "Why is a linear-probing table not filled up to $\\alpha = 0.95$?"
+      },
+      "options": {
+        "uk": [
+          "Кількість проб різко зростає: зайняті відрізки стають дуже довгими",
+          "Хеш-функція перестає працювати",
+          "Ключі починають губитися",
+          "При $\\alpha > 0{,}9$ вставка заборонена стандартом C"
+        ],
+        "en": [
+          "The number of probes shoots up: runs of taken slots get very long",
+          "The hash function stops working",
+          "Keys start to get lost",
+          "The C standard forbids insertion at $\\alpha > 0.9$"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "За Кнутом неуспішний пошук при $\\alpha = 0{,}5$ робить у середньому 2,5 проби, а при $\\alpha = 0{,}9$ — уже 50,5. Ключі не губляться, просто все повільніше.",
+        "en": "By Knuth's formula an unsuccessful search makes 2.5 probes on average at $\\alpha = 0.5$ and already 50.5 at $\\alpha = 0.9$. Keys are not lost, everything just gets slower."
+      }
+    },
+    {
+      "t": "code",
+      "id": "linear",
+      "q": {
+        "uk": "Допишіть `insert` з лінійним пробуванням: $h(k) = k \\bmod m$, при зайнятій комірці — наступна по колу. Функція повертає номер комірки. Ключі невід’ємні, вільна комірка — `EMPTY`.",
+        "en": "Complete `insert` with linear probing: $h(k) = k \\bmod m$, if the slot is taken, try the next one, wrapping around. The function returns the slot number. Keys are non-negative, a free slot is `EMPTY`."
+      },
+      "starter": "#include <stdio.h>\n\n#define EMPTY (-1)\n\nint table[101];\n\n/* put key into the table of size m, return its slot */\nint insert(int key, int m) {\n    return -1;\n}\n\nint main(void) {\n    int m, n, key;\n    if (scanf(\"%d %d\", &m, &n) != 2 || m > 101 || n > m) return 1;\n    for (int j = 0; j < m; j++) table[j] = EMPTY;\n    for (int i = 0; i < n; i++) {\n        if (scanf(\"%d\", &key) != 1) return 1;\n        printf(\"%d\\n\", insert(key, m));\n    }\n    return 0;\n}\n",
+      "solution": "#include <stdio.h>\n\n#define EMPTY (-1)\n\nint table[101];\n\n/* put key into the table of size m, return its slot */\nint insert(int key, int m) {\n    for (int i = 0; i < m; i++) {\n        int j = (key % m + i) % m;\n        if (table[j] == EMPTY) {\n            table[j] = key;\n            return j;\n        }\n    }\n    return -1;\n}\n\nint main(void) {\n    int m, n, key;\n    if (scanf(\"%d %d\", &m, &n) != 2 || m > 101 || n > m) return 1;\n    for (int j = 0; j < m; j++) table[j] = EMPTY;\n    for (int i = 0; i < n; i++) {\n        if (scanf(\"%d\", &key) != 1) return 1;\n        printf(\"%d\\n\", insert(key, m));\n    }\n    return 0;\n}\n",
+      "tests": [
+        {
+          "in": "7 6\n10 22 31 4 15 28\n",
+          "out": "3\n1\n4\n5\n2\n0\n"
+        },
+        {
+          "in": "5 3\n4 9 14\n",
+          "out": "4\n0\n1\n"
+        }
+      ],
+      "hints": {
+        "uk": [
+          "Перебирайте пробу `i` від 0 до `m - 1`.",
+          "Номер комірки для проби `i`: `(key % m + i) % m` — так індекс переходить через кінець масиву на початок.",
+          "Щойно комірка `EMPTY`, запишіть туди ключ і поверніть її номер."
+        ],
+        "en": [
+          "Loop over the probe `i` from 0 to `m - 1`.",
+          "The slot for probe `i` is `(key % m + i) % m`, so the index wraps from the end of the array to the start.",
+          "As soon as a slot is `EMPTY`, store the key there and return its number."
+        ]
+      }
+    }
+  ]
+}

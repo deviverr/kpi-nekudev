@@ -1,0 +1,161 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Перша чудова границя**: $$\\lim_{x\\to 0} \\frac{\\sin x}{x} = 1.$$\n\nОтже, при $\\alpha \\to 0$ маємо $\\sin \\alpha \\sim \\alpha$: синус малого кута майже дорівнює самому куту. $\\alpha \\sim \\beta$ (**еквівалентні**, equivalent) означає $\\lim \\frac{\\alpha}{\\beta} = 1$.",
+        "en": "**The first remarkable limit**: $$\\lim_{x\\to 0} \\frac{\\sin x}{x} = 1.$$\n\nSo as $\\alpha \\to 0$, $\\sin \\alpha \\sim \\alpha$: the sine of a small angle almost equals the angle. $\\alpha \\sim \\beta$ (**equivalent**) means $\\lim \\frac{\\alpha}{\\beta} = 1$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "sin5x",
+      "q": {
+        "uk": "$\\lim\\limits_{x\\to 0} \\dfrac{\\sin 5x}{x} = ___$",
+        "en": "$\\lim\\limits_{x\\to 0} \\dfrac{\\sin 5x}{x} = ___$"
+      },
+      "answers": {
+        "uk": [
+          "5"
+        ],
+        "en": [
+          "5"
+        ]
+      },
+      "why": {
+        "uk": "$5x \\to 0$, тому $\\sin 5x \\sim 5x$ і $\\frac{5x}{x} = 5$.",
+        "en": "$5x \\to 0$, so $\\sin 5x \\sim 5x$ and $\\frac{5x}{x} = 5$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Інші еквівалентності при $\\alpha \\to 0$:\n\n$$\\operatorname{tg} \\alpha \\sim \\alpha, \\quad \\ln(1 + \\alpha) \\sim \\alpha, \\quad e^\\alpha - 1 \\sim \\alpha, \\quad \\arcsin \\alpha \\sim \\alpha.$$\n\nЗамість $\\alpha$ може стояти будь-який вираз, що прямує до $0$: $\\ln(1 + 3x) \\sim 3x$.",
+        "en": "Other equivalences as $\\alpha \\to 0$:\n\n$$\\tan \\alpha \\sim \\alpha, \\quad \\ln(1 + \\alpha) \\sim \\alpha, \\quad e^\\alpha - 1 \\sim \\alpha, \\quad \\arcsin \\alpha \\sim \\alpha.$$\n\nAny expression tending to $0$ can stand for $\\alpha$: $\\ln(1 + 3x) \\sim 3x$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "ln-tg",
+      "q": {
+        "uk": "$\\lim\\limits_{x\\to 0} \\dfrac{\\ln(1 + 4x)}{\\operatorname{tg} 2x} = ?$",
+        "en": "$\\lim\\limits_{x\\to 0} \\dfrac{\\ln(1 + 4x)}{\\tan 2x} = ?$"
+      },
+      "options": {
+        "uk": [
+          "$2$",
+          "$\\frac12$",
+          "$4$",
+          "$1$"
+        ],
+        "en": [
+          "$2$",
+          "$\\frac12$",
+          "$4$",
+          "$1$"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "$\\ln(1 + 4x) \\sim 4x$, $\\operatorname{tg} 2x \\sim 2x$, тому $\\frac{4x}{2x} = 2$.",
+        "en": "$\\ln(1 + 4x) \\sim 4x$, $\\tan 2x \\sim 2x$, so $\\frac{4x}{2x} = 2$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Одна еквівалентність особлива: $$1 - \\cos \\alpha \\sim \\frac{\\alpha^2}{2}.$$\n\nНе $\\alpha$, а $\\frac{\\alpha^2}{2}$: різниця $1 - \\cos \\alpha$ прямує до нуля швидше.",
+        "en": "One equivalence is special: $$1 - \\cos \\alpha \\sim \\frac{\\alpha^2}{2}.$$\n\nNot $\\alpha$ but $\\frac{\\alpha^2}{2}$: the difference $1 - \\cos \\alpha$ goes to zero faster."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "cos",
+      "q": {
+        "uk": "$\\lim\\limits_{x\\to 0} \\dfrac{1 - \\cos 2x}{x^2} = ___$",
+        "en": "$\\lim\\limits_{x\\to 0} \\dfrac{1 - \\cos 2x}{x^2} = ___$"
+      },
+      "answers": {
+        "uk": [
+          "2"
+        ],
+        "en": [
+          "2"
+        ]
+      },
+      "why": {
+        "uk": "$1 - \\cos 2x \\sim \\frac{(2x)^2}{2} = 2x^2$, тому границя $\\frac{2x^2}{x^2} = 2$.",
+        "en": "$1 - \\cos 2x \\sim \\frac{(2x)^2}{2} = 2x^2$, so the limit is $\\frac{2x^2}{x^2} = 2$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Друга чудова границя** розкриває невизначеність $1^\\infty$: $$\\lim_{x\\to\\infty} \\left(1 + \\frac1x\\right)^x = e.$$\n\nЗручна формула: якщо $u \\to 1$, $v \\to \\infty$, то $\\lim u^v = e^{\\lim v(u - 1)}$.",
+        "en": "**The second remarkable limit** resolves the indeterminate form $1^\\infty$: $$\\lim_{x\\to\\infty} \\left(1 + \\frac1x\\right)^x = e.$$\n\nA handy formula: if $u \\to 1$ and $v \\to \\infty$, then $\\lim u^v = e^{\\lim v(u - 1)}$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "second",
+      "q": {
+        "uk": "$\\lim\\limits_{x\\to\\infty} \\left(1 + \\dfrac2x\\right)^x = ?$",
+        "en": "$\\lim\\limits_{x\\to\\infty} \\left(1 + \\dfrac2x\\right)^x = ?$"
+      },
+      "options": {
+        "uk": [
+          "$e^2$",
+          "$e$",
+          "$1$",
+          "$e^{1/2}$"
+        ],
+        "en": [
+          "$e^2$",
+          "$e$",
+          "$1$",
+          "$e^{1/2}$"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "$v(u - 1) = x \\cdot \\frac2x = 2$, тому границя $e^2$. Відповідь $1$ — помилка: $1^\\infty$ — невизначеність.",
+        "en": "$v(u - 1) = x \\cdot \\frac2x = 2$, so the limit is $e^2$. Answering $1$ is wrong: $1^\\infty$ is indeterminate."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Еквівалентні можна замінювати лише в **добутках і частках**, і лише коли аргумент прямує до $0$.\n\nУ сумі заміна ламає відповідь: $\\frac{\\operatorname{tg} x - \\sin x}{x^3}$ «дорівнювало б» $0$, а насправді границя $\\frac12$.",
+        "en": "Equivalents may be swapped only in **products and quotients**, and only when the argument tends to $0$.\n\nIn a sum the swap breaks the answer: $\\frac{\\tan x - \\sin x}{x^3}$ would “equal” $0$, while the real limit is $\\frac12$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "sin-inf",
+      "q": {
+        "uk": "$\\lim\\limits_{x\\to\\infty} \\dfrac{\\sin x}{x} = ?$",
+        "en": "$\\lim\\limits_{x\\to\\infty} \\dfrac{\\sin x}{x} = ?$"
+      },
+      "options": {
+        "uk": [
+          "$0$",
+          "$1$",
+          "$\\infty$",
+          "Не існує"
+        ],
+        "en": [
+          "$0$",
+          "$1$",
+          "$\\infty$",
+          "It does not exist"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Тут $x \\to \\infty$, а не до $0$, тож перша чудова границя не діє. $|\\sin x| \\le 1$, а $\\frac1x \\to 0$: обмежена на нескінченно малу дає $0$.",
+        "en": "Here $x \\to \\infty$, not $0$, so the first remarkable limit does not apply. $|\\sin x| \\le 1$ and $\\frac1x \\to 0$: bounded times infinitesimal gives $0$."
+      }
+    }
+  ]
+}

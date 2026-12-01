@@ -1,0 +1,202 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Часова складність** (time complexity) — кількість елементарних операцій як функція від розміру входу $n$. Секунди не рахують: вони залежать від комп’ютера, а кількість операцій — ні.\n\n```c\nfor (int i = 0; i < n; i++)\n    for (int j = i + 1; j < n; j++)\n        count++;   // порівняння пари (i, j)\n```\n\nТут `count++` виконується $(n-1) + (n-2) + \\dots + 0 = \\frac{n(n-1)}{2}$ разів.",
+        "en": "**Time complexity** is the number of elementary operations as a function of the input size $n$. We do not count seconds: they depend on the computer, the operation count does not.\n\n```c\nfor (int i = 0; i < n; i++)\n    for (int j = i + 1; j < n; j++)\n        count++;   // compare pair (i, j)\n```\n\nHere `count++` runs $(n-1) + (n-2) + \\dots + 0 = \\frac{n(n-1)}{2}$ times."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "pairs-1000",
+      "q": {
+        "uk": "Скільки разів виконається `count++` з цього коду для $n = 1000$?",
+        "en": "How many times does `count++` from this code run for $n = 1000$?"
+      },
+      "options": {
+        "uk": [
+          "1000",
+          "499 500",
+          "1 000 000",
+          "500 500"
+        ],
+        "en": [
+          "1000",
+          "499,500",
+          "1,000,000",
+          "500,500"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "$\\frac{1000 \\cdot 999}{2} = 499\\,500$. Мільйон вийшов би, якби `j` починався з 0, а не з `i + 1`.",
+        "en": "$\\frac{1000 \\cdot 999}{2} = 499{,}500$. A million would come out if `j` started at 0 instead of `i + 1`."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "- $O(f(n))$ — **верхня межа**: росте не швидше за $f(n)$ (з точністю до сталого множника).\n- $\\Omega(f(n))$ — **нижня межа**: не повільніше за $f(n)$.\n- $\\Theta(f(n))$ — **точна оцінка**: і $O$, і $\\Omega$ одночасно.\n\nСталі й молодші доданки відкидають: $3n^2 + 5n + 2 = \\Theta(n^2)$.",
+        "en": "- $O(f(n))$ is an **upper bound**: grows no faster than $f(n)$ (up to a constant factor).\n- $\\Omega(f(n))$ is a **lower bound**: no slower than $f(n)$.\n- $\\Theta(f(n))$ is a **tight bound**: both $O$ and $\\Omega$.\n\nConstants and lower-order terms are dropped: $3n^2 + 5n + 2 = \\Theta(n^2)$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "drop-terms",
+      "q": {
+        "uk": "$7n^3 + 100n^2 + 5 = \\Theta(n^{k})$, де $k =$ ___",
+        "en": "$7n^3 + 100n^2 + 5 = \\Theta(n^{k})$, where $k =$ ___"
+      },
+      "answers": {
+        "uk": [
+          "3"
+        ],
+        "en": [
+          "3"
+        ]
+      },
+      "why": {
+        "uk": "Головний доданок — $7n^3$; множник 7 і молодші доданки відкидають.",
+        "en": "The leading term is $7n^3$; the factor 7 and the lower-order terms are dropped."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Складність циклів:\n- два цикли по `n` один за одним — $O(n) + O(n) = O(n)$;\n- цикл по `n` усередині циклу по `n` — $O(n^2)$;\n- `for (i = 1; i < n; i *= 2)` — $O(\\log n)$: `i` подвоюється, тож кроків близько $\\log_2 n$;\n- цикл з `i *= 2` усередині циклу по `n` — $O(n \\log n)$.",
+        "en": "Complexity of loops:\n- two loops over `n` one after another: $O(n) + O(n) = O(n)$;\n- a loop over `n` inside a loop over `n`: $O(n^2)$;\n- `for (i = 1; i < n; i *= 2)`: $O(\\log n)$, because `i` doubles, so there are about $\\log_2 n$ steps;\n- an `i *= 2` loop inside a loop over `n`: $O(n \\log n)$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "nested-log",
+      "q": {
+        "uk": "Яка складність коду?\n\n```c\nfor (int i = 0; i < n; i++)\n    for (int j = 1; j < n; j *= 2)\n        count++;\n```",
+        "en": "What is the complexity of this code?\n\n```c\nfor (int i = 0; i < n; i++)\n    for (int j = 1; j < n; j *= 2)\n        count++;\n```"
+      },
+      "options": {
+        "uk": [
+          "$O(n^2)$",
+          "$O(n \\log n)$",
+          "$O(\\log n)$",
+          "$O(n)$"
+        ],
+        "en": [
+          "$O(n^2)$",
+          "$O(n \\log n)$",
+          "$O(\\log n)$",
+          "$O(n)$"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Зовнішній цикл робить $n$ кроків, внутрішній подвоює `j` — $\\log n$ кроків. Два вкладені цикли не завжди дають $O(n^2)$.",
+        "en": "The outer loop makes $n$ steps, the inner one doubles `j`: $\\log n$ steps. Two nested loops are not always $O(n^2)$."
+      }
+    },
+    {
+      "t": "order",
+      "id": "classes",
+      "q": {
+        "uk": "Розставте класи складності від найповільнішого зростання до найшвидшого",
+        "en": "Order the complexity classes from the slowest growth to the fastest"
+      },
+      "items": {
+        "uk": [
+          "$O(1)$",
+          "$O(\\log n)$",
+          "$O(n)$",
+          "$O(n \\log n)$",
+          "$O(n^2)$",
+          "$O(2^n)$"
+        ],
+        "en": [
+          "$O(1)$",
+          "$O(\\log n)$",
+          "$O(n)$",
+          "$O(n \\log n)$",
+          "$O(n^2)$",
+          "$O(2^n)$"
+        ]
+      },
+      "why": {
+        "uk": "Для $n = 1000$: 1, ≈ 10, 1000, ≈ $10^4$, $10^6$ і ≈ $10^{301}$ операцій.",
+        "en": "For $n = 1000$: 1, ≈ 10, 1000, ≈ $10^4$, $10^6$ and ≈ $10^{301}$ operations."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Найкращий, середній і найгірший випадки** (best, average, worst case) — це про те, які дані на вході. Лінійний пошук серед $n$ елементів: найкраще 1 порівняння, найгірше $n$, у середньому близько $n/2$. Коли кажуть просто «складність», зазвичай мають на увазі найгірший випадок.\n\nОбережно з прихованими циклами: `strlen(s)` сам проходить увесь рядок, тобто працює за $O(n)$.",
+        "en": "**Best, average and worst case** are about which input you feed in. Linear search among $n$ elements: best 1 comparison, worst $n$, about $n/2$ on average. When people just say \"complexity\", they usually mean the worst case.\n\nWatch out for hidden loops: `strlen(s)` walks the whole string itself, so it is $O(n)$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "strlen-loop",
+      "q": {
+        "uk": "Рядок `s` має довжину $n$. Яка складність циклу `for (i = 0; i < strlen(s); i++) cnt++;`?",
+        "en": "The string `s` has length $n$. What is the complexity of the loop `for (i = 0; i < strlen(s); i++) cnt++;`?"
+      },
+      "options": {
+        "uk": [
+          "$O(n)$",
+          "$O(n^2)$",
+          "$O(\\log n)$",
+          "$O(1)$"
+        ],
+        "en": [
+          "$O(n)$",
+          "$O(n^2)$",
+          "$O(\\log n)$",
+          "$O(1)$"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Умова перевіряється на кожному з $n$ кроків, і щоразу `strlen` проходить $n$ символів: разом $O(n^2)$. Довжину варто обчислити один раз до циклу.",
+        "en": "The condition is checked on each of the $n$ steps, and each time `strlen` walks $n$ characters: $O(n^2)$ in total. Compute the length once before the loop."
+      }
+    },
+    {
+      "t": "code",
+      "id": "halvings",
+      "q": {
+        "uk": "Прочитайте `n` (1 ≤ n ≤ 10⁹). Виведіть, скільки разів виконається тіло циклу `for (i = 1; i < n; i *= 2)`.",
+        "en": "Read `n` (1 ≤ n ≤ 10⁹). Print how many times the body of the loop `for (i = 1; i < n; i *= 2)` runs."
+      },
+      "starter": "#include <stdio.h>\n\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) != 1) return 1;\n    int count = 0;\n    \n    printf(\"%d\\n\", count);\n    return 0;\n}\n",
+      "solution": "#include <stdio.h>\n\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) != 1) return 1;\n    int count = 0;\n    for (int i = 1; i < n; i *= 2)\n        count++;\n    printf(\"%d\\n\", count);\n    return 0;\n}\n",
+      "tests": [
+        {
+          "in": "10\n",
+          "out": "4\n"
+        },
+        {
+          "in": "1\n",
+          "out": "0\n"
+        },
+        {
+          "in": "1000\n",
+          "out": "10\n"
+        },
+        {
+          "in": "1000000000\n",
+          "out": "30\n"
+        }
+      ],
+      "hints": {
+        "uk": [
+          "Напишіть сам цикл і збільшуйте `count` у його тілі.",
+          "Для `n = 10` змінна `i` набуває значень 1, 2, 4, 8 — чотири кроки."
+        ],
+        "en": [
+          "Write the loop itself and increment `count` in its body.",
+          "For `n = 10` the variable `i` takes the values 1, 2, 4, 8: four steps."
+        ]
+      }
+    }
+  ]
+}

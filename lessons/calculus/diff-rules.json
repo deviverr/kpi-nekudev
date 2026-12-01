@@ -1,0 +1,161 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Похідна суми — сума похідних, сталий множник виноситься, $C' = 0$. Основа таблиці — степенева функція: $$(x^n)' = n x^{n-1}.$$\n\nНаприклад, $(4x^3 - 2x)' = 12x^2 - 2$.",
+        "en": "The derivative of a sum is the sum of derivatives, a constant factor comes out, $C' = 0$. The table starts with powers: $$(x^n)' = n x^{n-1}.$$\n\nFor example, $(4x^3 - 2x)' = 12x^2 - 2$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "power",
+      "q": {
+        "uk": "Похідна $4x^3 - 2x$ у точці $x = 1$ дорівнює ___",
+        "en": "The derivative of $4x^3 - 2x$ at $x = 1$ is ___"
+      },
+      "answers": {
+        "uk": [
+          "10"
+        ],
+        "en": [
+          "10"
+        ]
+      },
+      "why": {
+        "uk": "$12x^2 - 2$ при $x = 1$: $12 - 2 = 10$.",
+        "en": "$12x^2 - 2$ at $x = 1$: $12 - 2 = 10$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Добуток**: $$(uv)' = u'v + uv'.$$\n\n$(x^3 \\ln x)' = 3x^2 \\ln x + x^3 \\cdot \\frac1x = 3x^2 \\ln x + x^2$. Похідна добутку **не** дорівнює добутку похідних.",
+        "en": "**Product**: $$(uv)' = u'v + uv'.$$\n\n$(x^3 \\ln x)' = 3x^2 \\ln x + x^3 \\cdot \\frac1x = 3x^2 \\ln x + x^2$. The derivative of a product is **not** the product of the derivatives."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "product",
+      "q": {
+        "uk": "$(x^2 \\sin x)' = ?$",
+        "en": "$(x^2 \\sin x)' = ?$"
+      },
+      "options": {
+        "uk": [
+          "$2x \\sin x + x^2 \\cos x$",
+          "$2x \\cos x$",
+          "$2x \\sin x - x^2 \\cos x$",
+          "$x^2 \\cos x$"
+        ],
+        "en": [
+          "$2x \\sin x + x^2 \\cos x$",
+          "$2x \\cos x$",
+          "$2x \\sin x - x^2 \\cos x$",
+          "$x^2 \\cos x$"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "$u = x^2$, $v = \\sin x$: $u'v + uv' = 2x \\sin x + x^2 \\cos x$. Відповідь $2x \\cos x$ — це $u'v'$, типова помилка.",
+        "en": "$u = x^2$, $v = \\sin x$: $u'v + uv' = 2x \\sin x + x^2 \\cos x$. The answer $2x \\cos x$ is $u'v'$, a typical mistake."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Частка**: $$\\left(\\frac{u}{v}\\right)' = \\frac{u'v - uv'}{v^2}.$$\n\nУ чисельнику спочатку похідна **чисельника**: якщо переставити доданки, зміниться знак.",
+        "en": "**Quotient**: $$\\left(\\frac{u}{v}\\right)' = \\frac{u'v - uv'}{v^2}.$$\n\nIn the numerator the derivative of the **numerator** comes first: swapping the terms flips the sign."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "quotient",
+      "q": {
+        "uk": "$\\left(\\dfrac{x}{x + 1}\\right)' = ?$",
+        "en": "$\\left(\\dfrac{x}{x + 1}\\right)' = ?$"
+      },
+      "options": {
+        "uk": [
+          "$\\frac{1}{(x + 1)^2}$",
+          "$-\\frac{1}{(x + 1)^2}$",
+          "$1$",
+          "$\\frac{2x + 1}{(x + 1)^2}$"
+        ],
+        "en": [
+          "$\\frac{1}{(x + 1)^2}$",
+          "$-\\frac{1}{(x + 1)^2}$",
+          "$1$",
+          "$\\frac{2x + 1}{(x + 1)^2}$"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "$\\frac{1 \\cdot (x + 1) - x \\cdot 1}{(x + 1)^2} = \\frac{1}{(x + 1)^2}$. Мінус виходить, якщо почати з $uv'$.",
+        "en": "$\\frac{1 \\cdot (x + 1) - x \\cdot 1}{(x + 1)^2} = \\frac{1}{(x + 1)^2}$. The minus appears if you start with $uv'$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Складена функція** (chain rule): похідна зовнішньої функції (аргумент не змінюємо) множиться на похідну внутрішньої: $$\\big(f(u(x))\\big)' = f'(u) \\cdot u'(x).$$\n\n$(\\sin x^2)' = \\cos x^2 \\cdot 2x$, $(\\sin 5x)' = 5 \\cos 5x$.",
+        "en": "**Chain rule**: the derivative of the outer function (argument unchanged) times the derivative of the inner one: $$\\big(f(u(x))\\big)' = f'(u) \\cdot u'(x).$$\n\n$(\\sin x^2)' = \\cos x^2 \\cdot 2x$, $(\\sin 5x)' = 5 \\cos 5x$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "chain",
+      "q": {
+        "uk": "$y = e^{3x}$. Тоді $y'(0) = ___$",
+        "en": "$y = e^{3x}$. Then $y'(0) = ___$"
+      },
+      "answers": {
+        "uk": [
+          "3"
+        ],
+        "en": [
+          "3"
+        ]
+      },
+      "why": {
+        "uk": "$y' = e^{3x} \\cdot 3$, при $x = 0$: $3 e^0 = 3$. Без множника внутрішньої функції вийшло б $1$.",
+        "en": "$y' = e^{3x} \\cdot 3$; at $x = 0$: $3 e^0 = 3$. Without the inner factor you would get $1$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Якщо змінні і основа, і показник ($y = u^v$), ні правило $x^n$, ні правило $a^x$ не діють. Застосовують **логарифмічне диференціювання** (logarithmic differentiation): $\\ln y = v \\ln u$, звідки $y' = u^v (v \\ln u)'$.",
+        "en": "If both the base and the exponent vary ($y = u^v$), neither the $x^n$ rule nor the $a^x$ rule applies. Use **logarithmic differentiation**: $\\ln y = v \\ln u$, so $y' = u^v (v \\ln u)'$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "xx",
+      "q": {
+        "uk": "$(x^x)' = ?$",
+        "en": "$(x^x)' = ?$"
+      },
+      "options": {
+        "uk": [
+          "$x^x(\\ln x + 1)$",
+          "$x \\cdot x^{x-1}$",
+          "$x^x \\ln x$",
+          "$x^x$"
+        ],
+        "en": [
+          "$x^x(\\ln x + 1)$",
+          "$x \\cdot x^{x-1}$",
+          "$x^x \\ln x$",
+          "$x^x$"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "$(x \\ln x)' = \\ln x + 1$, тому $(x^x)' = x^x(\\ln x + 1)$. $x \\cdot x^{x-1}$ — це хибне застосування правила $(x^n)'$, а $x^x \\ln x$ — правила $(a^x)'$.",
+        "en": "$(x \\ln x)' = \\ln x + 1$, so $(x^x)' = x^x(\\ln x + 1)$. $x \\cdot x^{x-1}$ misuses the $(x^n)'$ rule, and $x^x \\ln x$ misuses the $(a^x)'$ rule."
+      }
+    }
+  ]
+}

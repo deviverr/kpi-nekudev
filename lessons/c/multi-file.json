@@ -1,0 +1,29 @@
+{
+  "v": 1,
+  "steps": [
+    { "t": "explain", "text": {
+      "uk": "Велику програму ділять на файли. **Заголовний файл** `.h` оголошує, що існує (інтерфейс), файл `.c` визначає, як це працює (реалізація).\n\n```c\n/* stats.h */\nvoid stats_add(int x);\ndouble stats_mean(void);\n```\n\n`main.c` пише `#include \"stats.h\"` і може викликати ці функції.",
+      "en": "A large program is split into files. A **header** `.h` declares what exists (the interface); a `.c` file defines how it works (the implementation).\n\n```c\n/* stats.h */\nvoid stats_add(int x);\ndouble stats_mean(void);\n```\n\n`main.c` writes `#include \"stats.h\"` and can call these functions." } },
+    { "t": "choice", "id": "undefined-ref", "q": { "uk": "`gcc main.c -o app` дає `undefined reference to 'stats_add'`. Чому?", "en": "`gcc main.c -o app` gives `undefined reference to 'stats_add'`. Why?" },
+      "options": { "uk": ["Забули `#include \"stats.h\"`", "Не передали `stats.c`: заголовок дає оголошення, але не код", "Треба писати `<stats.h>` замість лапок", "Функція `stats_add` має бути в `main.c`"], "en": ["`#include \"stats.h\"` is missing", "`stats.c` was not passed: the header gives the declaration, not the code", "It must be `<stats.h>` instead of quotes", "`stats_add` must live in `main.c`"] }, "answer": 1,
+      "why": { "uk": "Помилку дає компонувальник: тіла функції немає в жодному зібраному файлі. Правильно: `gcc main.c stats.c -o app`.", "en": "The linker reports it: no compiled file contains the function body. Correct: `gcc main.c stats.c -o app`." } },
+    { "t": "explain", "text": {
+      "uk": "**Захист від повторного включення** (include guard) пропускає вміст заголовка, якщо його вже підключили:\n\n```c\n#ifndef STATS_H\n#define STATS_H\n/* оголошення */\n#endif\n```\n\nБез нього подвійне включення дає `redefinition of 'struct …'`.",
+      "en": "An **include guard** skips the header's contents if it has already been included:\n\n```c\n#ifndef STATS_H\n#define STATS_H\n/* declarations */\n#endif\n```\n\nWithout it a double include gives `redefinition of 'struct …'`." } },
+    { "t": "order", "id": "guard-order", "q": { "uk": "Розставте рядки заголовка `stats.h` у правильному порядку", "en": "Put the lines of `stats.h` in order" },
+      "items": { "uk": ["#ifndef STATS_H", "#define STATS_H", "void stats_add(int x);", "#endif"], "en": ["#ifndef STATS_H", "#define STATS_H", "void stats_add(int x);", "#endif"] },
+      "why": { "uk": "Спершу перевірка, чи ім’я ще не визначене, потім його визначення, оголошення і закривальний `#endif`.", "en": "First check that the name is not defined yet, then define it, then the declarations and the closing `#endif`." } },
+    { "t": "explain", "text": {
+      "uk": "Глобальну змінну **визначають** (definition) рівно один раз у `.c`, а в `.h` лише **оголошують** (declaration) через `extern`:\n\n```c\n/* stats.h */  extern int stats_count;\n/* stats.c */  int stats_count = 0;\n```\n\n`static` на рівні файлу ховає ім’я від інших файлів: `static long sum;` видно лише в `stats.c`.",
+      "en": "A global variable is **defined** exactly once in a `.c` file, and the `.h` only **declares** it with `extern`:\n\n```c\n/* stats.h */  extern int stats_count;\n/* stats.c */  int stats_count = 0;\n```\n\nFile-level `static` hides a name from other files: `static long sum;` is visible only in `stats.c`." } },
+    { "t": "choice", "id": "where-def", "q": { "uk": "Що з цього **не** можна класти в `.h`, який підключають кілька `.c`?", "en": "Which of these must **not** go into a `.h` included by several `.c` files?" },
+      "options": { "uk": ["`extern int stats_count;`", "`int stats_count = 0;`", "`void stats_add(int x);`", "`typedef struct { int x, y; } Point;`"], "en": ["`extern int stats_count;`", "`int stats_count = 0;`", "`void stats_add(int x);`", "`typedef struct { int x, y; } Point;`"] }, "answer": 1,
+      "why": { "uk": "Визначення в заголовку створює змінну в кожному `.c`, що його включає, — компонувальник скаже `multiple definition`. Оголошення, прототипи й типи в `.h` — нормально.", "en": "A definition in a header creates the variable in every `.c` that includes it, and the linker reports `multiple definition`. Declarations, prototypes and types in a `.h` are fine." } },
+    { "t": "gap", "id": "compile-only", "q": { "uk": "Прапорець, що компілює `stats.c` в `stats.o` без компонування: `gcc ___ stats.c`", "en": "The flag that compiles `stats.c` into `stats.o` without linking: `gcc ___ stats.c`" },
+      "answers": { "uk": ["-c"], "en": ["-c"] },
+      "why": { "uk": "`gcc -c` дає об’єктний файл; потім `gcc main.o stats.o -o app` компонує. Після зміни одного файлу перекомпільовують лише його.", "en": "`gcc -c` produces an object file; then `gcc main.o stats.o -o app` links. After changing one file, only that file is recompiled." } },
+    { "t": "choice", "id": "static-fn", "q": { "uk": "У `stats.c` написано `static void reset(void) { … }`. Що станеться, якщо викликати `reset()` з `main.c`?", "en": "`stats.c` has `static void reset(void) { … }`. What happens if `main.c` calls `reset()`?" },
+      "options": { "uk": ["Усе спрацює, `static` лише пришвидшує виклик", "Помилка: `static`-функція невидима для інших файлів", "Функція виконається двічі", "`reset` скопіюється в `main.c`"], "en": ["It works; `static` only makes the call faster", "An error: a `static` function is invisible to other files", "The function runs twice", "`reset` gets copied into `main.c`"] }, "answer": 1,
+      "why": { "uk": "`static` на рівні файлу обмежує ім’я одним файлом. Так ховають допоміжні функції, які не входять в інтерфейс.", "en": "File-level `static` limits the name to one file. That is how helper functions outside the interface are hidden." } }
+  ]
+}

@@ -1,5 +1,5 @@
 // Automatic top-down layout of a program tree into ГОСТ 19.701 / ISO 5807 shapes with orthogonal connectors.
-import { parseFragment, show } from './c-ast';
+import { parseFragment, show, type Expr } from './c-ast';
 import { funcTitle, type Func, type Node, type Program } from './tree';
 
 export type ShapeType = 'term' | 'proc' | 'pre' | 'io' | 'dec' | 'hex' | 'lim1' | 'lim2' | 'conn';
@@ -9,12 +9,12 @@ export interface Label { x: number; y: number; s: string; anchor: 'start' | 'mid
 export interface CommentBox { node: string; x: number; y: number; w: number; h: number; text: string[] }
 export interface Layout { w: number; h: number; shapes: Shape[]; lines: Line[]; labels: Label[]; comments: CommentBox[] }
 
-export interface Words { start: string; end: string; yes: string; no: string; input: string; output: string; ret: string; or: string }
+export interface Words { start: string; end: string; yes: string; no: string; input: string; output: string; ret: string; or: string; loop: string; step: string }
 export const WORDS: Record<'uk' | 'en', Words> = {
-  uk: { start: 'Початок', end: 'Кінець', yes: 'так', no: 'ні', input: 'Ввести', output: 'Вивести', ret: 'Повернути', or: 'або' },
-  en: { start: 'Start', end: 'End', yes: 'yes', no: 'no', input: 'Input', output: 'Output', ret: 'Return', or: 'or' },
+  uk: { start: 'Початок', end: 'Кінець', yes: 'так', no: 'ні', input: 'Ввести', output: 'Вивести', ret: 'Повернути', or: 'або', loop: 'Цикл', step: 'крок' },
+  en: { start: 'Start', end: 'End', yes: 'yes', no: 'no', input: 'Input', output: 'Output', ret: 'Return', or: 'or', loop: 'Loop', step: 'step' },
 };
-export interface LayoutOpts { words: Words; forStyle?: 'limit' | 'hex'; pageH?: number; inFunc?: boolean }
+export interface LayoutOpts { words: Words; forStyle?: 'limit' | 'hex'; pageH?: number; inFunc?: boolean; /** loop-limit counter of one chart */ ctr?: { loop: number } }
 
 export const FONT = 13, CH = 7.4, LH = 16;
 const PADX = 12, PADY = 8, GAP = 24, MINW = 104, HG = 28, MAXCH = 26, DEC_MAXCH = 22, CMT_MAXCH = 22;
@@ -52,11 +52,7 @@ export function labelOf(n: Node, part: 'main' | 'step', w: Words): string {
             const c = f.e;
             if (c.name === 'scanf') return `${w.input} ${c.args.slice(1).map((a) => (a.k === 'un' && a.op === '&' ? srcOf(a.e) : srcOf(a))).join(', ')}`;
             if (c.name === 'getchar') return `${w.input} ${w === WORDS.uk ? 'символ' : 'char'}`;
-            if (c.name === 'printf') {
-              const rest = c.args.slice(1).map(srcOf);
-              const fmt = c.args[0]?.k === 'str' ? c.args[0].v.replace(/%[-+ 0#]*\d*(\.\d+)?[hlLz]*[a-zA-Z%]/g, '').replace(/\s+/g, ' ').trim() : '';
-              return `${w.output} ${rest.length ? rest.join(', ') : `"${fmt}"`}`;
-            }
+            if (c.name === 'printf') return `${w.output} ${printfItems(c.args).join(', ')}`;
             if (c.name === 'puts') return `${w.output} ${c.args[0] ? srcOf(c.args[0]) : ''}`;
             if (c.name === 'putchar') return `${w.output} ${c.args[0] ? srcOf(c.args[0]) : ''}`;
           }
@@ -73,6 +69,83 @@ export function labelOf(n: Node, part: 'main' | 'step', w: Words): string {
   }
 }
 const srcOf = (e: Parameters<typeof show>[0]) => show(e, 2);
+
+/**
+ * Items of an output block for printf: literal text of the format (specifiers removed, whitespace collapsed) interleaved
+ * with the arguments, e.g. printf("avg = %.2f\\n", s / c) → ['"avg ="', 's / c'].
+ */
+export function printfItems(args: Parameters<typeof show>[0][]): string[] {
+  const f = args[0];
+  if (!f || f.k !== 'str') return args.map(srcOf);
+  const rest = args.slice(1).map(srcOf);
+  const out: string[] = [];
+  const parts = f.v.split(/%[-+ 0#]*(?:\d+|\*)?(?:\.(?:\d+|\*))?(?:hh|h|ll|l|L|z|j|t)?[diouxXfFeEgGaAcsp]/);
+  parts.forEach((p, i) => {
+    const t = p.replace(/%%/g, '%').replace(/\s+/g, ' ').trim();
+    if (t) out.push(`"${t}"`);
+    if (i < parts.length - 1 && rest[i] !== undefined) out.push(rest[i]!);
+  });
+  out.push(...rest.slice(parts.length - 1));
+  return out.length ? out : ['""'];
+}
+
+/** Bound of a counting for loop written as «i < n» etc.: the last value i takes. */
+function lastValue(op: string, b: Expr): string | null {
+  const minus = (e: Expr, k: number): string => {
+    if (e.k === 'num' && !e.f) return String(e.v - k);
+    if (e.k === 'bin' && (e.op === '+' || e.op === '-') && e.r.k === 'num' && !e.r.f) {
+      const r = (e.op === '+' ? e.r.v : -e.r.v) - k;
+      return r === 0 ? show(e.l, 12) : `${show(e.l, 12)} ${r > 0 ? '+' : '−'} ${Math.abs(r)}`;
+    }
+    return `${show(e, 13)} ${k > 0 ? '−' : '+'} ${Math.abs(k)}`;
+  };
+  if (op === '<') return minus(b, 1);
+  if (op === '>') return minus(b, -1);
+  if (op === '<=' || op === '>=') return show(b, 12);
+  return null;
+}
+
+/**
+ * Range of a counting for loop: «i = 0..n − 1», «i = 10..1, крок −1», «i = 0..8, крок 2». null when the loop is not
+ * of the form «v = a; v <op> b; v++ / v-- / v += k / v -= k».
+ */
+export function loopRange(n: Extract<Node, { k: 'for' }>, w: Words): string | null {
+  try {
+    const init = parseFragment(n.init, 'simple');
+    let v = '', a: Expr | undefined;
+    if (init.k === 'decl' && init.items.length === 1 && init.items[0]!.init && init.items[0]!.size === undefined) { v = init.items[0]!.name; a = init.items[0]!.init; }
+    else if (init.k === 'expr' && init.e.k === 'asg' && init.e.op === '=' && init.e.l.k === 'id') { v = init.e.l.name; a = init.e.r; }
+    if (!v || !a) return null;
+    const c = parseFragment(n.cond, 'expr'), st = parseFragment(n.step, 'expr');
+    if (c.k !== 'expr' || st.k !== 'expr') return null;
+    const flip: Record<string, string> = { '<': '>', '>': '<', '<=': '>=', '>=': '<=' };
+    let op = '', b: Expr | undefined;
+    const e = c.e;
+    if (e.k === 'bin' && flip[e.op]) {
+      if (e.l.k === 'id' && e.l.name === v) { op = e.op; b = e.r; }
+      else if (e.r.k === 'id' && e.r.name === v) { op = flip[e.op]!; b = e.l; }
+    }
+    if (!b) return null;
+    const s = st.e;
+    let d = 0;
+    if ((s.k === 'post' || s.k === 'un') && s.e.k === 'id' && s.e.name === v && (s.op === '++' || s.op === '--')) d = s.op === '++' ? 1 : -1;
+    else if (s.k === 'asg' && s.l.k === 'id' && s.l.name === v && s.r.k === 'num' && !s.r.f && (s.op === '+=' || s.op === '-=')) d = s.op === '+=' ? s.r.v : -s.r.v;
+    else if (s.k === 'asg' && s.op === '=' && s.l.k === 'id' && s.l.name === v && s.r.k === 'bin' && (s.r.op === '+' || s.r.op === '-') && s.r.l.k === 'id' && s.r.l.name === v && s.r.r.k === 'num' && !s.r.r.f) d = s.r.op === '+' ? s.r.r.v : -s.r.r.v;
+    if (!d || (d > 0) !== (op === '<' || op === '<=')) return null;
+    const last = lastValue(op, b);
+    if (last === null) return null;
+    const pretty = (x: string) => x.replace(/<=/g, '≤').replace(/>=/g, '≥').replace(/!=/g, '≠');
+    return pretty(`${v} = ${show(a, 2)}..${last}`) + (d === 1 ? '' : `, ${w.step} ${d < 0 ? '−' : ''}${Math.abs(d)}`);
+  } catch { return null; }
+}
+
+/** Texts of the ISO 5807 loop-limit pair: both carry the loop name, the opening one also the range (or the header). */
+export function loopLimitText(n: Extract<Node, { k: 'for' }>, k: number, w: Words): { top: string; bottom: string } {
+  const name = `${w.loop} ${k}`;
+  const range = loopRange(n, w);
+  const header = range ?? [labelOf(n, 'main', w), n.step.trim() ? labelOf(n, 'step', w) : ''].filter(Boolean).join('; ');
+  return { top: header ? `${name}: ${header}` : name, bottom: name };
+}
 
 /** A break/continue leaving a block at (x, y); the enclosing loop or switch draws the line to its target. */
 interface Jump { kind: 'break' | 'continue'; x: number; y: number }
@@ -230,7 +303,9 @@ function ifLay(n: Extract<Node, { k: 'if' }>, o: LayoutOpts): Lay {
   shift(T, xt, yb); shift(Ee, xe, yb);
   merge(L, T, Ee);
   const yj = yb + Math.max(T.h, Ee.h) + GAP * 0.75;
-  if (!T.term) L.lines.push({ pts: [[xt, yb + T.h], [xt, yj], [0, yj]], arrow: true });
+  // join: the left branch runs into the join point left to right (no arrow needed, ISO 5807 9.2), the right branch
+  // runs right to left and gets the only arrow, so two arrowheads never meet head to head
+  if (!T.term) L.lines.push({ pts: [[xt, yb + T.h], [xt, yj], [0, yj]], arrow: false });
   if (!Ee.term) L.lines.push({ pts: [[xe, yb + Ee.h], [xe, yj], [0, yj]], arrow: true });
   L.l = Math.min(-dw / 2, T.l, xt); L.r = Math.max(L.r, dw / 2, Ee.r, xe);
   L.h = yj; L.term = T.term && Ee.term;
@@ -302,7 +377,9 @@ function whileLay(n: Extract<Node, { k: 'while' | 'for' }>, o: LayoutOpts, type:
 
 function forLimit(n: Extract<Node, { k: 'for' }>, o: LayoutOpts): Lay {
   const L = empty();
-  const top = mkShape(n.id, n.id, 'lim1', labelOf(n, 'main', o.words), labelOf(n, 'main', o.words));
+  const ctr = (o.ctr ??= { loop: 0 });
+  const names = loopLimitText(n, ++ctr.loop, o.words);
+  const top = mkShape(n.id, n.id, 'lim1', names.top, names.top);
   L.shapes.push(top);
   L.l = top.x; L.r = top.x + top.w;
   commentRight(L, top, n.comment);
@@ -314,8 +391,7 @@ function forLimit(n: Extract<Node, { k: 'for' }>, o: LayoutOpts): Lay {
   shift(B, 0, y); merge(L, B);
   const brks = take(L, 'break'), conts = take(L, 'continue');
   y += B.h;
-  const stepLabel = labelOf(n, 'step', o.words) || ' ';
-  const bot = mkShape(`${n.id}:end`, n.id, 'lim2', stepLabel, stepLabel, 'step');
+  const bot = mkShape(`${n.id}:end`, n.id, 'lim2', names.bottom, `${names.bottom}${n.step.trim() ? ` (${labelOf(n, 'step', o.words)})` : ''}`, 'step');
   if (!B.term || !n.body.length) L.lines.push({ pts: [[0, y], [0, y + (n.body.length ? GAP : 0)]], arrow: false });
   if (n.body.length) y += GAP;
   bot.y = y;
@@ -504,7 +580,7 @@ function columns(items: Lay[], o: LayoutOpts): Layout {
 
 /** Lay out main: Start, body, End. */
 export function layout(p: Program, o: LayoutOpts): Layout {
-  const mo = { ...o, inFunc: false };
+  const mo = { ...o, inFunc: false, ctr: { loop: 0 } };
   const items: Lay[] = [simple('start', 'start', 'term', o.words.start, undefined)];
   for (const n of p.body) items.push(node(n, mo));
   const last = p.body[p.body.length - 1];
@@ -514,7 +590,7 @@ export function layout(p: Program, o: LayoutOpts): Layout {
 
 /** Lay out a user function: «name(params)», body, End / «Return …». */
 export function layoutFunc(f: Func, o: LayoutOpts): Layout {
-  const fo = { ...o, inFunc: true };
+  const fo = { ...o, inFunc: true, ctr: { loop: 0 } };
   const items: Lay[] = [simple(`fstart:${f.name}`, `fstart:${f.name}`, 'term', funcTitle(f), undefined)];
   for (const n of f.body) items.push(node(n, fo));
   const last = f.body[f.body.length - 1];

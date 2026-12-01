@@ -2,6 +2,7 @@
 title: "Open addressing"
 idea: In a hash table with open addressing all keys live in one array, and on a collision a key looks for another free slot by a probing rule — linear, quadratic or double hashing.
 order: 22
+keywords: ["open addressing", "linear probing", "probing", "collision", "collisions"]
 sources:
   - title: Wikipedia — Open addressing
     url: https://en.wikipedia.org/wiki/Open_addressing
@@ -71,6 +72,7 @@ int find(int key, int *probes) {
 }
 
 void show(void) {
+    printf("table:");
     for (int j = 0; j < M; j++) {
         if (table[j] == EMPTY) printf(" _");
         else if (table[j] == DELETED) printf(" X");
@@ -95,12 +97,12 @@ int main(void) {
     return 0;
 }
 /* output:
- 28 22 15 10 31 4 _
+table: 28 22 15 10 31 4 _
 find 31: slot 4, 2 probes
- 28 22 15 10 X 4 _
+table: 28 22 15 10 X 4 _
 find 4: slot 5, 2 probes
 insert 17: slot 4
- 28 22 15 10 17 4 _
+table: 28 22 15 10 17 4 _
 */`} />
 
 ## Common mistakes

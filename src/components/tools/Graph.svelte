@@ -12,7 +12,8 @@
   Simple graphs only (no loops or multiple edges).
 -->
 <script lang="ts">
-  import { onDestroy } from 'svelte';
+  import { onDestroy, onMount } from 'svelte';
+  import { shortcut, isToolPage } from '../../tools/asd/keys';
   import {
     bfs, dfs, dijkstra, prim, kruskal, adjMatrix, weightMatrix, incMatrix, degrees, components, strongComponents,
     euler, hamilton, bipartite, parseEdgeList, edgeListText, HAM_LIMIT, type AlgoResult, type Graph as G, type Msg,
@@ -263,15 +264,25 @@
   onDestroy(stop);
   const stepFwd = () => { if (result) { stop(); si = Math.min(result.steps.length - 1, si + 1); } };
   const stepBack = () => { if (result) { stop(); si = Math.max(0, si - 1); } };
-  // Shortcuts while focus is inside the tool (not in a field, not on a vertex/edge which use arrows to move).
+  // Shortcuts while focus is inside the tool, or with nothing focused on the tool's own page (listened on the document).
+  // Fields, vertices/edges (arrows move them) and other tools keep their keys; Space on a button toggles play only.
+  let root: HTMLDivElement;
   function toolKey(e: KeyboardEvent) {
-    if (!result || !step || e.altKey || e.ctrlKey || e.metaKey) return;
-    const t = e.target as HTMLElement;
-    if (t.closest('input, textarea, select, [contenteditable="true"], .vx, .edge')) return;
-    if (e.key === 'ArrowRight') { e.preventDefault(); stepFwd(); }
-    else if (e.key === 'ArrowLeft') { e.preventDefault(); stepBack(); }
-    else if (e.key === ' ' && !t.closest('button, summary')) { e.preventDefault(); play(); }
+    if (!result || !step || e.defaultPrevented) return;
+    const t = e.target instanceof Element ? e.target : null;
+    const a = shortcut({
+      key: e.key, mod: e.altKey || e.ctrlKey || e.metaKey,
+      inRoot: !!t && !!root && root.contains(t),
+      onBody: !t || t === document.body || t === document.documentElement,
+      isMain: isToolPage(location.pathname, 'graph'),
+      inField: !!t?.closest('input, textarea, select, [contenteditable="true"]'),
+      ownUse: !!t?.closest('.vx, .edge, summary'),
+    }, ['next', 'prev', 'play']);
+    if (!a) return;
+    e.preventDefault();
+    if (a === 'next') stepFwd(); else if (a === 'prev') stepBack(); else play();
   }
+  onMount(() => { document.addEventListener('keydown', toolKey); return () => document.removeEventListener('keydown', toolKey); });
 
   const vClass = (id: number) => {
     const s = step?.vstate[id];
@@ -298,8 +309,7 @@
   const uid = Math.random().toString(36).slice(2, 8);
 </script>
 
-<!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="gr" onkeydown={toolKey}>
+<div class="gr" bind:this={root}>
   <div class="row top">
     <label class="inl">{T.example}
       <select bind:value={presetName} onchange={() => loadPreset(presetName)}>

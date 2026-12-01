@@ -1,5 +1,5 @@
 // Structured program tree (source of truth of the flowchart) and the C → tree parser.
-import { lex, Cursor, CError, showSimple, show, parseFragment, walk, type Msg, type Simple, type Comment, type Tok } from './c-ast';
+import { lex, Cursor, CError, showSimple, show, parseFragment, walk, type Msg, type Simple, type Comment, type Tok, type DeclItem } from './c-ast';
 
 export type StmtKind = 'proc' | 'in' | 'out' | 'call';
 export type Node =
@@ -276,10 +276,22 @@ function stmt(c: Cursor, x: Ctx, out: Node[]) {
   c.expect(';');
   const line = c.line(c.toks[c.i - 1]);
   if (s.k === 'empty') return;
-  if (s.k === 'decl' && s.items.every((it) => !it.init)) {
-    const names = s.items.map((it) => it.name);
+  if (s.k === 'decl') {
     const hoisted = new Set(x.decls.flatMap(declNames));
-    if (names.every((nm) => !hoisted.has(nm)) && !trailing.has(line)) { x.decls.push(showSimple(s)); return; }
+    const names = new Set(s.items.map((it) => it.name));
+    // items without an initializer go to the variable list of «Початок» (unless the name is already there, i.e. shadowed,
+    // or an array size refers to a variable declared in the same statement)
+    const sizeOk = (it: DeclItem) => { let ok = true; walk(it.size, (e) => { if (e.k === 'id' && names.has(e.name)) ok = false; }); return ok; };
+    const bare = s.items.filter((it) => !it.init);
+    const canHoist = s.items.every((it) => !hoisted.has(it.name)) && bare.every(sizeOk);
+    if (canHoist && bare.length === s.items.length && !trailing.has(line)) { x.decls.push(showSimple(s)); return; }
+    if (canHoist && bare.length && bare.length < s.items.length) {
+      // «int n, a[100], cnt = 0;» → n, a[100] in the list; «cnt = 0» stays a process block
+      x.decls.push(showSimple({ k: 'decl', type: s.type, items: bare }));
+      const rest: Simple = { k: 'decl', type: s.type, items: s.items.filter((it) => it.init) };
+      out.push(withComment({ k: 'stmt', id: pid(), kind: classify(rest, x.user), code: showSimple(rest) }, trailing, line));
+      return;
+    }
   }
   out.push(withComment({ k: 'stmt', id: pid(), kind: classify(s, x.user), code: showSimple(s) }, trailing, line));
 }

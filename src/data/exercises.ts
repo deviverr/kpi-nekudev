@@ -45,6 +45,15 @@ function bigStable(seed: number, n: number) {
   const out = [...recs].sort((x, y) => x.k - y.k || x.id - y.id); // ids grow with input order, so this is the stable order
   return { in: `${n}\n${recs.map((x) => `${x.k} ${x.id}`).join('\n')}`, out: out.map((x) => x.id).join(' ') };
 }
+/** Dijkstra trap: the shortest path 1 → n → n−1 → … → 2 runs against vertex order, and every direct edge 1–v is heavier. */
+function reverseChain(n: number) {
+  const edges: string[] = [];
+  for (let v = n; v > 2; v--) edges.push(`${v} ${v - 1} 1`);
+  edges.push(`1 ${n} 1`);
+  for (let v = 2; v < n; v++) edges.push(`1 ${v} 1000`);
+  const d = Array.from({ length: n }, (_, i) => (i === 0 ? 0 : n + 1 - (i + 1)));
+  return { in: `${n} ${edges.length} 1\n${edges.join('\n')}`, out: d.join(' ') };
+}
 function bigChain(n: number, len: number) {
   const edges = Array.from({ length: len }, (_, i) => `${i + 1} ${i + 2}`);
   return { in: `${n} ${len}\n${edges.join('\n')}\n1 ${len + 1}`, out: String(len) };
@@ -65,6 +74,10 @@ function bigPrefix(seed: number, n: number, q: number) {
 }
 const NO_QSORT: Rule = { re: '\\bqsort\\s*\\(', msg: { uk: 'Тут алгоритм треба написати самостійно, без `qsort`.', en: 'Write the algorithm yourself here, without `qsort`.' } };
 const NO_ARRAYS: Rule = { re: '\\[', msg: { uk: 'Без масивів: вправа про структуру з вказівниками, тож дані мають жити у вузлах.', en: 'No arrays: the exercise is about a pointer-linked structure, so the data must live in nodes.' } };
+/** Dijkstra: one condition both skips processed vertices and compares a distance with the current minimum (`d[v] < d[u]`, `d[v] < best`). */
+const DONE = '!\\s*(?:done|used|visited|vis|closed|fixed|processed)\\s*\\[[^\\]]*\\]';
+const LESS_MIN = '\\w+\\s*\\[[^\\]]*\\]\\s*<=?\\s*(?:\\w+\\s*\\[|(?:min|best|mn|lo)\\w*)';
+const DIJKSTRA_MIN = `${DONE}[^;{}]*${LESS_MIN}|${LESS_MIN}[^;{}]*${DONE}`;
 /** Source contains `re` at least `k` times (linear-time regex, no nested backtracking). */
 const times = (re: string, k: number) => `^(?:(?:(?!${re})[\\s\\S])*${re}){${k}}`;
 
@@ -117,7 +130,7 @@ export const EXERCISES: Exercise[] = [
   {
     id: 'sum-to-n', subject: 'c', topic: 'loops',
     title: { uk: 'Сума від 1 до n', en: 'Sum from 1 to n' },
-    task: { uk: 'Прочитайте n (0 ≤ n ≤ 100000) і виведіть 1 + 2 + … + n.', en: 'Read n (0 ≤ n ≤ 100000) and print 1 + 2 + … + n.' },
+    task: { uk: 'Прочитайте n (0 ≤ n ≤ 100000) і виведіть 1 + 2 + … + n. Увага: сума може не вміститися в int.', en: 'Read n (0 ≤ n ≤ 100000) and print 1 + 2 + … + n. Note: the sum may not fit in an int.' },
     hints: { uk: ['Для n = 100000 сума більша за 2³¹ − 1 — використайте `long long` і `%lld`.'], en: ['For n = 100000 the sum exceeds 2³¹ − 1: use `long long` and `%lld`.'] },
     starter: MAIN,
     solution: '#include <stdio.h>\n\nint main(void) {\n    int n;\n    scanf("%d", &n);\n    long long s = 0;\n    for (int i = 1; i <= n; i++) s += i;\n    printf("%lld\\n", s);\n    return 0;\n}\n',
@@ -226,7 +239,7 @@ export const EXERCISES: Exercise[] = [
   {
     id: 'ptr-sum', subject: 'c', topic: 'pointers',
     title: { uk: 'Сума масиву через вказівник', en: 'Array sum with a pointer' },
-    task: { uk: 'Допишіть `long long sum(const int *a, int n)`, яка повертає суму n елементів, проходячи масив вказівником (`p++`, `*p`) без індексів `a[i]`. Вхід: n (1 ≤ n ≤ 1000) і n цілих чисел.', en: 'Complete `long long sum(const int *a, int n)` that returns the sum of n elements by walking the array with a pointer (`p++`, `*p`), without `a[i]` indexing. Input: n (1 ≤ n ≤ 1000) and n integers.' },
+    task: { uk: 'Допишіть `long long sum(const int *a, int n)`, яка повертає суму n елементів, проходячи масив вказівником (`p++`, `*p`) без індексів `a[i]`. Вхідні дані: n (1 ≤ n ≤ 1000) і n цілих чисел.', en: 'Complete `long long sum(const int *a, int n)` that returns the sum of n elements by walking the array with a pointer (`p++`, `*p`), without `a[i]` indexing. Input: n (1 ≤ n ≤ 1000) and n integers.' },
     hints: {
       uk: ['Заведіть вказівник `const int *p = a;` — він показує на поточний елемент.', 'Кінець масиву — адреса `a + n`; цикл іде, поки `p < a + n`, на кожному кроці додайте `*p` і зсуньте `p`.', 'Сума чотирьох чисел по 10⁹ не вміщується в `int` — накопичуйте в `long long`.'],
       en: ['Declare a pointer `const int *p = a;`: it points to the current element.', 'The end of the array is the address `a + n`; loop while `p < a + n`, add `*p` and move `p` on every step.', 'Four numbers of 10⁹ do not fit in `int`: accumulate in `long long`.'],
@@ -269,7 +282,7 @@ int main(void) {
   {
     id: 'minmax-out', subject: 'c', topic: 'pointers',
     title: { uk: 'Мінімум і максимум через параметри-вказівники', en: 'Min and max via output parameters' },
-    task: { uk: 'Допишіть `void minmax(const int *a, int n, int *mn, int *mx)`: функція записує найменший елемент за адресою `mn`, найбільший — за адресою `mx`. Вхід: n (1 ≤ n ≤ 1000) і n цілих чисел; вивід: `min max`.', en: 'Complete `void minmax(const int *a, int n, int *mn, int *mx)`: it stores the smallest element at the address `mn` and the largest at `mx`. Input: n (1 ≤ n ≤ 1000) and n integers; output: `min max`.' },
+    task: { uk: 'Допишіть `void minmax(const int *a, int n, int *mn, int *mx)`: функція записує найменший елемент за адресою `mn`, найбільший — за адресою `mx`. Вхідні дані: n (1 ≤ n ≤ 1000) і n цілих чисел; виведення: `min max`.', en: 'Complete `void minmax(const int *a, int n, int *mn, int *mx)`: it stores the smallest element at the address `mn` and the largest at `mx`. Input: n (1 ≤ n ≤ 1000) and n integers; output: `min max`.' },
     hints: {
       uk: ['`return` повертає лише одне значення; два результати функція записує туди, куди показують `mn` і `mx`.', 'Почніть з першого елемента: і мінімум, і максимум спочатку дорівнюють `a[0]`.', 'Порівнюйте з `*mn` і `*mx`, а не з `mn` і `mx` — це адреси, а не числа.'],
       en: ['`return` gives back only one value; the function writes the two results where `mn` and `mx` point.', 'Start from the first element: both the minimum and the maximum are `a[0]` at first.', 'Compare with `*mn` and `*mx`, not with `mn` and `mx`: those are addresses, not numbers.'],
@@ -400,7 +413,7 @@ int main(void) {
   {
     id: 'count-occ', subject: 'c', topic: 'arrays',
     title: { uk: 'Скільки разів трапляється число', en: 'Count occurrences' },
-    task: { uk: 'Напишіть `int count(const int a[], int n, int x)`, що повертає кількість елементів, рівних x. Вхід: n (1 ≤ n ≤ 1000), n цілих чисел, потім x.', en: 'Write `int count(const int a[], int n, int x)` that returns how many elements equal x. Input: n (1 ≤ n ≤ 1000), n integers, then x.' },
+    task: { uk: 'Напишіть `int count(const int a[], int n, int x)`, що повертає кількість елементів, рівних x. Вхідні дані: n (1 ≤ n ≤ 1000), n цілих чисел, потім x.', en: 'Write `int count(const int a[], int n, int x)` that returns how many elements equal x. Input: n (1 ≤ n ≤ 1000), n integers, then x.' },
     hints: {
       uk: ['Масив передається у функцію як адреса першого елемента, тому розмір `n` передають окремо.', 'Лічильник починається з нуля і збільшується, коли `a[i] == x`.'],
       en: ['An array is passed to a function as the address of its first element, so the size `n` goes separately.', 'The counter starts at zero and grows when `a[i] == x`.'],
@@ -589,8 +602,8 @@ int main(void) {
     title: { uk: 'Розвернути зв’язний список', en: 'Reverse a linked list' },
     task: { uk: 'Прочитайте n (1 ≤ n ≤ 10⁵) і n чисел, побудуйте однозв’язний список (вузли `struct Node` з полем `next`, пам’ять через `malloc`, додавання в кінець). Допишіть `struct Node *reverse(struct Node *head)`, що розвертає список, перемикаючи вказівники `next`, виведіть розвернутий список і звільніть пам’ять. Масиви не використовуйте.', en: 'Read n (1 ≤ n ≤ 10⁵) and n numbers, build a singly linked list (`struct Node` nodes with a `next` field, memory from `malloc`, appending at the tail). Complete `struct Node *reverse(struct Node *head)` that reverses the list by redirecting the `next` pointers, print the reversed list and free the memory. Do not use arrays.' },
     hints: {
-      uk: ['Щоб додавати в кінець за $O(1)$, тримайте вказівник на останній вузол `tail`.', 'Для розвороту потрібні три вказівники: попередній (спочатку `NULL`), поточний і наступний.', 'Спершу збережіть `cur->next`, лише потім перенаправляйте його на попередній вузол — інакше решту списку буде втрачено.'],
-      en: ['To append in $O(1)$, keep a pointer to the last node, `tail`.', 'Reversal needs three pointers: previous (initially `NULL`), current and next.', 'Save `cur->next` first and only then point it to the previous node, otherwise the rest of the list is lost.'],
+      uk: ['Щоб додавати в кінець за O(1), тримайте вказівник на останній вузол `tail`.', 'Для розвороту потрібні три вказівники: попередній (спочатку `NULL`), поточний і наступний.', 'Спершу збережіть `cur->next`, лише потім перенаправляйте його на попередній вузол — інакше решту списку буде втрачено.'],
+      en: ['To append in O(1), keep a pointer to the last node, `tail`.', 'Reversal needs three pointers: previous (initially `NULL`), current and next.', 'Save `cur->next` first and only then point it to the previous node, otherwise the rest of the list is lost.'],
     },
     must: [
       { re: 'struct\\s+\\w+\\s*\\{[^}]*struct\\s+\\w+\\s*\\*\\s*next', msg: { uk: 'Опишіть вузол `struct Node { int value; struct Node *next; }`.', en: 'Define the node `struct Node { int value; struct Node *next; }`.' } },
@@ -663,10 +676,10 @@ int main(void) {
   {
     id: 'bst-inorder', subject: 'asd', topic: 'bst',
     title: { uk: 'BST: вставка й обхід', en: 'BST: insert and in-order traversal' },
-    task: { uk: 'Прочитайте n (1 ≤ n ≤ 1000) і n цілих чисел, вставте їх у бінарне дерево пошуку в заданому порядку (повтори ігноруйте). Виведіть ключі симетричним обходом (inorder) через пробіл, а в другому рядку — висоту дерева (кількість рівнів: дерево з одного вузла має висоту 1). Вузли — `struct` з вказівниками `left`, `right`, пам’ять через `malloc`.', en: 'Read n (1 ≤ n ≤ 1000) and n integers, insert them into a binary search tree in the given order (ignore duplicates). Print the keys in in-order traversal separated by spaces and, on the second line, the tree height (number of levels: a single node has height 1). Nodes are a `struct` with `left` and `right` pointers, memory from `malloc`.' },
+    task: { uk: 'Прочитайте n (1 ≤ n ≤ 1000) і n цілих чисел, вставте їх у бінарне дерево пошуку в заданому порядку (повтори ігноруйте). Виведіть ключі симетричним обходом (inorder) через пробіл, а в другому рядку — висоту дерева в ребрах (як у темі: дерево з одного вузла має висоту 0, порожнє — −1). Вузли — `struct` з вказівниками `left`, `right`, пам’ять через `malloc`.', en: 'Read n (1 ≤ n ≤ 1000) and n integers, insert them into a binary search tree in the given order (ignore duplicates). Print the keys in in-order traversal separated by spaces and, on the second line, the tree height in edges (as in the topic: a single node has height 0, an empty tree −1). Nodes are a `struct` with `left` and `right` pointers, memory from `malloc`.' },
     hints: {
-      uk: ['Вставка рекурсивна: порожнє місце — створіть вузол; менший ключ — ідіть ліворуч, більший — праворуч.', 'Inorder: лівe піддерево, сам вузол, праве піддерево — для BST це зростаючий порядок.', 'Висота порожнього дерева 0, інакше 1 + більша з висот піддерев.'],
-      en: ['Insertion is recursive: at an empty spot create a node; a smaller key goes left, a larger one goes right.', 'In-order: left subtree, the node itself, right subtree; for a BST that is ascending order.', 'The height of an empty tree is 0, otherwise 1 + the larger of the subtree heights.'],
+      uk: ['Вставка рекурсивна: порожнє місце — створіть вузол; менший ключ — ідіть ліворуч, більший — праворуч.', 'Inorder: лівe піддерево, сам вузол, праве піддерево — для BST це зростаючий порядок.', 'Висота порожнього дерева −1 (тоді лист отримує 0), інакше 1 + більша з висот піддерев.'],
+      en: ['Insertion is recursive: at an empty spot create a node; a smaller key goes left, a larger one goes right.', 'In-order: left subtree, the node itself, right subtree; for a BST that is ascending order.', 'The height of an empty tree is −1 (so a leaf gets 0), otherwise 1 + the larger of the subtree heights.'],
     },
     must: [
       { re: '\\*\\s*left\\b', msg: { uk: 'У вузлі потрібен вказівник `struct Node *left`.', en: 'The node needs a `struct Node *left` pointer.' } },
@@ -719,7 +732,7 @@ void inorder(const struct Node *t) {
 }
 
 int height(const struct Node *t) {
-    if (!t) return 0;
+    if (!t) return -1;
     int l = height(t->left), r = height(t->right);
     return 1 + (l > r ? l : r);
 }
@@ -745,15 +758,15 @@ int main(void) {
     return 0;
 }
 `,
-    sample: 1, tests: [{ in: '7\n50 30 70 20 40 60 80', out: '20 30 40 50 60 70 80\n3' }, { in: '5\n1 2 3 4 5', out: '1 2 3 4 5\n5' }, { in: '1\n9', out: '9\n1' }, { in: '6\n5 3 5 8 3 1', out: '1 3 5 8\n3' }, { in: '4\n4 3 2 1', out: '1 2 3 4\n4' }],
+    sample: 1, tests: [{ in: '7\n50 30 70 20 40 60 80', out: '20 30 40 50 60 70 80\n2' }, { in: '5\n1 2 3 4 5', out: '1 2 3 4 5\n4' }, { in: '1\n9', out: '9\n0' }, { in: '6\n5 3 5 8 3 1', out: '1 3 5 8\n2' }, { in: '4\n4 3 2 1', out: '1 2 3 4\n3' }],
   },
   {
     id: 'k-smallest-heap', subject: 'asd', topic: 'heap',
     title: { uk: 'k найменших через купу', en: 'k smallest with a heap' },
     task: { uk: 'Прочитайте n і k (1 ≤ k ≤ n ≤ 10⁵), потім n цілих чисел. Виведіть k найменших за зростанням через пробіл (повтори рахуються). Побудуйте мінімальну купу (min-heap) на масиві й k разів вийміть мінімум; `qsort` заборонено.', en: 'Read n and k (1 ≤ k ≤ n ≤ 10⁵), then n integers. Print the k smallest in ascending order separated by spaces (duplicates count). Build a min-heap on an array and extract the minimum k times; `qsort` is not allowed.' },
     hints: {
-      uk: ['У купі на масиві діти вузла i мають індекси `2*i + 1` і `2*i + 2`, корінь — найменший.', 'Просіювання вниз (sift down): поки вузол більший за меншого з дітей, міняйте їх місцями.', 'Купу з n чисел будують за $O(n)$: просіюйте вниз вузли від `n/2 - 1` до 0. Вилучення: корінь замінюють останнім елементом і просіюють.'],
-      en: ['In an array heap the children of node i are at `2*i + 1` and `2*i + 2`, and the root is the smallest.', 'Sift down: while a node is larger than its smaller child, swap them.', 'A heap of n numbers is built in $O(n)$: sift down nodes from `n/2 - 1` down to 0. Extraction: replace the root with the last element and sift it down.'],
+      uk: ['У купі на масиві діти вузла i мають індекси `2*i + 1` і `2*i + 2`, корінь — найменший.', 'Просіювання вниз (sift down): поки вузол більший за меншого з дітей, міняйте їх місцями.', 'Купу з n чисел будують за O(n): просіюйте вниз вузли від `n/2 - 1` до 0. Вилучення: корінь замінюють останнім елементом і просіюють.'],
+      en: ['In an array heap the children of node i are at `2*i + 1` and `2*i + 2`, and the root is the smallest.', 'Sift down: while a node is larger than its smaller child, swap them.', 'A heap of n numbers is built in O(n): sift down nodes from `n/2 - 1` down to 0. Extraction: replace the root with the last element and sift it down.'],
     },
     must: [{ re: '2\\s*\\*\\s*\\w+\\s*\\+\\s*[12]|\\w+\\s*\\*\\s*2\\s*\\+\\s*[12]', msg: { uk: 'Потрібна купа на масиві: діти вузла i — `2*i + 1` і `2*i + 2`.', en: 'Use an array heap: the children of node i are `2*i + 1` and `2*i + 2`.' } }],
     mustNot: [NO_QSORT],
@@ -795,7 +808,7 @@ int main(void) {
   {
     id: 'counting-sort-stable', subject: 'asd', topic: 'counting-sort',
     title: { uk: 'Стійке сортування підрахунком', en: 'Stable counting sort' },
-    task: { uk: 'Перший рядок — n (1 ≤ n ≤ 10⁵), далі n рядків `бал id` (0 ≤ бал ≤ 100). Виведіть id через пробіл у порядку зростання балу; за рівних балів зберігайте порядок введення. Розв’яжіть сортуванням підрахунком за $O(n + 101)$, без `qsort`.', en: 'The first line is n (1 ≤ n ≤ 10⁵), then n lines `score id` (0 ≤ score ≤ 100). Print the ids separated by spaces in order of increasing score; for equal scores keep the input order. Solve it with counting sort in $O(n + 101)$, without `qsort`.' },
+    task: { uk: 'Перший рядок — n (1 ≤ n ≤ 10⁵), далі n рядків `бал id` (0 ≤ бал ≤ 100). Виведіть id через пробіл у порядку зростання балу; за рівних балів зберігайте порядок введення. Розв’яжіть сортуванням підрахунком за O(n + 101), без `qsort`.', en: 'The first line is n (1 ≤ n ≤ 10⁵), then n lines `score id` (0 ≤ score ≤ 100). Print the ids separated by spaces in order of increasing score; for equal scores keep the input order. Solve it with counting sort in O(n + 101), without `qsort`.' },
     hints: {
       uk: ['Порахуйте, скільки записів має кожен бал: масив лічильників на 101 комірку.', 'Префіксні суми лічильників кажуть, з якої позиції результату починається кожен бал.', 'Ставте записи на їхні позиції в порядку введення (або з кінця, якщо префікси вказують на кінець групи) — так рівні бали не міняються місцями.'],
       en: ['Count how many records have each score: a counter array of 101 cells.', 'Prefix sums of the counters tell at which output position each score starts.', 'Place records in input order (or from the end if the prefixes point to the end of each group): then equal scores keep their order.'],
@@ -895,8 +908,8 @@ int main(void) {
     title: { uk: 'Швидке сортування (Ломуто)', en: 'Quicksort (Lomuto)' },
     task: { uk: 'Прочитайте n (1 ≤ n ≤ 10⁵) і n цілих чисел, відсортуйте за зростанням швидким сортуванням з розбиттям Ломуто й виведіть через пробіл. Допишіть `partition` (повертає кінцеву позицію опорного) і рекурсивну `quick_sort` на відрізку `[lo, hi]`; `qsort` заборонено.', en: 'Read n (1 ≤ n ≤ 10⁵) and n integers, sort ascending with quicksort using the Lomuto partition and print separated by spaces. Complete `partition` (returns the final position of the pivot) and the recursive `quick_sort` on the range `[lo, hi]`; `qsort` is not allowed.' },
     hints: {
-      uk: ['Ломуто: опорний — останній елемент `a[hi]`; індекс `i` показує, куди класти наступний елемент, менший за опорний.', 'Пройдіть `j` від `lo` до `hi - 1`; менший за опорний елемент міняйте з `a[i]` і збільшуйте `i`. Наприкінці поставте опорний на позицію `i`.', 'Після розбиття опорний уже на своєму місці: рекурсивно сортуйте `[lo, p - 1]` і `[p + 1, hi]`. Щоб відсортований вхід не давав $O(n^2)$, спершу поміняйте середній елемент з останнім.'],
-      en: ['Lomuto: the pivot is the last element `a[hi]`; index `i` shows where the next element smaller than the pivot goes.', 'Run `j` from `lo` to `hi - 1`; swap an element smaller than the pivot with `a[i]` and increase `i`. At the end put the pivot at position `i`.', 'After partitioning the pivot is in its final place: recursively sort `[lo, p - 1]` and `[p + 1, hi]`. To keep sorted input from giving $O(n^2)$, first swap the middle element with the last.'],
+      uk: ['Ломуто: опорний — останній елемент `a[hi]`; індекс `i` показує, куди класти наступний елемент, менший за опорний.', 'Пройдіть `j` від `lo` до `hi - 1`; менший за опорний елемент міняйте з `a[i]` і збільшуйте `i`. Наприкінці поставте опорний на позицію `i`.', 'Після розбиття опорний уже на своєму місці: рекурсивно сортуйте `[lo, p - 1]` і `[p + 1, hi]`. Щоб відсортовані вхідні дані не давали O(n²), спершу поміняйте середній елемент з останнім.'],
+      en: ['Lomuto: the pivot is the last element `a[hi]`; index `i` shows where the next element smaller than the pivot goes.', 'Run `j` from `lo` to `hi - 1`; swap an element smaller than the pivot with `a[i]` and increase `i`. At the end put the pivot at position `i`.', 'After partitioning the pivot is in its final place: recursively sort `[lo, p - 1]` and `[p + 1, hi]`. To keep sorted input from giving O(n²), first swap the middle element with the last.'],
     },
     must: [
       { re: 'int\\s+partition\\s*\\(', msg: { uk: 'Потрібна функція `int partition(int *a, int lo, int hi)`.', en: 'A function `int partition(int *a, int lo, int hi)` is needed.' } },
@@ -1021,13 +1034,14 @@ int main(void) {
   {
     id: 'dijkstra-small', subject: 'asd', topic: 'shortest-paths',
     title: { uk: 'Алгоритм Дейкстри', en: "Dijkstra's algorithm" },
-    task: { uk: 'Неорієнтований зважений граф: n, m, s (1 ≤ n ≤ 100, m ≤ 10⁴), далі m рядків `u v w` (1 ≤ w ≤ 1000, можливі кратні ребра). Виведіть через пробіл найкоротші відстані від s до вершин 1…n (-1 для недосяжних). Реалізуйте Дейкстру за $O(n^2)$ з масивом опрацьованих вершин.', en: 'An undirected weighted graph: n, m, s (1 ≤ n ≤ 100, m ≤ 10⁴), then m lines `u v w` (1 ≤ w ≤ 1000, parallel edges possible). Print the shortest distances from s to vertices 1…n separated by spaces (-1 for unreachable). Implement Dijkstra in $O(n^2)$ with an array of processed vertices.' },
+    task: { uk: 'Неорієнтований зважений граф: n, m, s (1 ≤ n ≤ 100, m ≤ 10⁴), далі m рядків `u v w` (1 ≤ w ≤ 1000, можливі кратні ребра). З кратних ребер діє найлегше. Виведіть через пробіл найкоротші відстані від s до вершин 1…n (-1 для недосяжних). Реалізуйте Дейкстру за O(n²) з масивом опрацьованих вершин.', en: 'An undirected weighted graph: n, m, s (1 ≤ n ≤ 100, m ≤ 10⁴), then m lines `u v w` (1 ≤ w ≤ 1000, parallel edges possible). Of parallel edges the lightest one counts. Print the shortest distances from s to vertices 1…n separated by spaces (-1 for unreachable). Implement Dijkstra in O(n²) with an array of processed vertices.' },
     hints: {
       uk: ['Для n ≤ 100 зручна матриця ваг; з кратних ребер залишайте найлегше.', 'Щоразу беріть неопрацьовану вершину з найменшою поточною відстанню й позначайте її в масиві `done`.', 'Релаксація: якщо `d[u] + w < d[v]`, оновіть `d[v]`. «Нескінченність» беріть на зразок `1000000000`, а недосяжні вершини не беріть.'],
       en: ['For n ≤ 100 a weight matrix is convenient; of parallel edges keep the lightest.', 'Each time take the unprocessed vertex with the smallest current distance and mark it in a `done` array.', 'Relaxation: if `d[u] + w < d[v]`, update `d[v]`. Use an "infinity" like `1000000000`, and never take unreachable vertices.'],
     },
     must: [
       { re: '\\b(done|used|visited|vis|closed|fixed|processed)\\s*\\[', msg: { uk: 'Позначайте опрацьовані вершини в масиві `done[v]` — це суть Дейкстри.', en: 'Mark processed vertices in an array `done[v]`: that is the core of Dijkstra.' } },
+      { re: DIJKSTRA_MIN, msg: { uk: 'На кожному кроці виберіть неопрацьовану вершину з найменшою відстанню, напр. `if (!done[v] && (u == -1 || d[v] < d[u])) u = v;` — без цього вибору це не Дейкстра.', en: 'At every step pick the unprocessed vertex with the smallest distance, e.g. `if (!done[v] && (u == -1 || d[v] < d[u])) u = v;`: without this choice it is not Dijkstra.' } },
     ],
     mustNot: [{ re: 'for\\s*\\([^)]*\\)\\s*\\{?\\s*for\\s*\\([^)]*\\)\\s*\\{?\\s*for\\s*\\(', msg: { uk: 'Три вкладені цикли — це Флойд — Воршелл, а тут потрібна Дейкстра.', en: 'Three nested loops are Floyd–Warshall; Dijkstra is required here.' } }],
     starter: MAIN,
@@ -1059,7 +1073,7 @@ int main(void) {
     return 0;
 }
 `,
-    sample: 2, tests: [{ in: '6 9 1\n1 2 7\n1 3 9\n1 6 14\n2 3 10\n2 4 15\n3 4 11\n3 6 2\n4 5 6\n5 6 9', out: '0 7 9 20 20 11' }, { in: '3 1 1\n1 2 5', out: '0 5 -1' }, { in: '2 2 2\n1 2 10\n2 1 3', out: '3 0' }, { in: '4 4 1\n1 2 1\n2 3 1\n3 4 1\n1 4 5', out: '0 1 2 3' }, { in: '1 0 1', out: '0' }],
+    sample: 2, tests: [{ in: '6 9 1\n1 2 7\n1 3 9\n1 6 14\n2 3 10\n2 4 15\n3 4 11\n3 6 2\n4 5 6\n5 6 9', out: '0 7 9 20 20 11' }, { in: '3 1 1\n1 2 5', out: '0 5 -1' }, { in: '2 2 2\n1 2 10\n2 1 3', out: '3 0' }, { in: '4 4 1\n1 2 1\n2 3 1\n3 4 1\n1 4 5', out: '0 1 2 3' }, { in: '1 0 1', out: '0' }, { in: '3 4 1\n1 2 2\n1 2 5\n3 2 1\n2 3 7', out: '0 2 3' }, { in: '4 5 4\n4 3 9\n3 4 1\n3 2 1\n1 2 8\n2 1 1', out: '3 2 1 0' }, reverseChain(8), reverseChain(100)],
   },
   {
     id: 'mst-weight', subject: 'asd', topic: 'mst',
@@ -1118,10 +1132,10 @@ int main(void) {
   {
     id: 'pair-sum', subject: 'asd', topic: 'array-techniques',
     title: { uk: 'Пари із заданою сумою', en: 'Pairs with a given sum' },
-    task: { uk: 'Перший рядок — n і x (1 ≤ n ≤ 2·10⁵, |x| ≤ 2·10⁹), другий — n цілих чисел у строго зростаючому порядку (|aᵢ| ≤ 10⁹). Виведіть кількість пар i < j з aᵢ + aⱼ = x. Розв’яжіть двома вказівниками за $O(n)$.', en: 'The first line is n and x (1 ≤ n ≤ 2·10⁵, |x| ≤ 2·10⁹), the second has n integers in strictly increasing order (|aᵢ| ≤ 10⁹). Print the number of pairs i < j with aᵢ + aⱼ = x. Solve it with two pointers in $O(n)$.' },
+    task: { uk: 'Перший рядок — n і x (1 ≤ n ≤ 2·10⁵, |x| ≤ 2·10⁹), другий — n цілих чисел у строго зростаючому порядку (|aᵢ| ≤ 10⁹). Виведіть кількість пар i < j з aᵢ + aⱼ = x. Розв’яжіть двома вказівниками за O(n).', en: 'The first line is n and x (1 ≤ n ≤ 2·10⁵, |x| ≤ 2·10⁹), the second has n integers in strictly increasing order (|aᵢ| ≤ 10⁹). Print the number of pairs i < j with aᵢ + aⱼ = x. Solve it with two pointers in O(n).' },
     hints: {
-      uk: ['Перебір усіх пар — $O(n^2)$, для 2·10⁵ це 2·10¹⁰ перевірок. Масив відсортований — скористайтеся цим.', 'Поставте `lo` на початок, `hi` на кінець. Сума замала — збільшуйте `lo`, завелика — зменшуйте `hi`.', 'Коли сума збіглася, пару знайдено, і обидва вказівники зсуваються (числа різні). Сума двох чисел до 10⁹ може не влізти в `int`.'],
-      en: ['Checking all pairs is $O(n^2)$: for 2·10⁵ that is 2·10¹⁰ checks. The array is sorted: use that.', 'Put `lo` at the start and `hi` at the end. Sum too small: increase `lo`; too large: decrease `hi`.', 'When the sum matches, a pair is found and both pointers move (the numbers are distinct). A sum of two numbers up to 10⁹ may not fit in `int`.'],
+      uk: ['Перебір усіх пар — O(n²), для 2·10⁵ це 2·10¹⁰ перевірок. Масив відсортований — скористайтеся цим.', 'Поставте `lo` на початок, `hi` на кінець. Сума замала — збільшуйте `lo`, завелика — зменшуйте `hi`.', 'Коли сума збіглася, пару знайдено, і обидва вказівники зсуваються (числа різні). Сума двох чисел до 10⁹ може не влізти в `int`.'],
+      en: ['Checking all pairs is O(n²): for 2·10⁵ that is 2·10¹⁰ checks. The array is sorted: use that.', 'Put `lo` at the start and `hi` at the end. Sum too small: increase `lo`; too large: decrease `hi`.', 'When the sum matches, a pair is found and both pointers move (the numbers are distinct). A sum of two numbers up to 10⁹ may not fit in `int`.'],
     },
     must: [
       { re: 'while\\s*\\(\\s*\\w+\\s*<\\s*\\w+\\s*\\)', msg: { uk: 'Потрібні два вказівники: цикл `while (lo < hi)`.', en: 'Use two pointers: a loop `while (lo < hi)`.' } },
@@ -1154,10 +1168,10 @@ int main(void) {
   {
     id: 'prefix-queries', subject: 'asd', topic: 'array-techniques',
     title: { uk: 'Суми на відрізках', en: 'Range sum queries' },
-    task: { uk: 'Перший рядок — n і q (1 ≤ n, q ≤ 2·10⁵), другий — n цілих чисел (|aᵢ| ≤ 10⁹), далі q рядків `l r` (1 ≤ l ≤ r ≤ n). Для кожного запиту виведіть суму aₗ + … + aᵣ. Використайте префіксні суми: кожна відповідь за $O(1)$.', en: 'The first line is n and q (1 ≤ n, q ≤ 2·10⁵), the second has n integers (|aᵢ| ≤ 10⁹), then q lines `l r` (1 ≤ l ≤ r ≤ n). For each query print aₗ + … + aᵣ. Use prefix sums: each answer in $O(1)$.' },
+    task: { uk: 'Перший рядок — n і q (1 ≤ n, q ≤ 2·10⁵), другий — n цілих чисел (|aᵢ| ≤ 10⁹), далі q рядків `l r` (1 ≤ l ≤ r ≤ n). Для кожного запиту виведіть суму aₗ + … + aᵣ. Використайте префіксні суми: кожна відповідь за O(1).', en: 'The first line is n and q (1 ≤ n, q ≤ 2·10⁵), the second has n integers (|aᵢ| ≤ 10⁹), then q lines `l r` (1 ≤ l ≤ r ≤ n). For each query print aₗ + … + aᵣ. Use prefix sums: each answer in O(1).' },
     hints: {
-      uk: ['Сумування кожного відрізка заново — $O(nq)$, до 4·10¹⁰ операцій.', 'Префіксна сума `p[i]` — сума перших i чисел, `p[0] = 0`; кожну наступну отримують з попередньої одним додаванням.', 'Сума відрізка — різниця двох префіксів; зверніть увагу, який індекс віднімати, щоб `a[l]` залишився. Тип — `long long`.'],
-      en: ['Summing each range from scratch is $O(nq)$, up to 4·10¹⁰ operations.', 'The prefix sum `p[i]` is the sum of the first i numbers, `p[0] = 0`; each one comes from the previous with one addition.', 'A range sum is the difference of two prefixes; watch which index to subtract so that `a[l]` stays in. Use `long long`.'],
+      uk: ['Сумування кожного відрізка заново — O(nq), до 4·10¹⁰ операцій.', 'Префіксна сума `p[i]` — сума перших i чисел, `p[0] = 0`; кожну наступну отримують з попередньої одним додаванням.', 'Сума відрізка — різниця двох префіксів; зверніть увагу, який індекс віднімати, щоб `a[l]` залишився. Тип — `long long`.'],
+      en: ['Summing each range from scratch is O(nq), up to 4·10¹⁰ operations.', 'The prefix sum `p[i]` is the sum of the first i numbers, `p[0] = 0`; each one comes from the previous with one addition.', 'A range sum is the difference of two prefixes; watch which index to subtract so that `a[l]` stays in. Use `long long`.'],
     },
     must: [
       { re: '\\w+\\s*\\[\\s*\\w+\\s*(\\+\\s*1\\s*)?\\]\\s*=\\s*\\w+\\s*\\[\\s*\\w+\\s*(-\\s*1\\s*)?\\]\\s*\\+|\\w+\\s*\\[\\s*\\w+\\s*\\]\\s*\\+=\\s*\\w+\\s*\\[\\s*\\w+\\s*-\\s*1\\s*\\]', msg: { uk: 'Побудуйте префіксні суми: `p[i] = p[i - 1] + a[i]`.', en: 'Build prefix sums: `p[i] = p[i - 1] + a[i]`.' } },
@@ -1191,11 +1205,11 @@ int main(void) {
     title: { uk: 'Різні числа через хеш-таблицю', en: 'Distinct numbers with a hash table' },
     task: { uk: 'Прочитайте n (1 ≤ n ≤ 2·10⁵) і n цілих чисел (|x| ≤ 10⁹). Виведіть, скільки серед них різних. Напишіть власну хеш-таблицю (ланцюжки або відкрита адресація) з хеш-функцією через остачу `%`; `qsort` заборонено.', en: 'Read n (1 ≤ n ≤ 2·10⁵) and n integers (|x| ≤ 10⁹). Print how many of them are distinct. Write your own hash table (chaining or open addressing) with a remainder `%` hash function; `qsort` is not allowed.' },
     hints: {
-      uk: ['Порівнювати кожне число з усіма попередніми — $O(n^2)$, для 2·10⁵ це 2·10¹⁰ порівнянь.', 'Візьміть таблицю з простим розміром m, більшим за 2n (наприклад 400009), і масив прапорців «комірка зайнята».', 'Лінійне пробування: від `h = x mod m` ідіть уперед, доки не знайдете або цей самий ключ (уже був), або порожню комірку (новий ключ). Від’ємне x спершу приведіть до `unsigned`.'],
-      en: ['Comparing each number with all previous ones is $O(n^2)$: for 2·10⁵ that is 2·10¹⁰ comparisons.', 'Take a table of prime size m larger than 2n (for example 400009) and an array of "slot is taken" flags.', 'Linear probing: from `h = x mod m` move forward until you find either the same key (seen before) or an empty slot (a new key). Convert a negative x to `unsigned` first.'],
+      uk: ['Порівнювати кожне число з усіма попередніми — O(n²), для 2·10⁵ це 2·10¹⁰ порівнянь.', 'Візьміть таблицю з простим розміром m, більшим за 2n (наприклад 400009), і масив прапорців «комірка зайнята».', 'Лінійне пробування: від `h = x mod m` ідіть уперед, доки не знайдете або цей самий ключ (уже був), або порожню комірку (новий ключ). Від’ємне x спершу приведіть до `unsigned`.'],
+      en: ['Comparing each number with all previous ones is O(n²): for 2·10⁵ that is 2·10¹⁰ comparisons.', 'Take a table of prime size m larger than 2n (for example 400009) and an array of "slot is taken" flags.', 'Linear probing: from `h = x mod m` move forward until you find either the same key (seen before) or an empty slot (a new key). Convert a negative x to `unsigned` first.'],
     },
     must: [{ re: '%\\s*\\w+', msg: { uk: 'Потрібна хеш-функція через остачу: `h = x % M`.', en: 'A remainder hash function is needed: `h = x % M`.' } }],
-    mustNot: [NO_QSORT, { re: 'for\\s*\\([^)]*\\)\\s*\\{?[^{}]*?for\\s*\\(\\s*int\\s+\\w+\\s*=\\s*0\\s*;\\s*\\w+\\s*<\\s*i\\b', msg: { uk: 'Порівняння з усіма попередніми числами — це $O(n^2)$; використайте хеш-таблицю.', en: 'Comparing with all previous numbers is $O(n^2)$; use a hash table.' } }],
+    mustNot: [NO_QSORT, { re: 'for\\s*\\([^)]*\\)\\s*\\{?[^{}]*?for\\s*\\(\\s*int\\s+\\w+\\s*=\\s*0\\s*;\\s*\\w+\\s*<\\s*i\\b', msg: { uk: 'Порівняння з усіма попередніми числами — це O(n²); використайте хеш-таблицю.', en: 'Comparing with all previous numbers is O(n²); use a hash table.' } }],
     starter: MAIN,
     solution: `#include <stdio.h>
 #include <stdbool.h>

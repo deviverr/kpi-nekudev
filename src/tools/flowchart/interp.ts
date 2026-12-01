@@ -47,6 +47,15 @@ export function fmtNum(type: VType, v: number | null): string {
   return String(v);
 }
 
+/** Array cell values for the variable table: only assigned cells, at most `max` of them («[0]=3, [1]=5, … (+8)»). */
+export function arrView(type: VType, arr: (number | null)[], max = 10): string {
+  const set: string[] = [];
+  let more = 0;
+  arr.forEach((x, i) => { if (x === null) return; if (set.length < max) set.push(`[${i}]=${fmtNum(type, x)}`); else more++; });
+  if (!set.length) return '?';
+  return set.join(', ') + (more ? `, … (+${more})` : '');
+}
+
 export function trace(p: Program, stdin: string, maxSteps = 5000): Trace {
   const m = new Machine(p, stdin, maxSteps);
   return m.run();
@@ -98,9 +107,8 @@ class Machine {
   snap(node: string, extra: Partial<Snap> = {}) {
     if (this.snaps.length >= this.max) throw E(`Перевищено ліміт у ${this.max} кроків — можливо, нескінченний цикл`, `Step limit of ${this.max} exceeded: possibly an infinite loop`);
     const view = (name: string, v: Var, frame: number, fname: string): VarView => {
-      const value = isArr(v) ? `{${v.arr.slice(0, 20).map((x) => fmtNum(v.type, x)).join(', ')}${v.arr.length > 20 ? ', …' : ''}}` : fmtNum(v.type, v.v);
-      const type = isArr(v) ? `${v.type}[${v.arr.length}]` : v.type;
-      return { name, type, value, changed: false, frame, fname };
+      if (isArr(v)) return { name: `${name}[0..${v.arr.length - 1}]`, type: `${v.type}[${v.arr.length}]`, value: arrView(v.type, v.arr), changed: false, frame, fname };
+      return { name, type: v.type, value: fmtNum(v.type, v.v), changed: false, frame, fname };
     };
     const vars: VarView[] = [];
     for (const [name, v] of this.globals) vars.push(view(name, v, -1, ''));

@@ -368,32 +368,40 @@ describe('Bellman–Ford and Floyd–Warshall', () => {
 });
 
 describe('balanced trees', () => {
-  it('minimal AVL sizes, bounds and the AVL run', () => {
-    const N = [0, 1, 2]; for (let h = 3; h <= 6; h++) N.push(N[h - 1]! + N[h - 2]! + 1);
-    expect(N.slice(1)).toEqual([1, 2, 4, 7, 12, 20]);
-    const F = [0, 1, 1]; for (let i = 3; i < 10; i++) F.push(F[i - 1]! + F[i - 2]!);
-    for (let h = 1; h <= 6; h++) expect(N[h]).toBe(F[h + 2]! - 1);
+  it('minimal AVL sizes, bounds and the AVL run (height in edges: empty −1, one node 0)', () => {
+    const N = [1, 2]; for (let h = 2; h <= 5; h++) N.push(N[h - 1]! + N[h - 2]! + 1);
+    expect(N).toEqual([1, 2, 4, 7, 12, 20]);
+    const F = [0, 1, 1]; for (let i = 3; i < 12; i++) F.push(F[i - 1]! + F[i - 2]!);
+    for (let h = 0; h <= 5; h++) expect(N[h]).toBe(F[h + 3]! - 1);
+    // minimal AVL trees are the worst case for the bound h < 1.44·log2(n + 2) − 1
+    const M = [1, 2]; for (let h = 2; h <= 150; h++) M.push(M[h - 1]! + M[h - 2]! + 1);
+    M.forEach((n, h) => expect(h).toBeLessThan(1.44 * Math.log2(n + 2) - 1));
     type T = { k: number; h: number; l: T | null; r: T | null } | null;
-    const H = (t: T) => (t ? t.h : 0), up = (t: NonNullable<T>) => { t.h = 1 + Math.max(H(t.l), H(t.r)); };
+    const H = (t: T) => (t ? t.h : -1), up = (t: NonNullable<T>) => { t.h = 1 + Math.max(H(t.l), H(t.r)); };
     const rr = (y: NonNullable<T>) => { const x = y.l!; y.l = x.r; x.r = y; up(y); up(x); return x; };
     const rl = (x: NonNullable<T>) => { const y = x.r!; x.r = y.l; y.l = x; up(x); up(y); return y; };
     const ins = (t: T, k: number): NonNullable<T> => {
-      if (!t) return { k, h: 1, l: null, r: null };
+      if (!t) return { k, h: 0, l: null, r: null };
       if (k < t.k) t.l = ins(t.l, k); else t.r = ins(t.r, k);
       up(t); const b = H(t.l) - H(t.r);
       if (b > 1) { if (k > t.l!.k) t.l = rl(t.l!); return rr(t); }
       if (b < -1) { if (k < t.r!.k) t.r = rr(t.r!); return rl(t); }
       return t;
     };
-    let root: T = null; for (let k = 1; k <= 7; k++) root = ins(root, k);
+    let root: T = null;
+    root = ins(ins(null, 1), 2); expect(H(root.l) - H(root.r)).toBe(-1 - 0);
+    root = null; for (let k = 1; k <= 7; k++) root = ins(root, k);
     const pre = (t: T): number[] => (t ? [t.k, ...pre(t.l), ...pre(t.r)] : []);
     expect(pre(root)).toEqual([4, 2, 1, 3, 6, 5, 7]);
-    expect(H(root)).toBe(3);
+    expect(H(root)).toBe(2);
     for (let k = 8; k <= 1000; k++) root = ins(root, k);
-    expect(H(root)).toBe(10);
-    expect(2 ** 10 - 1).toBe(1023);
-    expect(H(root)).toBeLessThanOrEqual(1.44 * Math.log2(1002));
-    expect(Math.ceil(Math.log2(1001))).toBe(10);
+    expect(H(root)).toBe(9);
+    expect([2 ** 9 - 1, 2 ** 10 - 1]).toEqual([511, 1023]);
+    expect(H(root)).toBeLessThan(1.44 * Math.log2(1002) - 1);
+    expect(Math.floor(Math.log2(1000))).toBe(9);
+  });
+  it('heap height is floor(log2 n) edges', () => {
+    for (const n of [1, 2, 3, 7, 8, 1000]) { let h = 0; while (2 ** (h + 1) <= n) h++; expect(h).toBe(Math.floor(Math.log2(n))); }
   });
 });
 

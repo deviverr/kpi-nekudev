@@ -2,6 +2,7 @@
 title: "Відкрита адресація"
 idea: У хеш-таблиці з відкритою адресацією всі ключі лежать в одному масиві, а при колізії ключ шукає інше вільне місце за правилом проб — лінійним, квадратичним або подвійним хешуванням.
 order: 22
+keywords: ["відкрита адресація", "лінійне пробування", "пробування", "колізія", "колізії"]
 term: open addressing
 sources:
   - title: Wikipedia — Open addressing
@@ -72,6 +73,7 @@ int find(int key, int *probes) {
 }
 
 void show(void) {
+    printf("table:");
     for (int j = 0; j < M; j++) {
         if (table[j] == EMPTY) printf(" _");
         else if (table[j] == DELETED) printf(" X");
@@ -96,12 +98,12 @@ int main(void) {
     return 0;
 }
 /* output:
- 28 22 15 10 31 4 _
+table: 28 22 15 10 31 4 _
 find 31: slot 4, 2 probes
- 28 22 15 10 X 4 _
+table: 28 22 15 10 X 4 _
 find 4: slot 5, 2 probes
 insert 17: slot 4
- 28 22 15 10 17 4 _
+table: 28 22 15 10 17 4 _
 */`} />
 
 ## Типові помилки

@@ -2,6 +2,7 @@
 title: "Bellman–Ford and Floyd–Warshall"
 idea: Bellman–Ford relaxes every edge V − 1 times, so it handles negative weights and detects negative cycles; Floyd–Warshall finds distances between all pairs of vertices in O(V³).
 order: 20
+keywords: ["bellman ford", "floyd", "warshall", "negative weights", "negative cycle", "all pairs shortest paths"]
 sources:
   - title: Wikipedia — Bellman–Ford algorithm
     url: https://en.wikipedia.org/wiki/Bellman%E2%80%93Ford_algorithm
@@ -86,6 +87,7 @@ int main(void) {
                     f[i][j] = f[i][k] + f[k][j];
     printf("Floyd-Warshall:\\n");
     for (int i = 1; i <= 4; i++) {
+        printf("%d:", i);
         for (int j = 1; j <= 4; j++) {
             if (f[i][j] == INF) printf("   .");
             else printf("%4d", f[i][j]);
@@ -98,10 +100,10 @@ int main(void) {
 Bellman-Ford: 0 1 5 4, negative cycle: no
 with 4->3 (-2): negative cycle: yes
 Floyd-Warshall:
-   0   1   5   4
-   .   0   .   3
-   .  -4   0  -1
-   .   .   .   0
+1:   0   1   5   4
+2:   .   0   .   3
+3:   .  -4   0  -1
+4:   .   .   .   0
 */`} />
 
 ## Common mistakes

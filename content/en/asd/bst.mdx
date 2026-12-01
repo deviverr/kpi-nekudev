@@ -2,6 +2,7 @@
 title: Trees and the binary search tree
 idea: In a binary search tree all keys in the left subtree are smaller than the node and all in the right subtree are larger, so a search follows one branch and takes O(height).
 order: 12
+keywords: ["binary tree", "binary search tree", "search tree", "bst"]
 sources:
   - title: Wikipedia — Binary search tree
     url: https://en.wikipedia.org/wiki/Binary_search_tree
@@ -50,7 +51,7 @@ struct tnode *search(struct tnode *t, int key) {
 ## Terms, traversals, deletion
 
 - The **root** is the top node (50). A **leaf** is a node with no children (20, 40, 60, 80).
-- The **height** is the number of edges on the longest path from the root to a leaf; here it is 2.
+- The **height** is the number of edges on the longest path from the root to a leaf; here it is 2. A single-node tree has height 0, an empty tree $-1$ (all tree topics count it this way).
 - **BST property**: for every node, keys in the left subtree are smaller, keys in the right subtree are larger.
 
 | Traversal | Order | Result |
@@ -65,7 +66,7 @@ struct tnode *search(struct tnode *t, int key) {
 2. One child: hang the child in the node's place.
 3. Two children: replace the key with the smallest key of the right subtree (the **successor**) and delete that successor (it has no left child, so it is case 1 or 2).
 
-**Balance matters.** Search, insert and delete take $O(h)$, where $h$ is the height. If keys arrive sorted (`1 2 3 4 5 6 7`), each new one goes right, the tree degenerates into a chain of height 6, and operations become $O(n)$. A balanced tree of 7 nodes has height only 2; in general $h \approx \log_2 n$. Self-balancing trees (AVL, red-black) keep $O(\log n)$ always.
+**Balance matters.** Search, insert and delete take $O(h)$, where $h$ is the height. If keys arrive sorted (`1 2 3 4 5 6 7`), each new one goes right, the tree degenerates into a chain of height 6, and operations become $O(n)$. A balanced tree of 7 nodes has height only 2; in general the smallest possible height is $\lfloor \log_2 n \rfloor$. Self-balancing trees (AVL, red-black) keep $O(\log n)$ always.
 
 ## Try it
 
@@ -81,6 +82,6 @@ struct tnode *search(struct tnode *t, int key) {
 - Expecting $O(\log n)$ from a plain BST: on sorted data it is $O(n)$.
 - When deleting a node with two children, taking the largest key of the right subtree: the BST property breaks. Use the smallest on the right (or the largest on the left).
 - A recursive traversal without a `t == NULL` check at the start: dereferencing a null pointer at a leaf.
-- Mixing height in edges and in nodes: agree whether a one-node tree has height 0 or 1.
+- Mixing height in edges and in nodes: here height counts edges (one node is 0, an empty tree $-1$); counted in nodes (levels) it is 1 larger.
 
 </div>

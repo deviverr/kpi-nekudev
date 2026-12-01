@@ -142,6 +142,10 @@ export class Cursor {
   fail(uk: string, en: string, t: Tok = this.cur): never { throw new CError(this.line(t), { uk, en }); }
   expect(v: string): Tok {
     if (this.is(v)) return this.next();
+    // a missing ';' belongs to the end of the previous token's line, not to the line where the next statement starts
+    const prev = this.i > 0 ? this.toks[this.i - 1] : undefined;
+    if (v === ';' && prev && (this.cur.t === 'eof' || prev.line < this.cur.line))
+      return this.fail(`Бракує «;» після «${prev.v}»`, `Missing ';' after '${prev.v}'`, prev);
     const got = this.cur.t === 'eof' ? 'кінець рядка' : this.cur.v;
     return this.fail(`Очікувалося «${v}», а знайдено «${got}»`, `Expected '${v}' but found '${this.cur.t === 'eof' ? 'end' : this.cur.v}'`);
   }

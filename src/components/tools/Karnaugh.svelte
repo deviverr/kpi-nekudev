@@ -256,7 +256,8 @@
   .groups li { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
   .primes { padding-left: 1.2rem; margin: 0.2rem 0; }
   .t { font-size: 1.02rem; }
-  .km :global(.ov) { text-decoration: overline; text-decoration-thickness: 1px; }
+  /* one bar per negated letter (ā b̄, never one bar over «ab», which would read as NAND) */
+  .km :global(.ov) { display: inline-block; text-decoration: none; border-top: 1px solid currentColor; line-height: 1.1; padding-top: 0.05em; margin: 0 0.1em; }
   .km :global(sub) { font-size: 0.7em; }
   details summary { cursor: pointer; margin: 0.4rem 0; }
 </style>

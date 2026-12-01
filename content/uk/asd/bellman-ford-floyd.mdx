@@ -2,6 +2,7 @@
 title: "Беллман — Форд і Флойд — Воршелл"
 idea: Беллман — Форд V − 1 разів релаксує всі ребра й тому працює з від'ємними вагами та виявляє від'ємні цикли; Флойд — Воршелл знаходить відстані між усіма парами вершин за O(V³).
 order: 20
+keywords: ["беллман", "беллмана форда", "флойд", "флойда", "воршелл", "від’ємні ваги", "від’ємний цикл", "bellman-ford", "floyd"]
 term: Bellman–Ford algorithm, Floyd–Warshall algorithm
 sources:
   - title: Wikipedia — Bellman–Ford algorithm
@@ -87,6 +88,7 @@ int main(void) {
                     f[i][j] = f[i][k] + f[k][j];
     printf("Floyd-Warshall:\\n");
     for (int i = 1; i <= 4; i++) {
+        printf("%d:", i);
         for (int j = 1; j <= 4; j++) {
             if (f[i][j] == INF) printf("   .");
             else printf("%4d", f[i][j]);
@@ -99,10 +101,10 @@ int main(void) {
 Bellman-Ford: 0 1 5 4, negative cycle: no
 with 4->3 (-2): negative cycle: yes
 Floyd-Warshall:
-   0   1   5   4
-   .   0   .   3
-   .  -4   0  -1
-   .   .   .   0
+1:   0   1   5   4
+2:   .   0   .   3
+3:   .  -4   0  -1
+4:   .   .   .   0
 */`} />
 
 ## Типові помилки

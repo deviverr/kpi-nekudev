@@ -134,6 +134,18 @@ describe('canonical forms by hand', () => {
     expect(zhegalkinCoeffs([0, 1, 1, 0, 1, 0, 0, 1])).toEqual([0, 1, 1, 0, 1, 0, 0, 0]);
     expect(zhegalkin([0, 1, 1, 0, 1, 0, 0, 1], ['x1', 'x2', 'x3'])).toBe('x1 ⊕ x2 ⊕ x3');
   });
+  it('triangle of a → b as in the lesson: rows 1101, 011, 10, 1; the left column 1,0,1,1 gives the coefficients', () => {
+    const t = zhegalkinTriangle([1, 1, 0, 1]);
+    expect(t).toEqual([[1, 1, 0, 1], [0, 1, 1], [1, 0], [1]]);
+    expect(t.map((r) => r[0])).toEqual(zhegalkinCoeffs([1, 1, 0, 1]));
+    expect(zhegalkinCoeffs([1, 1, 0, 1])).toEqual([1, 0, 1, 1]);
+  });
+  it('HTML minterms put one bar over each negated letter (¬a∧¬b is ā b̄, not a bar over ab)', () => {
+    const h = sdnf([1, 1, 0, 1], ['a', 'b'], 'html');
+    const first = h.split(' ∨ ')[0]!;
+    expect(first.match(/<span class="ov">/g)?.length).toBe(2);
+    expect(first).toBe('<span class="ov"><span class="sr-only sr-neg">¬</span><i>a</i></span><span class="ov"><span class="sr-only sr-neg">¬</span><i>b</i></span>');
+  });
   it('applyOp table', () => {
     expect([0, 1].flatMap((a) => [0, 1].map((b) => applyOp('imp', a, b)))).toEqual([1, 1, 0, 1]);
   });

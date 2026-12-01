@@ -4,8 +4,8 @@ import { compileC } from '../../src/tools/c/compile-core';
 import { runWasm, normalize } from '../../src/tools/c/run-core';
 import { parseProgram, insertAfter, insertInto, remove, move, template, locate, validate, type Program, type Node } from '../../src/tools/flowchart/tree';
 import { generateC } from '../../src/tools/flowchart/gen';
-import { trace, formatC } from '../../src/tools/flowchart/interp';
-import { layout, layoutFunc, layoutAll, combine, boxes, WORDS, labelOf, type Layout } from '../../src/tools/flowchart/layout';
+import { trace, formatC, arrView } from '../../src/tools/flowchart/interp';
+import { layout, layoutFunc, layoutAll, combine, boxes, WORDS, labelOf, loopRange, type Layout } from '../../src/tools/flowchart/layout';
 import { toSvg } from '../../src/tools/flowchart/svg';
 import { DEFAULT_CODE } from '../../src/tools/flowchart/example';
 
@@ -187,8 +187,9 @@ describe('flowchart: C parser', () => {
     const i1 = p.body[2]!;
     expect(i1.k === 'if' && [i1.cond, i1.then.length, i1.else.length]).toEqual(['b > max', 1, 0]);
     const d = P(PROGS.digits!.src);
-    expect(d.body[0]).toMatchObject({ k: 'stmt', code: 'int n, s = 0', comment: 'сума цифр' });
-    expect(d.decls).toEqual([]); // `int n, s = 0` has an initializer, stays a block
+    // `int n, s = 0`: n goes to the variable list of «Початок», `s = 0` stays a process block (with the comment)
+    expect(d.body[0]).toMatchObject({ k: 'stmt', code: 'int s = 0', comment: 'сума цифр' });
+    expect(d.decls).toEqual(['int n']);
     expect(d.body[2]).toMatchObject({ k: 'while', cond: 'n > 0' });
     const w = P(PROGS.dowhile!.src);
     expect(w.defines).toEqual([{ name: 'K', value: '3' }]);
@@ -235,7 +236,10 @@ int main(void) { int y = 1; return 0; }`);
     expect(bad('int main(void) {\n  int x = 1;\n  switch (x) { case 1: x++; }\n  continue;\n}')).toEqual([4, expect.stringContaining('continue')]);
     expect(bad('int main(void) {\n  int x = 1;\n  switch (x) {\n  default: x = 0;\n  case 1: x++;\n  }\n}')).toEqual([5, expect.stringContaining('default')]);
     expect(bad('int main(void) {\n  int *p;\n}')?.[0]).toBe(2);
-    expect(bad('int main(void) {\n  int x = 1\n  x++;\n}')?.[0]).toBe(3);
+    // a missing ';' is reported on the line where it is missing, not where the next statement starts
+    expect(bad('int main(void) {\n  int x = 1\n  x++;\n}')).toEqual([2, 'Бракує «;» після «1»']);
+    expect(bad('#include <stdio.h>\nint main(void) {\n  int n = 0\n  if (n) n++;\n}')?.[0]).toBe(3);
+    expect(bad('int main(void) {\n  int x = 1 x++;\n}')).toEqual([2, expect.stringContaining('Очікувалося «;»')]);
     expect(bad('int f(void) { return 1; }')?.[1]).toMatch(/main/);
     expect(bad('int main(void) {\n  x = 5 @ 2;\n}')).toEqual([2, expect.stringContaining('@')]);
   });
@@ -379,7 +383,7 @@ describe('flowchart: editing', () => {
     expect(labelOf(p.body[2]!, 'main', w)).toBe('s = 0');
     expect(labelOf(p.body[3]!, 'main', w)).toBe('i = 1; i ≤ n');
     expect(labelOf(p.body[3]!, 'step', w)).toBe('i++');
-    expect(labelOf(p.body[4]!, 'main', w)).toBe('Вивести s');
+    expect(labelOf(p.body[4]!, 'main', w)).toBe('Вивести "S =", s');
     expect(labelOf(p.body[0]!, 'main', WORDS.en)).toBe('Output "n ="');
   });
 });
@@ -468,7 +472,7 @@ describe('flowchart: layout', () => {
     expect(term(all[2]!.L)).toEqual(['show(v)', 'Кінець']);
     expect(term(all[3]!.L)).toEqual(['fact(n)', 'Повернути 1', 'Повернути n * fact(n - 1)']);
     expect(all[0]!.L.shapes.filter((s) => s.type === 'pre').map((s) => s.text.join(' '))).toEqual(['y = square(x)', 'show(y)']);
-    expect(layoutFunc(p.funcs![1]!, { words: WORDS.en }).shapes.map((s) => s.text.join(' '))).toEqual(['show(v)', 'Output v', 'End']);
+    expect(layoutFunc(p.funcs![1]!, { words: WORDS.en }).shapes.map((s) => s.text.join(' '))).toEqual(['show(v)', 'Output "v=", v', 'End']);
     const C = combine(all.map((c) => c.L));
     expect(C.w).toBe(all.reduce((a, c) => a + c.L.w, 0) + 40 * 4);
     expect(C.shapes.length).toBe(all.reduce((a, c) => a + c.L.shapes.length, 0));
@@ -493,5 +497,79 @@ describe('flowchart: layout', () => {
     expect(svg).toContain('Початок');
     expect(svg).toContain('class="shape cur"');
     expect((svg.match(/<polygon class="ah"/g) ?? []).length).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe('flowchart: review 2 fixes', () => {
+  const forOf = (h: string) => { const p = P(`int main(void){ int n = 5, s = 0; for (${h}) s++; return 0; }`); return p.body.find((x) => x.k === 'for') as Extract<Node, { k: 'for' }>; };
+  it('loop ranges of counting for loops', () => {
+    const r = (h: string) => loopRange(forOf(h), WORDS.uk);
+    expect(r('int i = 0; i < n; i++')).toBe('i = 0..n − 1');
+    expect(r('int i = 1; i <= n; i++')).toBe('i = 1..n');
+    expect(r('int i = 0; i < 10; i += 2')).toBe('i = 0..9, крок 2');
+    expect(r('int i = n - 1; i >= 0; i--')).toBe('i = n - 1..0, крок −1');
+    expect(r('int i = 10; i > 0; --i')).toBe('i = 10..1, крок −1');
+    expect(r('int i = 0; n > i; i = i + 1')).toBe('i = 0..n − 1');
+    expect(r('int i = 0; i < n + 1; i++')).toBe('i = 0..n');
+    expect(r('int i = 0; i < n - 1; i++')).toBe('i = 0..n − 2');
+    expect(r('int i = 1; i * i <= n; i++')).toBeNull();
+    expect(r('int i = 0; i < n; i--')).toBeNull();
+    expect(loopRange(forOf('int i = 0; i < n; i++'), WORDS.en)).toBe('i = 0..n − 1');
+    expect(loopRange(forOf('int i = 0; i < 10; i += 3'), WORDS.en)).toBe('i = 0..9, step 3');
+  });
+  it('both loop-limit blocks carry the same name; loops are numbered per chart', () => {
+    const src = `int sq(int x) { int r = 0; for (int k = 0; k < x; k++) r += x; return r; }
+      int main(void) { int n = 3, s = 0;
+        for (int i = 0; i < n; i++) for (int j = 1; j * j <= i; j++) s++;
+        for (int i = n; i > 0; i--) s += sq(i);
+        printf("%d\\n", s); return 0; }`;
+    const charts = layoutAll(P(src), { words: WORDS.uk });
+    const lims = (L: Layout) => L.shapes.filter((x) => x.type === 'lim1' || x.type === 'lim2').map((x) => `${x.type}:${x.text.join(' ')}`);
+    expect(lims(charts[0]!.L)).toEqual([
+      'lim1:Цикл 1: i = 0..n − 1', 'lim1:Цикл 2: j = 1; j * j ≤ i; j++', 'lim2:Цикл 2', 'lim2:Цикл 1',
+      'lim1:Цикл 3: i = n..1, крок −1', 'lim2:Цикл 3',
+    ]);
+    expect(lims(charts[1]!.L)).toEqual(['lim1:Цикл 1: k = 0..x − 1', 'lim2:Цикл 1']);
+    expect(lims(layout(P(src), { words: WORDS.en }))[0]).toBe('lim1:Loop 1: i = 0..n − 1');
+    // the 'hex' (модифікатор) style is unchanged: one hexagon with the full header, no loop names
+    const H = layout(P(src), { words: WORDS.uk, forStyle: 'hex' });
+    expect(H.shapes.filter((x) => x.type === 'hex').map((x) => x.text.join(' '))).toEqual(['i = 0; i < n; i++', 'j = 1; j * j ≤ i; j++', 'i = n; i > 0; i--']);
+    expect(H.shapes.some((x) => x.type === 'lim1' || x.type === 'lim2')).toBe(false);
+  });
+  it('printf keeps its literal text, without format specifiers', () => {
+    const p = P(`int main(void){ int a[3] = {1, 2, 3}, i = 0, sum = 6, cnt = 3;
+      printf("skip %d\\n", a[i]); printf("avg = %.2f\\n", (double)sum / cnt); printf("%d %d\\n", i, sum);
+      printf("a=%d, b=%5.1lf;\\n", i, 1.5); printf("100%%\\n"); printf("done\\n"); return 0; }`);
+    expect(p.body.slice(1).map((n) => labelOf(n, 'main', WORDS.uk))).toEqual([
+      'Вивести "skip", a[i]', 'Вивести "avg =", (double)sum / cnt', 'Вивести i, sum', 'Вивести "a=", i, ", b=", 1.5, ";"', 'Вивести "100%"', 'Вивести "done"',
+    ]);
+  });
+  it('splits declarations: no initializer → «Початок» list, with initializer → process «n = 0, cnt = 0»', () => {
+    const p = P('int main(void){\n  int n, a[100], cnt = 0, s = 0;\n  double x;\n  int k = 2, b[k];\n  scanf("%d", &n);\n  return 0;\n}');
+    expect(p.decls).toEqual(['int n, a[100]', 'double x']);
+    expect(p.body.map(shapeOf)).toEqual(['proc:int cnt = 0, s = 0', 'proc:int k = 2, b[k]', 'in:scanf("%d", &n)']);
+    expect(labelOf(p.body[0]!, 'main', WORDS.uk)).toBe('cnt = 0, s = 0');
+    // the regenerated C still declares everything before use
+    expect(generateC(p)).toContain('    int n, a[100];\n    double x;\n');
+  });
+  it('arrays in the variable table: index range and only the assigned cells (at most 10)', () => {
+    expect(arrView('int', [null, null, null])).toBe('?');
+    expect(arrView('int', [3, null, 5, null])).toBe('[0]=3, [2]=5');
+    expect(arrView('int', Array.from({ length: 13 }, (_, i) => i))).toBe('[0]=0, [1]=1, [2]=2, [3]=3, [4]=4, [5]=5, [6]=6, [7]=7, [8]=8, [9]=9, … (+3)');
+    const t = trace(P('int main(void){ int n, a[100]; scanf("%d", &n); for (int i = 0; i < n; i++) a[i] = i * i; return 0; }'), '4');
+    const v = t.snaps[t.snaps.length - 1]!.vars.find((x) => x.name.startsWith('a'))!;
+    expect([v.name, v.type, v.value]).toEqual(['a[0..99]', 'int[100]', '[0]=0, [1]=1, [2]=4, [3]=9']);
+  });
+  it('branches of an if join without two arrowheads meeting head to head', () => {
+    const L = layout(P('int main(void){ int x = 1; if (x > 0) x = 2; else x = 3; x++; return 0; }'), { words: WORDS.uk });
+    const ends = L.lines.filter((l) => l.arrow).map((l) => l.pts[l.pts.length - 1]!.join(','));
+    expect(new Set(ends).size).toBe(ends.length);
+    // exactly one arrow (from the right branch) into the join point
+    const dec = L.shapes.find((s) => s.type === 'dec')!;
+    const cx = dec.x + dec.w / 2;
+    const into = L.lines.filter((l) => { const q = l.pts[l.pts.length - 1]!; return q[0] === cx && q[1] > dec.y + dec.h && l.pts.length === 3; });
+    expect(into.length).toBe(2);
+    expect(into.filter((l) => l.arrow).length).toBe(1);
+    expect(into.find((l) => l.arrow)!.pts[0]![0]).toBeGreaterThan(cx);
   });
 });

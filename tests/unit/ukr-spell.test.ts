@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { WORDS, ERRORS, stressCount, withAcute, parseEntry } from '../../src/tools/ukr/words';
+import { WORDS, ERRORS, stressCount, withAcute, parseEntry, MEANING_EN, ERROR_NOTE_EN, noteEn } from '../../src/tools/ukr/words';
 import { search, levenshtein, norm } from '../../src/tools/ukr/search';
 
 describe('word list integrity', () => {
@@ -38,6 +38,18 @@ describe('word list integrity', () => {
   it('error entries have an English gloss', () => {
     for (const e of ERRORS) expect(e.en?.trim(), e.wrong).toBeTruthy();
     expect(ERRORS.find((e) => e.wrong === 'вибачаюсь')?.note).not.toMatch(/себе/);
+  });
+  it('every explanation note has an English version (shown on English pages)', () => {
+    for (const w of WORDS) if (w.note) expect(noteEn(w.note), w.w).toBeTruthy();
+    for (const e of ERRORS) if (e.note) expect(ERROR_NOTE_EN[e.wrong], e.wrong).toBeTruthy();
+    for (const k of Object.keys(ERROR_NOTE_EN)) expect(ERRORS.find((e) => e.wrong === k)?.note, k).toBeTruthy();
+    expect(noteEn('за Правописом 2019; написання «проект» застаріле')).toBe('per the 2019 orthography; «проект» is outdated');
+    expect(noteEn('допустимо також алфа́віт')).toBe('also acceptable: алфа́віт');
+  });
+  it('words with a misspelling or a note have an English meaning; meanings point to existing words', () => {
+    for (const w of WORDS) if (w.wrong.length || w.note) expect(MEANING_EN[w.w], w.w).toBeTruthy();
+    const forms = new Set(WORDS.map((w) => w.w));
+    for (const k of Object.keys(MEANING_EN)) expect(forms.has(k), k).toBe(true);
   });
   it('parses entries and renders the acute accent', () => {
     expect(parseEntry('зАмок|споруда~замок')).toEqual({ w: 'зАмок', plain: 'замок', note: 'споруда', wrong: ['замок'] });

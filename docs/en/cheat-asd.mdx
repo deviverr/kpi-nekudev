@@ -1,7 +1,7 @@
 ---
 title: 'Cheat sheet: Algorithms'
 order: 11
-idea: Complexity of sorts, searches, data structures and graph algorithms, plus key code skeletons, on one sheet.
+idea: Complexity of sorts, searches, data structures, balanced trees, hashing, graph and string algorithms, the master theorem, greedy algorithms and DP on one sheet.
 ---
 
 ## Complexity classes
@@ -20,14 +20,14 @@ $O(1) < O(\log n) < O(n) < O(n \log n) < O(n^2) < O(2^n)$. For $n = 10^6$: $\log
 | heap | $n \log n$ | $n \log n$ | $n \log n$ | $1$ | no |
 | counting | $n + k$ | $n + k$ | $n + k$ | $n + k$ | yes* |
 
-\* stable variant: prefix sums + a right-to-left pass.
+\* prefix sums + a right-to-left pass. Any comparison sort is $\Omega(n \log n)$: the decision tree has $\ge n!$ leaves, so its height is $\ge \log_2 n! = \Omega(n \log n)$.
 
 ## Searching
 
 | | Requirement | Worst |
 |---|---|---|
 | linear | — | $n$ |
-| binary | sorted | $\lfloor \log_2 n \rfloor + 1$ iterations (up to 2 comparisons each) |
+| binary | sorted | $\lfloor \log_2 n \rfloor + 1$ iterations |
 
 ## Data structures
 
@@ -40,86 +40,71 @@ $O(1) < O(\log n) < O(n) < O(n \log n) < O(n^2) < O(2^n)$. For $n = 10^6$: $\log
 | binary heap | min $O(1)$; insert, `extract_min` $O(\log n)$; build $O(n)$ |
 | hash table (chaining) | search/insert/delete $O(1 + \alpha)$, where $\alpha = n / m$ is the load factor; worst $O(n)$ |
 | BST | $O(h)$: balanced $O(\log n)$, degenerate $O(n)$ |
+| AVL, red-black | search, insert, delete $O(\log n)$ always |
 
-Heap in an array (from 0): parent `(i - 1) / 2`, children `2i + 1`, `2i + 2`.
+Heap in an array (from 0): parent `(i - 1) / 2`, children `2i + 1`, `2i + 2`; height $\lfloor \log_2 n \rfloor$.
+
+## Balanced trees
+
+Height in edges: empty tree $-1$, one node $0$.
+
+- **AVL**: balance $h(\text{l}) - h(\text{r}) \in \{-1, 0, 1\}$; fewest nodes $N(h) = N(h-1) + N(h-2) + 1$ (1, 2, 4, 7, 12…); $h < 1.44 \log_2(n + 2) - 1$. Cases LL, RR: one rotation; LR, RL: two.
+- **Red-black**: root and NIL are black; a red node has black children; every path to NIL has the same number of black nodes. $h \le 2 \log_2(n + 1)$; insertion $\le 2$ rotations, deletion $\le 3$.
+
+## Open addressing
+
+$\alpha = n / m < 1$. Average number of probes (linear probing):
+
+| Search | Formula | $\alpha = 0.5$ | $\alpha = 0.9$ |
+|---|---|---|---|
+| successful | $\dfrac12\Bigl(1 + \dfrac{1}{1 - \alpha}\Bigr)$ | 1.5 | 5.5 |
+| unsuccessful | $\dfrac12\Bigl(1 + \dfrac{1}{(1 - \alpha)^2}\Bigr)$ | 2.5 | 50.5 |
+
+Rehash when $\alpha > 0.5$–$0.7$; deletion leaves a "deleted" mark.
 
 ## Graphs
 
 | | Memory | Edge $u$–$v$? | Neighbours of $u$ |
 |---|---|---|---|
 | adjacency matrix | $V^2$ | $O(1)$ | $O(V)$ |
-| adjacency list | $V + E$ | $O(\deg u)$ | $O(\deg u)$ |
+| adjacency lists | $V + E$ | $O(\deg u)$ | $O(\deg u)$ |
 
-| Algorithm | Structure | Complexity |
+| Algorithm | Gives | Complexity |
 |---|---|---|
-| BFS | queue | $O(V + E)$; matrix $O(V^2)$ |
-| DFS | stack / recursion | $O(V + E)$; matrix $O(V^2)$ |
-| Dijkstra (weights $\ge 0$) | array / heap | $O(V^2)$ / $O((V + E) \log V)$ |
-| Prim | array / heap | $O(V^2)$ / $O(E \log V)$ |
-| Kruskal | sorting + DSU | $O(E \log E)$ |
+| BFS (queue) | distances in edges | $O(V + E)$ |
+| DFS (stack / recursion) | traversal, cycles | $O(V + E)$ |
+| topological sort (Kahn / DFS) | vertex order of a DAG | $O(V + E)$ |
+| Dijkstra (weights $\ge 0$) | from one vertex | $O(V^2)$ / with a heap $O((V + E) \log V)$ |
+| Bellman–Ford | from one vertex, weights $< 0$, negative cycle | $V - 1$ rounds, $O(VE)$ |
+| Floyd–Warshall | all pairs | $O(V^3)$, memory $O(V^2)$ |
+| Prim | spanning tree | $O(V^2)$ / $O(E \log V)$ |
+| Kruskal | spanning tree | $O(E \log E)$ |
 
-$\sum \deg v = 2E$; a spanning tree has $V - 1$ edges.
+$\sum \deg v = 2E$; a spanning tree has $V - 1$ edges. Relaxation: `if (d[u] + w < d[v]) d[v] = d[u] + w;`. Floyd: `d[i][j] = min(d[i][j], d[i][k] + d[k][j])` with the `k` loop outermost. Kahn: take vertices of in-degree 0; if fewer than $V$ are taken, there is a cycle.
 
-## Binary search and lower bound
+## Master theorem
+
+$T(n) = a\,T(n/b) + \Theta(n^d)$: $d < \log_b a \Rightarrow \Theta(n^{\log_b a})$; $d = \log_b a \Rightarrow \Theta(n^d \log n)$; $d > \log_b a \Rightarrow \Theta(n^d)$. Merge sort $2T(n/2) + n = \Theta(n \log n)$; binary search $T(n/2) + 1 = \Theta(\log n)$. Not for $T(n - 1) + n$ (that is $\Theta(n^2)$).
+
+## Strings: KMP
+
+$\pi[i]$ is the length of the longest proper prefix of $p_0 \dots p_i$ that is also its suffix. On a mismatch $k = \pi[k - 1]$; the text is never re-read backwards. Naive search $O(nm)$, KMP $O(n + m)$.
+
+## Greedy algorithms and DP
+
+- Greedy: greedy-choice property + optimal substructure (Kruskal, Prim, Dijkstra, activity selection by earliest finish). Coins $\{1, 3, 4\}$, $x = 6$: greedy gives 3 coins, the optimum is 2.
+- DP: optimal substructure + overlapping subproblems. Coins: $best[s] = 1 + \min_j best[s - c_j]$, $O(xk)$. LIS: $len[i] = 1 + \max_{j < i,\, a_j < a_i} len[j]$, $O(n^2)$.
+
+## Binary search (lower bound) and DSU
 
 ```c
-int lo = 0, hi = n - 1;
-while (lo <= hi) {
-    int mid = lo + (hi - lo) / 2;
-    if (a[mid] == x) return mid;
-    if (a[mid] < x) lo = mid + 1; else hi = mid - 1;
-}
-return -1;
-/* lower bound: first a[i] >= x */
-int lo = 0, hi = n;
+int lo = 0, hi = n;                 /* first a[i] >= x */
 while (lo < hi) {
     int mid = lo + (hi - lo) / 2;
     if (a[mid] < x) lo = mid + 1; else hi = mid;
 }
-return lo;
-```
-
-## Partition (quicksort)
-
-```c
-int partition(int a[], int lo, int hi) {   /* Lomuto, pivot a[hi] */
-    int pivot = a[hi], i = lo - 1;
-    for (int j = lo; j < hi; j++)
-        if (a[j] <= pivot) { i++; int t = a[i]; a[i] = a[j]; a[j] = t; }
-    int t = a[i + 1]; a[i + 1] = a[hi]; a[hi] = t;
-    return i + 1;
+int find(int v) {                   /* DSU with path halving */
+    while (parent[v] != v) v = parent[v] = parent[parent[v]];
+    return v;
 }
-```
-
-## Heap: sift-down
-
-```c
-void sift_down(int a[], int n, int i) {
-    for (;;) {
-        int m = i, l = 2 * i + 1, r = l + 1;
-        if (l < n && a[l] < a[m]) m = l;
-        if (r < n && a[r] < a[m]) m = r;
-        if (m == i) return;
-        int t = a[i]; a[i] = a[m]; a[m] = t; i = m;
-    }
-}
-```
-
-## BFS and relaxation
-
-```c
-dist[s] = 0; queue[tail++] = s;           /* other dist = -1 */
-while (head < tail) {
-    int u = queue[head++];
-    for (int v = 1; v <= n; v++)
-        if (adj[u][v] && dist[v] == -1) { dist[v] = dist[u] + 1; queue[tail++] = v; }
-}
-if (d[u] + w < d[v]) { d[v] = d[u] + w; prev[v] = u; }   /* Dijkstra */
-```
-
-## DSU (Kruskal)
-
-```c
-int find(int v) { while (parent[v] != v) v = parent[v] = parent[parent[v]]; return v; }
-int unite(int a, int b) { a = find(a); b = find(b); if (a == b) return 0; parent[a] = b; return 1; }
 ```

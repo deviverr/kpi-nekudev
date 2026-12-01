@@ -2,6 +2,7 @@
 title: Heap and priority queue
 idea: A binary heap is a complete binary tree stored in an array where every parent is no larger than its children (min-heap); the minimum is always at the root, and insert and extract take O(log n).
 order: 13
+keywords: ["heap", "priority queue", "binary heap", "heapsort", "min-heap"]
 sources:
   - title: Wikipedia — Binary heap
     url: https://en.wikipedia.org/wiki/Binary_heap
@@ -46,7 +47,7 @@ A **binary heap** is a **complete** binary tree: all levels are full except mayb
 | right child | `2 * i + 2` |
 
 - **Min-heap property**: `a[parent(i)] <= a[i]`. In a max-heap it is the other way round.
-- **Sift-up** after insertion and **sift-down** after extraction walk one path between the root and a leaf: $O(\log n)$.
+- **Sift-up** after insertion and **sift-down** after extraction walk one path between the root and a leaf. A heap of $n$ nodes has height $\lfloor \log_2 n \rfloor$ (in edges, as in the BST topic), so this is $O(\log n)$.
 
 ```c
 void sift_down(int a[], int n, int i) {

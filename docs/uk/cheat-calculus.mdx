@@ -12,9 +12,9 @@ $\lim\limits_{x \to \infty} \dfrac{a_0 x^n + \ldots}{b_0 x^m + \ldots} = 0$ пр
 
 | Еквівалентні при $\alpha \to 0$ | |
 |---|---|
-| $\sin\alpha \sim \operatorname{tg}\alpha \sim \arcsin\alpha \sim \operatorname{arctg}\alpha \sim \alpha$ | $1 - \cos\alpha \sim \frac{\alpha^2}{2}$ |
+| $\sin\alpha \sim \operatorname{tg}\alpha \sim \arcsin\alpha \sim \operatorname{arctg}\alpha \sim \alpha$ | $1 - \cos\alpha \sim \dfrac{\alpha^2}{2}$ |
 | $\ln(1 + \alpha) \sim e^\alpha - 1 \sim \alpha$ | $a^\alpha - 1 \sim \alpha\ln a$ |
-| $(1 + \alpha)^k - 1 \sim k\alpha$ | $\log_a(1 + \alpha) \sim \frac{\alpha}{\ln a}$ |
+| $(1 + \alpha)^k - 1 \sim k\alpha$ | $\log_a(1 + \alpha) \sim \dfrac{\alpha}{\ln a}$ |
 
 ## Похідні
 
@@ -23,13 +23,13 @@ $(Cu)' = Cu'$, $(u \pm v)' = u' \pm v'$, $(uv)' = u'v + uv'$, $\left(\frac uv\ri
 | $f$ | $f'$ | $f$ | $f'$ |
 |---|---|---|---|
 | $x^n$ | $nx^{n-1}$ | $\sin x$ | $\cos x$ |
-| $\sqrt x$ | $\frac{1}{2\sqrt x}$ | $\cos x$ | $-\sin x$ |
-| $\frac1x$ | $-\frac{1}{x^2}$ | $\operatorname{tg} x$ | $\frac{1}{\cos^2 x}$ |
-| $a^x$ | $a^x \ln a$ | $\operatorname{ctg} x$ | $-\frac{1}{\sin^2 x}$ |
-| $e^x$ | $e^x$ | $\arcsin x$ | $\frac{1}{\sqrt{1 - x^2}}$ |
-| $\log_a x$ | $\frac{1}{x\ln a}$ | $\arccos x$ | $-\frac{1}{\sqrt{1 - x^2}}$ |
-| $\ln x$ | $\frac1x$ | $\operatorname{arctg} x$ | $\frac{1}{1 + x^2}$ |
-| $\lg x$ | $\frac{1}{x\ln 10}$ | $\operatorname{arcctg} x$ | $-\frac{1}{1 + x^2}$ |
+| $\sqrt x$ | $\dfrac{1}{2\sqrt x}$ | $\cos x$ | $-\sin x$ |
+| $\dfrac1x$ | $-\dfrac{1}{x^2}$ | $\operatorname{tg} x$ | $\dfrac{1}{\cos^2 x}$ |
+| $a^x$ | $a^x \ln a$ | $\operatorname{ctg} x$ | $-\dfrac{1}{\sin^2 x}$ |
+| $e^x$ | $e^x$ | $\arcsin x$ | $\dfrac{1}{\sqrt{1 - x^2}}$ |
+| $\log_a x$ | $\dfrac{1}{x\ln a}$ | $\arccos x$ | $-\dfrac{1}{\sqrt{1 - x^2}}$ |
+| $\ln x$ | $\dfrac1x$ | $\operatorname{arctg} x$ | $\dfrac{1}{1 + x^2}$ |
+| $\lg x$ | $\dfrac{1}{x\ln 10}$ | $\operatorname{arcctg} x$ | $-\dfrac{1}{1 + x^2}$ |
 
 $y = u^v$: $\ln y = v\ln u$, $y' = u^v\left(v'\ln u + \frac{v u'}{u}\right)$; $(x^x)' = x^x(\ln x + 1)$.
 
@@ -49,18 +49,18 @@ $f' > 0$ — зростає, $f' < 0$ — спадає. Ферма: у точц�
 |---|---|
 | вертикальна $x = a$ | $\lim\limits_{x \to a \pm 0} f(x) = \pm\infty$ хоча б з одного боку |
 | горизонтальна $y = b$ | $b = \lim\limits_{x \to \pm\infty} f(x)$ скінченна |
-| похила $y = kx + b$ | $k = \lim\limits_{x \to \pm\infty} \frac{f(x)}{x}$, $b = \lim\limits_{x \to \pm\infty} (f(x) - kx)$ |
+| похила $y = kx + b$ | $k = \lim\limits_{x \to \pm\infty} \dfrac{f(x)}{x}$, $b = \lim\limits_{x \to \pm\infty} (f(x) - kx)$ |
 
 ## Інтеграли
 
 | $\int$ | $=$ | $\int$ | $=$ |
 |---|---|---|---|
-| $x^n dx$, $n \ne -1$ | $\frac{x^{n+1}}{n+1} + C$ | $\sin x\,dx$ | $-\cos x + C$ |
-| $\frac{dx}{x}$ | $\ln\lvert x\rvert + C$ | $\cos x\,dx$ | $\sin x + C$ |
-| $a^x dx$ | $\frac{a^x}{\ln a} + C$ | $\frac{dx}{\cos^2 x}$ | $\operatorname{tg} x + C$ |
-| $e^x dx$ | $e^x + C$ | $\frac{dx}{\sin^2 x}$ | $-\operatorname{ctg} x + C$ |
-| $\frac{dx}{x^2 + a^2}$ | $\frac1a\operatorname{arctg}\frac xa + C$ | $\frac{dx}{\sqrt{a^2 - x^2}}$ | $\arcsin\frac xa + C$ |
-| $\frac{dx}{x^2 - a^2}$ | $\frac{1}{2a}\ln\left\lvert\frac{x - a}{x + a}\right\rvert + C$ | $\frac{dx}{\sqrt{x^2 \pm a^2}}$ | $\ln\left\lvert x + \sqrt{x^2 \pm a^2}\right\rvert + C$ |
+| $x^n dx$, $n \ne -1$ | $\dfrac{x^{n+1}}{n+1} + C$ | $\sin x\,dx$ | $-\cos x + C$ |
+| $\dfrac{dx}{x}$ | $\ln\lvert x\rvert + C$ | $\cos x\,dx$ | $\sin x + C$ |
+| $a^x dx$ | $\dfrac{a^x}{\ln a} + C$ | $\dfrac{dx}{\cos^2 x}$ | $\operatorname{tg} x + C$ |
+| $e^x dx$ | $e^x + C$ | $\dfrac{dx}{\sin^2 x}$ | $-\operatorname{ctg} x + C$ |
+| $\dfrac{dx}{x^2 + a^2}$ | $\dfrac1a\operatorname{arctg}\dfrac xa + C$ | $\dfrac{dx}{\sqrt{a^2 - x^2}}$ | $\arcsin\dfrac xa + C$ |
+| $\dfrac{dx}{x^2 - a^2}$ | $\dfrac{1}{2a}\ln\left\lvert\dfrac{x - a}{x + a}\right\rvert + C$ | $\dfrac{dx}{\sqrt{x^2 \pm a^2}}$ | $\ln\left\lvert x + \sqrt{x^2 \pm a^2}\right\rvert + C$ |
 | $\operatorname{tg} x\,dx$ | $-\ln\lvert\cos x\rvert + C$ | $\operatorname{ctg} x\,dx$ | $\ln\lvert\sin x\rvert + C$ |
 
 $\int f(kx + b)\,dx = \frac1k F(kx + b) + C$. **Заміна**: $\int f(\varphi(x))\varphi'(x)\,dx = \int f(t)\,dt$, $t = \varphi(x)$. **Частинами**: $\int u\,dv = uv - \int v\,du$; $u = P(x)$ для $P(x)e^{kx}$, $P(x)\sin kx$, $P(x)\cos kx$; $u = \ln x$, $\operatorname{arctg} x$ для $P(x)\ln x$, $P(x)\operatorname{arctg} x$. Раціональний дріб — на прості дроби.

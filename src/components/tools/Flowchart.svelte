@@ -67,6 +67,7 @@
   let addKind = $state<NodeK | StmtKind>('proc');
   let used = false;
   let host: HTMLDivElement;
+  let stepper: HTMLDivElement;
 
   const charts = $derived(layoutAll(prog, { words, forStyle: style, pageH: split ? 900 : 0 }));
   const snap = $derived(tr ? tr.snaps[pos] ?? null : null);
@@ -155,6 +156,29 @@
   function back() { if (tr && pos > 0) pos--; }
   function toEnd() { const t = ensure(); if (t) pos = t.snaps.length - 1; }
   function reset() { tr = null; pos = 0; used = false; }
+
+  // keep the active block in view while stepping (inside the diagram box and above the sticky step bar on phones)
+  $effect(() => {
+    if (!snap) return;
+    void tick().then(scrollToCurrent);
+  });
+  function scrollToCurrent() {
+    const el = host?.querySelector<SVGGElement>('g.shape.err, g.shape.cur');
+    if (!el || typeof window === 'undefined') return;
+    const behavior: ScrollBehavior = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    const r = el.getBoundingClientRect();
+    let dx = 0, dy = 0;
+    if (host.scrollHeight > host.clientHeight + 1 || host.scrollWidth > host.clientWidth + 1) {
+      const hr = host.getBoundingClientRect();
+      if (r.top < hr.top || r.bottom > hr.bottom) dy = Math.round(r.top - hr.top - (hr.height - r.height) / 2);
+      if (r.left < hr.left || r.right > hr.right) dx = Math.round(r.left - hr.left - (hr.width - r.width) / 2);
+      if (dx || dy) host.scrollBy({ left: dx, top: dy, behavior });
+    }
+    const top = r.top - dy, h = r.height;
+    const sticky = stepper && getComputedStyle(stepper).position === 'sticky';
+    const visBottom = sticky ? Math.min(window.innerHeight, stepper.getBoundingClientRect().top) : window.innerHeight;
+    if (top < 8 || top + h > visBottom - 8) window.scrollBy({ top: Math.round(top - Math.max(8, (visBottom - h) / 2)), behavior });
+  }
 
   const noteOf = $derived.by(() => {
     if (!snap) return '';
@@ -283,15 +307,16 @@
   <label class="lbl">{T.input}
     <textarea rows="2" bind:value={input} oninput={reset} spellcheck="false"></textarea>
   </label>
+  <div class="stepper" class:active={!!tr} bind:this={stepper}>
   <div class="row bar">
-    <button onclick={reset} disabled={!tr || blocked}>⏮ {T.reset}</button>
+    <button onclick={reset} disabled={!tr || blocked} aria-label={T.reset}>⏮ <span class="bt">{T.reset}</span></button>
     <button onclick={back} disabled={!tr || pos === 0 || blocked}>◀ {T.back}</button>
     <button class="primary" onclick={step} disabled={atEnd || blocked}>{T.stepB} ▶</button>
-    <button onclick={toEnd} disabled={atEnd || blocked}>{T.run} ⏭</button>
+    <button onclick={toEnd} disabled={atEnd || blocked} aria-label={T.run}><span class="bt">{T.run}</span> ⏭</button>
   </div>
   <div class="status" role="status" aria-live="polite">
     {#if blocked}
-      <p class="muted msg">{T.fixCode}</p>
+      <span></span>
     {:else if problems.length}
       <p class="bad msg">{T.fixFirst} {problems[0]}</p>
     {:else if tr}
@@ -315,6 +340,7 @@
     {/if}
     {#if snap.out}<div class="muted small">{T.out}</div><pre class="out">{snap.out}</pre>{/if}
   {/if}
+  </div>
 </div>
 
 <style>
@@ -353,6 +379,20 @@
   .chart + .chart { border-top: 1px dashed var(--line); }
   .diagram.empty { padding: 0.6rem; }
   .vars tr.frame th { text-align: left; font-weight: 600; font-family: var(--mono); padding-top: 0.4rem; border-bottom: 1px solid var(--line); }
+  /* phones: while stepping, the step buttons, the current step and the variables stay on screen under the diagram */
+  @media (max-width: 720px) {
+    .stepper.active {
+      position: sticky; bottom: 0; z-index: 2; max-height: 45vh; overflow: auto; overscroll-behavior: contain;
+      background: var(--bg); border-top: 1px solid var(--line); margin: 0 -0.25rem; padding: 0 0.25rem 0.4rem;
+      box-shadow: 0 -8px 12px -10px color-mix(in srgb, var(--fg) 40%, transparent);
+    }
+    .stepper.active > .bar { position: sticky; top: 0; z-index: 1; background: var(--bg); margin-top: 0; padding-top: 0.4rem; gap: 0.3rem; }
+    .stepper.active > .bar { flex-wrap: nowrap; }
+    .stepper.active > .bar button { flex: 1 1 auto; white-space: nowrap; padding-inline: 0.45rem; justify-content: center; }
+    .stepper.active > .bar .bt { display: none; }
+    .stepper.active .vars { font-size: 0.82rem; }
+    .stepper.active .out { max-height: 6.5rem; overflow: auto; }
+  }
   @media (pointer: coarse) {
     .fc button, .fc select { min-height: 44px; min-width: 44px; }
     .opts label.chk { min-height: 44px; padding: 0 0.3rem; }

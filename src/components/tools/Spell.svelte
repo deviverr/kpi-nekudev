@@ -3,12 +3,13 @@
   Props:
     lang: 'uk' | 'en'
     q?: string   initial query
-  On English pages entries of the error map show a short English meaning (`en`).
+  On English pages words and error-map entries show a short English meaning (`MEANING_EN`, `en`), and every
+  explanation note is shown in English (`noteEn`, `ERROR_NOTE_EN`).
   Fuzzy search: edit distance ≤ 2 (≤ 1 for words up to 4 letters), stress marks and apostrophe variants ignored.
 -->
 <script lang="ts">
   import { search, type Hit } from '../../tools/ukr/search';
-  import { withAcute, WORDS, ERRORS } from '../../tools/ukr/words';
+  import { withAcute, WORDS, ERRORS, MEANING_EN, ERROR_NOTE_EN, noteEn } from '../../tools/ukr/words';
   import { toolUsed } from '../../lib/progress';
 
   let { lang, q = '' }: { lang: 'uk' | 'en'; q?: string } = $props();
@@ -68,12 +69,18 @@
               <span class="w" lang="uk">{s.pre}<b class="sv">{s.v}</b>{s.post}</span>
               <span class="acute muted" lang="uk" aria-label={T.stress}>{withAcute(h.word.w)}</span>
               {#if h.viaWrong}<span class="tag bad">{T.instead} «{h.via}»</span>{:else if h.dist > 0}<span class="tag muted">{T.typo}</span>{/if}
-              {#if h.word.note}<div class="note" lang="uk">{h.word.note}</div>{/if}
+              {#if lang === 'en' && MEANING_EN[h.word.w]}<div class="gloss">{MEANING_EN[h.word.w]}</div>{/if}
+              {#if h.word.note}
+                {@const ne = lang === 'en' ? noteEn(h.word.note) : undefined}
+                {#if ne}<div class="note">{ne}</div>{:else}<div class="note" lang="uk">{h.word.note}</div>{/if}
+              {/if}
             {:else}
               <span class="w" lang="uk"><s class="bad">{h.entry.wrong}</s> → <b class="ok">{h.entry.right}</b></span>
               {#if h.dist > 0}<span class="tag muted">{T.typo}</span>{/if}
               {#if lang === 'en' && h.entry.en}<div class="gloss">{h.entry.en}</div>{/if}
-              {#if h.entry.note}<div class="note" lang="uk">{h.entry.note}</div>{/if}
+              {#if h.entry.note}
+                {#if lang === 'en' && ERROR_NOTE_EN[h.entry.wrong]}<div class="note">{ERROR_NOTE_EN[h.entry.wrong]}</div>{:else}<div class="note" lang="uk">{h.entry.note}</div>{/if}
+              {/if}
             {/if}
           </li>
         {/each}

@@ -25,7 +25,8 @@
       notComplete: 'Функціонально повна система має містити функцію поза кожним із класів.',
       copyLatex: 'Копіювати LaTeX', copyText: 'Копіювати текст', copied: 'Скопійовано',
       prec: 'Пріоритет: ¬, потім ∧ і |, потім ∨, ⊕ і ↓, потім →, потім ↔. Можна вводити ASCII: ! & | ^ -> <-> NAND NOR, x1…x6. Вектор: 2ⁿ нулів та одиниць.',
-      triNote: 'Перший стовпець — значення f; кожен наступний — сума за модулем 2 сусідніх елементів попереднього. Верхній рядок дає коефіцієнти при відповідних кон’юнкціях.',
+      triNote: 'Перший рядок — вектор значень f; кожен наступний — суми за модулем 2 сусідніх чисел попереднього. Ліві числа рядків (лівий стовпець, виділено рамкою) — коефіцієнти при одночленах наборів; одиниці зафарбовано.',
+      mono: 'одночлен', triCap: 'Трикутник Паскаля: рядок k відповідає набору k, лівий стовпець — коефіцієнти полінома Жегалкіна',
       cls: { T0: 'зберігає 0', T1: 'зберігає 1', S: 'самодвоїста', M: 'монотонна', L: 'лінійна' },
       vars: 'змінні', set: 'набір', yes: 'так', no: 'ні', err: 'Помилка в позиції',
     },
@@ -38,9 +39,10 @@
       notComplete: 'A functionally complete set needs a function outside each class.',
       copyLatex: 'Copy LaTeX', copyText: 'Copy text', copied: 'Copied',
       prec: 'Precedence: ¬, then ∧ and |, then ∨, ⊕ and ↓, then →, then ↔. ASCII works: ! & | ^ -> <-> NAND NOR, x1…x6. Vector: 2ⁿ zeros and ones.',
-      triNote: 'The first column is f; each next column is the XOR of neighbouring entries of the previous one. The top row gives the coefficients of the monomials.',
+      triNote: 'The first row is the value vector of f; each next row is the XOR of neighbouring numbers of the previous one. The leftmost numbers of the rows (left column, framed) are the coefficients of the monomials of the assignments; ones are filled.',
+      mono: 'monomial', triCap: 'Pascal triangle: row k belongs to assignment k, the left column holds the Zhegalkin coefficients',
       cls: { T0: 'preserves 0', T1: 'preserves 1', S: 'self-dual', M: 'monotone', L: 'linear' },
-      vars: 'variables', set: 'set', yes: 'yes', no: 'no', err: 'Error at position',
+      vars: 'variables', set: 'assignment', yes: 'yes', no: 'no', err: 'Error at position',
     },
   }[lang];
 
@@ -163,15 +165,16 @@
         <summary>{T.tri}</summary>
         <p class="muted note">{T.triNote}</p>
         <table class="tri">
-          <thead><tr><th scope="col">{T.set}</th>{#each tri as _, k}<th scope="col">{@html monomial(k, f.vars, 'html')}</th>{/each}</tr></thead>
+          <caption class="sr-only">{T.triCap}</caption>
+          <thead><tr><th scope="col">{T.set}</th><th scope="col" colspan={tri.length} class="tri-h">{T.tri}</th><th scope="col">{T.mono}</th></tr></thead>
           <tbody>
-            {#each f.vec as _, i}
+            {#each tri as r, k}
               <tr>
-                <th scope="row" class="mono">{bits(i, f.vars.length) || '—'}</th>
-                {#each tri as r}<td class:coef={i === 0 && r[0] === 1} class:top={i === 0}>{i < r.length ? r[i] : ''}</td>{/each}
+                <th scope="row" class="mono">{bits(k, f.vars.length) || '—'}</th>
+                {#each f.vec as _, j}<td class:left={j === 0} class:coef={j === 0 && r[0] === 1}>{j < r.length ? r[j] : ''}</td>{/each}
+                <td class="mono-c" class:off={r[0] !== 1}>{@html monomial(k, f.vars, 'html')}</td>
               </tr>
             {/each}
-          </tbody>
         </table>
       </details>
 
@@ -217,10 +220,16 @@
   .truth .res { font-weight: 700; }
   .truth tr.one .res { color: var(--accent); }
   .tri td { min-width: 1.6rem; }
-  .tri td.top { border-top: 2px solid var(--fg); }
+  .tri td.left { border-left: 2px solid var(--fg); border-right: 2px solid var(--fg); }
+  .tri tr:first-child td.left { border-top: 2px solid var(--fg); }
+  .tri tr:last-child td.left { border-bottom: 2px solid var(--fg); }
+  .tri .tri-h { font-weight: 500; }
+  .tri td.mono-c { text-align: left; padding-left: 0.8rem; }
+  .tri td.mono-c.off { color: var(--muted); }
   .tri td.coef { color: var(--accent-fg); background: var(--accent); font-weight: 700; }
   .post td { text-align: center; font-weight: 700; min-width: 2.4rem; }
-  .tt :global(.ov) { text-decoration: overline; text-decoration-thickness: 1px; }
+  /* one bar per negated letter (ā b̄, never one bar over «ab», which would read as NAND) */
+  .tt :global(.ov) { display: inline-block; text-decoration: none; border-top: 1px solid currentColor; line-height: 1.1; padding-top: 0.05em; margin: 0 0.1em; }
   .tt :global(sub) { font-size: 0.7em; }
   details summary { cursor: pointer; margin: 0.3rem 0; }
 </style>

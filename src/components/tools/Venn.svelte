@@ -212,5 +212,6 @@
   @media (pointer: coarse) {
     .vn button { min-height: 44px; min-width: 44px; }
   }
-  .vn :global(.ov) { text-decoration: overline; text-decoration-thickness: 1px; }
+  /* one bar per negated letter (ā b̄, never one bar over «ab», which would read as NAND) */
+  .vn :global(.ov) { display: inline-block; text-decoration: none; border-top: 1px solid currentColor; line-height: 1.1; padding-top: 0.05em; margin: 0 0.1em; }
 </style>

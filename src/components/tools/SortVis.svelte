@@ -7,7 +7,8 @@
     target preset value to search for (linear / binary search)
 -->
 <script lang="ts">
-  import { onDestroy } from 'svelte';
+  import { onDestroy, onMount } from 'svelte';
+  import { shortcut, isToolPage } from '../../tools/asd/keys';
   import { toolUsed } from '../../lib/progress';
   import CodePanel from './asd/CodePanel.svelte';
   import { ALGOS, SEARCHES, C, INFO, steps, replay, explain, parseArray, randomArray, cProgram, type AlgoId, type Frame } from '../../tools/asd/sort';
@@ -101,22 +102,25 @@
   function stepBack() { stop(); if (pos > 0) pos--; }
   function toStart() { stop(); pos = 0; }
   function toEnd() { stop(); used(); pos = last; }
+  // Shortcuts: listened on the document so they also work with nothing focused on the tool's own page;
+  // fields and other tools keep their keys. Space on a focused button toggles play only (the click is prevented).
+  let root: HTMLDivElement;
   function onKey(e: KeyboardEvent) {
-    const t = e.target as HTMLElement;
-    if (e.altKey || e.ctrlKey || e.metaKey) return;
-    if (t.closest('input, select, textarea, [contenteditable="true"]')) return;
-    switch (e.key) {
-      case 'ArrowRight': stepFwd(); break;
-      case 'ArrowLeft': stepBack(); break;
-      case 'Home': toStart(); break;
-      case 'End': toEnd(); break;
-      case ' ': case 'Spacebar':
-        if (t.closest('button, a')) return; // keep native button activation
-        togglePlay(); break;
-      default: return;
-    }
+    if (e.defaultPrevented) return;
+    const t = e.target instanceof Element ? e.target : null;
+    const a = shortcut({
+      key: e.key, mod: e.altKey || e.ctrlKey || e.metaKey,
+      inRoot: !!t && !!root && root.contains(t),
+      onBody: !t || t === document.body || t === document.documentElement,
+      isMain: isToolPage(location.pathname, 'sort-vis'),
+      inField: !!t?.closest('input, select, textarea, [contenteditable="true"]'),
+      ownUse: !!t?.closest('summary'),
+    });
+    if (!a) return;
     e.preventDefault();
+    if (a === 'next') stepFwd(); else if (a === 'prev') stepBack(); else if (a === 'start') toStart(); else if (a === 'end') toEnd(); else togglePlay();
   }
+  onMount(() => { document.addEventListener('keydown', onKey); return () => document.removeEventListener('keydown', onKey); });
 
   function newRandom() {
     arr = randomArray(n);
@@ -160,8 +164,7 @@
   const auxMin = $derived(algo === 'counting' ? Math.min(...base) : 0);
 </script>
 
-<!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="sv" onkeydown={onKey}>
+<div class="sv" bind:this={root}>
   <div class="row ctl">
     <label>{T.algo}
       <select bind:value={algo} onchange={onAlgo}>

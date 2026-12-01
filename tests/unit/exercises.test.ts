@@ -61,6 +61,9 @@ describe('exercise set', () => {
     for (const id of ['hash-distinct', 'k-smallest-heap', 'counting-sort-stable', 'merge-sort', 'quick-sort', 'pair-sum', 'prefix-queries']) expect(big(id), id).toBeGreaterThan(40000);
     expect(big('bfs-shortest')).toBeGreaterThan(20000);
   });
+  it('statements and hints have no raw LaTeX', () => {
+    for (const ex of EXERCISES) for (const l of ['uk', 'en'] as const) for (const t of [ex.task[l], ...ex.hints[l]]) expect(t, ex.id).not.toMatch(/\$[^$]+\$/);
+  });
 });
 
 describe('rules reject the shortcut each exercise forbids', () => {
@@ -81,7 +84,10 @@ describe('rules reject the shortcut each exercise forbids', () => {
     expect(rule('list-reverse', 'struct Node { int v; struct Node *next; };\nstruct Node *reverse(struct Node *h) { return h; }\nint main(void){ int a[100]; malloc(1); free(0); }')).toMatch(/arrays/);
     expect(rule('brackets', 'int main(void){ int open = 0, c; while ((c = getchar()) != EOF) if (c == 40) open++; else if (c == 41) open = open - 1; }')).toMatch(/stack/);
     expect(rule('bfs-shortest', 'static int g[1001][1001]; int q[10]; int main(void){ q[t++] = s; u = q[h++]; }')).toMatch(/two-dimensional/);
-    expect(rule('dijkstra-small', 'int done[9]; int main(void){ for (k = 1; k <= n; k++) for (i = 1; i <= n; i++) for (j = 1; j <= n; j++) d[i][j] = 0; }')).toMatch(/Floyd/);
+    expect(rule('dijkstra-small', 'int done[9]; int main(void){ if (!done[v] && d[v] < d[u]) u = v; for (k = 1; k <= n; k++) for (i = 1; i <= n; i++) for (j = 1; j <= n; j++) d[i][j] = 0; }')).toMatch(/Floyd/);
+    expect(rule('dijkstra-small', 'int done[101]; int main(void){ for (int p = 0; p < 2; p++) for (int u = 1; u <= n; u++) { if (!done[u] && d[u] < INF) for (int v = 1; v <= n; v++) if (w[u][v] && d[u] + w[u][v] < d[v]) d[v] = d[u] + w[u][v]; } }')).toMatch(/smallest distance/);
+    expect(rule('dijkstra-small', 'int used[101]; int main(void){ for (int i = 1; i <= n; i++) if (!used[i] && (v == -1 || dist[i] < dist[v])) v = i; }')).toBeNull();
+    expect(rule('dijkstra-small', 'int vis[101]; int main(void){ for (int i = 1; i <= n; i++) if (d[i] < best && !vis[i]) { best = d[i]; u = i; } }')).toBeNull();
     expect(rule('prefix-queries', 'int main(void){ long long s = 0; for (int i = l; i <= r; i++) s += a[i]; }')).toMatch(/prefix/);
     expect(rule('pair-sum', 'int main(void){ for (int i = 0; i < n; i++) for (int j = i + 1; j < n; j++) if (a[i] + a[j] == x) c++; }')).toMatch(/two pointers/);
     expect(rule('hash-distinct', 'int main(void){ for (int i = 0; i < n; i++) { int seen = a[i] % 1; for (int j = 0; j < i; j++) if (a[j] == a[i]) seen = 1; d += !seen; } }')).toMatch(/hash table/);

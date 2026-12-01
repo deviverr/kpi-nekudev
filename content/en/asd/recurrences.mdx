@@ -2,6 +2,7 @@
 title: "Recurrences and the master theorem"
 idea: The running time of a divide-and-conquer algorithm is written as a recurrence T(n) = a·T(n/b) + f(n), and the master theorem gives its growth; counting the leaves of a decision tree likewise proves that comparison sorting needs Ω(n log n).
 order: 25
+keywords: ["master theorem", "recurrence", "divide and conquer", "lower bound for sorting"]
 sources:
   - title: Wikipedia — Master theorem (analysis of algorithms)
     url: https://en.wikipedia.org/wiki/Master_theorem_(analysis_of_algorithms)
@@ -64,26 +65,26 @@ long long T(long long n) {                 /* T(n) = 2T(n/2) + n, T(1) = 0 */
 }
 
 int main(void) {
-    printf("%6s %8s %10s %14s\\n", "n", "T(n)", "n*log2(n)", "ceil(log2 n!)");
+    printf("%-6s %8s %10s %14s\\n", "n", "T(n)", "n*log2(n)", "ceil(log2 n!)");
     for (long long n = 2; n <= 1024; n *= 2) {
         double lf = 0;
         for (long long i = 2; i <= n; i++) lf += log2((double)i);
-        printf("%6lld %8lld %10.0f %14.0f\\n", n, T(n), n * log2((double)n), ceil(lf - 1e-9));
+        printf("%-6lld %8lld %10.0f %14.0f\\n", n, T(n), n * log2((double)n), ceil(lf - 1e-9));
     }
     return 0;
 }
 /* output:
-     n     T(n)  n*log2(n)  ceil(log2 n!)
-     2        2          2              1
-     4        8          8              5
-     8       24         24             16
-    16       64         64             45
-    32      160        160            118
-    64      384        384            296
-   128      896        896            717
-   256     2048       2048           1684
-   512     4608       4608           3876
-  1024    10240      10240           8770
+n          T(n)  n*log2(n)  ceil(log2 n!)
+2             2          2              1
+4             8          8              5
+8            24         24             16
+16           64         64             45
+32          160        160            118
+64          384        384            296
+128         896        896            717
+256        2048       2048           1684
+512        4608       4608           3876
+1024      10240      10240           8770
 */`} />
 
 ## Common mistakes

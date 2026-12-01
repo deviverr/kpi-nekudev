@@ -1,7 +1,8 @@
 ---
 title: 'Loops: while, for, do-while'
 idea: A loop repeats its body while the condition is true; for suits a known number of repetitions, while an unknown one, and do-while runs the body at least once.
-order: 7
+order: 8
+keywords: ["loop", "for loop", "while loop", "do while"]
 lecture: '"Loops and arrays", lecture 3'
 sources:
   - title: cppreference — for loop
@@ -71,6 +72,7 @@ got 7
 
 int main(void) {
     for (int row = 1; row <= 3; row++) {
+        printf("%d |", row);
         for (int col = 1; col <= 4; col++) {
             printf("%4d", row * col);
         }
@@ -85,9 +87,9 @@ int main(void) {
     return 0;
 }
 /* output:
-   1   2   3   4
-   2   4   6   8
-   3   6   9  12
+1 |   1   2   3   4
+2 |   2   4   6   8
+3 |   3   6   9  12
 1 3 5 7
 */`} />
 

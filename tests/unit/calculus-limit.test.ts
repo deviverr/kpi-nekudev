@@ -239,3 +239,73 @@ describe('x → ∞ means |x| → ∞ (review 2)', () => {
     expect(r.value).toMatchObject({ t: 'fin', v: 0 });
   });
 });
+
+describe('every displayed step is consistent with the previous one (review 3)', () => {
+  type St = { chain?: { a: number; side: -1 | 0 | 1; es: unknown[]; val?: { t: string; v?: number; s?: number }; link: boolean }; tex?: string };
+  /** Numeric limit of an expression near the step's point; null when the table does not settle. */
+  const near = (e: unknown, a: number, side: -1 | 0 | 1) => {
+    const n = numericLimit(e as never, a, side);
+    return n.kind === 'fin' ? { t: 'fin', v: n.v! } : n.kind === 'inf' ? { t: 'inf', s: n.s! } : null;
+  };
+  const agree = (x: { t: string; v?: number; s?: number } | null, y: { t: string; v?: number; s?: number } | null) =>
+    !!x && !!y && x.t === y.t && (x.t === 'fin' ? Math.abs(x.v! - y.v!) <= 5e-3 * Math.max(1, Math.abs(y.v!)) : x.s === y.s || x.s === 0 || y.s === 0);
+  const checkSteps = (label: string, steps: St[]) => {
+    let prev: unknown = null;
+    for (const st of steps) {
+      const c = st.chain;
+      if (!c) continue;
+      const lims = c.es.map((e) => near(e, c.a, c.side));
+      if (c.link && prev) expect(agree(near(prev, c.a, c.side), lims[0]!), `${label}: link into ${st.tex}`).toBe(true);
+      for (let i = 1; i < lims.length; i++) expect(agree(lims[i - 1]!, lims[i]!), `${label}: inside ${st.tex}`).toBe(true);
+      if (c.val) expect(agree(lims.at(-1)!, c.val.t === 'fin' ? { t: 'fin', v: c.val.v } : { t: 'inf', s: c.val.s }), `${label}: value of ${st.tex}`).toBe(true);
+      prev = c.es.at(-1);
+    }
+  };
+  const EXTRA: [string, string][] = [['ln(cos(x))/x^2', '0'], ['(x+sin(x))/x', 'inf'], ['(sqrt(x+1)-1)/x', '0'], ['x/(sqrt(x+4)-2)', '0'], ['-sin(x)/x', '0'], ['(cos(x)-1)/x^2', '0']];
+  it('checks all classic cases and the review examples', () => {
+    for (const [s, p] of [...CASES.map(([a, b]) => [a, b] as [string, string]), ...EXTRA]) {
+      const r = limit(P(s), pt(p), 'uk');
+      expect(r.steps.filter((x) => (x as St).chain).length, s).toBeGreaterThan(0);
+      checkSteps(`${s} @ ${p}`, r.steps as St[]);
+    }
+  });
+  it('ln(cos x)/x² keeps the minus sign through every step: −1/2', () => {
+    const r = limit(P('ln(cos(x))/x^2'), 0, 'uk');
+    expect(r.value).toMatchObject({ t: 'fin', v: -0.5 });
+    const tex = r.steps.map((x) => x.tex ?? '').join('\n');
+    expect(tex).not.toMatch(/\\lim_\{x \\to 0\} \\frac\{\\sin x\}\{2x\}/);
+    expect(tex).toContain('\\frac{-x}{2x} = -\\frac{1}{2}');
+    // no step repeats the same expression twice ('= lim (cos x − 1)/x² = lim (cos x − 1)/x²')
+    for (const t of r.steps.map((x) => x.tex ?? '')) { const parts = t.split(' = '); for (let i = 1; i < parts.length; i++) expect(parts[i], t).not.toBe(parts[i - 1]); }
+  });
+  it('(x + sin x)/x at ∞: no L’Hôpital (lim of f′/g′ does not exist); divides by x and uses the bounded rule', () => {
+    for (const r of [limit(P('(x+sin(x))/x'), Infinity, 'uk'), limitInf(P('(x+sin(x))/x'), 'uk')]) {
+      expect(r.value).toMatchObject({ t: 'fin', v: 1 });
+      const all = r.steps.map((x) => `${x.text ?? ''} ${x.tex ?? ''}`).join('\n');
+      expect(all).not.toContain('Правило Лопіталя:');
+      expect(all).toContain('Ділимо почленно');
+      expect(all).toContain('1 + \\frac{\\sin x}{x}');
+      expect(all).toContain('обмежена');
+    }
+  });
+  it('L’Hôpital is never claimed when the limit of the derivatives ratio is not found', () => {
+    const r = limit(P('(x + sin(x))/(x + cos(x))'), Infinity, 'uk');
+    const all = r.steps.map((x) => `${x.text ?? ''} ${x.tex ?? ''}`).join('\n');
+    if (!r.value) expect(all).not.toContain('Правило Лопіталя:');
+    else expect(r.value).toMatchObject({ t: 'fin', v: 1 });
+  });
+  it('roots: conjugate first, then cancel (no L’Hôpital)', () => {
+    const r = limit(P('(sqrt(x+1)-1)/x'), 0, 'uk');
+    expect(r.value).toMatchObject({ t: 'fin', v: 0.5 });
+    const all = r.steps.map((x) => `${x.text ?? ''} ${x.tex ?? ''}`).join('\n');
+    expect(all).toContain('спряжений вираз $\\sqrt{x + 1} + 1$');
+    expect(all).toContain('\\frac{1}{\\sqrt{x + 1} + 1} = \\frac{1}{2}');
+    expect(all).not.toContain('Лопіталя');
+    const d = limit(P('x/(sqrt(x+4)-2)'), 0, 'en');
+    expect(d.value).toMatchObject({ t: 'fin', v: 4 });
+    expect(d.steps.some((x) => x.text?.includes('conjugate'))).toBe(true);
+    const f = limit(P('(sqrt(x)-2)/(x-4)'), 4, 'uk');
+    expect(f.value).toMatchObject({ t: 'fin', v: 0.25 });
+    expect(f.steps.some((x) => x.text?.includes('$(x - 4) \\ne 0$'))).toBe(true);
+  });
+});

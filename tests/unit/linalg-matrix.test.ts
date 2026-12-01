@@ -301,7 +301,7 @@ describe('eigenvalues and eigenvectors', () => {
     const ones = opEigen(fromNumbers([[1, 1, 1], [1, 1, 1], [1, 1, 1]]), 'uk');
     expect(ones.eigen![0]!.mult).toBe(2);
     expect(ones.eigen![0]!.vectors!.length).toBe(2); // two free variables for λ = 0
-    expect(ones.answer).toContain('\\lambda_{1,2} = 0');
+    expect(ones.answer).toContain('\\lambda_{1} = \\lambda_{2} = 0');
   });
   it('irrational and complex eigenvalues: exact for quadratics, numeric for cubics with a note', () => {
     const q = opEigen(fromNumbers([[1, 2], [3, 4]]), 'uk');
@@ -317,5 +317,36 @@ describe('eigenvalues and eigenvectors', () => {
     const m = opEigen(fromNumbers([[2, 0, 0], [0, 1, 2], [0, 3, 4]]), 'en');
     expect(m.eigen!.map((e) => e.tex)).toEqual(['2', '\\frac{5}{2} - \\frac{1}{2}\\sqrt{33}', '\\frac{5}{2} + \\frac{1}{2}\\sqrt{33}']);
     expect(opEigen(fromNumbers([[1, 2, 3, 4], [1, 2, 3, 4], [1, 2, 3, 4], [1, 2, 3, 4]]), 'uk').error).toBeTruthy();
+  });
+});
+
+describe('double eigenvalue (review 3)', () => {
+  it('[[1,1],[0,1]]: D = 0, λ₁ = λ₂ = 1, algebraic multiplicity 2, one eigenvector C(1, 0)ᵀ', () => {
+    const r = opEigen(fromNumbers([[1, 1], [0, 1]]), 'uk');
+    const all = JSON.stringify(r.steps);
+    expect(all).not.toContain('sqrt{0}');
+    expect(all).not.toContain('ірраціональних');
+    expect(r.eigen).toHaveLength(1);
+    expect(r.eigen![0]!.value!.toString()).toBe('1');
+    expect(r.eigen![0]!.mult).toBe(2);
+    expect(r.eigen![0]!.vectors!.map((v) => v.map(String))).toEqual([['1', '0']]);
+    expect(r.answer.startsWith('\\lambda_{1} = \\lambda_{2} = 1:\\; X = C')).toBe(true);
+    expect(r.steps.some((s) => s.tex?.includes('D = ') && s.tex.includes('\\lambda_{1} = \\lambda_{2} = \\frac{2}{2} = 1'))).toBe(true);
+    expect(r.steps.some((s) => s.text?.includes('алгебраїчна кратність (кратність кореня) — 2, геометрична (кількість лінійно незалежних власних векторів) — 1'))).toBe(true);
+  });
+  it('[[2,0],[0,2]]: λ₁ = λ₂ = 2 with two independent eigenvectors (geometric multiplicity 2)', () => {
+    const r = opEigen(fromNumbers([[2, 0], [0, 2]]), 'en');
+    expect(r.eigen).toHaveLength(1);
+    expect(r.eigen![0]!.mult).toBe(2);
+    expect(r.eigen![0]!.vectors).toHaveLength(2);
+    expect(r.steps.some((s) => s.text?.includes('geometric multiplicity (number of linearly independent eigenvectors) 2'))).toBe(true);
+    expect(r.answer).not.toContain('sqrt');
+  });
+  it('3×3 with a double root in the quadratic factor', () => {
+    const r = opEigen(fromNumbers([[3, 0, 0], [0, 1, 1], [0, 0, 1]]), 'uk');
+    const one = r.eigen!.find((e) => e.value?.toString() === '1')!;
+    expect(one.mult).toBe(2);
+    expect(one.vectors).toHaveLength(1);
+    expect(r.eigen!.reduce((s, e) => s + e.mult, 0)).toBe(3);
   });
 });

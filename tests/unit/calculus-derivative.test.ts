@@ -239,3 +239,34 @@ describe('ln|u| and other function|…| input (review 2)', () => {
     expect(friendlyError(new Error('Undefined symbol y'), 'y', 'uk', 't')).toBe('Невідома змінна «y». Змінна — t, сталі — pi та e.');
   });
 });
+
+describe('input checks and whole-solution export (review 3)', () => {
+  it('1/0 is a division-by-zero error; letters other than x, e, pi are rejected', async () => {
+    const { checkInput, foreignSymbols } = await import('../../src/tools/calculus/ast');
+    expect(checkInput(P('1/0'), 'uk')).toContain('Ділення на нуль');
+    expect(checkInput(P('x/(2-2)'), 'en')).toContain('Division by zero');
+    expect(checkInput(P('0^(-1)'), 'uk')).toContain('Ділення на нуль');
+    expect(checkInput(P('x^2+y'), 'uk')).toBe('За якою змінною диференціювати? Знайдено «y». Змінна тут лише x, сталі — e та pi.');
+    expect(checkInput(P('a x + b'), 'uk', 'limit')).toBe('Невідома змінна «a», «b». Змінна — x, сталі — pi та e.');
+    expect(checkInput(P('e^x + pi x + 1/x'), 'uk')).toBeNull();
+    expect(checkInput(P('sin(t)'), 'uk', 'derivative', ['t'])).toBeNull();
+    expect(foreignSymbols(P('t^2 + x'), ['t'])).toEqual(['x']);
+  });
+  it('derivativeSolution has every rule step and ends with the answer', async () => {
+    const { derivativeSolution } = await import('../../src/tools/calculus/diff');
+    const { solutionTex } = await import('../../src/tools/calculus/mathml');
+    const e = P('e^(2x)/(x^2+1)');
+    const rs = nthDerivative(e, 1);
+    const sol = derivativeSolution(e, rs, 'uk');
+    expect(sol[0]!.tex).toBe(`y' = \\left(${toTex(e)}\\right)'`);
+    expect(sol.length).toBe(rs[0]!.steps.length + 2);
+    expect(sol.some((s) => s.text?.startsWith('похідна частки'))).toBe(true);
+    expect(sol.at(-1)).toEqual({ text: 'Відповідь:', tex: `y' = ${toTex(rs[0]!.simplified)}` });
+    const tex = solutionTex(sol);
+    expect(tex).toContain('похідна частки');
+    expect(tex.split('\\[').length - 1).toBe(sol.filter((s) => s.tex).length);
+    const two = derivativeSolution(P('x^3'), nthDerivative(P('x^3'), 2), 'en');
+    expect(two[0]).toEqual({ text: 'Derivative of order 1' });
+    expect(two.at(-1)!.tex).toBe("y'' = 6x");
+  });
+});

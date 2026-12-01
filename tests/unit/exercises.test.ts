@@ -20,7 +20,7 @@ describe('exercises', () => {
       }
       expect(checkRules(ex, ex.solution, 'uk'), 'solution satisfies rules').toBeNull();
       for (const l of ['uk', 'en'] as const) {
-        expect(ex.hints[l].length).toBeGreaterThan(0);
+        expect(ex.hints[l].length, 'at least 2 graded hints').toBeGreaterThanOrEqual(2);
         for (const h of ex.hints[l]) expect(ex.solution.replace(/\s+/g, '')).not.toContain(h.replace(/[`\s]+/g, '').slice(0, 40).length > 30 ? h.replace(/[`\s]+/g, '') : '\u0000');
       }
       const st = await compileC(runClang as never, ex.starter);
@@ -40,7 +40,7 @@ describe('exercise rules', () => {
 });
 
 describe('exercise set', () => {
-  const NEW = ['ptr-sum', 'minmax-out', 'ptr-strlen', 'second-max', 'count-occ', 'matrix-transpose', 'palindrome', 'brackets', 'circular-queue', 'list-reverse', 'bst-inorder', 'k-smallest-heap', 'counting-sort-stable', 'merge-sort', 'quick-sort', 'bfs-shortest', 'dijkstra-small', 'mst-weight', 'pair-sum', 'prefix-queries', 'hash-distinct'];
+  const NEW = ['ptr-sum', 'minmax-out', 'ptr-strlen', 'second-max', 'count-occ', 'matrix-transpose', 'palindrome', 'brackets', 'circular-queue', 'list-reverse', 'bst-inorder', 'k-smallest-heap', 'counting-sort-stable', 'merge-sort', 'quick-sort', 'bfs-shortest', 'dijkstra-small', 'mst-weight', 'pair-sum', 'prefix-queries', 'hash-distinct', 'digit-sum', 'divisors', 'is-prime', 'gcd-func', 'binary-search'];
   it('new exercises exist with ≥4 tests, ≥2 hidden, both languages', () => {
     for (const id of NEW) {
       const ex = EXERCISES.find((e) => e.id === id)!;
@@ -58,7 +58,7 @@ describe('exercise set', () => {
   });
   it('complexity-sensitive exercises have a large hidden test', () => {
     const big = (id: string) => Math.max(...EXERCISES.find((e) => e.id === id)!.tests.map((t) => t.in.split(/\s+/).length));
-    for (const id of ['hash-distinct', 'k-smallest-heap', 'counting-sort-stable', 'merge-sort', 'quick-sort', 'pair-sum', 'prefix-queries']) expect(big(id), id).toBeGreaterThan(40000);
+    for (const id of ['binary-search', 'hash-distinct', 'k-smallest-heap', 'counting-sort-stable', 'merge-sort', 'quick-sort', 'pair-sum', 'prefix-queries']) expect(big(id), id).toBeGreaterThan(40000);
     expect(big('bfs-shortest')).toBeGreaterThan(20000);
   });
   it('statements and hints have no raw LaTeX', () => {
@@ -68,6 +68,16 @@ describe('exercise set', () => {
 
 describe('rules reject the shortcut each exercise forbids', () => {
   const rule = (id: string, src: string) => checkRules(EXERCISES.find((e) => e.id === id)!, src, 'en');
+  it('function exercises keep their function', () => {
+    expect(rule('is-prime', 'int main(void){ int n; scanf("%d", &n); puts("yes"); }')).toMatch(/is_prime/);
+    expect(rule('gcd-func', 'int main(void){ int a, b; scanf("%d %d", &a, &b); }')).toMatch(/gcd/);
+  });
+  it('binary search: statement asks for the first occurrence and a duplicate test exists', () => {
+    const ex = EXERCISES.find((e) => e.id === 'binary-search')!;
+    expect(ex.task.uk).toMatch(/першої/);
+    expect(ex.task.en).toMatch(/first/);
+    expect(ex.tests.some((t) => t.in.startsWith('7\n1 2 2 2 2 2 3'))).toBe(true);
+  });
   it('pointer exercises', () => {
     expect(rule('ptr-sum', 'long long sum(const int *a, int n) {\n long long s = 0; for (int i = 0; i < n; i++) s += a[i]; return s; }')).toMatch(/\[\]/);
     expect(rule('ptr-sum', 'long long sum(const int *a, int n) { long long s = 0; while (n--) s += *a++; return s; }')).toBeNull();

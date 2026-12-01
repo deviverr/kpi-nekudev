@@ -72,3 +72,21 @@ describe('whole solution for Word (review 2)', () => {
     }
   });
 });
+
+describe('whole limit solution for Word and LaTeX (review 3)', () => {
+  it('every step of a limit solution is in the MathML and in the LaTeX', async () => {
+    const { parse } = await import('mathjs');
+    const { parseExpr } = await import('../../src/tools/calculus/ast');
+    const { limit } = await import('../../src/tools/calculus/limit');
+    const { solutionTex } = await import('../../src/tools/calculus/mathml');
+    const r = limit(parseExpr('(sqrt(x+1)-1)/x', parse as never), 0, 'uk');
+    const steps = [...r.steps, { text: 'Відповідь:', tex: r.answerTex }];
+    const mml = solutionMathMl(steps, (t, d) => katex.renderToString(t, { output: 'mathml', displayMode: d, throwOnError: false, strict: 'ignore' }));
+    expect(wellFormed(mml)).toBe(true);
+    expect((mml.match(/<mtr>/g) ?? []).length).toBe(steps.reduce((n, s) => n + (s.text ? 1 : 0) + (s.tex ? 1 : 0), 0));
+    expect(mml).toContain('Скорочуємо');
+    const tex = solutionTex(steps);
+    expect(tex).toContain('спряжений вираз');
+    expect(tex.endsWith(`\\[ ${r.answerTex} \\]`)).toBe(true);
+  });
+});

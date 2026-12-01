@@ -72,6 +72,19 @@ function bigPrefix(seed: number, n: number, q: number) {
   for (let i = 0; i < q; i++) { let l = 1 + r(n), rr = 1 + r(n); if (l > rr) [l, rr] = [rr, l]; qs.push(`${l} ${rr}`); out.push(p[rr]! - p[l - 1]!); }
   return { in: `${n} ${q}\n${a.join(' ')}\n${qs.join('\n')}`, out: out.join('\n') };
 }
+/** Sorted array with many duplicates and queries for the first occurrence (lower bound); a linear scan is too slow. */
+function bigLowerBound(seed: number, n: number, q: number) {
+  const r = lcg(seed);
+  const a = Array.from({ length: n }, () => r(40000) * 25000).sort(asc);
+  const qs: number[] = [], out: number[] = [];
+  for (let i = 0; i < q; i++) {
+    const x = i % 3 === 2 ? r(40000) * 25000 + 1 : a[r(n)]!;
+    let lo = 0, hi = n;
+    while (lo < hi) { const mid = (lo + hi) >> 1; if (a[mid]! < x) lo = mid + 1; else hi = mid; }
+    qs.push(x); out.push(lo < n && a[lo] === x ? lo : -1);
+  }
+  return { in: `${n}\n${a.join(' ')}\n${q}\n${qs.join(' ')}`, out: out.join('\n') };
+}
 const NO_QSORT: Rule = { re: '\\bqsort\\s*\\(', msg: { uk: 'Тут алгоритм треба написати самостійно, без `qsort`.', en: 'Write the algorithm yourself here, without `qsort`.' } };
 const NO_ARRAYS: Rule = { re: '\\[', msg: { uk: 'Без масивів: вправа про структуру з вказівниками, тож дані мають жити у вузлах.', en: 'No arrays: the exercise is about a pointer-linked structure, so the data must live in nodes.' } };
 /** Dijkstra: one condition both skips processed vertices and compares a distance with the current minimum (`d[v] < d[u]`, `d[v] < best`). */
@@ -86,7 +99,7 @@ export const EXERCISES: Exercise[] = [
     id: 'hello', subject: 'c', topic: 'first-program',
     title: { uk: 'Привітання', en: 'Greeting' },
     task: { uk: 'Виведіть рядок `Hello, KPI!` і перехід на новий рядок.', en: 'Print the line `Hello, KPI!` followed by a newline.' },
-    hints: { uk: ['printf("…\\n");'], en: ['printf("…\\n");'] },
+    hints: { uk: ['Рядок виводить функція `printf` з `<stdio.h>`; текст береться в подвійні лапки.', 'printf("…\\n");'], en: ['The line is printed by `printf` from `<stdio.h>`; the text goes in double quotes.', 'printf("…\\n");'] },
     starter: MAIN,
     solution: '#include <stdio.h>\n\nint main(void) {\n    printf("Hello, KPI!\\n");\n    return 0;\n}\n',
     sample: 1, tests: [{ in: '', out: 'Hello, KPI!\n' }],
@@ -95,7 +108,7 @@ export const EXERCISES: Exercise[] = [
     id: 'sum-two', subject: 'c', topic: 'input-output',
     title: { uk: 'Сума двох чисел', en: 'Sum of two numbers' },
     task: { uk: 'Прочитайте два цілі числа `a` і `b` та виведіть їхню суму.', en: 'Read two integers `a` and `b` and print their sum.' },
-    hints: { uk: ['scanf("%d %d", &a, &b); — не забудьте `&`.'], en: ['scanf("%d %d", &a, &b); — do not forget `&`.'] },
+    hints: { uk: ['Спершу оголосіть дві змінні типу `int`, потім прочитайте їх одним викликом `scanf`.', 'scanf("%d %d", &a, &b); — не забудьте `&`.'], en: ['First declare two `int` variables, then read both with one `scanf` call.', 'scanf("%d %d", &a, &b); — do not forget `&`.'] },
     starter: MAIN,
     solution: '#include <stdio.h>\n\nint main(void) {\n    int a, b;\n    scanf("%d %d", &a, &b);\n    printf("%d\\n", a + b);\n    return 0;\n}\n',
     sample: 2, tests: [{ in: '2 3', out: '5' }, { in: '-7 7', out: '0' }, { in: '1000000 2000000', out: '3000000' }, { in: '-5 -6', out: '-11' }],
@@ -104,7 +117,7 @@ export const EXERCISES: Exercise[] = [
     id: 'average', subject: 'c', topic: 'operators',
     title: { uk: 'Середнє арифметичне', en: 'Average' },
     task: { uk: 'Прочитайте три цілі числа й виведіть їхнє середнє з двома знаками після коми.', en: 'Read three integers and print their average with two digits after the point.' },
-    hints: { uk: ['Ціле ділення відкидає дробову частину: поділіть на `3.0` або приведіть до `double`. Формат `%.2f`.'], en: ['Integer division drops the fraction: divide by `3.0` or cast to `double`. Format `%.2f`.'] },
+    hints: { uk: ['Сума трьох чисел, поділена на 3 — це середнє; подумайте, якого типу буде результат ділення.', 'Ціле ділення відкидає дробову частину: поділіть на `3.0` або приведіть до `double`. Формат `%.2f`.'], en: ['The sum of the three numbers divided by 3 is the average; think about the type of the division result.', 'Integer division drops the fraction: divide by `3.0` or cast to `double`. Format `%.2f`.'] },
     starter: MAIN,
     solution: '#include <stdio.h>\n\nint main(void) {\n    int a, b, c;\n    scanf("%d %d %d", &a, &b, &c);\n    printf("%.2f\\n", (a + b + c) / 3.0);\n    return 0;\n}\n',
     sample: 2, tests: [{ in: '1 2 3', out: '2.00' }, { in: '1 2 2', out: '1.67' }, { in: '-1 0 0', out: '-0.33' }, { in: '100 100 101', out: '100.33' }],
@@ -113,7 +126,7 @@ export const EXERCISES: Exercise[] = [
     id: 'even-odd', subject: 'c', topic: 'conditions',
     title: { uk: 'Парне чи непарне', en: 'Even or odd' },
     task: { uk: 'Прочитайте ціле число й виведіть `even`, якщо воно парне, інакше `odd`.', en: 'Read an integer and print `even` if it is even, otherwise `odd`.' },
-    hints: { uk: ['Остача від ділення: `n % 2 == 0`. Для від’ємних `-3 % 2` дорівнює `-1`, не `1`.'], en: ['Remainder: `n % 2 == 0`. For negatives `-3 % 2` is `-1`, not `1`.'] },
+    hints: { uk: ['Парне число ділиться на 2 без остачі. Яка операція в C дає остачу?', 'Остача від ділення: `n % 2 == 0`. Для від’ємних `-3 % 2` дорівнює `-1`, не `1`.'], en: ['An even number divides by 2 with no remainder. Which C operator gives the remainder?', 'Remainder: `n % 2 == 0`. For negatives `-3 % 2` is `-1`, not `1`.'] },
     starter: MAIN,
     solution: '#include <stdio.h>\n\nint main(void) {\n    int n;\n    scanf("%d", &n);\n    if (n % 2 == 0) printf("even\\n");\n    else printf("odd\\n");\n    return 0;\n}\n',
     sample: 2, tests: [{ in: '4', out: 'even' }, { in: '7', out: 'odd' }, { in: '0', out: 'even' }, { in: '-3', out: 'odd' }, { in: '-10', out: 'even' }],
@@ -122,7 +135,7 @@ export const EXERCISES: Exercise[] = [
     id: 'max-three', subject: 'c', topic: 'conditions',
     title: { uk: 'Найбільше з трьох', en: 'Largest of three' },
     task: { uk: 'Прочитайте три цілі числа й виведіть найбільше.', en: 'Read three integers and print the largest.' },
-    hints: { uk: ['Заведіть `max = a`, потім порівняйте з `b` і `c`.'], en: ['Start with `max = a`, then compare with `b` and `c`.'] },
+    hints: { uk: ['Не треба перебирати всі шість порядків: досить пам’ятати найбільше з уже переглянутих чисел.', 'Заведіть `max = a`, потім порівняйте з `b` і `c`.'], en: ['No need to try all six orders: just remember the largest of the numbers seen so far.', 'Start with `max = a`, then compare with `b` and `c`.'] },
     starter: MAIN,
     solution: '#include <stdio.h>\n\nint main(void) {\n    int a, b, c;\n    scanf("%d %d %d", &a, &b, &c);\n    int max = a;\n    if (b > max) max = b;\n    if (c > max) max = c;\n    printf("%d\\n", max);\n    return 0;\n}\n',
     sample: 1, tests: [{ in: '1 5 3', out: '5' }, { in: '9 2 3', out: '9' }, { in: '-1 -5 -3', out: '-1' }, { in: '4 4 4', out: '4' }, { in: '1 2 8', out: '8' }],
@@ -131,7 +144,7 @@ export const EXERCISES: Exercise[] = [
     id: 'sum-to-n', subject: 'c', topic: 'loops',
     title: { uk: 'Сума від 1 до n', en: 'Sum from 1 to n' },
     task: { uk: 'Прочитайте n (0 ≤ n ≤ 100000) і виведіть 1 + 2 + … + n. Увага: сума може не вміститися в int.', en: 'Read n (0 ≤ n ≤ 100000) and print 1 + 2 + … + n. Note: the sum may not fit in an int.' },
-    hints: { uk: ['Для n = 100000 сума більша за 2³¹ − 1 — використайте `long long` і `%lld`.'], en: ['For n = 100000 the sum exceeds 2³¹ − 1: use `long long` and `%lld`.'] },
+    hints: { uk: ['Заведіть змінну-суму, що дорівнює 0, і в циклі від 1 до n додавайте до неї лічильник.', 'Для n = 100000 сума більша за 2³¹ − 1 — використайте `long long` і `%lld`.'], en: ['Start a sum variable at 0 and add the counter to it in a loop from 1 to n.', 'For n = 100000 the sum exceeds 2³¹ − 1: use `long long` and `%lld`.'] },
     starter: MAIN,
     solution: '#include <stdio.h>\n\nint main(void) {\n    int n;\n    scanf("%d", &n);\n    long long s = 0;\n    for (int i = 1; i <= n; i++) s += i;\n    printf("%lld\\n", s);\n    return 0;\n}\n',
     sample: 2, tests: [{ in: '3', out: '6' }, { in: '10', out: '55' }, { in: '0', out: '0' }, { in: '100000', out: '5000050000' }],
@@ -140,16 +153,42 @@ export const EXERCISES: Exercise[] = [
     id: 'triangle', subject: 'c', topic: 'loops',
     title: { uk: 'Трикутник із зірочок', en: 'Star triangle' },
     task: { uk: 'Прочитайте n і виведіть n рядків: у рядку i — i зірочок `*`.', en: 'Read n and print n lines: line i has i stars `*`.' },
-    hints: { uk: ['Два вкладені цикли: зовнішній по рядках, внутрішній друкує зірочки.'], en: ['Two nested loops: the outer for lines, the inner prints stars.'] },
+    hints: { uk: ['Рядок i складається з i зірочок і переходу на новий рядок.', 'Два вкладені цикли: зовнішній по рядках, внутрішній друкує зірочки.'], en: ['Line i consists of i stars followed by a newline.', 'Two nested loops: the outer for lines, the inner prints stars.'] },
     starter: MAIN,
     solution: '#include <stdio.h>\n\nint main(void) {\n    int n;\n    scanf("%d", &n);\n    for (int i = 1; i <= n; i++) {\n        for (int j = 0; j < i; j++) printf("*");\n        printf("\\n");\n    }\n    return 0;\n}\n',
     sample: 1, tests: [{ in: '3', out: '*\n**\n***' }, { in: '1', out: '*' }, { in: '5', out: '*\n**\n***\n****\n*****' }],
   },
   {
+    id: 'digit-sum', subject: 'c', topic: 'loops',
+    title: { uk: 'Сума цифр', en: 'Sum of digits' },
+    task: { uk: 'Прочитайте ціле число n (0 ≤ n ≤ 10⁹) і виведіть суму його цифр.', en: 'Read an integer n (0 ≤ n ≤ 10⁹) and print the sum of its digits.' },
+    hints: {
+      uk: ['Останню цифру числа дає остача від ділення на 10.', 'У циклі `while (n > 0)` додавайте `n % 10` до суми й відкидайте останню цифру: `n /= 10`. Для n = 0 цикл не виконається жодного разу — і відповідь 0 правильна.'],
+      en: ['The last digit of a number is the remainder after dividing by 10.', 'In a `while (n > 0)` loop add `n % 10` to the sum and drop the last digit with `n /= 10`. For n = 0 the loop never runs, and 0 is the right answer.'],
+    },
+    must: [{ re: '\\b(while|for)\\s*\\(', msg: { uk: 'Вправа про цикли: розберіть число на цифри в циклі.', en: 'This exercise is about loops: split the number into digits in a loop.' } }],
+    starter: MAIN,
+    solution: '#include <stdio.h>\n\nint main(void) {\n    int n;\n    scanf("%d", &n);\n    int s = 0;\n    while (n > 0) {\n        s += n % 10;\n        n /= 10;\n    }\n    printf("%d\\n", s);\n    return 0;\n}\n',
+    sample: 2, tests: [{ in: '12345', out: '15' }, { in: '7', out: '7' }, { in: '0', out: '0' }, { in: '1000000000', out: '1' }, { in: '999999999', out: '81' }],
+  },
+  {
+    id: 'divisors', subject: 'c', topic: 'loops',
+    title: { uk: 'Дільники числа', en: 'Divisors of a number' },
+    task: { uk: 'Прочитайте n (1 ≤ n ≤ 10⁶) і виведіть усі його натуральні дільники за зростанням через пробіл.', en: 'Read n (1 ≤ n ≤ 10⁶) and print all its positive divisors in increasing order, separated by spaces.' },
+    hints: {
+      uk: ['Число d — дільник n, якщо n ділиться на d без остачі.', 'Переберіть d від 1 до n циклом `for` і друкуйте ті d, для яких `n % d == 0`. Пробіл ставте між числами, не після останнього (останній дільник — саме n).'],
+      en: ['A number d divides n if n divided by d leaves no remainder.', 'Loop d from 1 to n with `for` and print each d with `n % d == 0`. Put a space between numbers, not after the last one (the last divisor is n itself).'],
+    },
+    must: [{ re: '\\b(while|for)\\s*\\(', msg: { uk: 'Вправа про цикли: переберіть кандидати в циклі.', en: 'This exercise is about loops: try the candidates in a loop.' } }],
+    starter: MAIN,
+    solution: '#include <stdio.h>\n\nint main(void) {\n    int n;\n    scanf("%d", &n);\n    for (int d = 1; d < n; d++)\n        if (n % d == 0) printf("%d ", d);\n    printf("%d\\n", n);\n    return 0;\n}\n',
+    sample: 2, tests: [{ in: '12', out: '1 2 3 4 6 12' }, { in: '1', out: '1' }, { in: '13', out: '1 13' }, { in: '36', out: '1 2 3 4 6 9 12 18 36' }, { in: '1000000', out: '1 2 4 5 8 10 16 20 25 32 40 50 64 80 100 125 160 200 250 320 400 500 625 800 1000 1250 1600 2000 2500 3125 4000 5000 6250 8000 10000 12500 15625 20000 25000 31250 40000 50000 62500 100000 125000 200000 250000 500000 1000000' }],
+  },
+  {
     id: 'array-max', subject: 'c', topic: 'arrays',
     title: { uk: 'Максимум масиву та його індекс', en: 'Array maximum and its index' },
     task: { uk: 'Перший рядок — n (1 ≤ n ≤ 1000), другий — n цілих чисел. Виведіть найбільше число та індекс його першої появи (з 0).', en: 'First line: n (1 ≤ n ≤ 1000); second: n integers. Print the largest number and the index of its first occurrence (from 0).' },
-    hints: { uk: ['Почніть з `max = a[0]`, `idx = 0`; оновлюйте лише при строго більшому значенні.'], en: ['Start with `max = a[0]`, `idx = 0`; update only on a strictly larger value.'] },
+    hints: { uk: ['Спершу прочитайте всі n чисел у масив, потім пройдіть його ще раз.', 'Почніть з `max = a[0]`, `idx = 0`; оновлюйте лише при строго більшому значенні.'], en: ['First read all n numbers into an array, then walk through it again.', 'Start with `max = a[0]`, `idx = 0`; update only on a strictly larger value.'] },
     starter: MAIN,
     solution: '#include <stdio.h>\n\nint main(void) {\n    int n, a[1000];\n    scanf("%d", &n);\n    for (int i = 0; i < n; i++) scanf("%d", &a[i]);\n    int idx = 0;\n    for (int i = 1; i < n; i++) if (a[i] > a[idx]) idx = i;\n    printf("%d %d\\n", a[idx], idx);\n    return 0;\n}\n',
     sample: 1, tests: [{ in: '5\n3 9 2 9 1', out: '9 1' }, { in: '1\n-4', out: '-4 0' }, { in: '4\n-5 -2 -9 -2', out: '-2 1' }, { in: '3\n7 8 9', out: '9 2' }],
@@ -158,7 +197,7 @@ export const EXERCISES: Exercise[] = [
     id: 'reverse-array', subject: 'c', topic: 'arrays',
     title: { uk: 'Розвернути масив', en: 'Reverse an array' },
     task: { uk: 'Прочитайте n і n чисел, виведіть їх у зворотному порядку через пробіл.', en: 'Read n and n numbers, print them in reverse order separated by spaces.' },
-    hints: { uk: ['Цикл від `n - 1` до `0`. Пробіл друкуйте між числами, не після останнього.'], en: ['Loop from `n - 1` down to `0`. Print a space between numbers, not after the last.'] },
+    hints: { uk: ['Числа треба запам’ятати в масиві: вивести їх можна лише після того, як прочитано останнє.', 'Цикл від `n - 1` до `0`. Пробіл друкуйте між числами, не після останнього.'], en: ['Store the numbers in an array: you can print them only after the last one has been read.', 'Loop from `n - 1` down to `0`. Print a space between numbers, not after the last.'] },
     starter: MAIN,
     solution: '#include <stdio.h>\n\nint main(void) {\n    int n, a[1000];\n    scanf("%d", &n);\n    for (int i = 0; i < n; i++) scanf("%d", &a[i]);\n    for (int i = n - 1; i >= 0; i--) printf(i ? "%d " : "%d\\n", a[i]);\n    return 0;\n}\n',
     sample: 1, tests: [{ in: '5\n1 2 3 4 5', out: '5 4 3 2 1' }, { in: '1\n42', out: '42' }, { in: '3\n-1 0 1', out: '1 0 -1' }],
@@ -167,10 +206,42 @@ export const EXERCISES: Exercise[] = [
     id: 'factorial', subject: 'c', topic: 'functions',
     title: { uk: 'Функція факторіала', en: 'Factorial function' },
     task: { uk: 'Напишіть функцію `long long fact(int n)` і виведіть n! для прочитаного n (0 ≤ n ≤ 20).', en: 'Write `long long fact(int n)` and print n! for the given n (0 ≤ n ≤ 20).' },
-    hints: { uk: ['0! = 1. 20! вміщується в `long long`.'], en: ['0! = 1. 20! fits in `long long`.'] },
+    hints: { uk: ['n! = 1 · 2 · … · n: заведіть добуток, що дорівнює 1, і множте його в циклі.', '0! = 1. 20! вміщується в `long long`.'], en: ['n! = 1 · 2 · … · n: start a product at 1 and multiply it in a loop.', '0! = 1. 20! fits in `long long`.'] },
     starter: '#include <stdio.h>\n\nlong long fact(int n) {\n    \n}\n\nint main(void) {\n    int n;\n    scanf("%d", &n);\n    printf("%lld\\n", fact(n));\n    return 0;\n}\n',
     solution: '#include <stdio.h>\n\nlong long fact(int n) {\n    long long r = 1;\n    for (int i = 2; i <= n; i++) r *= i;\n    return r;\n}\n\nint main(void) {\n    int n;\n    scanf("%d", &n);\n    printf("%lld\\n", fact(n));\n    return 0;\n}\n',
     sample: 2, tests: [{ in: '5', out: '120' }, { in: '0', out: '1' }, { in: '1', out: '1' }, { in: '20', out: '2432902008176640000' }],
+  },
+  {
+    id: 'is-prime', subject: 'c', topic: 'functions',
+    title: { uk: 'Функція «просте число»', en: 'Prime check function' },
+    task: { uk: 'Напишіть функцію `int is_prime(int n)`, що повертає 1, якщо n просте, і 0 інакше. Для прочитаного n (0 ≤ n ≤ 10⁹) виведіть `yes` або `no`. Числа 0 і 1 не прості.', en: 'Write `int is_prime(int n)` that returns 1 if n is prime and 0 otherwise. For the given n (0 ≤ n ≤ 10⁹) print `yes` or `no`. 0 and 1 are not prime.' },
+    hints: {
+      uk: ['Просте число має рівно два дільники: 1 і себе. Спершу окремо поверніть 0 для n < 2.', 'Шукайте дільник d від 2, поки `d <= n / d` (тобто d² ≤ n): якщо дільника до √n немає, то його немає взагалі. Перебір до n для 10⁹ надто повільний.'],
+      en: ['A prime has exactly two divisors: 1 and itself. First return 0 for n < 2 as a special case.', 'Look for a divisor d from 2 while `d <= n / d` (that is, d² ≤ n): if there is none up to √n, there is none at all. Trying every d up to n is too slow for 10⁹.'],
+    },
+    must: [
+      { re: 'int\\s+is_prime\\s*\\(\\s*int\\s+\\w+\\s*\\)', msg: { uk: 'Залиште функцію `int is_prime(int n)`: вправа про функції.', en: 'Keep the function `int is_prime(int n)`: the exercise is about functions.' } },
+      { re: times('is_prime\\s*\\(', 2), msg: { uk: 'Викличте `is_prime` з `main`.', en: 'Call `is_prime` from `main`.' } },
+    ],
+    starter: '#include <stdio.h>\n\nint is_prime(int n) {\n    \n}\n\nint main(void) {\n    int n;\n    scanf("%d", &n);\n    printf("%s\\n", is_prime(n) ? "yes" : "no");\n    return 0;\n}\n',
+    solution: '#include <stdio.h>\n\nint is_prime(int n) {\n    if (n < 2) return 0;\n    for (int d = 2; d <= n / d; d++)\n        if (n % d == 0) return 0;\n    return 1;\n}\n\nint main(void) {\n    int n;\n    scanf("%d", &n);\n    printf("%s\\n", is_prime(n) ? "yes" : "no");\n    return 0;\n}\n',
+    sample: 2, tests: [{ in: '7', out: 'yes' }, { in: '12', out: 'no' }, { in: '1', out: 'no' }, { in: '0', out: 'no' }, { in: '2', out: 'yes' }, { in: '49', out: 'no' }, { in: '999999937', out: 'yes' }, { in: '999999999', out: 'no' }],
+  },
+  {
+    id: 'gcd-func', subject: 'c', topic: 'functions',
+    title: { uk: 'Функція НСД', en: 'GCD function' },
+    task: { uk: 'Напишіть функцію `int gcd(int a, int b)`, що повертає найбільший спільний дільник. Прочитайте a і b (0 ≤ a, b ≤ 10⁹, не обидва нулі) і виведіть НСД.', en: 'Write `int gcd(int a, int b)` that returns the greatest common divisor. Read a and b (0 ≤ a, b ≤ 10⁹, not both zero) and print their GCD.' },
+    hints: {
+      uk: ['Алгоритм Евкліда: НСД(a, b) = НСД(b, a mod b), а НСД(a, 0) = a.', 'Поки `b != 0`, замінюйте пару (a, b) на (b, a % b) — через тимчасову змінну. Коли b стане 0, відповідь — a. Перебір усіх дільників до 10⁹ надто повільний.'],
+      en: ['Euclid’s algorithm: gcd(a, b) = gcd(b, a mod b), and gcd(a, 0) = a.', 'While `b != 0`, replace the pair (a, b) with (b, a % b) using a temporary variable. When b becomes 0, the answer is a. Trying every divisor up to 10⁹ is too slow.'],
+    },
+    must: [
+      { re: 'int\\s+gcd\\s*\\(\\s*int\\s+\\w+\\s*,\\s*int\\s+\\w+\\s*\\)', msg: { uk: 'Залиште функцію `int gcd(int a, int b)`: вправа про функції.', en: 'Keep the function `int gcd(int a, int b)`: the exercise is about functions.' } },
+      { re: times('gcd\\s*\\(', 2), msg: { uk: 'Викличте `gcd` з `main`.', en: 'Call `gcd` from `main`.' } },
+    ],
+    starter: '#include <stdio.h>\n\nint gcd(int a, int b) {\n    \n}\n\nint main(void) {\n    int a, b;\n    scanf("%d %d", &a, &b);\n    printf("%d\\n", gcd(a, b));\n    return 0;\n}\n',
+    solution: '#include <stdio.h>\n\nint gcd(int a, int b) {\n    while (b != 0) {\n        int t = a % b;\n        a = b;\n        b = t;\n    }\n    return a;\n}\n\nint main(void) {\n    int a, b;\n    scanf("%d %d", &a, &b);\n    printf("%d\\n", gcd(a, b));\n    return 0;\n}\n',
+    sample: 2, tests: [{ in: '12 18', out: '6' }, { in: '7 13', out: '1' }, { in: '0 5', out: '5' }, { in: '5 0', out: '5' }, { in: '48 180', out: '12' }, { in: '1000000000 999999999', out: '1' }, { in: '1000000000 750000000', out: '250000000' }],
   },
   {
     id: 'swap', subject: 'c', topic: 'pointers',
@@ -189,7 +260,7 @@ export const EXERCISES: Exercise[] = [
     id: 'count-vowels', subject: 'c', topic: 'strings',
     title: { uk: 'Голосні в слові', en: 'Vowels in a word' },
     task: { uk: 'Прочитайте одне слово (латиниця, до 100 символів) і виведіть кількість голосних a, e, i, o, u (великих і малих).', en: 'Read one word (Latin letters, up to 100 chars) and print the number of vowels a, e, i, o, u (any case).' },
-    hints: { uk: ['`tolower` з `<ctype.h>` і `strchr("aeiou", c)`.'], en: ['`tolower` from `<ctype.h>` and `strchr("aeiou", c)`.'] },
+    hints: { uk: ['Пройдіть рядок символ за символом до нульового символу `\\0` і рахуйте ті, що є голосними.', '`tolower` з `<ctype.h>` і `strchr("aeiou", c)`.'], en: ['Walk the string character by character up to the null character `\\0` and count the vowels.', '`tolower` from `<ctype.h>` and `strchr("aeiou", c)`.'] },
     starter: '#include <stdio.h>\n#include <string.h>\n#include <ctype.h>\n\nint main(void) {\n    char w[101];\n    scanf("%100s", w);\n    \n    return 0;\n}\n',
     solution: '#include <stdio.h>\n#include <string.h>\n#include <ctype.h>\n\nint main(void) {\n    char w[101];\n    scanf("%100s", w);\n    int n = 0;\n    for (size_t i = 0; w[i]; i++)\n        if (strchr("aeiou", tolower((unsigned char)w[i]))) n++;\n    printf("%d\\n", n);\n    return 0;\n}\n',
     sample: 1, tests: [{ in: 'Programming', out: '3' }, { in: 'xyz', out: '0' }, { in: 'AEIOUaeiou', out: '10' }, { in: 'KPI', out: '1' }],
@@ -198,7 +269,7 @@ export const EXERCISES: Exercise[] = [
     id: 'struct-point', subject: 'c', topic: 'structs',
     title: { uk: 'Відстань між точками', en: 'Distance between points' },
     task: { uk: 'Опишіть `struct Point { double x, y; }`, прочитайте дві точки й виведіть відстань між ними з трьома знаками після коми.', en: 'Define `struct Point { double x, y; }`, read two points and print the distance with three decimals.' },
-    hints: { uk: ['`sqrt(dx*dx + dy*dy)` з `<math.h>`; читайте `%lf`.'], en: ['`sqrt(dx*dx + dy*dy)` from `<math.h>`; read with `%lf`.'] },
+    hints: { uk: ['Відстань між точками — за теоремою Піфагора: катети дорівнюють різницям координат.', '`sqrt(dx*dx + dy*dy)` з `<math.h>`; читайте `%lf`.'], en: ['The distance follows from Pythagoras: the legs are the differences of the coordinates.', '`sqrt(dx*dx + dy*dy)` from `<math.h>`; read with `%lf`.'] },
     starter: '#include <stdio.h>\n#include <math.h>\n\nint main(void) {\n    \n    return 0;\n}\n',
     solution: '#include <stdio.h>\n#include <math.h>\n\nstruct Point { double x, y; };\n\ndouble dist(struct Point a, struct Point b) {\n    double dx = a.x - b.x, dy = a.y - b.y;\n    return sqrt(dx * dx + dy * dy);\n}\n\nint main(void) {\n    struct Point a, b;\n    scanf("%lf %lf %lf %lf", &a.x, &a.y, &b.x, &b.y);\n    printf("%.3f\\n", dist(a, b));\n    return 0;\n}\n',
     sample: 1, tests: [{ in: '0 0 3 4', out: '5.000' }, { in: '1 1 1 1', out: '0.000' }, { in: '-1 -1 2 3', out: '5.000' }, { in: '0.5 0 0 0.5', out: '0.707' }],
@@ -207,7 +278,7 @@ export const EXERCISES: Exercise[] = [
     id: 'dyn-array', subject: 'c', topic: 'dynamic-memory',
     title: { uk: 'Динамічний масив', en: 'Dynamic array' },
     task: { uk: 'Прочитайте n (до 10⁶), потім n чисел. Виділіть пам’ять `malloc`, виведіть суму чисел більших за середнє (як ціле), звільніть пам’ять.', en: 'Read n (up to 10⁶), then n numbers. Allocate with `malloc`, print the sum of numbers greater than the average (integer), free the memory.' },
-    hints: { uk: ['Порівнюйте `a[i] * n > total`, щоб уникнути дробів. Суму тримайте в `long long`.'], en: ['Compare `a[i] * n > total` to avoid fractions. Keep sums in `long long`.'] },
+    hints: { uk: ['`malloc(n * sizeof *a)` виділяє місце для n елементів; перевірте, що результат не `NULL`, і в кінці викличте `free`.', 'Порівнюйте `a[i] * n > total`, щоб уникнути дробів. Суму тримайте в `long long`.'], en: ['`malloc(n * sizeof *a)` reserves room for n elements; check the result is not `NULL` and call `free` at the end.', 'Compare `a[i] * n > total` to avoid fractions. Keep sums in `long long`.'] },
     starter: '#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    \n    return 0;\n}\n',
     solution: '#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int n;\n    if (scanf("%d", &n) != 1 || n <= 0) return 1;\n    long long *a = malloc(n * sizeof *a);\n    if (!a) return 1;\n    long long total = 0;\n    for (int i = 0; i < n; i++) { scanf("%lld", &a[i]); total += a[i]; }\n    long long s = 0;\n    for (int i = 0; i < n; i++) if (a[i] * n > total) s += a[i];\n    printf("%lld\\n", s);\n    free(a);\n    return 0;\n}\n',
     sample: 1, tests: [{ in: '4\n1 2 3 10', out: '10' }, { in: '3\n5 5 5', out: '0' }, { in: '5\n-1 -2 -3 4 5', out: '9' }],
@@ -217,7 +288,7 @@ export const EXERCISES: Exercise[] = [
     title: { uk: 'Сортування бульбашкою', en: 'Bubble sort' },
     task: { uk: 'Прочитайте n і n цілих чисел, відсортуйте за зростанням бульбашкою й виведіть через пробіл.', en: 'Read n and n integers, sort ascending with bubble sort and print separated by spaces.' },
     mustNot: [{ re: 'qsort\\s*\\(', msg: { uk: 'Тут треба написати бульбашку самостійно, без `qsort`.', en: 'Write bubble sort yourself here, without `qsort`.' } }],
-    hints: { uk: ['Після проходу i найбільший елемент «спливає» в кінець — внутрішній цикл до `n - 1 - i`.'], en: ['After pass i the largest element bubbles to the end, so the inner loop goes to `n - 1 - i`.'] },
+    hints: { uk: ['Порівнюйте сусідні елементи `a[j]` і `a[j + 1]` і міняйте їх місцями, якщо вони стоять неправильно; повторіть проходи.', 'Після проходу i найбільший елемент «спливає» в кінець — внутрішній цикл до `n - 1 - i`.'], en: ['Compare neighbours `a[j]` and `a[j + 1]` and swap them if they are out of order; repeat the passes.', 'After pass i the largest element bubbles to the end, so the inner loop goes to `n - 1 - i`.'] },
     starter: MAIN,
     solution: '#include <stdio.h>\n\nint main(void) {\n    int n, a[10000];\n    scanf("%d", &n);\n    for (int i = 0; i < n; i++) scanf("%d", &a[i]);\n    for (int i = 0; i < n - 1; i++)\n        for (int j = 0; j < n - 1 - i; j++)\n            if (a[j] > a[j + 1]) { int t = a[j]; a[j] = a[j + 1]; a[j + 1] = t; }\n    for (int i = 0; i < n; i++) printf(i + 1 < n ? "%d " : "%d\\n", a[i]);\n    return 0;\n}\n',
     sample: 1, tests: [{ in: '5\n5 1 4 2 8', out: '1 2 4 5 8' }, { in: '1\n7', out: '7' }, { in: '6\n3 -1 3 0 -1 2', out: '-1 -1 0 2 3 3' }],
@@ -225,16 +296,28 @@ export const EXERCISES: Exercise[] = [
   {
     id: 'binary-search', subject: 'asd', topic: 'searching',
     title: { uk: 'Бінарний пошук', en: 'Binary search' },
-    task: { uk: 'Дано відсортований масив з n чисел і q запитів. Для кожного запиту x виведіть індекс x у масиві (з 0) або -1.', en: 'Given a sorted array of n numbers and q queries, print the index of each x (from 0) or -1.' },
+    task: {
+      uk: 'Перший рядок — n (1 ≤ n ≤ 10⁵), другий — n цілих чисел, упорядкованих за неспаданням (за модулем не більше 10⁹; числа можуть повторюватися). Далі — q (1 ≤ q ≤ 10⁵) і q запитів x. Для кожного x виведіть в окремому рядку індекс (з 0) **першої** появи x у масиві або -1, якщо x немає.',
+      en: 'First line: n (1 ≤ n ≤ 10⁵); second: n integers in non-decreasing order (absolute value at most 10⁹; values may repeat). Then q (1 ≤ q ≤ 10⁵) and q queries x. For each x print on its own line the index (from 0) of the **first** occurrence of x in the array, or -1 if x is absent.',
+    },
     hints: {
-      uk: ['Тримайте межі `lo` і `hi` ділянки, де ще може бути x, і щоразу дивіться на середину.', 'Середину рахуйте як `lo + (hi - lo) / 2`; якщо `a[mid] < x`, пошук іде праворуч.'],
-      en: ['Keep bounds `lo` and `hi` of the part where x can still be, and look at the middle each time.', 'Compute the middle as `lo + (hi - lo) / 2`; if `a[mid] < x`, search to the right.'],
+      uk: ['Тримайте межі `lo` і `hi` ділянки, де ще може бути x, і щоразу дивіться на середину.', 'Середину рахуйте як `lo + (hi - lo) / 2`; якщо `a[mid] < x`, пошук іде праворуч.', 'Коли `a[mid]` дорівнює x, не зупиняйтеся: перша поява може бути лівіше. Звужуйте пошук до лівої частини разом із `mid`, а наприкінці перевірте, чи на знайденій позиції справді x.'],
+      en: ['Keep bounds `lo` and `hi` of the part where x can still be, and look at the middle each time.', 'Compute the middle as `lo + (hi - lo) / 2`; if `a[mid] < x`, search to the right.', 'When `a[mid]` equals x, do not stop: the first occurrence may be further left. Narrow the search to the left part including `mid`, and at the end check that the position you found really holds x.'],
     },
     must: [{ re: '(lo|left|l)\\s*<=?\\s*(hi|right|r)', msg: { uk: 'Потрібен саме бінарний пошук: цикл, що звужує межі `lo`/`hi`.', en: 'Use binary search: a loop that narrows the bounds `lo`/`hi`.' } }],
     mustNot: [{ re: 'bsearch\\s*\\(', msg: { uk: 'Напишіть пошук самі, без `bsearch`.', en: 'Write the search yourself, without `bsearch`.' } }],
     starter: MAIN,
-    solution: '#include <stdio.h>\n\nint main(void) {\n    int n, q, a[100000];\n    scanf("%d", &n);\n    for (int i = 0; i < n; i++) scanf("%d", &a[i]);\n    scanf("%d", &q);\n    while (q--) {\n        int x, lo = 0, hi = n - 1, ans = -1;\n        scanf("%d", &x);\n        while (lo <= hi) {\n            int mid = lo + (hi - lo) / 2;\n            if (a[mid] == x) { ans = mid; break; }\n            if (a[mid] < x) lo = mid + 1; else hi = mid - 1;\n        }\n        printf("%d\\n", ans);\n    }\n    return 0;\n}\n',
-    sample: 1, tests: [{ in: '5\n1 3 5 7 9\n3\n7 1 4', out: '3\n0\n-1' }, { in: '1\n5\n2\n5 6', out: '0\n-1' }, { in: '4\n-8 -2 0 11\n2\n11 -8', out: '3\n0' }],
+    solution: '#include <stdio.h>\n\nstatic int a[100000];\n\nint main(void) {\n    int n, q;\n    scanf("%d", &n);\n    for (int i = 0; i < n; i++) scanf("%d", &a[i]);\n    scanf("%d", &q);\n    while (q--) {\n        int x, lo = 0, hi = n;\n        scanf("%d", &x);\n        while (lo < hi) {\n            int mid = lo + (hi - lo) / 2;\n            if (a[mid] < x) lo = mid + 1; else hi = mid;\n        }\n        printf("%d\\n", lo < n && a[lo] == x ? lo : -1);\n    }\n    return 0;\n}\n',
+    sample: 1,
+    tests: [
+      { in: '5\n1 3 5 7 9\n3\n7 1 4', out: '3\n0\n-1' },
+      { in: '1\n5\n2\n5 6', out: '0\n-1' },
+      { in: '4\n-8 -2 0 11\n3\n11 -8 -9', out: '3\n0\n-1' },
+      { in: '7\n1 2 2 2 2 2 3\n3\n2 1 3', out: '1\n0\n6' },
+      { in: '6\n4 4 4 4 4 4\n3\n4 3 5', out: '0\n-1\n-1' },
+      { in: '5\n-1000000000 -1000000000 0 1000000000 1000000000\n3\n1000000000 -1000000000 999999999', out: '3\n0\n-1' },
+      bigLowerBound(17, 100000, 20000),
+    ],
   },
   {
     id: 'ptr-sum', subject: 'c', topic: 'pointers',

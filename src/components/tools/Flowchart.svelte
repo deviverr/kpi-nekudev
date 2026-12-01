@@ -165,7 +165,7 @@
   function scrollToCurrent() {
     const el = host?.querySelector<SVGGElement>('g.shape.err, g.shape.cur');
     if (!el || typeof window === 'undefined') return;
-    const behavior: ScrollBehavior = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    const behavior: 'auto' | 'smooth' = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
     const r = el.getBoundingClientRect();
     let dx = 0, dy = 0;
     if (host.scrollHeight > host.clientHeight + 1 || host.scrollWidth > host.clientWidth + 1) {

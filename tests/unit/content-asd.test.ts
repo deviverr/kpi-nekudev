@@ -388,7 +388,7 @@ describe('balanced trees', () => {
       if (b < -1) { if (k < t.r!.k) t.r = rr(t.r!); return rl(t); }
       return t;
     };
-    let root: T = null;
+    let root: T;
     root = ins(ins(null, 1), 2); expect(H(root.l) - H(root.r)).toBe(-1 - 0);
     root = null; for (let k = 1; k <= 7; k++) root = ins(root, k);
     const pre = (t: T): number[] => (t ? [t.k, ...pre(t.l), ...pre(t.r)] : []);

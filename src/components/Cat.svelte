@@ -11,6 +11,13 @@
 
   let hidden = $state(true);
   let xp = $state(0);
+  let name = $state('cwat');
+  let worn = $state<string | null>(null);
+  const readCat = (p: unknown) => {
+    const o = p as { catName?: string; catItems?: { worn?: string | null } };
+    name = (o.catName || 'cwat').slice(0, 24);
+    worn = o.catItems?.worn && /^[a-z-]+$/.test(o.catItems.worn) ? o.catItems.worn : null;
+  };
   let frame = $state<Frame>('idle');
   let open = $state(false);
   let toast = $state('');
@@ -30,10 +37,12 @@
   onMount(() => {
     try { hidden = localStorage.getItem('cat-hidden') === '1'; } catch { hidden = false; }
     xp = load().xp;
+    readCat(load());
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const onProgress = (e: Event) => {
       const d = (e as CustomEvent).detail as { reason: string; p: { xp: number }; levelUp?: boolean };
       xp = d.p.xp;
+      readCat(d.p);
       lastActive = Date.now();
       if (d.reason === 'solved') react('happy');
       else if (d.reason === 'failed') react('sad');
@@ -87,22 +96,22 @@
   <div class="cat" onkeydown={(e) => { if (e.key === 'Escape' && open) { open = false; (e.currentTarget as HTMLElement).querySelector<HTMLButtonElement>('.sprite')?.focus(); } }}>
     {#if toast}<div class="toast" role="status">{toast}</div>{/if}
     {#if open}
-      <div class="pop" role="dialog" aria-label="cwat">
-        <strong>cwat</strong> · {T['cat.level']} {stage + 1}: {stageName}
+      <div class="pop" role="dialog" aria-label={name}>
+        <strong>{name}</strong> · {T['cat.level']} {stage + 1}: {stageName}
         <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(stageProgress(xp) * 100)}><span style:width={`${stageProgress(xp) * 100}%`}></span></div>
         <div class="muted">{xp} XP{next ? ` / ${next}` : ''}</div>
         <div class="row"><a href={lang === 'uk' ? '/account/' : '/en/account/'}>{T['nav.account']}</a><button onclick={hide}>{T['cat.hide']}</button></div>
       </div>
     {/if}
-    <button class="sprite" aria-label={`${lang === 'uk' ? 'Кошеня cwat' : 'Kitten cwat'}: ${T['cat.level']} ${stage + 1}, ${stageName}, ${xp} XP`} aria-expanded={open} onclick={() => (open = !open)}
-      style:--f={F[frame]} style:--s={stage}></button>
+    <button class="sprite" aria-label={`${lang === 'uk' ? 'Кошеня' : 'Kitten'} ${name}: ${T['cat.level']} ${stage + 1}, ${stageName}, ${xp} XP`} aria-expanded={open} onclick={() => (open = !open)}
+      style:--f={F[frame]} style:--s={stage} style:--item={worn ? `url('/cat/items/${worn}.png')` : 'none'}></button>
   </div>
 {/if}
 
 <style>
   .cat { position: fixed; right: 0.6rem; bottom: 0.4rem; z-index: 40; display: flex; flex-direction: column; align-items: flex-end; gap: 0.3rem; pointer-events: none; }
   .cat > * { pointer-events: auto; }
-  .sprite { --z: 64px; width: var(--z); height: var(--z); padding: 0; border: 0; background: url('/cat/cwat.png') no-repeat; background-size: calc(var(--z) * 8) calc(var(--z) * 5); background-position: calc(var(--f) * var(--z) * -1) calc(var(--s) * var(--z) * -1); image-rendering: pixelated; cursor: pointer; min-height: 0; }
+  .sprite { --z: 64px; width: var(--z); height: var(--z); padding: 0; border: 0; background-image: var(--item, none), url('/cat/cwat.png'); background-repeat: no-repeat; background-size: calc(var(--z) * 8) calc(var(--z) * 5); background-position: calc(var(--f) * var(--z) * -1) calc(var(--s) * var(--z) * -1); image-rendering: pixelated; cursor: pointer; min-height: 0; }
   .sprite:hover { filter: brightness(1.25); }
   .pop, .toast { background: var(--bg2); border: 1px solid var(--line); border-radius: var(--radius); padding: 0.6rem 0.75rem; font-size: 0.85rem; max-width: 15rem; box-shadow: 0 4px 16px rgb(0 0 0 / 0.3); }
   .pop .row { margin-top: 0.4rem; justify-content: space-between; }

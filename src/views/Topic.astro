@@ -3,8 +3,9 @@ import Base from '../layouts/Base.astro';
 import { subjectById, type Lang } from '../data/subjects';
 import { t, href } from '../i18n/ui';
 import { topicsOf, parts, topicKey, type Topic } from '../lib/topics';
-import { render } from 'astro:content';
+import { render, getEntry } from 'astro:content';
 import { mdxComponents } from '../components/mdx';
+import LessonPlayer from '../components/lesson/LessonPlayer.svelte';
 interface Props { lang: Lang; entry: Topic }
 const { lang, entry } = Astro.props;
 const { subject, slug } = parts(entry);
@@ -14,31 +15,97 @@ const i = list.findIndex((x) => x.id === entry.id);
 const prev = list[i - 1], next = list[i + 1];
 const { Content } = await render(entry);
 const d = entry.data;
+const lesson = await getEntry('lessons', `${subject}/${slug}`);
+const nextLink = next ? { href: href(lang, `/${subject}/${parts(next).slug}/`), title: next.data.title } : undefined;
+const L = lang === 'uk' ? { lesson: 'Урок', ref: 'Довідка', views: 'Режим' } : { lesson: 'Lesson', ref: 'Reference', views: 'View' };
 ---
-<Base lang={lang} title={d.title} description={d.idea}>
-  <article data-topic={topicKey(subject, slug)}>
-    <p class="crumb"><a href={href(lang, `/${subject}/`)}>{s.short[lang]}</a> · {i + 1}/{list.length}</p>
-    {d.keywords && <p class="sr-only" aria-hidden="true" data-pagefind-weight="7">{d.keywords.join(' ')}</p>}
-    <h1 data-pagefind-weight="10">{d.title}{d.term && lang === 'uk' && <span class="term"> ({d.term})</span>}</h1>
-    <p class="idea">{d.idea}</p>
-    <Content components={mdxComponents} />
-    <section id="sources" class="sources">
-      <h2>{t(lang, 'topic.sources')}</h2>
-      <ul>
-        {d.lecture
-          ? <li>{t(lang, 'topic.basedOn')} {s.course[lang]}: {d.lecture}</li>
-          : <li>{lang === 'uk' ? `Добір тем — за програмою ${s.course.uk}.` : `Topics follow the syllabus of the ${s.course.en}.`}</li>}
-        {d.sources.map((src) => <li><a href={src.url} rel="noopener">{src.title}</a></li>)}
-      </ul>
-    </section>
-  </article>
-  <nav class="pager" aria-label={t(lang, 'topic.topics')}>
-    {prev ? <a href={href(lang, `/${subject}/${parts(prev).slug}/`)} rel="prev">← {prev.data.title}</a> : <span />}
-    {next ? <a href={href(lang, `/${subject}/${parts(next).slug}/`)} rel="next">{next.data.title} →</a> : <span />}
-  </nav>
+<Base lang={lang} title={d.title} description={d.idea} wide>
+  <div class="topic" data-topic={topicKey(subject, slug)}>
+    <header class="head">
+      <p class="crumb"><a href={href(lang, `/${subject}/`)}>{s.short[lang]}</a> · {i + 1}/{list.length}</p>
+      {d.keywords && <p class="sr-only" aria-hidden="true" data-pagefind-weight="7">{d.keywords.join(' ')}</p>}
+      <h1 data-pagefind-weight="10">{d.title}{d.term && lang === 'uk' && <span class="term"> ({d.term})</span>}</h1>
+      <p class="idea">{d.idea}</p>
+      {lesson && (
+        <div class="tabs" role="tablist" aria-label={L.views}>
+          <button role="tab" id="tab-lesson" aria-controls="pane-lesson" aria-selected="true" data-tab="lesson">{L.lesson}</button>
+          <button role="tab" id="tab-ref" aria-controls="pane-ref" aria-selected="false" data-tab="ref" tabindex="-1">{L.ref}</button>
+        </div>
+      )}
+    </header>
+
+    {lesson && (
+      <section id="pane-lesson" role="tabpanel" aria-labelledby="tab-lesson" class="pane lesson-pane" data-pagefind-ignore>
+        <LessonPlayer client:load lang={lang} subject={subject} slug={slug} steps={lesson.data.steps} next={nextLink} />
+      </section>
+    )}
+
+    <article id="pane-ref" role={lesson ? 'tabpanel' : undefined} aria-labelledby={lesson ? 'tab-ref' : undefined} class:list={['pane', 'ref', { 'is-hidden': !!lesson }]}>
+      <Content components={mdxComponents} />
+      <section id="sources" class="sources">
+        <h2>{t(lang, 'topic.sources')}</h2>
+        <ul>
+          {d.lecture
+            ? <li>{t(lang, 'topic.basedOn')} {s.course[lang]}: {d.lecture}</li>
+            : <li>{lang === 'uk' ? `Добір тем — за програмою ${s.course.uk}.` : `Topics follow the syllabus of the ${s.course.en}.`}</li>}
+          {d.sources.map((src) => <li><a href={src.url} rel="noopener">{src.title}</a></li>)}
+        </ul>
+      </section>
+    </article>
+
+    <nav class="pager" aria-label={t(lang, 'topic.topics')}>
+      {prev ? <a href={href(lang, `/${subject}/${parts(prev).slug}/`)} rel="prev">← {prev.data.title}</a> : <span />}
+      {next ? <a href={href(lang, `/${subject}/${parts(next).slug}/`)} rel="next">{next.data.title} →</a> : <span />}
+    </nav>
+  </div>
 </Base>
+
+<script>
+  // Tabs: «Урок» / «Довідка»; #ref in the URL opens the reference view.
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('.tabs [role="tab"]')];
+  const show = (name: string, focus = false) => {
+    for (const t of tabs) {
+      const on = t.dataset.tab === name;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')!)?.classList.toggle('is-hidden', !on);
+      if (on && focus) t.focus();
+    }
+    history.replaceState(null, '', name === 'ref' ? '#ref' : location.pathname + location.search);
+  };
+  if (tabs.length) {
+    if (location.hash === '#ref') show('ref');
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => show(t.dataset.tab!));
+      t.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); show(tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]!.dataset.tab!, true); }
+      });
+    });
+    addEventListener('hashchange', () => show(location.hash === '#ref' ? 'ref' : 'lesson'));
+  }
+</script>
+
 <style>
+  .topic { max-width: var(--w); margin: 0 auto; }
   .crumb { margin: 0.8rem 0 0; font-size: 0.85rem; color: var(--muted); }
   .crumb a { color: var(--muted); }
   .term { color: var(--muted); font-weight: 400; font-size: 0.8em; }
+  .tabs { display: inline-flex; gap: 0.25rem; padding: 0.25rem; margin: 0.6rem 0 0.4rem; background: var(--bg2); border: 1px solid var(--line); border-radius: 99px; }
+  .tabs button { border: 0; border-radius: 99px; background: transparent; padding: 0.35rem 1.1rem; min-height: 40px; color: var(--muted); font-weight: 600; }
+  .tabs button[aria-selected='true'] { background: var(--accent); color: var(--accent-fg); }
+  .is-hidden { display: none !important; }
+
+  /* Reference view: theory on the left, the «Спробуйте» practice panel sticky on the right (wide screens). */
+  @media (min-width: 1100px) {
+    .topic:has(.ref .sec.practice) { max-width: 76rem; }
+    .topic:has(.ref .sec.practice) .head, .topic:has(.ref .sec.practice) .pager { max-width: var(--w); }
+    .ref:has(.sec.practice) { display: grid; grid-template-columns: minmax(0, var(--w)) minmax(380px, 1fr); column-gap: 2.5rem; align-items: start; }
+    .ref:has(.sec.practice) > :global(*) { grid-column: 1; }
+    .ref :global(.sec.practice) {
+      grid-column: 2; grid-row: 1 / span 40; position: sticky; top: 0.75rem;
+      max-height: calc(100vh - 1.5rem); overflow: auto; padding: 0 0.9rem 0.9rem;
+      background: var(--bg2); border: 1px solid var(--line); border-radius: 10px;
+    }
+    .ref :global(.sec.practice h2) { margin-top: 0.9rem; }
+  }
 </style>

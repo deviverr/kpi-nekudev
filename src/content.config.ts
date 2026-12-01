@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { lessonSchema } from './lib/lesson/schema';
 
 const topics = defineCollection({
   loader: glob({ pattern: '{uk,en}/*/*.mdx', base: './content' }),
@@ -23,4 +24,10 @@ const docs = defineCollection({
   schema: z.object({ title: z.string(), order: z.number(), idea: z.string().optional() }),
 });
 
-export const collections = { topics, docs };
+/** Step cards per topic: lessons/<subject>/<slug>.json (id "<subject>/<slug>"). */
+const lessons = defineCollection({
+  loader: glob({ pattern: '*/*.json', base: './lessons' }),
+  schema: lessonSchema,
+});
+
+export const collections = { topics, docs, lessons };

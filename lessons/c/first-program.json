@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "steps": [
+    { "t": "explain", "text": {
+      "uk": "Програма мовою C — це **текст**. Компілятор перекладає його в машинний код, а виконання завжди починається з функції `main`.\n\n```c\n#include <stdio.h>\n\nint main(void) {\n    printf(\"Hello, world!\\n\");\n    return 0;\n}\n```",
+      "en": "A C program is **text**. A compiler translates it into machine code, and execution always starts in the function `main`.\n\n```c\n#include <stdio.h>\n\nint main(void) {\n    printf(\"Hello, world!\\n\");\n    return 0;\n}\n```" } },
+    { "t": "choice", "id": "start", "q": { "uk": "З якої функції починається виконання програми на C?", "en": "Which function does a C program start in?" },
+      "options": { "uk": ["printf", "main", "start", "include"], "en": ["printf", "main", "start", "include"] }, "answer": 1,
+      "why": { "uk": "Виконання завжди починається з `main`. `printf` — це функція друку, `#include` — команда препроцесора.", "en": "Execution always starts in `main`. `printf` prints text, `#include` is a preprocessor command." } },
+    { "t": "explain", "text": {
+      "uk": "`#include <stdio.h>` підключає оголошення функцій введення/виведення, зокрема `printf`. Без нього компілятор не знає, що таке `printf`.",
+      "en": "`#include <stdio.h>` brings in the declarations of input/output functions such as `printf`. Without it the compiler does not know what `printf` is." } },
+    { "t": "gap", "id": "semicolon", "q": { "uk": "Кожна інструкція в C закінчується символом ___", "en": "Every statement in C ends with the character ___" },
+      "answers": { "uk": [";", "крапка з комою"], "en": [";", "semicolon"] },
+      "why": { "uk": "Пропущена `;` — найчастіша помилка новачків: `error: expected ';'`.", "en": "A missing `;` is the most common beginner error: `error: expected ';'`." } },
+    { "t": "order", "id": "skeleton", "q": { "uk": "Розставте рядки найкоротшої програми в правильному порядку", "en": "Put the lines of the shortest program in order" },
+      "items": { "uk": ["#include <stdio.h>", "int main(void) {", "    printf(\"Hi\\n\");", "    return 0;", "}"], "en": ["#include <stdio.h>", "int main(void) {", "    printf(\"Hi\\n\");", "    return 0;", "}"] },
+      "why": { "uk": "Спочатку підключення, далі сигнатура `main`, тіло з інструкціями і закривальна дужка.", "en": "First the include, then the `main` signature, the body with statements and the closing brace." } },
+    { "t": "code", "id": "hello-kpi", "q": { "uk": "Виведіть рядок `Hello, KPI!` і перехід на новий рядок.", "en": "Print the line `Hello, KPI!` followed by a newline." },
+      "starter": "#include <stdio.h>\n\nint main(void) {\n    \n    return 0;\n}\n",
+      "solution": "#include <stdio.h>\n\nint main(void) {\n    printf(\"Hello, KPI!\\n\");\n    return 0;\n}\n",
+      "tests": [{ "in": "", "out": "Hello, KPI!\n" }],
+      "hints": { "uk": ["Друкує текст функція `printf`.", "Не забудьте `\\n` у кінці рядка і `;` після виклику."], "en": ["`printf` prints text.", "Do not forget `\\n` at the end and `;` after the call."] } }
+  ]
+}

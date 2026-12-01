@@ -1,7 +1,7 @@
 import type { Lang } from '../data/subjects';
 
 const uk = {
-  'site.name': 'КПІ · перший курс',
+  'site.name': 'KPI_LEARN',
   'site.desc': 'Прості пояснення й інструменти з усіх предметів першого курсу КП-6Х: C, АСД, лінійна алгебра, матаналіз, КДМ, українська мова.',
   'nav.search': 'Пошук',
   'nav.searchHint': 'Шукати тему…',
@@ -68,7 +68,7 @@ const uk = {
 type Key = keyof typeof uk;
 
 const en: Record<Key, string> = {
-  'site.name': 'KPI · first year',
+  'site.name': 'KPI_LEARN',
   'site.desc': 'Simple explanations and tools for every first-year subject of KP-6X: C, algorithms, linear algebra, calculus, discrete math, Ukrainian.',
   'nav.search': 'Search',
   'nav.searchHint': 'Search topics…',

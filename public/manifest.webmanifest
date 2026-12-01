@@ -1,6 +1,6 @@
 {
-  "name": "КПІ · перший курс",
-  "short_name": "КПІ 1",
+  "name": "KPI_LEARN",
+  "short_name": "KPI_LEARN",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#121316",

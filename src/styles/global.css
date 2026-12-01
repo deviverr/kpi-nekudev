@@ -34,10 +34,11 @@
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; background: var(--bg); color: var(--fg);
+  min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column;
   font: 17px/1.6 var(--sans);
   text-rendering: optimizeLegibility;
 }
-main { max-width: var(--w); margin: 0 auto; padding: 1rem 1.1rem 5rem; }
+main { max-width: var(--w); width: 100%; margin: 0 auto; padding: 1rem 1.1rem 3rem; flex: 1 0 auto; }
 main.wide { max-width: 72rem; }
 a { color: var(--accent); text-underline-offset: 0.15em; }
 a:hover { text-decoration-thickness: 2px; }

@@ -1,5 +1,5 @@
 /**
- * Checks the ЗСЖ (zszh) and ОНС (ons) topics in content/{uk,en}/{zszh,ons}:
+ * Checks the ЗСЖ (zszh) topics in content/{uk,en}/zszh:
  * both languages exist with the same order, sources are https, and every number
  * a topic cites agrees with the matching flashcard in src/tools/cards/decks.ts.
  */
@@ -10,9 +10,8 @@ import { DECKS } from '../../src/tools/cards/decks';
 
 const TOPICS: Record<string, string[]> = {
   zszh: ['health', 'activity', 'sleep', 'nutrition', 'bad-habits', 'stress', 'first-aid', 'study-health'],
-  ons: ['academic-integrity', 'scientific-works', 'paper-structure', 'sources', 'citation', 'methods', 'writing'],
 };
-const DECK_OF: Record<string, string> = { zszh: 'zszh-basics', ons: 'ons-basics' };
+const DECK_OF: Record<string, string> = { zszh: 'zszh-basics' };
 
 const read = (lang: string, subj: string, slug: string) => readFileSync(join('content', lang, subj, `${slug}.mdx`), 'utf8');
 const front = (src: string) => src.split('---')[1];
@@ -68,11 +67,6 @@ const NUMBERS: [string, string, string, string, string][] = [
   ['zszh', 'first-aid', 'aid-cpr-rate', 'не більше 6 см', 'not more than 6 cm'],
   ['zszh', 'first-aid', 'aid-cpr-ratio', '30 : 2', '30 : 2'],
   ['zszh', 'first-aid', 'aid-choking', '5 ударів між лопатками', 'up to 5 back blows'],
-  ['ons', 'academic-integrity', 'ai-law', '4742-IX', '4742-IX'],
-  ['ons', 'academic-integrity', 'ai-law', '18.12.2025', '18.12.2025'],
-  ['ons', 'academic-integrity', 'ai-law', 'ст. 18', 'Art. 18'],
-  ['ons', 'citation', 'dstu8302', '8302:2015', '8302:2015'],
-  ['ons', 'citation', 'apa-intext', 'Watson & Crick, 1953', 'Watson & Crick, 1953'],
 ];
 
 const card = (deck: string, id: string) => {
@@ -97,17 +91,6 @@ describe('numbers in topics agree with the flashcards', () => {
       expect(`${c.q.en} ${c.a.en}`.toLowerCase()).toContain(en.toLowerCase());
     });
   }
-});
-
-describe('citation examples follow their styles', () => {
-  it('APA 7 reference and DSTU 8302 reference for the same article', () => {
-    for (const lang of ['uk', 'en']) {
-      const t = read(lang, 'ons', 'citation');
-      expect(t).toContain('Watson, J. D., & Crick, F. H. C. (1953). Molecular structure of nucleic acids: A structure for deoxyribose nucleic acid. *Nature*, *171*(4356), 737–738. https://doi.org/10.1038/171737a0');
-      expect(t).toContain('Watson J. D., Crick F. H. C. Molecular structure of nucleic acids: a structure for deoxyribose nucleic acid. Nature. 1953. Vol. 171, No. 4356. P. 737–738. DOI: 10.1038/171737a0.');
-      expect(t).toContain('(Watson & Crick, 1953, p. 737)');
-    }
-  });
 });
 
 describe('arithmetic in examples', () => {

@@ -2,7 +2,7 @@
 
 **EN** · [UA](#українською)
 
-A minimal bilingual (Ukrainian / English) study site for the first year of the KP-6X groups at Igor Sikorsky Kyiv Polytechnic Institute: C programming, algorithms and data structures, linear algebra, calculus, discrete mathematics, professional Ukrainian, and two general courses.
+A minimal bilingual (Ukrainian / English) study site for the first year of the KP-6X groups at Igor Sikorsky Kyiv Polytechnic Institute: C programming, algorithms and data structures, linear algebra, calculus, discrete mathematics, professional Ukrainian, and a healthy-lifestyle course.
 
 Every topic gives the idea in one sentence, a minimal example, common mistakes, one interactive tool or exercise, and sources.
 
@@ -54,7 +54,7 @@ The explanations are written from scratch. Their choice of topics and order foll
 
 ## Українською
 
-Мінімалістичний двомовний сайт для навчання на першому курсі груп КП-6Х КПІ ім. Ігоря Сікорського: програмування мовою C, алгоритми і структури даних, лінійна алгебра, математичний аналіз, дискретна математика, українська мова за професійним спрямуванням та два загальні курси.
+Мінімалістичний двомовний сайт для навчання на першому курсі груп КП-6Х КПІ ім. Ігоря Сікорського: програмування мовою C, алгоритми і структури даних, лінійна алгебра, математичний аналіз, дискретна математика, українська мова за професійним спрямуванням та основи здорового способу життя.
 
 Кожна тема: ідея одним реченням, мінімальний приклад, типові помилки, один інтерактивний інструмент або вправа, джерела.
 

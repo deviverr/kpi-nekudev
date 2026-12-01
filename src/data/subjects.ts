@@ -57,13 +57,6 @@ export const SUBJECTS: Subject[] = [
     tools: ['drill', 'templates', 'spell'],
   },
   {
-    id: 'ons',
-    name: { uk: 'Академічні навички (ОНС)', en: 'Academic skills (ONS)' },
-    short: { uk: 'ОНС', en: 'Academic study' },
-    course: { uk: 'курсу ОНС, КПІ ім. Ігоря Сікорського', en: 'ONS course, Igor Sikorsky KPI' },
-    tools: ['cards'],
-  },
-  {
     id: 'zszh',
     name: { uk: 'Основи здорового способу життя', en: 'Healthy Lifestyle Basics' },
     short: { uk: 'ЗСЖ', en: 'Healthy lifestyle' },

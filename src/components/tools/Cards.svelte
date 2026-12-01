@@ -2,7 +2,7 @@
   Flashcards and self-check quizzes (id `cards`).
   Props:
     lang: 'uk' | 'en'
-    deck?: string   deck id from src/tools/cards/decks.ts (zszh-basics, ons-basics); without it a deck picker is shown
+    deck?: string   deck id from src/tools/cards/decks.ts (zszh-basics, asd-basics); without it a deck picker is shown
   Leitner boxes 1–5 are stored in localStorage under `kpi-cards`; new cards are due immediately.
   The counter shows «Нові · До повторення сьогодні · Вивчено» instead of the box numbers.
   Keys (focus inside the tool, or nothing focused on /tools/cards/): Space / Enter flip the card

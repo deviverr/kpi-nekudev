@@ -8,7 +8,7 @@ const seeded = (s: number) => () => { s = (s * 1103515245 + 12345) % 2147483648;
 
 describe('decks integrity', () => {
   it('has the starter decks with 30+ cards each', () => {
-    for (const id of ['zszh-basics', 'ons-basics']) expect(deckById(id)!.cards.length, id).toBeGreaterThanOrEqual(30);
+    for (const id of ['zszh-basics']) expect(deckById(id)!.cards.length, id).toBeGreaterThanOrEqual(30);
   });
   it('unique deck and card ids', () => {
     expect(new Set(DECKS.map((d) => d.id)).size).toBe(DECKS.length);
@@ -112,11 +112,11 @@ describe('quiz', () => {
     }
   });
   it('real decks: most distractors share the topic when the topic has enough cards', () => {
-    const ons = DECKS[1]!.cards.map((c) => ({ id: c.id, q: c.q.uk, a: c.a.uk, source: c.source }));
-    const q = makeQuiz(ons, ons.length, seeded(7)).find((x) => x.id === 'ai-plag')!;
-    const byA = new Map(ons.map((c) => [c.a, c.id]));
+    const deck = DECKS.find((d) => d.id === 'zszh-basics')!.cards.map((c) => ({ id: c.id, q: c.q.uk, a: c.a.uk, source: c.source }));
+    const q = makeQuiz(deck, deck.length, seeded(7)).find((x) => x.id === 'aid-burn')!;
+    const byA = new Map(deck.map((c) => [c.a, c.id]));
     const wrong = q.options.filter((_, i) => i !== q.answer).map((a) => byA.get(a)!);
-    expect(wrong.every((id) => id.startsWith('ai-'))).toBe(true);
+    expect(wrong.filter((id) => id.startsWith('aid-')).length).toBeGreaterThanOrEqual(2);
   });
 });
 

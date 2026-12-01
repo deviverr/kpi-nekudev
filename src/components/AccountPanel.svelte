@@ -14,6 +14,7 @@
   let status = $state('');
   let stats = $state({ xp: 0, solved: 0, read: 0, streak: 0 });
   let catHidden = $state(false);
+  let failed = $state(false);
   let tg: HTMLDivElement;
   const ret = lang === 'uk' ? '/account/' : '/en/account/';
 
@@ -24,6 +25,7 @@
 
   onMount(async () => {
     refresh();
+    failed = new URLSearchParams(location.search).get('login') === 'failed';
     try { catHidden = localStorage.getItem('cat-hidden') === '1'; } catch { /* ignore */ }
     addEventListener('kpi:progress', refresh);
     try {
@@ -44,7 +46,7 @@
     s.dataset.telegramLogin = bot;
     s.dataset.size = 'medium';
     s.dataset.radius = '6';
-    s.dataset.authUrl = `/api/auth/telegram/callback?return=${encodeURIComponent(ret)}`;
+    s.dataset.authUrl = `${location.origin}/api/auth/telegram/callback/${lang}`;
     s.dataset.requestAccess = '';
     s.dataset.lang = lang === 'uk' ? 'uk' : 'en';
     // eslint-disable-next-line svelte/no-dom-manipulating -- the Telegram widget script must be injected
@@ -93,6 +95,7 @@
   </div>
 {:else}
   <p class="muted">{T['acct.local']}</p>
+  {#if failed}<p class="bad" role="alert">{lang === 'uk' ? 'Вхід не вдався. Спробуйте ще раз.' : 'Sign-in failed. Please try again.'}</p>{/if}
   {#if offline}
     <p class="muted small">{lang === 'uk' ? 'Сервер входу зараз недоступний.' : 'Sign-in server is unavailable right now.'}</p>
   {:else if providers}

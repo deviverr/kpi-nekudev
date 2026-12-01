@@ -13,6 +13,8 @@ const topics = defineCollection({
     term: z.string().optional(),
     sources: z.array(z.object({ title: z.string(), url: z.url() })).min(1),
     lecture: z.string().optional(),
+    /** Alternative word forms for search (not shown). */
+    keywords: z.array(z.string()).optional(),
   }),
 });
 

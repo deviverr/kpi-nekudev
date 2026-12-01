@@ -4,7 +4,7 @@ export interface ToolInfo { id: string; name: Record<Lang, string>; desc: Record
 
 export const TOOLS: ToolInfo[] = [
   { id: 'c-runner', name: { uk: 'C-пісочниця', en: 'C playground' }, desc: { uk: 'Пишіть і запускайте C просто в браузері: справжній компілятор clang, stdin, math.h.', en: 'Write and run C right in the browser: the real clang compiler, stdin, math.h.' } },
-  { id: 'exercises', name: { uk: 'Вправи з C', en: 'C exercises' }, desc: { uk: 'Задачі з автоматичною перевіркою на прихованих тестах.', en: 'Problems checked automatically against hidden tests.' } },
+  { id: 'exercises', name: { uk: 'Вправи', en: 'Exercises' }, desc: { uk: 'Задачі з автоматичною перевіркою на прихованих тестах.', en: 'Problems checked automatically against hidden tests.' } },
   { id: 'flowchart', name: { uk: 'Блок-схеми', en: 'Flowcharts' }, desc: { uk: 'Блок-схема алгоритму за ДСТУ ISO 5807: редагування, покрокове виконання, C ↔ схема, SVG/PNG.', en: 'Algorithm flowcharts per ISO 5807: edit, step through, C ↔ chart, SVG/PNG.' } },
   { id: 'memory', name: { uk: 'Пам’ять і вказівники', en: 'Memory and pointers' }, desc: { uk: 'Стек, купа, масиви й вказівники як стрілки — крок за кроком.', en: 'Stack, heap, arrays and pointers as arrows, step by step.' } },
   { id: 'sort-vis', name: { uk: 'Сортування', en: 'Sorting' }, desc: { uk: 'Анімація алгоритмів сортування з кодом C і поточним рядком.', en: 'Animated sorting algorithms with C code and the current line.' } },

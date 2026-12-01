@@ -26,7 +26,7 @@ export const SUBJECTS: Subject[] = [
     name: { uk: 'Алгоритми і структури даних', en: 'Algorithms and Data Structures' },
     short: { uk: 'АСД', en: 'Algorithms' },
     course: { uk: 'курсу «Алгоритми і структури даних», КПІ ім. Ігоря Сікорського', en: 'course "Algorithms and Data Structures", Igor Sikorsky KPI' },
-    tools: ['exercises', 'sort-vis', 'structures-vis', 'graph'],
+    tools: ['exercises', 'sort-vis', 'structures-vis', 'graph', 'cards'],
   },
   {
     id: 'linalg',

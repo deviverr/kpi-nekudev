@@ -63,7 +63,9 @@ input?.addEventListener('input', async () => {
   const top = await Promise.all(r.results.slice(0, 10).map((x) => x.data()));
   if (my !== seq) return;
   results.innerHTML = '';
-  if (countEl) countEl.textContent = top.length ? `${r.results.length}` + (document.documentElement.lang === 'uk' ? ' результатів' : ' results') : (dlg?.dataset.empty ?? '');
+  const n = r.results.length, uk = document.documentElement.lang === 'uk';
+  const word = uk ? (n % 10 === 1 && n % 100 !== 11 ? 'результат' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'результати' : 'результатів') : n === 1 ? 'result' : 'results';
+  if (countEl) countEl.textContent = top.length ? `${n} ${word}` : (dlg?.dataset.empty ?? '');
   if (!top.length) {
     const li = document.createElement('li');
     li.className = 'muted';

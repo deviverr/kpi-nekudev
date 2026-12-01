@@ -8,6 +8,7 @@ const { lang, id } = Astro.props;
 const tool = toolById(id)!;
 ---
 <Base lang={lang} title={tool.name[lang]} description={tool.desc[lang]} wide>
+  {id === 'exercises' && <meta http-equiv="refresh" content={`0; url=${lang === 'uk' ? '/exercises/' : '/en/exercises/'}`} />}
   <h1>{tool.name[lang]}</h1>
   <p class="idea">{tool.desc[lang]}</p>
   <ToolMount id={id} lang={lang} />

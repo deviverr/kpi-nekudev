@@ -45,10 +45,17 @@ test('C code runs in the browser', async ({ page }) => {
 
 test('exercise: fail, then pass, kitten gains XP', async ({ page }) => {
   await page.goto('/exercises/sum-two/');
+  const typeCode = async (src: string) => {
+    await page.locator('.cm-content').first().click();
+    await page.keyboard.press('ControlOrMeta+a');
+    await page.keyboard.type(src);
+  };
+  await typeCode('#include <stdio.h>\nint main(void){printf("0\\n");return 0;}');
   await page.getByRole('button', { name: 'Перевірити' }).click();
   await expect(page.locator('.verdict')).toContainText('Тест не пройдено', { timeout: 45_000 });
   await page.getByRole('button', { name: /Підказка/ }).click();
   await expect(page.locator('.runner .hint').first()).toBeVisible();
+  await typeCode('#include <stdio.h>\nint main(void){printf("1\\n");return 0;}');
   await page.getByRole('button', { name: 'Перевірити' }).click();
   await expect(page.locator('.verdict')).toContainText('Тест не пройдено');
   await page.getByRole('button', { name: /Показати розв/ }).click();

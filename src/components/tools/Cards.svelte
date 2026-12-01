@@ -46,6 +46,8 @@
   let used = false;
 
   onMount(() => {
+    const q = new URLSearchParams(location.search).get('deck');
+    if (!deck && q && deckById(q)) did = q;
     try { store = sanitizeStore(JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null')); } catch { store = emptyStore(); }
     now = Date.now();
     curId = choose();

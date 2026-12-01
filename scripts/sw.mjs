@@ -4,7 +4,7 @@ import { generateSW } from 'workbox-build';
 const { count, size, warnings } = await generateSW({
   globDirectory: 'dist',
   // Only the shell is precached (~1 MB); pages are cached as you visit them (offline for everything you have opened).
-  globPatterns: ['index.html', 'en/index.html', '404.html', 'en/404.html', '*/index.html', 'en/*/index.html', '_astro/*.{css,js}', '*.{svg,png,ico,webmanifest}', 'cat/*.png'],
+  globPatterns: ['offline/index.html', 'index.html', 'en/index.html', '404.html', 'en/404.html', '*/index.html', 'en/*/index.html', '_astro/*.{css,js}', '*.{svg,png,ico,webmanifest}', 'cat/*.png'],
   globIgnores: ['**/llvm*', '**/pagefind/**', 'sw.js', 'workbox-*.js', '**/og.png', '_astro/mathlive*', '_astro/esm.*', '_astro/editor.*', '_astro/katex.*', '_astro/*.woff2'],
   swDest: 'dist/sw.js',
   maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
@@ -18,7 +18,7 @@ const { count, size, warnings } = await generateSW({
     { urlPattern: ({ url }) => /\/_astro\/llvm/.test(url.pathname), handler: 'CacheFirst', options: { cacheName: 'compiler', expiration: { maxEntries: 8 } } },
     { urlPattern: ({ url }) => url.pathname.startsWith('/_astro/'), handler: 'CacheFirst', options: { cacheName: 'assets', expiration: { maxEntries: 200 } } },
     { urlPattern: ({ url }) => url.pathname.startsWith('/pagefind/'), handler: 'StaleWhileRevalidate', options: { cacheName: 'search' } },
-    { urlPattern: ({ request }) => request.mode === 'navigate', handler: 'NetworkFirst', options: { cacheName: 'pages', networkTimeoutSeconds: 4 } },
+    { urlPattern: ({ request }) => request.mode === 'navigate', handler: 'NetworkFirst', options: { cacheName: 'pages', networkTimeoutSeconds: 4, precacheFallback: { fallbackURL: '/offline/index.html' } } },
   ],
 });
 for (const w of warnings) console.warn(w);

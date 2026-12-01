@@ -18,13 +18,16 @@ const d = entry.data;
 <Base lang={lang} title={d.title} description={d.idea}>
   <article data-topic={topicKey(subject, slug)}>
     <p class="crumb"><a href={href(lang, `/${subject}/`)}>{s.short[lang]}</a> · {i + 1}/{list.length}</p>
-    <h1>{d.title}{d.term && lang === 'uk' && <span class="term"> ({d.term})</span>}</h1>
+    {d.keywords && <p class="sr-only" aria-hidden="true" data-pagefind-weight="7">{d.keywords.join(' ')}</p>}
+    <h1 data-pagefind-weight="10">{d.title}{d.term && lang === 'uk' && <span class="term"> ({d.term})</span>}</h1>
     <p class="idea">{d.idea}</p>
     <Content components={mdxComponents} />
     <section id="sources" class="sources">
       <h2>{t(lang, 'topic.sources')}</h2>
       <ul>
-        {d.lecture && <li>{t(lang, 'topic.basedOn')} {s.course[lang]}: {d.lecture}</li>}
+        {d.lecture
+          ? <li>{t(lang, 'topic.basedOn')} {s.course[lang]}: {d.lecture}</li>
+          : <li>{lang === 'uk' ? `Добір тем — за програмою ${s.course.uk}.` : `Topics follow the syllabus of the ${s.course.en}.`}</li>}
         {d.sources.map((src) => <li><a href={src.url} rel="noopener">{src.title}</a></li>)}
       </ul>
     </section>

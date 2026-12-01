@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import { UI } from '../i18n/ui';
   import { load } from '../lib/progress';
   import { api, syncNow, setSignedIn } from '../lib/sync';
@@ -31,23 +31,20 @@
       me = m.user; providers = p;
       setSignedIn(!!me);
       if (me) { status = (await syncNow()) ? T['acct.synced'] : ''; refresh(); }
-      else if (p.telegram) mountTelegram(p.telegram);
+      else if (p.telegram) { await tick(); mountTelegram(p.telegram); }
     } catch { offline = true; }
     return () => removeEventListener('kpi:progress', refresh);
   });
 
   function mountTelegram(bot: string) {
-    (window as unknown as { onTelegramAuth: (u: object) => void }).onTelegramAuth = async (u) => {
-      const r = await fetch('/api/auth/telegram', { method: 'POST', headers: { 'x-kpi': '1', 'content-type': 'application/json' }, body: JSON.stringify(u), credentials: 'same-origin' });
-      if (r.ok) location.reload();
-    };
+    // Redirect mode: no inline callback, so the strict CSP (no eval) is kept.
     const s = document.createElement('script');
     s.async = true;
     s.src = 'https://telegram.org/js/telegram-widget.js?22';
     s.dataset.telegramLogin = bot;
     s.dataset.size = 'medium';
     s.dataset.radius = '6';
-    s.dataset.onauth = 'onTelegramAuth(user)';
+    s.dataset.authUrl = `/api/auth/telegram/callback?return=${encodeURIComponent(ret)}`;
     s.dataset.requestAccess = '';
     s.dataset.lang = lang === 'uk' ? 'uk' : 'en';
     // eslint-disable-next-line svelte/no-dom-manipulating -- the Telegram widget script must be injected

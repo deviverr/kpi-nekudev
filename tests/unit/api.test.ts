@@ -125,3 +125,16 @@ describe('api', () => {
     expect(c).toContain('"ret":"/account/"');
   });
 });
+
+describe('telegram redirect flow', () => {
+  it('verifies query params and redirects', async () => {
+    const { app } = setup();
+    const body = tgSign({ id: '77', first_name: 'Ra', auth_date: String(Math.floor(Date.now() / 1000)) }, '123:ABC');
+    const q = new URLSearchParams({ ...body, return: '/en/account/' });
+    const ok = await app.request(`/api/auth/telegram/callback?${q}`);
+    expect(ok.status).toBe(302);
+    expect(ok.headers.get('location')).toBe('/en/account/?login=1');
+    const bad = await app.request(`/api/auth/telegram/callback?${new URLSearchParams({ ...body, id: '78' })}`);
+    expect(bad.status).toBe(401);
+  });
+});

@@ -125,6 +125,19 @@ export function createApp(cfg: Config, db: DB, fetchImpl: typeof fetch = fetch) 
   }
 
   // ---- Telegram Login Widget ----
+  // Redirect flow (data-auth-url): Telegram sends the signed fields as query parameters.
+  app.get('/auth/telegram/callback', (c) => {
+    if (!cfg.telegram) return c.json({ error: 'disabled' }, 404);
+    if (!auth.allow(ip(c))) return c.json({ error: 'rate_limited' }, 429);
+    const q = c.req.query();
+    const data: Record<string, string> = {};
+    for (const k of ['id', 'first_name', 'last_name', 'username', 'photo_url', 'auth_date', 'hash']) if (q[k]) data[k] = q[k]!;
+    if (!verifyTelegram(data, cfg.telegram.botToken)) return c.text('Telegram login failed. Try again.', 401);
+    const name = [data.first_name, data.last_name].filter(Boolean).join(' ') || data.username || 'Telegram user';
+    startSession(c, upsertUser(db, 'telegram', data.id!, name, data.photo_url ?? ''));
+    return c.redirect(`${safeReturn(q.return)}?login=1`);
+  });
+
   app.post('/auth/telegram', async (c) => {
     if (!cfg.telegram) return c.json({ error: 'disabled' }, 404);
     if (!auth.allow(ip(c))) return c.json({ error: 'rate_limited' }, 429);

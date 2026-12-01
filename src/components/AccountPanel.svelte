@@ -26,6 +26,18 @@
   onMount(async () => {
     refresh();
     failed = new URLSearchParams(location.search).get('login') === 'failed';
+    // Telegram's widget returns to this page with #tgAuthResult=<base64 JSON>; the server verifies the signature.
+    const m = location.hash.match(/tgAuthResult=([A-Za-z0-9_\-+/=]+)/);
+    if (m) {
+      history.replaceState(null, '', location.pathname + location.search);
+      try {
+        const b64 = m[1]!.replace(/-/g, '+').replace(/_/g, '/');
+        const user = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4)), (ch) => ch.charCodeAt(0))));
+        const r = await fetch('/api/auth/telegram', { method: 'POST', headers: { 'x-kpi': '1', 'content-type': 'application/json' }, body: JSON.stringify(user), credentials: 'same-origin' });
+        if (r.ok) { location.replace(location.pathname + '?login=1'); return; }
+        failed = true;
+      } catch { failed = true; }
+    }
     try { catHidden = localStorage.getItem('cat-hidden') === '1'; } catch { /* ignore */ }
     addEventListener('kpi:progress', refresh);
     try {

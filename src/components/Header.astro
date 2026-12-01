@@ -27,14 +27,15 @@ const { lang, other } = Astro.props;
   <form method="dialog" class="sbox" role="search">
     <input id="search-input" type="search" autocomplete="off" placeholder={t(lang, 'nav.searchHint')} aria-label={t(lang, 'nav.searchHint')} />
   </form>
-  <ul id="search-results" class="list" aria-live="polite"></ul>
+  <p id="search-count" class="sr-only" aria-live="polite"></p>
+  <ul id="search-results" class="list"></ul>
 </dialog>
 <style>
   .top { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; max-width: 72rem; margin: 0 auto; padding: 0.5rem 0.8rem; }
   .brand { display: flex; align-items: center; gap: 0.5rem; color: var(--fg); text-decoration: none; font-weight: 600; font-size: 0.95rem; }
   .brand img { image-rendering: pixelated; }
   .right { display: flex; gap: 0.25rem; align-items: center; }
-  .ghost { background: transparent; border-color: transparent; color: var(--muted); padding: 0.35rem 0.5rem; font-size: 0.85rem; font-weight: 600; }
+  .ghost { background: transparent; border-color: transparent; color: var(--muted); padding: 0.35rem 0.5rem; font-size: 0.85rem; font-weight: 600; min-width: 44px; min-height: 44px; justify-content: center; }
   .ghost:hover { color: var(--fg); border-color: var(--line); }
   kbd { font: 0.75rem var(--mono); border: 1px solid var(--line); border-radius: 4px; padding: 0 0.3rem; }
   @media (max-width: 520px) { .hint, kbd { display: none; } .brand span { font-size: 0.85rem; } }

@@ -78,7 +78,7 @@
 
 <dl class="stats">
   <div><dt>{T['acct.xp']}</dt><dd>{stats.xp}</dd></div>
-  <div><dt>cwat</dt><dd>{stageOf(stats.xp) + 1} · {stageName}</dd></div>
+  <div><dt>{lang === 'uk' ? 'Кошеня cwat' : 'Kitten cwat'}</dt><dd>{stageOf(stats.xp) + 1} · {stageName}</dd></div>
   <div><dt>{T['acct.solved']}</dt><dd>{stats.solved}</dd></div>
   <div><dt>{T['acct.readCount']}</dt><dd>{stats.read}</dd></div>
 </dl>

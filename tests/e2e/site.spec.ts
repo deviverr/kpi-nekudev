@@ -47,6 +47,10 @@ test('exercise: fail, then pass, kitten gains XP', async ({ page }) => {
   await page.goto('/exercises/sum-two/');
   await page.getByRole('button', { name: 'Перевірити' }).click();
   await expect(page.locator('.verdict')).toContainText('Тест не пройдено', { timeout: 45_000 });
+  await page.getByRole('button', { name: /Підказка/ }).click();
+  await expect(page.locator('.runner .hint').first()).toBeVisible();
+  await page.getByRole('button', { name: 'Перевірити' }).click();
+  await expect(page.locator('.verdict')).toContainText('Тест не пройдено');
   await page.getByRole('button', { name: /Показати розв/ }).click();
   await page.getByRole('button', { name: 'Перевірити' }).click();
   await expect(page.locator('.verdict')).toContainText('Усі тести пройдено');
@@ -71,9 +75,12 @@ test('works offline after the first visit', async ({ page, context, browserName 
   await page.goto('/c/loops/');
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });
   await page.reload();
-  await context.setOffline(true);
   await page.goto('/kdm/sets/');
-  await expect(page.locator('h1')).toContainText('Множини');
+  await context.setOffline(true);
+  await page.goto('/c/loops/');
+  await expect(page.locator('h1')).toContainText('Цикли');
+  await page.goto('/kdm/');
+  await expect(page.locator('h1')).toContainText('дискретна');
   await context.setOffline(false);
 });
 
@@ -87,4 +94,28 @@ test('login with mocked provider syncs progress', async ({ page }) => {
   expect(server.read['c/loops']).toBe(1);
   await page.getByRole('button', { name: 'Вийти' }).click();
   await expect(page.getByRole('button', { name: 'Mock login' })).toBeVisible();
+});
+
+test('lesson runner works and explains UB', async ({ page }) => {
+  await page.goto('/c/pointers/');
+  const run = page.getByRole('button', { name: /Запустити/ }).first();
+  await run.scrollIntoViewIfNeeded();
+  await run.click();
+  await expect(page.locator('.out pre').first()).toBeVisible({ timeout: 45_000 });
+  await page.goto('/tools/c-runner/');
+  await page.locator('.cm-content').first().click();
+  await page.keyboard.press('ControlOrMeta+a');
+  await page.keyboard.type('#include <stdio.h>\nint main(void){int *p=0; printf("x\\n"); return *p;}');
+  await page.getByRole('button', { name: /Запустити/ }).click();
+  await expect(page.getByText(/невизначена поведінка/)).toBeVisible({ timeout: 45_000 });
+});
+
+test('exercise rules and hidden tests', async ({ page }) => {
+  await page.goto('/exercises/swap/');
+  await page.locator('.cm-content').first().click();
+  await page.keyboard.press('ControlOrMeta+a');
+  await page.keyboard.type('#include <stdio.h>\nint main(void){int x,y;scanf("%d %d",&x,&y);printf("%d %d\\n",y,x);return 0;}');
+  await page.getByRole('button', { name: 'Перевірити' }).click();
+  await expect(page.getByText(/Перевірка коду/)).toBeVisible({ timeout: 45_000 });
+  await expect(page.getByText('Ще 2 приховані тести.')).toBeVisible();
 });

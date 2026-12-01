@@ -6,7 +6,7 @@ interface Rule { re: RegExp; uk: string; en: string }
 export const RULES: Rule[] = [
   { re: /expected ';'/, uk: 'Бракує крапки з комою `;` у кінці інструкції. Часто вона потрібна в рядку вище за вказаний.', en: 'A semicolon `;` is missing at the end of a statement, often on the line above the one shown.' },
   { re: /use of undeclared identifier '(\w+)'/, uk: 'Ім’я `$1` не оголошене: перевірте написання (C розрізняє великі й малі літери) і чи оголосили ви змінну до використання.', en: 'The name `$1` is not declared: check spelling (C is case-sensitive) and that the variable is declared before use.' },
-  { re: /call to undeclared function '(\w+)'|implicit declaration of function '(\w+)'/, uk: 'Функція `$1$2` не оголошена. Додайте потрібний `#include` (наприклад, `<stdio.h>` для printf, `<math.h>` для sqrt, `<stdlib.h>` для malloc, `<string.h>` для strlen) або оголосіть її вище.', en: 'Function `$1$2` is not declared. Add the right `#include` (`<stdio.h>` for printf, `<math.h>` for sqrt, `<stdlib.h>` for malloc, `<string.h>` for strlen) or declare it above.' },
+  { re: /call to undeclared (?:library )?function '(\w+)'|implicit (?:declaration of function|ly declaring library function) '(\w+)'/, uk: 'Функція `$1$2` не оголошена. Додайте потрібний `#include` (наприклад, `<stdio.h>` для printf, `<math.h>` для sqrt, `<stdlib.h>` для malloc, `<string.h>` для strlen) або оголосіть її вище.', en: 'Function `$1$2` is not declared. Add the right `#include` (`<stdio.h>` for printf, `<math.h>` for sqrt, `<stdlib.h>` for malloc, `<string.h>` for strlen) or declare it above.' },
   { re: /expected '\}'|expected '\)'|expected ']'/, uk: 'Дужки не збалансовані: десь бракує закривальної `}` `)` або `]`. Порахуйте пари.', en: 'Brackets are unbalanced: a closing `}` `)` or `]` is missing somewhere. Count the pairs.' },
   { re: /extraneous closing brace/, uk: 'Зайва закривальна дужка `}`.', en: 'An extra closing brace `}`.' },
   { re: /format specifies type '([^']+)' but the argument has type '([^']+)'/, uk: 'Специфікатор у рядку формату очікує `$1`, а передано `$2`. Наприклад: `%d` — int, `%f` — double, `%c` — char, `%s` — рядок, `%zu` — size_t, `%ld` — long.', en: 'The format specifier expects `$1` but got `$2`. For example: `%d` int, `%f` double, `%c` char, `%s` string, `%zu` size_t, `%ld` long.' },
@@ -24,6 +24,11 @@ export const RULES: Rule[] = [
   { re: /comparison of integers of different signs/, uk: 'Порівнюються знакове й беззнакове числа (наприклад, int і size_t): −1 може стати дуже великим. Приведіть типи.', en: 'Signed and unsigned integers are compared (e.g. int and size_t): −1 can become huge. Make the types match.' },
   { re: /'(\w+\.h)' file not found/, uk: 'Заголовка `$1` немає. Перевірте назву; у браузері доступна лише стандартна бібліотека C.', en: 'Header `$1` not found. Check the name; only the standard C library is available in the browser.' },
   { re: /undefined symbol: (\w+)/, uk: 'Функцію `$1` оголошено, але ніде не визначено (немає тіла), або в назві помилка. Для `main` — перевірте, що вона є.', en: 'Function `$1` is declared but never defined (no body), or the name is misspelled. For `main`, make sure it exists.' },
+  { re: /invalid operands to binary expression/, uk: 'Операцію не можна застосувати до таких типів. Найчастіша причина в новачків — пропущена `;` у кінці попереднього рядка: тоді компілятор склеює два рядки в один вираз (наприклад, `*a` читає як множення).', en: 'This operation cannot be applied to these types. A common beginner cause is a missing `;` at the end of the previous line, so the compiler joins two lines into one expression (e.g. it reads `*a` as multiplication).' },
+  { re: /unused parameter '(\w+)'/, uk: 'Параметр `$1` не використовується у функції. Це лише попередження: можливо, ви забули його застосувати.', en: 'Parameter `$1` is not used in the function. Just a warning: maybe you forgot to use it.' },
+  { re: /has no effect|expression result unused/, uk: 'Вираз обчислюється, але результат нікуди не йде (наприклад, `x + 1;` замість `x = x + 1;` або `a == b;` замість `a = b;`).', en: 'The expression is computed but its result goes nowhere (e.g. `x + 1;` instead of `x = x + 1;`, or `a == b;` instead of `a = b;`).' },
+  { re: /incompatible pointer types/, uk: 'Вказівник одного типу передано туди, де очікується інший. Перевірте `&`, `*` і типи параметрів.', en: 'A pointer of one type is passed where another is expected. Check `&`, `*` and the parameter types.' },
+  { re: /returning '.*' from a function with incompatible result type|address of stack memory/, uk: 'Функція повертає не той тип або адресу локальної змінної — після виходу з функції ця пам’ять уже не ваша.', en: 'The function returns the wrong type or the address of a local variable; that memory is no longer yours after the function returns.' },
   { re: /expected expression/, uk: 'Тут очікувався вираз: можливо, зайвий символ, пропущене значення або незакрита дужка.', en: 'An expression was expected: maybe a stray symbol, a missing value or an unclosed bracket.' },
   { re: /missing terminating '"' character|missing terminating ' character/, uk: 'Не закриті лапки. Рядок має закінчуватися `"` у тому ж рядку коду.', en: 'Quotes are not closed. A string must end with `"` on the same line of code.' },
   { re: /multi-character character constant/, uk: 'Кілька символів у одинарних лапках. Для рядка потрібні подвійні лапки: `"abc"`.', en: 'Several characters in single quotes. Strings need double quotes: `"abc"`.' },
@@ -50,8 +55,13 @@ export function parseDiagnostics(text: string, lang: Lang): Diag[] {
   return out;
 }
 
-export function explainRuntime(_exit: number, trap: string | undefined, lang: Lang): string | null {
-  if (!trap) return null;
+export function explainRuntime(exit: number, trap: string | undefined, lang: Lang): string | null {
+  if (!trap) {
+    if (exit === 0) return null;
+    return lang === 'uk'
+      ? `Програма завершилась з кодом ${exit}: main повернула ${exit} або було викликано exit(${exit}). Код 0 означає «успішно».`
+      : `The program finished with exit code ${exit}: main returned ${exit} or exit(${exit}) was called. Code 0 means success.`;
+  }
   if (/out of bounds|memory access/i.test(trap))
     return lang === 'uk' ? 'Звернення до пам’яті поза межами (аналог Segmentation fault): вихід за межі масиву, NULL-вказівник або звільнена пам’ять.' : 'Out-of-bounds memory access (like a segmentation fault): array overrun, NULL pointer or freed memory.';
   if (/divide by zero|integer overflow/i.test(trap))
@@ -59,6 +69,8 @@ export function explainRuntime(_exit: number, trap: string | undefined, lang: La
   if (/stack|call stack/i.test(trap))
     return lang === 'uk' ? 'Переповнення стеку: рекурсія без умови виходу або завелика.' : 'Stack overflow: recursion without a base case, or too deep.';
   if (/unreachable/i.test(trap))
-    return lang === 'uk' ? 'Програма аварійно зупинилась (abort, assert або невизначена поведінка).' : 'The program aborted (abort, assert or undefined behavior).';
+    return lang === 'uk'
+      ? 'Програму зупинено: невизначена поведінка (undefined behavior). Найчастіше це розіменування NULL, вихід за межі масиву, переповнення знакового цілого або ділення на нуль. Також так закінчуються abort() і невдалий assert().'
+      : 'The program was stopped: undefined behavior. Most often a NULL dereference, an array index out of bounds, signed integer overflow or division by zero. abort() and a failed assert() also end this way.';
   return lang === 'uk' ? `Аварійна зупинка: ${trap}` : `Crashed: ${trap}`;
 }

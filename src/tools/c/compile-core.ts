@@ -1,4 +1,4 @@
-export const CFLAGS = ['-std=c17', '-O1', '-Wall', '-Wextra', '-fno-color-diagnostics', '-Wl,-z,stack-size=8388608'];
+export const CFLAGS = ['-std=c17', '-O1', '-Wall', '-Wextra', '-fno-color-diagnostics', '-fsanitize=undefined', '-fsanitize-trap=undefined', '-Wl,-z,stack-size=16777216'];
 
 export interface CompileResult { ok: boolean; wasm?: Uint8Array; diagnostics: string }
 

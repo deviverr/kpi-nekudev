@@ -41,6 +41,8 @@ http://kpi-staging.nekudev.com:8080 {
 		}
 	}
 	handle_errors {
+		@en path /en/*
+		rewrite @en /en/404.html
 		rewrite * /404.html
 		file_server
 	}
@@ -81,6 +83,8 @@ http://kpi-staging.nekudev.com:8080 {
 		}
 	}
 	handle_errors {
+		@en path /en/*
+		rewrite @en /en/404.html
 		rewrite * /404.html
 		file_server
 	}

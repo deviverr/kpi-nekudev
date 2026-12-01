@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && pagefind --site dist && node scripts/sw.mjs",
+    "build": "astro build && pagefind --site dist --exclude-selectors '.katex, .crumb, .cat, .pager, .sources' && node scripts/sw.mjs",
     "preview": "astro preview",
     "typecheck": "astro check && tsc -p api",
     "lint": "eslint .",

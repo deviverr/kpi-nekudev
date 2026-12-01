@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+import { EXERCISES } from '../data/exercises';
+import { subjectById, type Lang } from '../data/subjects';
+import { href } from '../i18n/ui';
+import { topicsOf, parts } from '../lib/topics';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const title = lang === 'uk' ? 'Вправи з автоперевіркою' : 'Auto-checked exercises';
+const groups: { subject: string; topics: { slug: string; title: string; order: number; ex: typeof EXERCISES }[] }[] = [];
+for (const subject of ['c', 'asd']) {
+  const tops = await topicsOf(lang, subject);
+  const items = tops.map((tp) => ({ slug: parts(tp).slug, title: tp.data.title, order: tp.data.order, ex: EXERCISES.filter((e) => e.subject === subject && e.topic === parts(tp).slug) })).filter((x) => x.ex.length);
+  groups.push({ subject, topics: items });
+}
+---
+<Base lang={lang} title={title}>
+  <h1>{title}</h1>
+  {groups.map((g) => (
+    <section>
+      <h2>{subjectById(g.subject)!.name[lang]}</h2>
+      {g.topics.map((tp) => (
+        <Fragment>
+          <h3><a href={href(lang, `/${g.subject}/${tp.slug}/`)}>{tp.title}</a></h3>
+          <ul class="list">
+            {tp.ex.map((e) => <li><a href={href(lang, `/exercises/${e.id}/`)} data-ex={`ex:${e.id}`}>{e.title[lang]}</a></li>)}
+          </ul>
+        </Fragment>
+      ))}
+    </section>
+  ))}
+</Base>
+<style>h3 { font-size: 1rem; margin: 1.2rem 0 0.2rem; } h3 a { color: var(--fg); }</style>

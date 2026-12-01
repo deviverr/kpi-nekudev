@@ -49,7 +49,7 @@ const enPath = lang === 'en' ? path : other;
       (function () {
         try {
           var s = localStorage.getItem('theme');
-          if (s === 'light') document.documentElement.dataset.theme = 'light';
+          if (s === 'light' || (!s && matchMedia('(prefers-color-scheme: light)').matches)) document.documentElement.dataset.theme = 'light';
         } catch (e) {}
       })();
     </script>

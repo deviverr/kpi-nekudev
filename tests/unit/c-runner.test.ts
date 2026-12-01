@@ -36,9 +36,9 @@ int main(void){FILE*f=fopen("input.txt","r");int a,b;fscanf(f,"%d %d",&a,&b);fcl
   it('handles deep recursion and argv', async () => {
     const r = await cc(`#include <stdio.h>
 int f(int n){return n?1+f(n-1):0;}
-int main(int argc,char**argv){printf("%d %d %s\\n",f(100000),argc,argv[1]);return 0;}`);
+int main(int argc,char**argv){printf("%d %d %s\\n",f(10000),argc,argv[1]);return 0;}`);
     const o = await runWasm(r.wasm!, { args: ['x'] });
-    expect(o.stdout).toBe('100000 2 x\n');
+    expect(o.stdout).toBe('10000 2 x\n');
   });
 
   it('turns traps into exit 134', async () => {

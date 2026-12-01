@@ -8,7 +8,8 @@ let seq = 0;
 const cache = new Map<string, CompileResult>();
 export let compilerReady = false;
 
-export function compile(src: string, files: Record<string, string> = {}, onProgress?: (p: number) => void): Promise<CompileResult> {
+export function compile(src: string, files: Record<string, string> = {}, onProgress?: (done: number, total: number) => void): Promise<CompileResult> {
+  files = JSON.parse(JSON.stringify(files)); // Svelte props can be proxies, which postMessage cannot clone
   const key = JSON.stringify([src, files]);
   const hit = cache.get(key);
   if (hit) return Promise.resolve(hit);
@@ -17,11 +18,12 @@ export function compile(src: string, files: Record<string, string> = {}, onProgr
   return new Promise((resolve, reject) => {
     const onMsg = (e: MessageEvent) => {
       if (e.data.id !== id) return;
-      if ('progress' in e.data) { onProgress?.(e.data.progress); return; }
+      if ('done' in e.data) { onProgress?.(e.data.done, e.data.total); return; }
       cw!.removeEventListener('message', onMsg);
       if (e.data.error) reject(new Error(e.data.error));
       else {
         compilerReady = true;
+        try { localStorage.setItem('cc-loaded', '1'); } catch { /* ignore */ }
         const r = e.data.result as CompileResult;
         if (cache.size > 30) cache.clear();
         cache.set(key, r);
@@ -44,6 +46,6 @@ export function run(wasm: Uint8Array, input: RunInput = {}, ms = 3000): Promise<
       clearTimeout(timer); w.terminate();
       if (e.data.error) reject(new Error(e.data.error)); else resolve(e.data.result);
     };
-    w.postMessage({ wasm: wasm.slice(), input });
+    w.postMessage({ wasm: wasm.slice(), input: JSON.parse(JSON.stringify(input)) });
   });
 }

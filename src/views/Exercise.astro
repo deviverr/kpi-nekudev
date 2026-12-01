@@ -5,25 +5,32 @@ import { exerciseById, EXERCISES } from '../data/exercises';
 import { subjectById, type Lang } from '../data/subjects';
 import { t, href } from '../i18n/ui';
 import { inline } from '../lib/inline';
+import { pluralUk } from '../tools/c/plural';
+import { getEntry } from 'astro:content';
 interface Props { lang: Lang; id: string }
 const { lang, id } = Astro.props;
 const ex = exerciseById(id)!;
 const s = subjectById(ex.subject)!;
-const list = EXERCISES;
-const i = list.indexOf(ex);
-const next = list[i + 1];
+const sameTopic = EXERCISES.filter((e) => e.topic === ex.topic && e.subject === ex.subject);
+const j = sameTopic.indexOf(ex);
+const next = sameTopic[j + 1] ?? EXERCISES[EXERCISES.indexOf(ex) + 1];
+const topicEntry = await getEntry('topics', `${lang}/${ex.subject}/${ex.topic}`);
+const hiddenN = ex.tests.length - ex.sample;
+const hiddenText = lang === 'uk'
+  ? `Ще ${hiddenN} ${pluralUk(hiddenN, 'прихований тест', 'приховані тести', 'прихованих тестів')}.`
+  : `${hiddenN} more hidden ${hiddenN === 1 ? 'test' : 'tests'}.`;
 const samples = ex.tests.slice(0, ex.sample);
 ---
 <Base lang={lang} title={ex.title[lang]} description={ex.task[lang]}>
-  <p class="crumb"><a href={href(lang, '/tools/exercises/')}>{t(lang, 'nav.tools')}</a> · <a href={href(lang, `/${ex.subject}/${ex.topic}/`)}>{s.short[lang]}</a></p>
+  <p class="crumb"><a href={href(lang, '/exercises/')}>{lang === 'uk' ? 'Вправи' : 'Exercises'}</a> · <a href={href(lang, `/${ex.subject}/${ex.topic}/`)}>{s.short[lang]}{topicEntry ? `: ${topicEntry.data.title}` : ''}</a></p>
   <h1>{ex.title[lang]}</h1>
   <p set:html={inline(ex.task[lang])} />
   <table class="samples">
     <thead><tr><th>{t(lang, 'runner.input')}</th><th>{t(lang, 'runner.expected')}</th></tr></thead>
     <tbody>{samples.map((tc) => <tr><td><pre>{tc.in || ' '}</pre></td><td><pre>{tc.out}</pre></td></tr>)}</tbody>
   </table>
-  {ex.tests.length > ex.sample && <p class="muted small">{lang === 'uk' ? `Ще ${ex.tests.length - ex.sample} прихованих тестів.` : `${ex.tests.length - ex.sample} more hidden tests.`}</p>}
-  <CodeRunner client:load lang={lang} id={`ex:${ex.id}`} code={ex.starter} tests={ex.tests} hint={ex.hint[lang]} solution={ex.solution} />
+  {hiddenN > 0 && <p class="muted small">{hiddenText}</p>}
+  <CodeRunner client:load lang={lang} id={`ex:${ex.id}`} code={ex.starter} tests={ex.tests} sample={ex.sample} hints={ex.hints[lang]} solution={ex.solution} must={ex.must ?? []} mustNot={ex.mustNot ?? []} />
   {next && <nav class="pager"><span /><a href={href(lang, `/exercises/${next.id}/`)}>{next.title[lang]} →</a></nav>}
 </Base>
 <style>

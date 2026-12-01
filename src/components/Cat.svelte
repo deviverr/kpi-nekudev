@@ -83,7 +83,8 @@
 </script>
 
 {#if !hidden}
-  <div class="cat">
+  <!-- svelte-ignore a11y_no_static_element_interactions -->
+  <div class="cat" onkeydown={(e) => { if (e.key === 'Escape' && open) { open = false; (e.currentTarget as HTMLElement).querySelector<HTMLButtonElement>('.sprite')?.focus(); } }}>
     {#if toast}<div class="toast" role="status">{toast}</div>{/if}
     {#if open}
       <div class="pop" role="dialog" aria-label="cwat">
@@ -93,7 +94,7 @@
         <div class="row"><a href={lang === 'uk' ? '/account/' : '/en/account/'}>{T['nav.account']}</a><button onclick={hide}>{T['cat.hide']}</button></div>
       </div>
     {/if}
-    <button class="sprite" aria-label={`cwat: ${T['cat.level']} ${stage + 1}, ${stageName}, ${xp} XP`} aria-expanded={open} onclick={() => (open = !open)}
+    <button class="sprite" aria-label={`${lang === 'uk' ? 'Кошеня cwat' : 'Kitten cwat'}: ${T['cat.level']} ${stage + 1}, ${stageName}, ${xp} XP`} aria-expanded={open} onclick={() => (open = !open)}
       style:--f={F[frame]} style:--s={stage}></button>
   </div>
 {/if}
@@ -108,6 +109,10 @@
   .pop button { font-size: 0.8rem; min-height: 1.8rem; }
   .bar { height: 6px; background: var(--bg3); border-radius: 3px; margin: 0.4rem 0 0.2rem; overflow: hidden; }
   .bar span { display: block; height: 100%; background: var(--accent); }
-  @media (max-width: 600px) { .sprite { --z: 48px; } }
+  /* On phones the kitten sits at the end of the page instead of floating over the text. */
+  @media (max-width: 700px) {
+    .cat { position: static; flex-direction: row-reverse; justify-content: flex-start; padding: 0 1.1rem 1.5rem; max-width: var(--w); margin: 0 auto; }
+    .sprite { --z: 48px; }
+  }
   @media print { .cat { display: none; } }
 </style>

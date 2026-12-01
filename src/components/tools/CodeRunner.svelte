@@ -6,14 +6,24 @@
   import { normalize } from '../../tools/c/run-core';
   import type { RunResult } from '../../tools/c/run-core';
   import { load, saveCode, markSolved, markFailed, toolUsed } from '../../lib/progress';
+  import { checkRules } from '../../lib/exercise-rules';
+  import { inline } from '../../lib/inline';
+  import type { Rule } from '../../data/exercises';
 
   interface Test { in: string; out: string; files?: Record<string, string> }
   let {
-    lang, code = '', stdin = '', id = '', tests = [] as Test[], files = {} as Record<string, string>,
-    hint = '', solution = '', compact = false, args = [] as string[],
-  }: { args?: string[]; lang: 'uk' | 'en'; code?: string; stdin?: string; id?: string; tests?: Test[]; files?: Record<string, string>; hint?: string; solution?: string; compact?: boolean } = $props();
+    lang, code = '', stdin = '', id = '', tests = [] as Test[], sample = 0, files = {} as Record<string, string>,
+    hints = [] as string[], solution = '', compact = false, args = [] as string[], must = [] as Rule[], mustNot = [] as Rule[],
+  }: {
+    lang: 'uk' | 'en'; code?: string; stdin?: string; id?: string; tests?: Test[]; sample?: number; files?: Record<string, string>;
+    hints?: string[]; solution?: string; compact?: boolean; args?: string[]; must?: Rule[]; mustNot?: Rule[];
+  } = $props();
 
   const T = UI[lang];
+  const L = lang === 'uk'
+    ? { line: 'рядок', firstRun: 'Перший запуск завантажить компілятор (≈17 МБ). Далі він працює з кешу, навіть офлайн.', hidden: 'прихований тест', diffLine: 'Вивід відрізняється в рядку', rule: 'Перевірка коду', more: 'Ще підказка', solutionAfter: 'Розв’язок стане доступним після кількох спроб і всіх підказок.', truncated: 'Вивід обрізано: показано перші 200 рядків.', shown: 'Підказка' }
+    : { line: 'line', firstRun: 'The first run downloads the compiler (≈17 MB). After that it runs from cache, even offline.', hidden: 'hidden test', diffLine: 'Output differs at line', rule: 'Code check', more: 'Next hint', solutionAfter: 'The solution unlocks after a few attempts and all hints.', truncated: 'Output truncated: first 200 lines shown.', shown: 'Hint' };
+
   let host: HTMLDivElement;
   let view: EditorView | null = null;
   let src = $state(code);
@@ -24,18 +34,27 @@
   let diags = $state<Diag[]>([]);
   let rawDiag = $state('');
   let runtimeNote = $state<string | null>(null);
-  let verdict = $state<null | { pass: boolean; idx: number; input: string; expected: string; got: string; total: number }>(null);
-  let showHint = $state(false);
+  let ruleMsg = $state<string | null>(null);
+  let verdict = $state<null | { pass: boolean; idx: number; hidden: boolean; input: string; expected: string; got: string; total: number; diffAt: number }>(null);
+  let hintsShown = $state(0);
+  let fails = $state(0);
+  let firstRun = $state(false);
   let saveTimer: ReturnType<typeof setTimeout> | undefined;
   let api: typeof import('../../tools/c/runner') | null = null;
+  let setErrLines: ((lines: number[]) => void) | null = null;
+  const canSolve = $derived(!!solution && fails >= 2 && hintsShown >= hints.length);
 
   onMount(async () => {
     if (id) { const saved = load().code[id]; if (saved) src = saved; }
-    const { createEditor } = await import('../../lib/editor');
+    try { firstRun = localStorage.getItem('cc-loaded') !== '1'; } catch { firstRun = true; }
+    const { createEditor, errorLines } = await import('../../lib/editor');
+    const el = errorLines();
     view = createEditor(host, src, (s) => {
       src = s;
+      setErrLines?.([]);
       if (id) { clearTimeout(saveTimer); saveTimer = setTimeout(() => saveCode(id, s), 800); }
-    }, lang === 'uk' ? 'Редактор коду C. Esc, потім Tab — вийти' : 'C code editor. Esc then Tab to leave');
+    }, lang === 'uk' ? 'Редактор коду C. Esc, потім Tab — вийти' : 'C code editor. Esc then Tab to leave', [el.extension]);
+    setErrLines = (lines) => view && el.set(view, lines);
   });
   onDestroy(() => view?.destroy());
 
@@ -44,9 +63,13 @@
   async function build() {
     const r = await getApi();
     status = r.compilerReady ? T['runner.compiling'] : T['runner.loading'];
-    const res = await r.compile(src, {}, (p) => { status = `${T['runner.loading']} ${Math.round(p * 100)}%`; });
+    const res = await r.compile(src, {}, (done, total) => {
+      status = `${T['runner.loading']} ${total ? Math.min(99, Math.round((done / total) * 100)) : 0}%`;
+    });
+    firstRun = false;
     rawDiag = res.diagnostics;
     diags = parseDiagnostics(res.diagnostics, lang);
+    setErrLines?.(diags.filter((d) => d.kind === 'error' && d.line).map((d) => d.line));
     return res;
   }
 
@@ -57,9 +80,11 @@
     catch (e) { if ((e as Error).message === r.TIMEOUT) { status = T['runner.timeout']; return null; } throw e; }
   }
 
+  function reset_() { output = null; verdict = null; runtimeNote = null; ruleMsg = null; status = ''; }
+
   async function onRun() {
     if (busy) return;
-    busy = true; output = null; verdict = null; runtimeNote = null; status = '';
+    busy = true; reset_();
     try {
       const res = await build();
       if (!res.ok || !res.wasm) { status = T['runner.compileError']; return; }
@@ -71,47 +96,48 @@
 
   async function onCheck() {
     if (busy) return;
-    busy = true; output = null; verdict = null; runtimeNote = null;
+    busy = true; reset_();
     try {
+      const rule = checkRules({ must, mustNot }, src, lang);
+      if (rule) { ruleMsg = rule; fails++; markFailed(); return; }
       const res = await build();
-      if (!res.ok || !res.wasm) { status = T['runner.compileError']; markFailed(); return; }
+      if (!res.ok || !res.wasm) { status = T['runner.compileError']; fails++; markFailed(); return; }
       for (let i = 0; i < tests.length; i++) {
         const tc = tests[i]!;
+        const hidden = i >= sample;
         const o = await exec(res.wasm, tc.in, { ...files, ...(tc.files ?? {}) });
-        if (!o) { verdict = { pass: false, idx: i, input: tc.in, expected: tc.out, got: '', total: tests.length }; markFailed(); return; }
+        const fail = (got: string) => {
+          const a = normalize(tc.out).split('\n'), b = normalize(got).split('\n');
+          let k = 0; while (k < Math.max(a.length, b.length) && a[k] === b[k]) k++;
+          verdict = { pass: false, idx: i, hidden, input: tc.in, expected: tc.out, got, total: tests.length, diffAt: k + 1 };
+          fails++; markFailed();
+        };
+        if (!o) { fail(''); return; }
         if (normalize(o.stdout) !== normalize(tc.out)) {
-          runtimeNote = explainRuntime(o.exit, o.trap, lang);
-          verdict = { pass: false, idx: i, input: tc.in, expected: tc.out, got: o.stdout, total: tests.length };
-          status = ''; markFailed(); return;
+          runtimeNote = o.trap || o.exit ? explainRuntime(o.exit, o.trap, lang) : null;
+          status = ''; fail(o.stdout); return;
         }
       }
-      verdict = { pass: true, idx: tests.length, input: '', expected: '', got: '', total: tests.length };
+      verdict = { pass: true, idx: tests.length, hidden: false, input: '', expected: '', got: '', total: tests.length, diffAt: 0 };
       status = '';
       if (id) markSolved(id);
     } catch (e) { status = String(e); }
     finally { busy = false; }
   }
 
-  function reset() {
-    view?.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: code } });
-  }
-  function showSolution() {
-    view?.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: solution } });
-  }
+  function setDoc(text: string) { view?.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: text } }); }
   function jump(line: number) {
     if (!view || line < 1 || line > view.state.doc.lines) return;
     const l = view.state.doc.line(line);
     view.dispatch({ selection: { anchor: l.from }, scrollIntoView: true });
     view.focus();
   }
-
-  const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const lines = (s: string) => s.replace(/\n$/, '').split('\n');
   function diffRows(exp: string, got: string) {
     const a = lines(normalize(exp)), b = lines(normalize(got));
-    const n = Math.max(a.length, b.length);
-    return Array.from({ length: n }, (_, i) => ({ e: a[i] ?? '', g: b[i] ?? '', same: (a[i] ?? '') === (b[i] ?? '') }));
+    return Array.from({ length: Math.max(a.length, b.length) }, (_, i) => ({ e: a[i] ?? '', g: b[i] ?? '', same: (a[i] ?? '') === (b[i] ?? '') }));
   }
+  const capped = (s: string) => { const ls = s.split('\n'); return ls.length > 200 ? { text: ls.slice(0, 200).join('\n'), cut: true } : { text: s, cut: false }; };
 </script>
 
 <div class="runner" class:compact>
@@ -128,52 +154,63 @@
     {:else}
       <button class="primary" onclick={onRun} disabled={busy}>▶ {T['runner.run']}</button>
     {/if}
-    <button onclick={reset} disabled={busy}>{T['runner.reset']}</button>
-    {#if hint}<button onclick={() => (showHint = !showHint)} aria-expanded={showHint}>{T['runner.hint']}</button>{/if}
-    {#if solution && verdict && !verdict.pass}<button onclick={showSolution}>{T['runner.solution']}</button>{/if}
-    <span class="status" role="status" aria-live="polite">{status}</span>
+    <button onclick={() => setDoc(code)} disabled={busy}>{T['runner.reset']}</button>
+    {#if hintsShown < hints.length}<button onclick={() => hintsShown++}>{hintsShown ? L.more : T['runner.hint']} ({hintsShown + 1}/{hints.length})</button>{/if}
+    {#if canSolve}<button onclick={() => setDoc(solution)}>{T['runner.solution']}</button>{/if}
+    <span class="status">{status}</span>
   </div>
-  {#if showHint}<p class="hint">{hint}</p>{/if}
+  {#if firstRun && !busy}<p class="note">{L.firstRun}</p>{/if}
+  {#each hints.slice(0, hintsShown) as h, i}<p class="hint"><span class="muted">{L.shown} {i + 1}.</span> {@html inline(h)}</p>{/each}
+  {#if solution && !canSolve && fails > 0 && hints.length}<p class="note">{L.solutionAfter}</p>{/if}
 
-  {#if diags.length}
-    <ul class="diags">
-      {#each diags as d}
-        <li class={d.kind}>
-          <button class="link" onclick={() => jump(d.line)} disabled={!d.line}>{d.line ? `${d.line}:${d.col}` : 'ld'}</button>
-          <code>{d.kind}: {d.msg}</code>
-          {#if d.explain}<p>{@html esc(d.explain).replace(/`([^`]+)`/g, '<code>$1</code>')}</p>{/if}
-        </li>
-      {/each}
-    </ul>
-  {:else if rawDiag && status === T['runner.compileError']}
-    <pre>{rawDiag}</pre>
-  {/if}
+  <div aria-live="polite">
+    {#if ruleMsg}<p class="bad verdict">✗ {L.rule}: {@html inline(ruleMsg)}</p>{/if}
 
-  {#if verdict}
-    {#if verdict.pass}
-      <p class="ok verdict">✓ {T['runner.passed']} ({verdict.total}/{verdict.total})</p>
-    {:else}
-      <div class="bad verdict">✗ {T['runner.failed']}: {T['runner.test']} {verdict.idx + 1}/{verdict.total}</div>
-      {#if verdict.input}<p class="muted small">{T['runner.input']}:</p><pre>{verdict.input}</pre>{/if}
-      <table class="diff">
-        <thead><tr><th>{T['runner.expected']}</th><th>{T['runner.got']}</th></tr></thead>
-        <tbody>
-          {#each diffRows(verdict.expected, verdict.got) as r}
-            <tr class:mismatch={!r.same}><td>{#if r.e}<code>{r.e}</code>{:else}<span class="muted">—</span>{/if}</td><td>{#if r.g}<code>{r.g}</code>{:else}<span class="muted">{lang === 'uk' ? '(порожньо)' : '(empty)'}</span>{/if}</td></tr>
-          {/each}
-        </tbody>
-      </table>
+    {#if diags.length}
+      <ul class="diags">
+        {#each diags as d}
+          <li class={d.kind}>
+            <button class="link" onclick={() => jump(d.line)} disabled={!d.line}>{d.line ? `${L.line} ${d.line}` : 'ld'}</button>
+            <code>{d.kind}: {d.msg}</code>
+            {#if d.explain}<p>{@html inline(d.explain)}</p>{/if}
+          </li>
+        {/each}
+      </ul>
+    {:else if rawDiag && status === T['runner.compileError']}
+      <pre>{rawDiag}</pre>
     {/if}
-  {/if}
 
-  {#if output}
-    <div class="out">
-      <div class="muted small">{T['runner.stdout']} · {T['runner.exit']} {output.exit}</div>
-      <pre>{output.stdout}{output.truncated ? '\n…' : ''}</pre>
-      {#if output.stderr}<pre class="bad">{output.stderr}</pre>{/if}
-    </div>
-  {/if}
-  {#if runtimeNote}<p class="bad">{runtimeNote}</p>{/if}
+    {#if verdict}
+      {#if verdict.pass}
+        <p class="ok verdict">✓ {T['runner.passed']} ({verdict.total}/{verdict.total})</p>
+      {:else if verdict.hidden}
+        <p class="bad verdict">✗ {T['runner.failed']}: {T['runner.test']} {verdict.idx + 1}/{verdict.total} ({L.hidden})</p>
+        <p class="muted small">{L.diffLine} {verdict.diffAt}.</p>
+      {:else}
+        <p class="bad verdict">✗ {T['runner.failed']}: {T['runner.test']} {verdict.idx + 1}/{verdict.total}</p>
+        {#if verdict.input}<p class="muted small">{T['runner.input']}:</p><pre>{verdict.input}</pre>{/if}
+        <table class="diff">
+          <thead><tr><th>{T['runner.expected']}</th><th>{T['runner.got']}</th></tr></thead>
+          <tbody>
+            {#each diffRows(verdict.expected, verdict.got) as r}
+              <tr class:mismatch={!r.same}><td>{#if r.e}<code>{r.e}</code>{:else}<span class="muted">—</span>{/if}</td><td>{#if r.g}<code>{r.g}</code>{:else}<span class="muted">{lang === 'uk' ? '(порожньо)' : '(empty)'}</span>{/if}</td></tr>
+            {/each}
+          </tbody>
+        </table>
+      {/if}
+    {/if}
+
+    {#if output}
+      {@const c = capped(output.stdout)}
+      <div class="out">
+        <div class="muted small">{T['runner.stdout']} · {T['runner.exit']} {output.exit}</div>
+        <pre>{c.text}</pre>
+        {#if c.cut || output.truncated}<p class="muted small">{L.truncated}</p>{/if}
+        {#if output.stderr}<pre class="bad">{capped(output.stderr).text}</pre>{/if}
+      </div>
+    {/if}
+    {#if runtimeNote}<p class="bad">{runtimeNote}</p>{/if}
+  </div>
 </div>
 
 <style>
@@ -185,16 +222,17 @@
   .lbl textarea { display: block; width: 100%; margin-top: 0.2rem; color: var(--fg); }
   .bar { margin-top: 0.5rem; }
   .status { font-size: 0.88rem; color: var(--muted); }
+  .note { font-size: 0.85rem; color: var(--muted); margin: 0.4rem 0; }
   .hint { border-left: 3px solid var(--accent); padding-left: 0.8rem; }
   .diags { list-style: none; padding: 0; margin: 0.6rem 0; font-size: 0.9rem; }
   .diags li { border-left: 3px solid var(--bad); padding: 0.3rem 0.6rem; margin: 0.3rem 0; background: var(--bg2); }
   .diags li.warning { border-color: var(--accent); }
-  .diags li.note { border-color: var(--line); }
+  .diags li.note { border-color: var(--line); opacity: 0.8; }
   .diags p { margin: 0.3rem 0 0; }
-  .link { background: none; border: 0; color: var(--accent); padding: 0 0.3rem 0 0; min-height: 0; font: 0.85rem var(--mono); text-decoration: underline; }
+  .link { background: none; border: 0; color: var(--accent); padding: 0 0.4rem 0 0; min-height: 0; font: 0.85rem var(--mono); text-decoration: underline; }
   .verdict { font-weight: 600; margin: 0.7rem 0 0.3rem; }
   .small { font-size: 0.82rem; margin: 0.3rem 0 0; }
-  .out pre { margin-top: 0.2rem; white-space: pre-wrap; }
+  .out pre { margin-top: 0.2rem; white-space: pre-wrap; max-height: 24rem; overflow: auto; }
   .diff { width: 100%; display: table; font-size: 0.85rem; }
   .diff td { width: 50%; white-space: pre-wrap; }
   .diff tr.mismatch td { background: color-mix(in srgb, var(--bad) 14%, transparent); }

@@ -3,7 +3,8 @@ import { generateSW } from 'workbox-build';
 
 const { count, size, warnings } = await generateSW({
   globDirectory: 'dist',
-  globPatterns: ['**/*.{html,css,js,mjs,svg,png,ico,webmanifest,woff2,json}'],
+  // Only the shell is precached (~1 MB); pages are cached as you visit them (offline for everything you have opened).
+  globPatterns: ['index.html', 'en/index.html', '404.html', 'en/404.html', '*/index.html', 'en/*/index.html', '_astro/*.{css,js}', '*.{svg,png,ico,webmanifest}', 'cat/*.png'],
   globIgnores: ['**/llvm*', '**/pagefind/**', 'sw.js', 'workbox-*.js', '**/og.png', '_astro/mathlive*', '_astro/esm.*', '_astro/editor.*', '_astro/katex.*', '_astro/*.woff2'],
   swDest: 'dist/sw.js',
   maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,

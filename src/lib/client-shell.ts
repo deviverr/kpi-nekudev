@@ -2,11 +2,15 @@ import { markRead, load } from './progress';
 
 // Theme
 const root = document.documentElement;
-document.getElementById('theme-toggle')?.addEventListener('click', () => {
+const themeBtn = document.getElementById('theme-toggle');
+const syncThemeBtn = () => themeBtn?.setAttribute('aria-pressed', String(root.dataset.theme === 'light'));
+syncThemeBtn();
+themeBtn?.addEventListener('click', () => {
   const next = root.dataset.theme === 'light' ? 'dark' : 'light';
   root.dataset.theme = next;
   try { localStorage.setItem('theme', next); } catch { /* ignore */ }
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'light' ? '#fbfaf7' : '#121316');
+  syncThemeBtn();
 });
 
 // Search (Pagefind, loaded on first open)
@@ -45,18 +49,21 @@ document.addEventListener('keydown', (e) => {
   }
 });
 dlg?.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+input?.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); dlg?.close(); } });
+const countEl = document.getElementById('search-count');
 
 input?.addEventListener('input', async () => {
   const q = input.value.trim();
   const my = ++seq;
   if (!results) return;
-  if (!q) { results.innerHTML = ''; return; }
+  if (!q) { results.innerHTML = ''; if (countEl) countEl.textContent = ''; return; }
   const p = await pagefind();
   if (!p || my !== seq) return;
   const r = await p.search(q);
   const top = await Promise.all(r.results.slice(0, 10).map((x) => x.data()));
   if (my !== seq) return;
   results.innerHTML = '';
+  if (countEl) countEl.textContent = top.length ? `${r.results.length}` + (document.documentElement.lang === 'uk' ? ' результатів' : ' results') : (dlg?.dataset.empty ?? '');
   if (!top.length) {
     const li = document.createElement('li');
     li.className = 'muted';
@@ -116,6 +123,9 @@ document.querySelectorAll<HTMLElement>('.katex-display, .tool table, main table'
 const p = load();
 document.querySelectorAll<HTMLElement>('[data-topic-link]').forEach((el) => {
   if (p.read[el.dataset.topicLink!]) el.classList.add('done');
+});
+document.querySelectorAll<HTMLElement>('[data-ex]').forEach((el) => {
+  if (p.solved[el.dataset.ex!]) el.classList.add('done');
 });
 
 // Service worker

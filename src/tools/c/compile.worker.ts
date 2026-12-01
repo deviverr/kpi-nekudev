@@ -9,8 +9,12 @@ self.onmessage = async (e: MessageEvent<{ id: number; src: string; files?: Recor
   try {
     clang ??= import('@yowasp/clang');
     const { runClang } = await clang;
-    const progress = (ev: { totalLength: number; doneLength: number }) =>
-      self.postMessage({ id, progress: ev.totalLength ? ev.doneLength / ev.totalLength : 0 });
+    let last = 0;
+    const progress = (ev: { totalLength: number; doneLength: number }) => {
+      if (ev.doneLength - last < 256 * 1024 && ev.doneLength < ev.totalLength) return;
+      last = ev.doneLength;
+      self.postMessage({ id, done: ev.doneLength, total: ev.totalLength });
+    };
     const res = await compileC((args, f, opts) => runClang(args, f as never, { ...opts, fetchProgress: progress }) as never, src, files);
     self.postMessage({ id, result: res }, res.wasm ? [res.wasm.buffer] : []);
   } catch (err) {

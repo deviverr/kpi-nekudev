@@ -56,10 +56,12 @@ export function size(e: E): number {
 }
 
 // ---------- input preprocessing ----------
+// aliases are replaced also after a digit (3tg(t) → 3tan(t)), but never inside a longer name (arctg ≠ arc + tg)
+const A = (n: string) => new RegExp(`(?<![a-z])${n}(?![a-z])`, 'g');
 const FN_ALIASES: [RegExp, string][] = [
-  [/\barcctg\b/g, 'acot'], [/\barcctan\b/g, 'acot'], [/\barccot\b/g, 'acot'],
-  [/\barctg\b/g, 'atan'], [/\barctan\b/g, 'atan'], [/\barcsin\b/g, 'asin'], [/\barccos\b/g, 'acos'],
-  [/\bctg\b/g, 'cot'], [/\bcotg\b/g, 'cot'], [/\btg\b/g, 'tan'], [/\bsh\b/g, 'sinh'], [/\bch\b/g, 'cosh'], [/\blg\b/g, 'log10'],
+  [A('arcctg'), 'acot'], [A('arcctan'), 'acot'], [A('arccot'), 'acot'],
+  [A('arctg'), 'atan'], [A('arctan'), 'atan'], [A('arcsin'), 'asin'], [A('arccos'), 'acos'],
+  [A('ctg'), 'cot'], [A('cotg'), 'cot'], [A('tg'), 'tan'], [A('sh'), 'sinh'], [A('ch'), 'cosh'], [A('lg'), 'log10'],
 ];
 const FN_NAMES = 'sin|cos|tan|cot|asin|acos|atan|acot|ln|log|log10|log2|sqrt|cbrt|abs|exp|sinh|cosh';
 
@@ -70,14 +72,24 @@ function closeParen(s: string, i: number): number {
   return -1;
 }
 
-/** |x| → abs(x): a bar opens unless it directly follows an operand inside an open bar. Nested bars work: ||x| − 1|. */
+/** Function names (raw student spelling) that may be followed directly by a bar: ln|x| → ln(abs(x)). */
+const BAR_FN = /(?:^|[^a-z])(?:arcsin|arccos|arctg|arcctg|arctan|arccot|arcctan|asin|acos|atan|acot|sinh|cosh|sin|cos|tg|ctg|cotg|tan|cot|ln|lg|log10|log2|log|sqrt|cbrt|exp|sh|ch|abs)\s*$/i;
+
+/**
+ * |x| → abs(x): a bar opens unless it directly follows an operand inside an open bar. Nested bars work: ||x| − 1|.
+ * A bar right after a function name always opens and gets its own parentheses: ln|x − 1| → ln(abs(x − 1)).
+ */
 export function absBars(src: string): string {
-  let out = '', depth = 0;
+  let out = '';
+  const close: string[] = [];
   for (const c of src) {
     if (c !== '|') { out += c; continue; }
     const prev = out.trimEnd().slice(-1);
     const operand = /[a-z0-9.)!π]/i.test(prev);
-    if (depth > 0 && operand) { out += ')'; depth--; } else { out += 'abs('; depth++; }
+    const afterFn = BAR_FN.test(out);
+    if (close.length > 0 && operand && !afterFn) out += close.pop();
+    else if (afterFn) { out = `${out.trimEnd()}(abs(`; close.push('))'); }
+    else { out += /[a-z]/i.test(prev) ? ' abs(' : 'abs('; close.push(')'); } // x|x| → x abs(x) (implicit product)
   }
   return out;
 }
@@ -121,7 +133,7 @@ const ERR = {
     value: 'Пропущено число або змінну: можливо, два знаки операції поспіль (x^^2) або порожні дужки.',
     op: (o: string) => `Неочікуваний знак «${o}».`,
     char: (c: string) => `Неочікуваний символ «${c}».`,
-    symbol: (n: string) => `Невідома змінна «${n}». Змінна — x, сталі — pi та e.`,
+    symbol: (n: string, v: string) => `Невідома змінна «${n}». Змінна — ${v}, сталі — pi та e.`,
     glued: (n: string, f: string) => `Невідоме ім’я «${n}». Можливо, ви мали на увазі «${f} ${n.slice(f.length)}» або «${f}(${n.slice(f.length)})»?`,
     fn: (n: string) => `Невідома функція «${n}». Список функцій — у підказці під полем.`,
     generic: 'Не вдалося прочитати вираз. Перевірте дужки та знаки операцій.',
@@ -135,7 +147,7 @@ const ERR = {
     value: 'A number or variable is missing: perhaps two operators in a row (x^^2) or empty parentheses.',
     op: (o: string) => `Unexpected operator “${o}”.`,
     char: (c: string) => `Unexpected character “${c}”.`,
-    symbol: (n: string) => `Unknown variable “${n}”. The variable is x; constants are pi and e.`,
+    symbol: (n: string, v: string) => `Unknown variable “${n}”. The variable is ${v}; constants are pi and e.`,
     glued: (n: string, f: string) => `Unknown name “${n}”. Did you mean “${f} ${n.slice(f.length)}” or “${f}(${n.slice(f.length)})”?`,
     fn: (n: string) => `Unknown function “${n}”. See the list of functions in the hint below the field.`,
     generic: 'Cannot read the expression. Check the parentheses and operators.',
@@ -144,7 +156,7 @@ const ERR = {
 };
 
 /** Student-facing message for an error thrown by parseExpr (mathjs messages are translated). */
-export function friendlyError(err: unknown, src: string, lang: 'uk' | 'en'): string {
+export function friendlyError(err: unknown, src: string, lang: 'uk' | 'en', v = 'x'): string {
   const L = ERR[lang];
   const msg = err instanceof Error ? err.message : String(err);
   if (err instanceof ParseError) {
@@ -152,7 +164,7 @@ export function friendlyError(err: unknown, src: string, lang: 'uk' | 'en'): str
     if (err.code === 'function') return L.fn(err.arg);
     if (err.code === 'symbol') {
       const f = FN_NAMES.split('|').sort((a, b) => b.length - a.length).find((g) => err.arg.startsWith(g) && err.arg.length > g.length);
-      return f ? L.glued(err.arg, f) : L.symbol(err.arg);
+      return f ? L.glued(err.arg, f) : L.symbol(err.arg, v);
     }
     return L.generic;
   }
@@ -167,7 +179,9 @@ export function friendlyError(err: unknown, src: string, lang: 'uk' | 'en'): str
   m = /Unexpected "(.)"|Syntax error in part "(.)/.exec(msg);
   if (m) return L.char((m[1] ?? m[2])!) + at;
   m = /Undefined symbol (\w+)/.exec(msg);
-  if (m) return L.symbol(m[1]!);
+  if (m) return L.symbol(m[1]!, v);
+  m = /Undefined function (\w+)/.exec(msg);
+  if (m) return L.fn(m[1]!);
   return L.generic;
 }
 
@@ -317,6 +331,7 @@ function startsWithDigit(e: E): boolean {
 /** sin x, sin 3x (no parentheses for a bare variable or k·x), otherwise sin(…). */
 function fnArg(a: E): string {
   const kx = a.k === 'mul' && a.a.k === 'num' && Number.isInteger(a.a.v) && a.a.v > 0 && a.b.k === 'sym';
+  if (a.k === 'fn' && a.f === 'abs') return toTex(a); // ln|x|, sin|x|
   return isAtom(a) || kx ? ` ${toTex(a)}` : paren(toTex(a));
 }
 
@@ -511,6 +526,8 @@ function simpPow(a: E, b: E): E {
   }
   if (a.k === 'pow') { const r1 = ratOf(a.b), r2 = ratOf(b); if (r1 && r2) { const r = ratOp(r1, r2, 'mul'); if (r) return simpPow(a.a, r); } }
   if (a.k === 'fn' && a.f === 'sqrt' && isNum(b, 2)) return a.a;
+  // |u|^{2k} = u^{2k}
+  if (a.k === 'fn' && a.f === 'abs' && b.k === 'num' && Number.isInteger(b.v) && b.v % 2 === 0) return simpPow(a.a, b);
   if (a.k === 'sym' && a.n === 'e' && b.k === 'fn' && b.f === 'ln') return b.a;
   // x^(-n) → 1/x^n
   if (b.k === 'neg' && ratOf(b.a)) return simpDiv(num(1), simpPow(a, b.a));

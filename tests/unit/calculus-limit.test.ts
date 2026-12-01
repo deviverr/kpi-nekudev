@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { parse } from 'mathjs';
 import { parseExpr, evaluate } from '../../src/tools/calculus/ast';
-import { limit, niceTex, parsePoint, numericLimit, fmtNum, numTex, LIMIT_STRINGS } from '../../src/tools/calculus/limit';
+import { limit, limitInf, isUnsignedInf, niceTex, parsePoint, numericLimit, fmtNum, numTex, LIMIT_STRINGS } from '../../src/tools/calculus/limit';
 
 const P = (s: string) => parseExpr(s, parse as never);
 const pt = (s: string) => parsePoint(s, (t) => evaluate(P(t), 0));
@@ -162,5 +162,80 @@ describe('limits', () => {
     expect(niceTex(Math.sqrt(2) / 2)).toBe('\\frac{\\sqrt{2}}{2}');
     expect(pt('-∞')).toBe(-Infinity);
     expect(pt('pi/2')).toBeCloseTo(Math.PI / 2, 12);
+  });
+});
+
+describe('1^∞ with rational bases (review 2)', () => {
+  // hand-checked: lim v(u − 1) by the highest power of x, answer e^{that}
+  const ONE_INF: [string, number, string][] = [
+    ['((2x+3)/(2x+1))^(x+1)', 1, 'e'], // (x+1)·2/(2x+1) → 1
+    ['((x+1)/(x-1))^x', 2, 'e^{2}'], // x·2/(x−1) → 2
+    ['((x^2+1)/(x^2-2))^(x^2)', 3, 'e^{3}'], // x²·3/(x²−2) → 3
+    ['((3x-1)/(3x+2))^(2x)', -2, 'e^{-2}'], // 2x·(−3)/(3x+2) → −2
+    ['(x/(x+1))^x', -1, 'e^{-1}'], // x·(−1)/(x+1) → −1
+    ['((x+2)/(x+1))^(3x-1)', 3, 'e^{3}'], // (3x−1)/(x+1) → 3
+  ];
+  it('classifies u^v as 1^∞ (not the ∞/∞ of the base) and finds e^{lim v(u−1)}', () => {
+    for (const [s, k, tex] of ONE_INF) {
+      const r = limit(P(s), Infinity, 'uk');
+      const txt = JSON.stringify(r.steps.map((x) => x.text ?? x.tex));
+      expect(r.steps[0]!.tex, s).toContain('\\left[1^{\\infty}\\right]');
+      expect(r.steps.some((x) => x.text === LIMIT_STRINGS.uk.oneInf), txt).toBe(true);
+      expect(r.value, txt).toMatchObject({ t: 'fin' });
+      expect((r.value as { v: number }).v, s).toBeCloseTo(Math.exp(k), 9);
+      expect(r.answerTex.endsWith(`= ${tex}`), r.answerTex).toBe(true);
+      expect(r.agree, s).toBe(true);
+      // unsigned x → ∞: both sides give the same value
+      const u = limitInf(P(s), 'uk');
+      expect((u.value as { v: number }).v, s).toBeCloseTo(Math.exp(k), 9);
+      expect(u.answerTex.startsWith('\\lim_{x \\to \\infty}'), u.answerTex).toBe(true);
+    }
+  });
+  it('the exponent becomes one fraction: (x+1)((2x+3)/(2x+1) − 1) = (2x+2)/(2x+1)', () => {
+    const r = limit(P('((2x+3)/(2x+1))^(x+1)'), Infinity, 'uk');
+    expect(r.steps.some((x) => x.tex?.includes('e^{\\lim_{x \\to +\\infty} \\frac{2x + 2}{2x + 1}}'))).toBe(true);
+    expect(r.steps.some((x) => x.text?.includes('\\frac{\\infty}{\\infty}') && x.tex?.includes('^{x + 1} ='))).toBe(false);
+  });
+});
+
+describe('x → ∞ means |x| → ∞ (review 2)', () => {
+  it('recognises unsigned infinity', () => {
+    for (const s of ['inf', ' ∞ ', 'Infinity']) expect(isUnsignedInf(s), s).toBe(true);
+    for (const s of ['+inf', '-inf', '−∞', '0', 'pi']) expect(isUnsignedInf(s), s).toBe(false);
+  });
+  it('different limits at +∞ and −∞: the limit does not exist, both one-sided values are given', () => {
+    const a = limitInf(P('arctg(x)'), 'uk');
+    expect(a.dne).toBe(true);
+    expect(a.value).toBeNull();
+    expect(a.sides!.right).toMatchObject({ t: 'fin' });
+    expect((a.sides!.right as { v: number }).v).toBeCloseTo(Math.PI / 2, 12);
+    expect((a.sides!.left as { v: number }).v).toBeCloseTo(-Math.PI / 2, 12);
+    expect(a.answerTex).toBe('\\lim_{x \\to +\\infty} \\operatorname{arctg} x = \\frac{\\pi}{2},\\quad \\lim_{x \\to -\\infty} \\operatorname{arctg} x = -\\frac{\\pi}{2}');
+    expect(a.steps.at(-1)!.text).toBe(LIMIT_STRINGS.uk.infDiff);
+    expect(a.steps[0]!.text).toBe(LIMIT_STRINGS.uk.unsigned);
+    const e = limitInf(P('e^x'), 'en');
+    expect(e.dne).toBe(true);
+    expect(e.sides!.right).toEqual({ t: 'inf', s: 1 });
+    expect(e.sides!.left).toMatchObject({ t: 'fin', v: 0 });
+    expect(e.answerTex).toBe('\\lim_{x \\to +\\infty} e^{x} = +\\infty,\\quad \\lim_{x \\to -\\infty} e^{x} = 0');
+    const c = limitInf(P('arcctg(x)'), 'uk');
+    expect(c.dne).toBe(true);
+    expect((c.sides!.left as { v: number }).v).toBeCloseTo(Math.PI, 12);
+  });
+  it('equal limits exist; +∞ and −∞ together give the unsigned ∞', () => {
+    const r = limitInf(P('(3x^2+2x)/(5x^2-1)'), 'uk');
+    expect(r.value).toMatchObject({ t: 'fin', v: 0.6 });
+    expect(r.answerTex).toBe('\\lim_{x \\to \\infty} \\frac{3x^{2} + 2x}{5x^{2} - 1} = \\frac{3}{5}');
+    expect(limitInf(P('sin(x)/x'), 'uk').value).toMatchObject({ t: 'fin', v: 0 });
+    expect(limitInf(P('x^2'), 'uk').value).toEqual({ t: 'inf', s: 1 });
+    const c = limitInf(P('x^3'), 'uk');
+    expect(c.value).toEqual({ t: 'inf', s: 0 });
+    expect(c.answerTex).toBe('\\lim_{x \\to \\infty} x^{3} = \\infty');
+    expect(c.agree).toBe(true);
+  });
+  it('a function defined only for x > 0 uses x → +∞', () => {
+    const r = limitInf(P('ln(x)/x'), 'uk');
+    expect(r.steps[0]!.text).toBe(LIMIT_STRINGS.uk.onlyPlus);
+    expect(r.value).toMatchObject({ t: 'fin', v: 0 });
   });
 });

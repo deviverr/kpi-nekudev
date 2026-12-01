@@ -5,8 +5,8 @@
     lang   'uk' | 'en'
     expr   preset expression, e.g. 'x^2 sin(x)' or 'sin(x)/x'  (tg, ctg, arctg, arcctg, ln, lg, log_2(x), e^x, sqrt(x), |x| work)
     mode   'derivative' | 'limit'  (default 'derivative')
-    point  limit point: '0', '1', 'pi/2', 'inf', '-inf'  (default '0')
-    side   limit side: 'both' | 'left' | 'right'  (default 'both'; ignored at ±∞)
+    point  limit point: '0', '1', 'pi/2', 'inf', '+inf', '-inf'  (default '0'); 'inf' / '∞' is unsigned: |x| → ∞, both +∞ and −∞ are computed
+    side   limit side: 'both' | 'left' | 'right'  (default 'both'); at infinity: 'both' = ∞, 'right' = +∞, 'left' = −∞
     order  derivative order 1…6 (default 1)
 -->
 <script lang="ts">
@@ -27,9 +27,9 @@
       copy: 'Копіювати LaTeX', copyWord: 'Копіювати для Word (MathML)', copied: 'Скопійовано', copiedWord: 'Скопійовано. У Word вставте Ctrl+V — з’явиться рівняння.',
       loading: 'Завантаження…', badPoint: 'Не вдалося прочитати точку. Приклади: 0, 1, pi/2, inf, -inf.', preview: 'Ви ввели:', answer: 'Відповідь:',
       help: 'Як вводити і приклади',
-      syntax: 'Множення — * або пропуск (2x, x sin x), степінь — ^, модуль — |x| або abs(x). Функції: sin, cos, tg, ctg, arcsin, arccos, arctg, arcctg, ln, lg, log_2(x), sqrt(x), cbrt(x) (кубічний корінь), root(x, n), e^x. Нескінченність: inf.',
+      syntax: 'Множення — * або пропуск (2x, x sin x), степінь — ^, модуль — |x| або abs(x). Функції: sin, cos, tg, ctg, arcsin, arccos, arctg, arcctg, ln, lg, log_2(x), sqrt(x), cbrt(x) (кубічний корінь), root(x, n), e^x. Нескінченність: inf або ∞ (тобто |x| → ∞), +inf, -inf.',
       order_n: (n: number) => `Похідна ${n}-го порядку`, simplified: 'Спрощено:', numCheck: 'Числова перевірка', x: 'x', fx: 'f(x)',
-      notExist: 'значення не наближаються до одного числа', examples: 'Приклади', both: 'двостороння', left: 'зліва (x → a − 0)', right: 'справа (x → a + 0)',
+      notExist: 'значення не наближаються до одного числа', examples: 'Приклади', both: 'двостороння', left: 'зліва (x → a − 0)', right: 'справа (x → a + 0)', infBoth: '∞ (|x| → ∞)', infRight: '+∞', infLeft: '−∞',
       failTitle: 'Не вдалося знайти границю символьно.', estimate: 'Числова оцінка (не доведено):', dne: 'Границя не існує:', formula: 'Формула',
     },
     en: {
@@ -37,9 +37,9 @@
       copy: 'Copy LaTeX', copyWord: 'Copy for Word (MathML)', copied: 'Copied', copiedWord: 'Copied. Paste into Word with Ctrl+V to get an equation.',
       loading: 'Loading…', badPoint: 'Cannot read the point. Examples: 0, 1, pi/2, inf, -inf.', preview: 'You typed:', answer: 'Answer:',
       help: 'How to type and examples',
-      syntax: 'Multiply with * or a space (2x, x sin x), power ^, absolute value |x| or abs(x). Functions: sin, cos, tan/tg, cot/ctg, arcsin, arccos, arctan/arctg, arcctg, ln, lg, log_2(x), sqrt(x), cbrt(x) (cube root), root(x, n), e^x. Infinity: inf.',
+      syntax: 'Multiply with * or a space (2x, x sin x), power ^, absolute value |x| or abs(x). Functions: sin, cos, tan/tg, cot/ctg, arcsin, arccos, arctan/arctg, arcctg, ln, lg, log_2(x), sqrt(x), cbrt(x) (cube root), root(x, n), e^x. Infinity: inf or ∞ (meaning |x| → ∞), +inf, -inf.',
       order_n: (n: number) => `Derivative of order ${n}`, simplified: 'Simplified:', numCheck: 'Numeric check', x: 'x', fx: 'f(x)',
-      notExist: 'the values do not approach one number', examples: 'Examples', both: 'two-sided', left: 'from the left (x → a − 0)', right: 'from the right (x → a + 0)',
+      notExist: 'the values do not approach one number', examples: 'Examples', both: 'two-sided', left: 'from the left (x → a − 0)', right: 'from the right (x → a + 0)', infBoth: '∞ (|x| → ∞)', infRight: '+∞', infLeft: '−∞',
       failTitle: 'Could not find the limit symbolically.', estimate: 'Numeric estimate (not proved):', dne: 'The limit does not exist:', formula: 'Formula',
     },
   }[lang];
@@ -76,6 +76,7 @@
     ]);
     M = { katex: katex.default, parse: mathjs.parse as (s: string) => unknown, ast, diff, limit };
     ready = true;
+    onPoint();
     updatePreview();
     run(false);
   });
@@ -107,7 +108,10 @@
       let a: number;
       try { a = M.limit.parsePoint(pt, (s) => M!.ast.evaluate(parseE(s), 0)); } catch { err = T.badPoint; return; }
       const sd: Side = side === 'left' ? -1 : side === 'right' ? 1 : 0;
-      lres = M.limit.limit(e, a, lang, sd);
+      if (!Number.isFinite(a) && M.limit.isUnsignedInf(pt)) {
+        // x → ∞ means |x| → ∞; the side selector picks +∞ or −∞ explicitly
+        lres = sd === 0 ? M.limit.limitInf(e, lang) : M.limit.limit(e, sd > 0 ? Infinity : -Infinity, lang);
+      } else lres = M.limit.limit(e, a, lang, sd);
     }
     if (user) toolUsed();
   }
@@ -126,6 +130,15 @@
       msg = T.copiedWord;
     } catch { try { await navigator.clipboard.writeText(mml); msg = T.copiedWord; } catch { msg = ''; } }
   }
+
+  /** Keep the point and the side selector in sync at infinity: '-inf' ↔ −∞, '+inf' ↔ +∞, 'inf' ↔ ∞. */
+  function onPoint() {
+    const t = pt.trim().replace(/\s+/g, '').replace(/−/g, '-').toLowerCase();
+    if (/^-(inf|infinity|∞)$/.test(t)) side = 'left';
+    else if (/^\+(inf|infinity|∞)$/.test(t)) side = 'right';
+    else if (/^(inf|infinity|∞)$/.test(t)) side = 'both';
+  }
+  function onSide() { if (infPoint) pt = side === 'left' ? '-inf' : side === 'right' ? '+inf' : 'inf'; }
 
   function pick(ex: string) {
     src = ex;
@@ -170,13 +183,13 @@
         </label>
       {:else}
         <label class="sm">{T.point}
-          <input class="pt" type="text" bind:value={pt} autocomplete="off" spellcheck="false" />
+          <input class="pt" type="text" bind:value={pt} oninput={onPoint} autocomplete="off" spellcheck="false" />
         </label>
         <label class="sm">{T.side}
-          <select bind:value={side} disabled={infPoint}>
-            <option value="both">{T.both}</option>
-            <option value="left">{T.left}</option>
-            <option value="right">{T.right}</option>
+          <select bind:value={side} onchange={onSide}>
+            <option value="both">{infPoint ? T.infBoth : T.both}</option>
+            <option value="left">{infPoint ? T.infLeft : T.left}</option>
+            <option value="right">{infPoint ? T.infRight : T.right}</option>
           </select>
         </label>
       {/if}

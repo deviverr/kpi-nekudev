@@ -8,11 +8,12 @@
     mode  'fn' | 'param'  (default 'fn')
     xt, yt, tmin, tmax  preset for parametric mode (default circle-like curve)
     view  [xmin, xmax, ymin, ymax]
+  arcctg x takes values in (0, π) as in Ukrainian courses (mathjs acot would give (−π/2, π/2]).
 -->
 <script lang="ts">
   import { onMount, onDestroy } from 'svelte';
   import { niceTicks, formatTick, sample, findRoots, findIntersections, zoomRange, fmt, realPow, realRoot, fitBox, equalUnits, clampLabel, type F1 } from '../../tools/plot/plot-core';
-  import { preprocess } from '../../tools/calculus/ast';
+  import { preprocess, friendlyError } from '../../tools/calculus/ast';
   import { toolUsed } from '../../lib/progress';
 
   let { lang, fns: fns0 = ['sin(x)', 'x^2/4 - 1'], mode: mode0 = 'fn', xt = 'cos(3t)', yt = 'sin(2t)', tmin = '0', tmax = '2pi', view = undefined }:
@@ -24,16 +25,16 @@
       roots: 'Нулі', inter: 'Перетини', none: 'у видимій області немає', bad: 'Помилка у виразі', loading: 'Завантаження…', mode: 'Режим',
       canvas: 'Графік функцій. Стрілки — зсув, + і − — масштаб, 0 — початковий вигляд.', trace: 'Точка', visible: 'видимо', of: 'і',
       hint: 'Перетягуйте графік, масштабуйте Ctrl + коліщатко, кнопками ± або двома пальцями. Наведіть або торкніться — побачите координати.',
-      tRange: 'Межі t', show: 'Показати', png: 'Зберегти PNG', help: 'Як вводити',
-      syntax: 'Множення — * або пропуск (2x), степінь — ^, модуль — |x| або abs(x). Функції: sin, cos, tg, ctg, arcsin, arccos, arctg, ln, lg, log_2(x), sqrt(x), cbrt(x) — кубічний корінь, root(x, n) — корінь n-го степеня (для непарного n і x < 0 теж), e^x, pi. У параметричному режимі змінна — t.',
+      tRange: 'Межі t', tBad: 'межі t мають бути числами, наприклад 0 і 2pi.', show: 'Показати', png: 'Зберегти PNG', help: 'Як вводити',
+      syntax: 'Множення — * або пропуск (2x, 3tg(t)), степінь — ^, модуль — |x| або abs(x). Функції: sin, cos, tg, ctg, arcsin, arccos, arctg, arcctg, sh, ch, ln, lg, log_2(x), sqrt(x), cbrt(x) — кубічний корінь, root(x, n) — корінь n-го степеня (для непарного n і x < 0 теж), e^x, pi. У параметричному режимі змінна — t.',
     },
     en: {
       fn: 'Functions', param: 'Parametric', add: 'Add function', remove: 'Remove', zoomIn: 'Zoom in', zoomOut: 'Zoom out', reset: 'Reset view',
       roots: 'Roots', inter: 'Intersections', none: 'none in view', bad: 'Error in expression', loading: 'Loading…', mode: 'Mode',
       canvas: 'Function plot. Arrows pan, + and − zoom, 0 resets.', trace: 'Point', visible: 'visible', of: 'and',
       hint: 'Drag to pan, zoom with Ctrl + wheel, the ± buttons or two fingers. Hover or tap to see coordinates.',
-      tRange: 't range', show: 'Show', png: 'Save PNG', help: 'How to type',
-      syntax: 'Multiply with * or a space (2x), power ^, absolute value |x| or abs(x). Functions: sin, cos, tan/tg, cot/ctg, arcsin, arccos, arctan/arctg, ln, lg, log_2(x), sqrt(x), cbrt(x) for the cube root, root(x, n) for the n-th root (also for odd n and x < 0), e^x, pi. In parametric mode the variable is t.',
+      tRange: 't range', tBad: 'the t range must be numbers, e.g. 0 and 2pi.', show: 'Show', png: 'Save PNG', help: 'How to type',
+      syntax: 'Multiply with * or a space (2x, 3tan(t)), power ^, absolute value |x| or abs(x). Functions: sin, cos, tan/tg, cot/ctg, arcsin, arccos, arctan/arctg, arccot/arcctg, sinh/sh, cosh/ch, ln, lg, log_2(x), sqrt(x), cbrt(x) for the cube root, root(x, n) for the n-th root (also for odd n and x < 0), e^x, pi. In parametric mode the variable is t.',
     },
   }[lang];
 
@@ -77,7 +78,7 @@
   function compile(src: string, v: 'x' | 't'): F1 {
     const code = realify(math!.parse(preprocess(src))).compile();
     const scope: Record<string, unknown> = {
-      ln: Math.log, logb: (b: number, x: number) => Math.log(x) / Math.log(b), [v]: 0,
+      ln: Math.log, acot: (x: number) => Math.PI / 2 - Math.atan(x), logb: (b: number, x: number) => Math.log(x) / Math.log(b), [v]: 0,
       rpow_: (b: number, p: number) => (typeof b === 'number' && typeof p === 'number' ? realPow(b, p) : NaN),
       rroot_: (x: number, n = 2) => realRoot(x, n), rcbrt_: (x: number) => Math.cbrt(x),
     };
@@ -93,16 +94,24 @@
     let ok = false;
     for (const r of rows) {
       if (!r.src.trim()) { r.f = null; r.err = ''; continue; }
-      try { r.f = compile(r.src, 'x'); r.err = ''; ok = true; } catch (e) { r.f = null; r.err = `${T.bad}: ${(e as Error).message}`; }
+      try { r.f = compile(r.src, 'x'); r.err = ''; ok = true; } catch (e) { r.f = null; r.err = `${T.bad}: ${friendlyError(e, r.src, lang, 'x')}`; }
     }
     try {
       fx = compile(px.xt, 't'); fy = compile(px.yt, 't'); px.err = '';
       evalT(px.tmin); evalT(px.tmax);
       if (mode === 'param') ok = true;
-    } catch (e) { fx = fy = null; px.err = `${T.bad}: ${(e as Error).message}`; }
+    } catch (e) { fx = fy = null; px.err = `${T.bad}: ${paramError(e)}`; }
     if (user && ok && dirty) { toolUsed(); dirty = false; }
     if (refit && mode === 'param') { refit = false; resetView(); return; }
     draw(); scheduleRoots();
+  }
+  /** Never a raw (English) mathjs message: say which field is wrong and why, in the page language. */
+  function paramError(e: unknown): string {
+    for (const [name, src] of [['x(t)', px.xt], ['y(t)', px.yt]] as const) {
+      try { compile(src, 't'); } catch (x) { return `${name}: ${friendlyError(x, src, lang, 't')}`; }
+    }
+    void e;
+    return T.tBad;
   }
   let refit = mode0 === 'param';
   function evalT(s: string): number {

@@ -2,7 +2,7 @@
 import { type E, type Fn, num, neg, add, sub, mul, div, pow, fn, X, E_, hasVar, simp, tidy, toTex, same, isNum } from './ast';
 import { simplifyFinal } from './simplify';
 
-export type Rule = 'const' | 'sum' | 'constMul' | 'product' | 'quotient' | 'power' | 'exp' | 'table' | 'log' | 'chain' | 'logdiff';
+export type Rule = 'const' | 'sum' | 'constMul' | 'product' | 'quotient' | 'power' | 'exp' | 'table' | 'log' | 'chain' | 'logdiff' | 'logprop';
 
 export const RULES: Record<Rule, { uk: string; en: string; tex: string }> = {
   const: { uk: 'похідна сталої', en: 'constant', tex: "C' = 0" },
@@ -15,6 +15,7 @@ export const RULES: Record<Rule, { uk: string; en: string; tex: string }> = {
   table: { uk: 'таблична похідна', en: 'table derivative', tex: '' },
   log: { uk: 'логарифмічна функція', en: 'logarithm', tex: "(\\log_{a} x)' = \\frac{1}{x \\ln a}" },
   chain: { uk: 'складена функція (ланцюгове правило)', en: 'chain rule', tex: "(f(u))' = f'(u) \\cdot u'" },
+  logprop: { uk: 'властивості логарифма', en: 'logarithm properties', tex: '\\ln \\left|\\frac{u}{v}\\right| = \\ln |u| - \\ln |v|, \\; \\ln |uv| = \\ln |u| + \\ln |v|' },
   logdiff: { uk: 'логарифмічне диференціювання', en: 'logarithmic differentiation', tex: "y = u^{v} \\Rightarrow \\ln y = v \\ln u \\Rightarrow \\frac{y'}{y} = (v \\ln u)'" },
 };
 
@@ -111,6 +112,21 @@ export function derivative(e: E, v = 'x'): DResult {
         return finish(mul(e, D(inner)));
       }
       case 'fn': {
+        if (e.f === 'ln' && e.a.k === 'fn' && e.a.f === 'abs') {
+          // (ln|u|)' = u'/u: the modulus disappears, ln|x| checks an integration answer
+          const u = e.a.a;
+          if ((u.k === 'div' || u.k === 'mul') && hasVar(u.a, v) && hasVar(u.b, v)) {
+            // ln|p/q| = ln|p| − ln|q|, ln|pq| = ln|p| + ln|q|: the textbook way, and the result stays factored
+            const lp = fn('ln', fn('abs', u.a)), lq = fn('ln', fn('abs', u.b));
+            const split = u.k === 'div' ? sub(lp, lq) : add(lp, lq);
+            push(['logprop'], RULES.logprop.tex, P(split));
+            return finish(D(split));
+          }
+          const tex = "(\\ln |x|)' = \\frac{1}{x}";
+          if (isX(u, v)) { push(['table'], tex, `\\frac{1}{${toTex(u)}}`); return finish(div(num(1), u)); }
+          push(['table', 'chain'], tex, `\\frac{1}{${toTex(u)}} \\cdot ${P(u)}`);
+          return finish(div(D(u), u));
+        }
         const t = TABLE[e.f];
         const fu = t.d(e.a);
         if (isX(e.a, v)) { push(['table'], t.tex, toTex(simp(fu))); return finish(fu); }

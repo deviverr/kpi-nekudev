@@ -150,3 +150,37 @@ describe('view helpers', () => {
     expect(clampLabel(300, 20, 600)).toBe(300);
   });
 });
+
+describe('plot input: Ukrainian function names and implicit products (review 2)', async () => {
+  const { parse } = await import('mathjs');
+  const { preprocess } = await import('../../src/tools/calculus/ast');
+  const ev = (s: string, t: number) => parse(preprocess(s)).compile().evaluate({ t, x: t, ln: Math.log, acot: (v: number) => Math.PI / 2 - Math.atan(v) }) as number;
+  it('3tg(t), ctg, arctg, arcctg, sh, ch and |…| work like in the derivative tool', () => {
+    expect(preprocess('3tg(t)')).toBe('3tan(t)');
+    expect(preprocess('arctg(t) + arcctg(t)')).toBe('atan(t) + acot(t)');
+    expect(preprocess('2sh(t) - ch(t)')).toBe('2sinh(t) - cosh(t)');
+    expect(preprocess('ln|t|')).toBe('ln(abs(t))');
+    for (const t of [-1.2, 0.4, 1.1]) {
+      expect(ev('3tg(t)', t)).toBeCloseTo(3 * Math.tan(t), 12);
+      expect(ev('4/cos(t)', t)).toBeCloseTo(4 / Math.cos(t), 12);
+      expect(ev('2ctg(t)', t)).toBeCloseTo(2 / Math.tan(t), 12);
+      expect(ev('arctg(t) + arcctg(t)', t)).toBeCloseTo(Math.PI / 2, 12);
+      expect(ev('ch(t)^2 - sh(t)^2', t)).toBeCloseTo(1, 10);
+      expect(ev('ln|t|', t)).toBeCloseTo(Math.log(Math.abs(t)), 12);
+    }
+  });
+});
+
+describe('fitBox ignores the far points near a pole (review 2: hyperbola x = 4/cos t, y = 3 tg t)', () => {
+  it('the hyperbola fits to a readable box, a circle keeps its full extent', () => {
+    const n = 1500, hyp: [number, number][] = [], circ: [number, number][] = [];
+    for (let i = 0; i <= n; i++) { const t = (2 * Math.PI * i) / n; hyp.push([4 / Math.cos(t), 3 * Math.tan(t)]); circ.push([Math.cos(t), Math.sin(t)]); }
+    const b = fitBox(hyp)!;
+    // vertices (±4, 0) visible, the box is tens of units wide, not thousands
+    expect(b[0]).toBeLessThan(-4); expect(b[1]).toBeGreaterThan(4);
+    expect(b[1] - b[0]).toBeLessThan(200);
+    expect(b[3] - b[2]).toBeLessThan(200);
+    const c = fitBox(circ)!;
+    expect(c[0]).toBeCloseTo(-1.16, 2); expect(c[1]).toBeCloseTo(1.16, 2);
+  });
+});

@@ -64,3 +64,30 @@ export function katexToMathMl(html: string, display = true): string {
 export function wrapMath(inner: string): string {
   return sanitizeMathMl(`<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">${inner}</math>`);
 }
+
+/** Inner content of a <math> element produced by katexToMathMl (no wrapper). */
+function mathInner(mml: string): string {
+  return mml.replace(/^<math[^>]*>/, '').replace(/<\/math>$/, '');
+}
+const escText = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+/**
+ * The whole worked solution as one MathML equation for Word: every step is a left-aligned row of an
+ * <mtable>; a formula step is the formula itself, a text step keeps its words as <mtext> with the inline
+ * formulas ($…$) between them. toMml renders LaTeX to KaTeX MathML output (renderToString with output: 'mathml').
+ */
+export function solutionMathMl(steps: { text?: string; tex?: string }[], toMml: (tex: string, display: boolean) => string): string {
+  const rows: string[] = [];
+  for (const s of steps) {
+    if (s.text) {
+      const parts = s.text.split('$').map((p, i) => {
+        if (i % 2) return p.trim() ? `<mrow>${mathInner(katexToMathMl(toMml(p, false), false))}</mrow>` : '';
+        return p ? `<mtext>${escText(p).replace(/^ | $/g, ' ')}</mtext>` : '';
+      }).join('');
+      if (parts) rows.push(parts);
+    }
+    if (s.tex) rows.push(mathInner(katexToMathMl(toMml(s.tex, true), false)));
+  }
+  const body = rows.map((r) => `<mtr><mtd><mrow>${r}</mrow></mtd></mtr>`).join('');
+  return wrapMath(`<mtable columnalign="left" rowspacing="0.6em">${body}</mtable>`);
+}

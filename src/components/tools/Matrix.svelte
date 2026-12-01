@@ -15,7 +15,7 @@
     parseMatrix, opAdd, opScale, opMul, opTranspose, opDet, opInverseAdj, opInverseGJ, opRank, opCramer, opMatrixMethod, opGauss, opEigen,
     MatrixParseError, type Mat, type Out, type DetMethod,
   } from '../../tools/linalg/linalg';
-  import { katexToMathMl } from '../../tools/calculus/mathml';
+  import { solutionMathMl } from '../../tools/calculus/mathml';
   import { richHtml, wrapTex } from '../../tools/calculus/rich';
   import { toolUsed } from '../../lib/progress';
 
@@ -29,30 +29,30 @@
       op: 'Операція', compute: 'Обчислити', rows: 'Рядки', cols: 'Стовпці', paste: 'Вставити з тексту', apply: 'Застосувати',
       pasteHint: 'Рядки через «;» або новий рядок, елементи через пробіл: 1 2; 3 4. Дроби: 1/2.',
       method: 'Спосіб', row: 'Рядок', k: 'Число k', copyAns: 'Копіювати відповідь (LaTeX)', copyAll: 'Копіювати розв’язок (LaTeX)',
-      copyWord: 'Копіювати для Word (MathML)', copiedWord: 'Скопійовано. У Word вставте Ctrl+V — з’явиться рівняння.',
+      copyWord: 'Копіювати розв’язок для Word (MathML)', copiedWord: 'Скопійовано. У Word вставте Ctrl+V — з’явиться рівняння.',
       copied: 'Скопійовано', clear: 'Очистити', rand: 'Випадкова', bad: 'Не вдалося прочитати число', cell: 'елемент', formula: 'Формула',
       constants: 'Стовпець вільних членів B',
       pasteCell: (r: number, c: number, t: string) => `Не вдалося прочитати елемент у рядку ${r}, стовпці ${c}: «${t}». Матрицю не змінено.`,
       pasteRagged: (r: number, n: number, w: string) => `Рядок ${r} має іншу кількість елементів (${n}), ніж перший (${w}). Матрицю не змінено.`,
       pasteEmpty: 'Введіть хоча б один рядок чисел.', pasteSize: 'Розмір до 6×6. Матрицю не змінено.',
       ops: { add: 'A + B', sub: 'A − B', scale: 'k · A', mul: 'A · B', transpose: 'Aᵀ — транспонування', det: 'det A — визначник', inv: 'A⁻¹ — обернена матриця', rank: 'rang A — ранг', eigen: 'Власні числа й вектори', cramer: 'Система: метод Крамера', matrix: 'Система: матричний метод', gauss: 'Система: метод Гаусса' },
-      det: { formula: 'За формулою 2×2', sarrus: 'Правило Саррюса (дописуємо два стовпці)', triangle: 'Правило трикутників', cofactor: 'Розклад за рядком', gauss: 'Метод Гаусса (до трикутного вигляду)' },
-      inv: { adj: 'Через алгебраїчні доповнення', gj: 'Метод Гаусса — Жордана (A | E)' },
+      det: { formula: 'Формула 2×2', sarrus: 'Саррюса', triangle: 'Трикутників', cofactor: 'Розклад за рядком', gauss: 'Гаусс' },
+      inv: { adj: 'Алгебраїчні доповнення', gj: 'Гаусса — Жордана (A | E)' },
       dec: 'Зменшити', inc: 'Збільшити',
     },
     en: {
       op: 'Operation', compute: 'Compute', rows: 'Rows', cols: 'Columns', paste: 'Paste from text', apply: 'Apply',
       pasteHint: 'Rows separated by “;” or newline, entries by spaces: 1 2; 3 4. Fractions: 1/2.',
       method: 'Method', row: 'Row', k: 'Number k', copyAns: 'Copy answer (LaTeX)', copyAll: 'Copy solution (LaTeX)',
-      copyWord: 'Copy for Word (MathML)', copiedWord: 'Copied. Paste into Word with Ctrl+V to get an equation.',
+      copyWord: 'Copy solution for Word (MathML)', copiedWord: 'Copied. Paste into Word with Ctrl+V to get an equation.',
       copied: 'Copied', clear: 'Clear', rand: 'Random', bad: 'Cannot read a number', cell: 'entry', formula: 'Formula',
       constants: 'Column of constants B',
       pasteCell: (r: number, c: number, t: string) => `Cannot read the entry in row ${r}, column ${c}: “${t}”. The matrix was not changed.`,
       pasteRagged: (r: number, n: number, w: string) => `Row ${r} has a different number of entries (${n}) than the first row (${w}). The matrix was not changed.`,
       pasteEmpty: 'Type at least one row of numbers.', pasteSize: 'Size up to 6×6. The matrix was not changed.',
       ops: { add: 'A + B', sub: 'A − B', scale: 'k · A', mul: 'A · B', transpose: 'Aᵀ, transpose', det: 'det A, determinant', inv: 'A⁻¹, inverse', rank: 'rank A', eigen: 'Eigenvalues and eigenvectors', cramer: 'System: Cramer’s rule', matrix: 'System: matrix method', gauss: 'System: Gaussian elimination' },
-      det: { formula: '2×2 formula', sarrus: 'Rule of Sarrus (copy two columns)', triangle: 'Triangle rule', cofactor: 'Cofactor expansion', gauss: 'Gaussian elimination (triangular form)' },
-      inv: { adj: 'Via cofactors (adjugate)', gj: 'Gauss–Jordan (A | E)' },
+      det: { formula: '2×2 formula', sarrus: 'Sarrus', triangle: 'Triangles', cofactor: 'Row expansion', gauss: 'Gauss' },
+      inv: { adj: 'Cofactors (adjugate)', gj: 'Gauss–Jordan (A | E)' },
       dec: 'Decrease', inc: 'Increase',
     },
   }[lang];
@@ -155,9 +155,11 @@
   async function copy(text: string) {
     try { await navigator.clipboard.writeText(text); msg = T.copied; } catch { msg = ''; }
   }
+  /** The whole worked solution (all steps, words as <mtext>) as one Word equation. */
   async function copyWord() {
     if (!katex || !out) return;
-    const mml = katexToMathMl(katex.renderToString(out.answer, { output: 'mathml', displayMode: true, throwOnError: false, strict: 'ignore' }));
+    const k = katex;
+    const mml = solutionMathMl(out.steps, (t, display) => k.renderToString(t, { output: 'mathml', displayMode: display, throwOnError: false, strict: 'ignore' }));
     try {
       if ('ClipboardItem' in window) await navigator.clipboard.write([new ClipboardItem({ 'text/plain': new Blob([mml], { type: 'text/plain' }), 'text/html': new Blob([mml], { type: 'text/html' }) })]);
       else await navigator.clipboard.writeText(mml);
@@ -318,8 +320,10 @@
 
 <style>
   .mx { margin: 0.5rem 0; }
-  .ctl label { display: inline-flex; flex-direction: column; font-size: 0.85rem; color: var(--muted); gap: 0.15rem; }
-  .ctl select, .ctl input { color: var(--fg); min-height: 2.2rem; }
+  .ctl { min-width: 0; max-width: 100%; }
+  .ctl label { display: inline-flex; flex-direction: column; font-size: 0.85rem; color: var(--muted); gap: 0.15rem; min-width: 0; max-width: 100%; }
+  /* long option texts must not push the page wider than a 320 px phone */
+  .ctl select, .ctl input { color: var(--fg); min-height: 2.2rem; min-width: 0; max-width: 100%; text-overflow: ellipsis; }
   .k { width: 6rem; }
   .mats { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 0.6rem; }
   .mat { border: 1px solid var(--line); border-radius: var(--radius); padding: 0.4rem 0.6rem 0.6rem; margin: 0; min-width: 0; max-width: 100%; }

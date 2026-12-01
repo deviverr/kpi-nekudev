@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import katex from 'katex';
-import { sanitizeMathMl, katexToMathMl, xmlEntities, wrapMath } from '../../src/tools/calculus/mathml';
+import { sanitizeMathMl, katexToMathMl, xmlEntities, wrapMath, solutionMathMl } from '../../src/tools/calculus/mathml';
+import { opCramer, opInverseGJ, parseMatrix } from '../../src/tools/linalg/linalg';
 import { richHtml, wrapTex } from '../../src/tools/calculus/rich';
 
 /** Minimal well-formedness check: only XML entities, balanced tags. */
@@ -42,5 +43,32 @@ describe('step text with inline formulas', () => {
     expect(richHtml('Невизначеність виду $1^{\\infty}$ <b>', (t) => `[${t}]`)).toBe('Невизначеність виду [1^{\\infty}] &lt;b&gt;');
     expect(richHtml('no math', (t) => `[${t}]`)).toBe('no math');
     expect(wrapTex('a = b')).toBe('\\displaystyle a = b');
+  });
+});
+
+describe('whole solution for Word (review 2)', () => {
+  const toMml = (t: string, display: boolean) => katex.renderToString(t, { output: 'mathml', displayMode: display, throwOnError: false, strict: 'ignore' });
+  it('every step becomes a row of one equation; words are <mtext>, inline formulas stay MathML', () => {
+    const m = solutionMathMl([{ text: 'Визначник $\\Delta = -2 \\ne 0$, тому система має єдиний розв’язок.' }, { tex: 'x_1 = \\frac{\\Delta_1}{\\Delta} = 3' }], toMml);
+    expect(m.startsWith('<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mtable columnalign="left"')).toBe(true);
+    expect(m.match(/<mtr>/g)!.length).toBe(2);
+    expect(m).toContain('<mtext>Визначник </mtext>');
+    expect(m).toContain('<mtext>, тому система має єдиний розв’язок.</mtext>');
+    expect(m).toContain('<mi mathvariant="normal">Δ</mi>');
+    expect(m).toContain('<mfrac>');
+    expect(m).not.toContain('annotation');
+    expect(m.match(/<math/g)!.length).toBe(1);
+    expect(wellFormed(m)).toBe(true);
+    expect(solutionMathMl([{ text: 'a < b & c' }], toMml)).toContain('<mtext>a &lt; b &amp; c</mtext>');
+  });
+  it('a Cramer and an inverse-matrix solution are copied in full, not only the answer', () => {
+    const A = parseMatrix('2 1 -1; -3 -1 2; -2 1 2'), B = parseMatrix('8; -11; -3');
+    for (const out of [opCramer(A, B, 'uk'), opInverseGJ(A, 'uk')]) {
+      const m = solutionMathMl(out.steps, toMml);
+      expect(m.match(/<mtr>/g)!.length).toBeGreaterThanOrEqual(out.steps.length);
+      expect(out.steps.length).toBeGreaterThan(3);
+      expect(/<mtext>[^<]*[а-яіїєґ]{4}/i.test(m)).toBe(true);
+      expect(wellFormed(m)).toBe(true);
+    }
   });
 });

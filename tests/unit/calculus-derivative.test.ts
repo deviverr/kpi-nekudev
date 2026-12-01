@@ -193,3 +193,49 @@ describe('simplification and parsing sanity', () => {
     expect(poly(P('sin(x)'))).toBeNull();
   });
 });
+
+describe('ln|u| and other function|…| input (review 2)', () => {
+  it('a function name followed by |…| parses as f(|…|)', () => {
+    expect(preprocess('ln|x|')).toBe('ln(abs(x))');
+    expect(preprocess('ln|x-1|')).toBe('ln(abs(x-1))');
+    expect(preprocess('sin|x|')).toBe('sin(abs(x))');
+    expect(preprocess('ln |x+1| - 3tg(x)')).toBe('ln(abs(x+1)) - 3tan(x)');
+    expect(preprocess('|ln|x||')).toBe('abs(ln(abs(x)))');
+    expect(preprocess('x|x|')).toBe('x abs(x)');
+    expect(preprocess('||x| - 1|')).toBe('abs(abs(x) - 1)');
+    expect(toTex(P('ln|x|'))).toBe('\\ln\\left|x\\right|');
+    for (const x of [-2.5, -0.3, 0.7, 4]) {
+      expect(evaluate(P('ln|x-1|'), x)).toBeCloseTo(Math.log(Math.abs(x - 1)), 12);
+      expect(evaluate(P('sin|x|'), x)).toBeCloseTo(Math.sin(Math.abs(x)), 12);
+    }
+  });
+  it('(ln|x|)\' = 1/x, (ln|x − 1|)\' = 1/(x − 1), (ln|(x−2)/(x−1)|)\' = 1/((x−2)(x−1))', () => {
+    const cases: [string, string, (x: number) => number][] = [
+      ['ln|x|', '\\frac{1}{x}', (x) => 1 / x],
+      ['ln(abs(x))', '\\frac{1}{x}', (x) => 1 / x],
+      ['ln|x-1|', '\\frac{1}{x - 1}', (x) => 1 / (x - 1)],
+      ['ln(abs((x-2)/(x-1)))', '\\frac{1}{\\left(x - 2\\right)\\left(x - 1\\right)}', (x) => 1 / ((x - 2) * (x - 1))],
+      ['ln|(x-2)/(x-1)|', '\\frac{1}{\\left(x - 2\\right)\\left(x - 1\\right)}', (x) => 1 / ((x - 2) * (x - 1))],
+    ];
+    for (const [s, tex, f] of cases) {
+      const e = P(s), d = derivative(e);
+      expect(toTex(d.simplified), s).toBe(tex);
+      for (const x of [-3.3, -0.6, 0.4, 1.6, 2.7, 5.1]) {
+        expect(evaluate(d.simplified, x), `${s} @ ${x}`).toBeCloseTo(f(x), 8);
+        expect(evaluate(d.simplified, x), `${s} numeric @ ${x}`).toBeCloseTo(fd(e, x), 5);
+      }
+    }
+    const d = derivative(P('ln|(x-2)/(x-1)|'));
+    expect(d.steps[0]!.rules).toEqual(['logprop']);
+  });
+  it('|u|² = u² and x/|x|² = 1/x', () => {
+    expect(toTex(simp(P('abs(x)^2')))).toBe('x^{2}');
+    expect(toTex(simp(P('x/abs(x)^2')))).toBe('\\frac{1}{x}');
+    expect(toTex(simp(P('abs(x-1)^4')))).toBe('\\left(x - 1\\right)^{4}');
+    expect(toTex(simp(P('abs(x)^3')))).toBe('\\left|x\\right|^{3}');
+  });
+  it('unknown functions get a Ukrainian message, also from mathjs', () => {
+    expect(friendlyError(new Error('Undefined function foo'), 'foo(t)', 'uk', 't')).toBe('Невідома функція «foo». Список функцій — у підказці під полем.');
+    expect(friendlyError(new Error('Undefined symbol y'), 'y', 'uk', 't')).toBe('Невідома змінна «y». Змінна — t, сталі — pi та e.');
+  });
+});

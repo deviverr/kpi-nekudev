@@ -62,6 +62,14 @@ const STR = {
     numNone: 'Числові значення не наближаються до одного числа — границя, імовірно, не існує.',
     numSides: (l: string, r: string) => `Зліва ≈ ${l}, справа ≈ ${r}: однобічні границі різні, границі не існує.`,
     answer: 'Відповідь:',
+    unsigned: 'Запис $x \\to \\infty$ означає $|x| \\to \\infty$, тому шукаємо границі при $x \\to +\\infty$ і $x \\to -\\infty$.',
+    plusInf: 'При $x \\to +\\infty$:',
+    minusInf: 'При $x \\to -\\infty$:',
+    infEq: 'Границі при $x \\to +\\infty$ і $x \\to -\\infty$ рівні, отже границя при $x \\to \\infty$ існує й дорівнює їм.',
+    infBoth: 'При $x \\to \\pm\\infty$ функція є нескінченно великою (з різними знаками), тобто прямує до $\\infty$.',
+    infDiff: 'Границі при $x \\to +\\infty$ і $x \\to -\\infty$ різні, тому границя при $x \\to \\infty$ не існує.',
+    onlyPlus: 'Функція визначена лише для досить великих додатних $x$, тому шукаємо границю при $x \\to +\\infty$.',
+    onlyMinus: 'Функція визначена лише для досить великих за модулем від’ємних $x$, тому шукаємо границю при $x \\to -\\infty$.',
   },
   en: {
     subst: 'Substitute the limit point:',
@@ -100,6 +108,14 @@ const STR = {
     numNone: 'The numeric values do not approach one number; the limit probably does not exist.',
     numSides: (l: string, r: string) => `From the left ≈ ${l}, from the right ≈ ${r}: the one-sided limits differ, no limit.`,
     answer: 'Answer:',
+    unsigned: 'The notation $x \\to \\infty$ means $|x| \\to \\infty$, so we find the limits as $x \\to +\\infty$ and $x \\to -\\infty$.',
+    plusInf: 'As $x \\to +\\infty$:',
+    minusInf: 'As $x \\to -\\infty$:',
+    infEq: 'The limits as $x \\to +\\infty$ and $x \\to -\\infty$ are equal, so the limit as $x \\to \\infty$ exists and equals them.',
+    infBoth: 'As $x \\to \\pm\\infty$ the function is infinitely large (with different signs), so it tends to $\\infty$.',
+    infDiff: 'The limits as $x \\to +\\infty$ and $x \\to -\\infty$ differ, so the limit as $x \\to \\infty$ does not exist.',
+    onlyPlus: 'The function is defined only for large positive $x$, so we find the limit as $x \\to +\\infty$.',
+    onlyMinus: 'The function is defined only for large negative $x$, so we find the limit as $x \\to -\\infty$.',
   },
 };
 
@@ -376,7 +392,7 @@ function definedNear(e: E, a: number, s: -1 | 1): boolean {
 
 interface Core { steps: LStep[]; value: LV | null }
 
-function core(e0: E, a: number, side: Side, lang: 'uk' | 'en'): Core {
+function core(e0: E, a: number, side: Side, lang: 'uk' | 'en', nest = 0): Core {
   const L = STR[lang];
   const steps: LStep[] = [];
   const at = `\\lim_{x \\to ${pointTex(a, side)}}`;
@@ -412,10 +428,27 @@ function core(e0: E, a: number, side: Side, lang: 'uk' | 'en'): Core {
         if (A.t === 'bnd' && det(r)) hit = { kind: 'div', b: e.a, o: e.b };
         return r;
       }
-      case 'pow': return powLV(lim0(e.a), lim0(e.b), !hasVar(e.a), !hasVar(e.b));
+      case 'pow': {
+        // the base or the exponent may itself be indeterminate ((2x+3)/(2x+1) → 1 as x → ∞): resolve it
+        // first, so that u^v is classified by the limits of u and v (1^∞, 0^0, ∞^0), never as the form of u
+        let A = lim0(e.a), B = lim0(e.b);
+        if (A.t === 'ind') A = quiet(e.a) ?? A;
+        if (B.t === 'ind') B = quiet(e.b) ?? B;
+        return powLV(A, B, !hasVar(e.a), !hasVar(e.b));
+      }
       case 'fn': return fnLV(e.f, lim0(e.a));
       case 'log': return divLV(fnLV('ln', lim0(e.a)), fnLV('ln', lim0(e.base)));
     }
+  };
+  /** Limit of a sub-expression found without recording steps (the main solver shows the steps it needs). */
+  const quiet = (u: E): LV | null => {
+    if (infPt && u.k === 'div') {
+      const sn = asym(u.a, a > 0 ? 1 : -1), sd = asym(u.b, a > 0 ? 1 : -1);
+      if (sn && sd) return sn.d > sd.d + 1e-12 ? inf(sgn(sn.c / sd.c)) : sn.d < sd.d - 1e-12 ? fin(0) : fin(sn.c / sd.c);
+    }
+    if (nest > 3) return null;
+    const r = core(u, a, side, lang, nest + 1).value;
+    return r && det(r) ? r : null;
   };
   /** A zero limit gets the sign of the function near the point (needed for c/0 = ±∞ and one-sided limits). */
   const lim0 = (e: E): LV => {
@@ -467,7 +500,7 @@ function core(e0: E, a: number, side: Side, lang: 'uk' | 'en'): Core {
       // maybe the parts resolve (e.g. sin(x)/x pieces) — only for structural nodes
       if (e.k !== 'div' && e.k !== 'mul') { steps.push({ text: L.und }); return null; }
     }
-    if (v.t === 'ind') steps.push(depth === 0 ? { text: L.ind(FORM_TEX[v.form]) } : { text: L.ind(FORM_TEX[v.form]), tex: `${limTex(e)} = ${lvTex(v)}` });
+    if (v.t === 'ind' && e.k !== 'neg') steps.push(depth === 0 ? { text: L.ind(FORM_TEX[v.form]) } : { text: L.ind(FORM_TEX[v.form]), tex: `${limTex(e)} = ${lvTex(v)}` });
     switch (e.k) {
       case 'neg': { const r = solve(e.a, depth + 1); return r && negLV(r); }
       case 'fn': { const r = solve(e.a, depth + 1); return r && fnLV(e.f, r); }
@@ -517,7 +550,9 @@ function core(e0: E, a: number, side: Side, lang: 'uk' | 'en'): Core {
       case 'pow': {
         if (v.t === 'ind' && v.form === '1^∞') {
           const raw = mul(e.b, sub(e.a, num(1)));
-          const ex = tidy(simp(raw));
+          // u = p/q: u − 1 = (p − q)/q, so the exponent becomes one fraction (highest-power method applies)
+          const um1 = e.a.k === 'div' ? div(tidy(simp(sub(e.a.a, e.a.b))), e.a.b) : sub(e.a, num(1));
+          const ex = tidy(simp(mul(e.b, um1)));
           const rawT = `e^{${at} ${T(raw)}}`, exT = `e^{${limTex(ex)}}`;
           steps.push({ text: L.oneInf, tex: `${limTex(e)} = ${rawT}${rawT === exT ? '' : ` = ${exT}`}` });
           const r = solve(ex, depth + 1);
@@ -709,6 +744,57 @@ export function limit(e0: E, a: number, lang: 'uk' | 'en', side: Side = 0): Limi
   const answerTex = `${answerOf(e0, a, -1, cl.value)},\\quad ${answerOf(e0, a, 1, cr.value)}`;
   const agree = numeric.kind === 'none' || (numeric.kind === 'inf' && numeric.s === 0);
   return { steps, value: null, dne: true, sides: { left: cl.value, right: cr.value }, numeric, agree, answerTex, estimateTex: estimateOf(e0, a, 0, numeric), side: 0 };
+}
+
+/** Unsigned infinity in the input: 'inf', '∞', 'infinity' without a sign (x → ∞ means |x| → ∞). */
+export function isUnsignedInf(s: string): boolean {
+  return /^(inf|infinity|∞)$/.test(s.trim().replace(/\s+/g, '').toLowerCase());
+}
+
+/**
+ * Limit as x → ∞ in the KPI sense (|x| → ∞): both x → +∞ and x → −∞ are computed.
+ * Equal values: that value; +∞ and −∞: ∞ (unsigned); otherwise the limit does not exist and both
+ * one-sided values are given (arctg x, e^x). A function defined on one side only uses that side.
+ */
+export function limitInf(e0: E, lang: 'uk' | 'en'): LimitResult {
+  const L = STR[lang];
+  const T = toTex(e0);
+  const body = e0.k === 'add' || e0.k === 'sub' ? `\\left(${T}\\right)` : T;
+  const defined = (s: 1 | -1) => [1e3, 1e5, 1e7].filter((t) => !Number.isNaN(evaluate(e0, s * t))).length >= 2;
+  const dp = defined(1), dm = defined(-1);
+  if (dp !== dm) {
+    const r = limit(e0, dp ? Infinity : -Infinity, lang);
+    return { ...r, steps: [{ text: dp ? L.onlyPlus : L.onlyMinus }, ...r.steps] };
+  }
+  const cp = core(e0, Infinity, 0, lang), cm = core(e0, -Infinity, 0, lang);
+  const np = numericLimit(e0, Infinity), nm = numericLimit(e0, -Infinity);
+  const rows = [...nm.rows, ...np.rows].sort((p, q) => p[0] - q[0]);
+  const lastY = (n: NumEst) => { const r = n.rows[n.rows.length - 1]; return r ? r[1] : NaN; };
+  const numeric: NumEst = np.kind === 'fin' && nm.kind === 'fin' && Math.abs(np.v! - nm.v!) <= 2e-3 * Math.max(1, Math.abs(np.v!))
+    ? { kind: 'fin', v: np.v, rows }
+    : np.kind === 'inf' && nm.kind === 'inf' ? { kind: 'inf', s: np.s === nm.s ? np.s : 0, rows }
+      : { kind: 'none', rows, left: lastY(nm), right: lastY(np) };
+  const steps: LStep[] = [{ text: L.unsigned }, { text: L.plusInf }, ...cp.steps, { text: L.minusInf }, ...cm.steps];
+  const lim = `\\lim_{x \\to \\infty} ${body}`;
+  const one = (a: number, v: LV) => `\\lim_{x \\to ${a > 0 ? '+' : '-'}\\infty} ${body} = ${lvTex(v)}`;
+  const est = numeric.kind === 'fin' ? `${lim} \\approx ${numTex(numeric.v!, true)}` : numeric.kind === 'inf' ? `${lim} = ${numeric.s! > 0 ? '+\\infty' : numeric.s! < 0 ? '-\\infty' : '\\infty'}\\;(?)` : '';
+  const base = { numeric, side: 0 as Side, estimateTex: est };
+  if (!cp.value || !cm.value) {
+    steps.push({ text: L.fail });
+    return { ...base, steps, value: null, agree: null, answerTex: '' };
+  }
+  if (sameLV(cp.value, cm.value)) {
+    steps.push({ text: L.infEq });
+    return { ...base, steps, value: cp.value, agree: check(cp.value, numeric), answerTex: `${lim} = ${lvTex(cp.value)}` };
+  }
+  if (cp.value.t === 'inf' && cm.value.t === 'inf' && cp.value.s && cm.value.s) {
+    const v = inf(0);
+    steps.push({ text: L.infBoth });
+    return { ...base, steps, value: v, agree: check(v, numeric), answerTex: `${lim} = \\infty` };
+  }
+  steps.push({ text: L.infDiff });
+  const agree = !(numeric.kind === 'fin' || (numeric.kind === 'inf' && numeric.s !== 0));
+  return { ...base, steps, value: null, dne: true, sides: { left: cm.value, right: cp.value }, agree, answerTex: `${one(1, cp.value)},\\quad ${one(-1, cm.value)}` };
 }
 
 /** Sample f approaching a (from one side when side ≠ 0) and estimate the limit. */

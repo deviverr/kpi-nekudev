@@ -182,11 +182,18 @@ function snap(x: number): number {
 
 /** Bounding box of a parametric curve with a margin, the view then gets equal units on both axes. */
 export function fitBox(pts: [number, number][], margin = 0.08): [number, number, number, number] | null {
-  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-  for (const [x, y] of pts) {
-    if (!Number.isFinite(x) || !Number.isFinite(y) || Math.abs(x) > 1e6 || Math.abs(y) > 1e6) continue;
-    if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
-  }
+  const ok = pts.filter(([x, y]) => Number.isFinite(x) && Number.isFinite(y) && Math.abs(x) <= 1e6 && Math.abs(y) <= 1e6);
+  if (!ok.length) return null;
+  /** Full range, or the 5–95 % range widened 1.5× when a few points near a pole (x = 4/cos t) stretch it 10× and more. */
+  const span = (v: number[]): [number, number] => {
+    v.sort((p, q) => p - q);
+    const lo = v[0]!, hi = v[v.length - 1]!;
+    const a = v[Math.floor(v.length * 0.05)]!, b = v[Math.ceil(v.length * 0.95) - 1]!;
+    if (v.length < 20 || hi - lo <= 10 * (b - a) || b - a <= 0) return [lo, hi];
+    const c = (a + b) / 2, h = (b - a) * 0.75;
+    return [Math.max(lo, c - h), Math.min(hi, c + h)];
+  };
+  const [x0, x1] = span(ok.map((p) => p[0])), [y0, y1] = span(ok.map((p) => p[1]));
   if (!(x1 >= x0) || !(y1 >= y0)) return null;
   const s = Math.max(x1 - x0, y1 - y0, 1e-6);
   const mx = Math.max((x1 - x0) * margin, s * margin * 0.5), my = Math.max((y1 - y0) * margin, s * margin * 0.5);

@@ -1,6 +1,6 @@
 <!--
   Visual formula editor (MathLive) with LaTeX / MathML (Word) copy, PNG download (display or inline style,
-  1×/2×/4× scale, white background) and a saved list. There is no SVG export: an SVG of HTML+CSS formulas
+  1×/2×/4× scale, white background, KaTeX fonts embedded so the PNG matches the preview) and a saved list. There is no SVG export: an SVG of HTML+CSS formulas
   needs <foreignObject>, which Word and most non-browser programs show as a blank image.
   The virtual keyboard is toggled by MathLive's own keyboard icon inside the field.
   Props:
@@ -136,61 +136,100 @@
   }
 
   // ---------- PNG export (KaTeX HTML → SVG foreignObject → canvas; the SVG itself is never saved) ----------
+  // An SVG drawn as an image cannot load anything: every KaTeX font the formula uses is fetched from the
+  // bundled KaTeX package (not from page stylesheets, which may be unreadable) and inlined as a data URL,
+  // the KaTeX CSS is inlined from the package too, and the document fonts are awaited before measuring.
+  type FontKey = `${string}|${'normal' | 'italic'}|${'normal' | 'bold'}`;
+  const FONT_FILES: Record<FontKey, () => Promise<{ default: string }>> = {
+    'KaTeX_AMS|normal|normal': () => import('katex/dist/fonts/KaTeX_AMS-Regular.woff2?url'),
+    'KaTeX_Caligraphic|normal|bold': () => import('katex/dist/fonts/KaTeX_Caligraphic-Bold.woff2?url'),
+    'KaTeX_Caligraphic|normal|normal': () => import('katex/dist/fonts/KaTeX_Caligraphic-Regular.woff2?url'),
+    'KaTeX_Fraktur|normal|bold': () => import('katex/dist/fonts/KaTeX_Fraktur-Bold.woff2?url'),
+    'KaTeX_Fraktur|normal|normal': () => import('katex/dist/fonts/KaTeX_Fraktur-Regular.woff2?url'),
+    'KaTeX_Main|normal|bold': () => import('katex/dist/fonts/KaTeX_Main-Bold.woff2?url'),
+    'KaTeX_Main|italic|bold': () => import('katex/dist/fonts/KaTeX_Main-BoldItalic.woff2?url'),
+    'KaTeX_Main|italic|normal': () => import('katex/dist/fonts/KaTeX_Main-Italic.woff2?url'),
+    'KaTeX_Main|normal|normal': () => import('katex/dist/fonts/KaTeX_Main-Regular.woff2?url'),
+    'KaTeX_Math|italic|bold': () => import('katex/dist/fonts/KaTeX_Math-BoldItalic.woff2?url'),
+    'KaTeX_Math|italic|normal': () => import('katex/dist/fonts/KaTeX_Math-Italic.woff2?url'),
+    'KaTeX_SansSerif|normal|bold': () => import('katex/dist/fonts/KaTeX_SansSerif-Bold.woff2?url'),
+    'KaTeX_SansSerif|italic|normal': () => import('katex/dist/fonts/KaTeX_SansSerif-Italic.woff2?url'),
+    'KaTeX_SansSerif|normal|normal': () => import('katex/dist/fonts/KaTeX_SansSerif-Regular.woff2?url'),
+    'KaTeX_Script|normal|normal': () => import('katex/dist/fonts/KaTeX_Script-Regular.woff2?url'),
+    'KaTeX_Size1|normal|normal': () => import('katex/dist/fonts/KaTeX_Size1-Regular.woff2?url'),
+    'KaTeX_Size2|normal|normal': () => import('katex/dist/fonts/KaTeX_Size2-Regular.woff2?url'),
+    'KaTeX_Size3|normal|normal': () => import('katex/dist/fonts/KaTeX_Size3-Regular.woff2?url'),
+    'KaTeX_Size4|normal|normal': () => import('katex/dist/fonts/KaTeX_Size4-Regular.woff2?url'),
+    'KaTeX_Typewriter|normal|normal': () => import('katex/dist/fonts/KaTeX_Typewriter-Regular.woff2?url'),
+  };
   const fontCache = new Map<string, string>();
   async function toDataUrl(url: string): Promise<string> {
     if (fontCache.has(url)) return fontCache.get(url)!;
     const b = await (await fetch(url)).blob();
-    const d = await new Promise<string>((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = rej; r.readAsDataURL(b); });
+    const d = await new Promise<string>((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).replace(/^data:[^;,]*/, 'data:font/woff2')); r.onerror = rej; r.readAsDataURL(b); });
     fontCache.set(url, d);
     return d;
   }
+  let katexCss = '';
 
-  /** KaTeX CSS from the page plus @font-face rules (as data URLs) for the fonts the formula uses. */
-  async function exportCss(el: HTMLElement): Promise<string> {
-    const used = new Set<string>();
+  /** KaTeX fonts (family|style|weight) used by the rendered formula, KaTeX_Main always included. */
+  function usedFonts(el: HTMLElement): FontKey[] {
+    const used = new Set<FontKey>(['KaTeX_Main|normal|normal']);
     el.querySelectorAll<HTMLElement>('*').forEach((n) => {
       const cs = getComputedStyle(n);
       const fam = cs.fontFamily.split(',')[0]!.replace(/["']/g, '').trim();
-      if (fam.startsWith('KaTeX')) used.add(`${fam}|${cs.fontStyle === 'italic' ? 'italic' : 'normal'}|${+cs.fontWeight >= 600 ? 'bold' : 'normal'}`);
+      const k = `${fam}|${cs.fontStyle === 'italic' ? 'italic' : 'normal'}|${+cs.fontWeight >= 600 ? 'bold' : 'normal'}` as FontKey;
+      if (k in FONT_FILES) used.add(k);
     });
-    let rules = '';
-    const faces: string[] = [];
-    const seen = new Set<string>();
-    for (const sheet of Array.from(document.styleSheets)) {
-      let cssRules: CSSRuleList;
-      try { cssRules = sheet.cssRules; } catch { continue; }
-      for (const r of Array.from(cssRules)) {
-        if (r instanceof CSSFontFaceRule) {
-          const fam = r.style.getPropertyValue('font-family').replace(/["']/g, '').trim();
-          const st = r.style.getPropertyValue('font-style') || 'normal';
-          const wt = /700|bold/.test(r.style.getPropertyValue('font-weight')) ? 'bold' : 'normal';
-          const k = `${fam}|${st}|${wt}`;
-          if (!used.has(k) || seen.has(k)) continue;
-          const m = /url\(["']?([^"')]+\.woff2)["']?\)/.exec(r.style.getPropertyValue('src'));
-          if (!m) continue;
-          seen.add(k);
-          const url = new URL(m[1]!, sheet.href ?? location.href).href;
-          try { faces.push(`@font-face{font-family:${fam};font-style:${st};font-weight:${wt === 'bold' ? 700 : 400};src:url(${await toDataUrl(url)}) format("woff2")}`); } catch { /* skip */ }
-        } else if (r instanceof CSSStyleRule && r.selectorText.includes('.katex')) rules += r.cssText;
-      }
-    }
-    return faces.join('') + rules;
+    return [...used];
+  }
+
+  /** @font-face rules with data URLs plus the KaTeX CSS without its own (relative, unloadable) @font-face rules. */
+  async function exportCss(keys: FontKey[]): Promise<string> {
+    if (!katexCss) katexCss = (await import('katex/dist/katex.min.css?raw')).default.replace(/@font-face\{[^}]*\}/g, '');
+    const faces = await Promise.all(keys.map(async (k) => {
+      const [fam, st, wt] = k.split('|') as [string, string, string];
+      const url = (await FONT_FILES[k]!()).default;
+      return `@font-face{font-family:${fam};font-style:${st};font-weight:${wt === 'bold' ? 700 : 400};src:url(${await toDataUrl(url)}) format("woff2")}`;
+    }));
+    return faces.join('') + katexCss;
   }
 
   async function buildSvg(): Promise<{ svg: string; w: number; h: number }> {
     if (!katex) throw new Error('katex');
+    const html = katex.renderToString(displayStyle ? `\\displaystyle ${out()}` : out(), { displayMode: false, throwOnError: false, output: 'html' });
     const box = document.createElement('div');
-    box.style.cssText = 'position:absolute;left:-9999px;top:0;color:#000;font-size:28px;padding:8px;display:inline-block;';
-    box.innerHTML = katex.renderToString(displayStyle ? `\\displaystyle ${out()}` : out(), { displayMode: false, throwOnError: false, output: 'html' });
+    box.style.cssText = 'position:absolute;left:-9999px;top:0;color:#000;font-size:28px;padding:8px;line-height:1.2;display:inline-block;white-space:nowrap;';
+    box.innerHTML = html;
     document.body.appendChild(box);
+    const keys = usedFonts(box);
+    // the document must have the same fonts loaded, or the measured size belongs to a fallback font
+    await Promise.all(keys.map((k) => { const [fam, st, wt] = k.split('|'); return document.fonts.load(`${st} ${wt === 'bold' ? 700 : 400} 28px ${fam}`).catch(() => []); }));
+    await document.fonts.ready;
     const r = box.getBoundingClientRect();
     const w = Math.ceil(r.width), h = Math.ceil(r.height);
-    const css = await exportCss(box);
-    const inner = box.innerHTML;
     box.remove();
-    const xhtml = new XMLSerializer().serializeToString(Object.assign(document.createElement('div'), { innerHTML: inner }));
+    const css = await exportCss(keys);
+    const xhtml = new XMLSerializer().serializeToString(Object.assign(document.createElement('div'), { innerHTML: html }));
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><foreignObject x="0" y="0" width="${w}" height="${h}"><div xmlns="http://www.w3.org/1999/xhtml" style="color:#000;font-size:28px;padding:8px;line-height:1.2;display:inline-block;white-space:nowrap"><style>${css.replace(/</g, '\\3c ')}</style>${xhtml.replace(/^<div xmlns="http:\/\/www.w3.org\/1999\/xhtml">|<\/div>$/g, '')}</div></foreignObject></svg>`;
     return { svg, w, h };
+  }
+
+  /** PNG data of the current formula (also used for the visual check in the browser). */
+  async function renderPng(): Promise<HTMLCanvasElement> {
+    const { svg, w, h } = await buildSvg();
+    const img = new Image();
+    img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    await img.decode();
+    const k = scale, c = document.createElement('canvas');
+    c.width = w * k; c.height = h * k;
+    const ctx = c.getContext('2d')!;
+    const paint = () => { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(img, 0, 0, c.width, c.height); };
+    // some engines (Safari) apply the embedded fonts of an SVG image only after its first paint: paint, wait, paint again
+    paint();
+    await new Promise((res) => requestAnimationFrame(() => setTimeout(res, 120)));
+    paint();
+    return c;
   }
 
   function download(blob: Blob, name: string) {
@@ -202,18 +241,11 @@
 
   async function dlPng() {
     try {
-      const { svg, w, h } = await buildSvg();
-      const img = new Image();
-      img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-      await img.decode();
-      const k = scale, c = document.createElement('canvas');
-      c.width = w * k; c.height = h * k;
-      const ctx = c.getContext('2d')!;
-      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
-      ctx.drawImage(img, 0, 0, c.width, c.height);
+      const c = await renderPng();
       const blob = await new Promise<Blob | null>((res) => { try { c.toBlob(res, 'image/png'); } catch { res(null); } });
       if (!blob) { msg = T.pngFail; return; }
-      download(blob, 'formula.png'); toolUsed();
+      const d = new Date(), p2 = (n: number) => String(n).padStart(2, '0');
+      download(blob, `formula-${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}-${p2(d.getHours())}${p2(d.getMinutes())}${p2(d.getSeconds())}.png`); toolUsed();
     } catch { msg = T.pngFail; }
   }
 </script>

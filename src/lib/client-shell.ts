@@ -135,3 +135,17 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
 
 // Account sync (no-op when not signed in)
 import('./sync').then((m) => m.watch());
+
+// One-time hint for English-language browsers on Ukrainian pages.
+try {
+  const langs = navigator.languages ?? [navigator.language];
+  if (root.lang === 'uk' && !localStorage.getItem('lang-hint') && langs.length && !langs.some((l) => /^(uk|ru|be|pl)/i.test(l)) && /^en/i.test(langs[0] ?? '')) {
+    const sw = document.querySelector<HTMLAnchorElement>('[data-lang-switch]');
+    const bar = document.createElement('p');
+    bar.className = 'lang-hint';
+    bar.innerHTML = `<a href="${sw?.getAttribute('href') ?? '/en/'}" lang="en">English version of this page →</a> <button type="button" aria-label="Close">×</button>`;
+    bar.querySelector('button')!.addEventListener('click', () => bar.remove());
+    document.querySelector('main')?.prepend(bar);
+    localStorage.setItem('lang-hint', '1');
+  }
+} catch { /* ignore */ }

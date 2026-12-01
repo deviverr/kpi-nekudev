@@ -4,15 +4,18 @@ import { subjectById, type Lang } from '../data/subjects';
 import { toolById } from '../data/tools';
 import { t, href } from '../i18n/ui';
 import { topicsOf, parts, topicKey } from '../lib/topics';
+import { getEntry } from 'astro:content';
 interface Props { lang: Lang; subject: string }
 const { lang, subject } = Astro.props;
 const s = subjectById(subject)!;
 const list = await topicsOf(lang, subject);
+const cheat = await getEntry('docs', `${lang}/cheat-${subject}`);
 ---
 <Base lang={lang} title={s.name[lang]}>
   <h1>{s.name[lang]}</h1>
   <ul class="chips" aria-label={t(lang, 'nav.tools')}>
-    {s.tools.map((id) => { const tool = toolById(id)!; return <li><a href={href(lang, `/tools/${id}/`)}>{tool.name[lang]}</a></li>; })}
+    {s.tools.map((id) => { const tool = toolById(id)!; return <li><a href={href(lang, id === 'exercises' ? '/exercises/' : `/tools/${id}/`)}>{tool.name[lang]}</a></li>; })}
+    {cheat && <li><a href={href(lang, `/docs/cheat-${subject}/`)}>{lang === 'uk' ? 'Шпаргалка' : 'Cheat sheet'}</a></li>}
   </ul>
   <ol class="list">
     {list.map((tp, i) => { const { slug } = parts(tp); return (

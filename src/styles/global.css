@@ -102,3 +102,5 @@ textarea { font-family: var(--mono); font-size: 14px; }
   pre { border-color: #ccc; background: #f6f6f6; }
 }
 :root[data-theme='light'] { --hl-kw: #7a3e9d; --hl-type: #1f5fa8; --hl-str: #2f6f1f; --hl-num: #a14b00; --hl-pre: #006b80; --hl-fn: #7a5a00; }
+.lang-hint { display: flex; gap: 0.5rem; align-items: center; font-size: 0.9rem; margin: 0.5rem 0 0; }
+.lang-hint button { min-height: 0; padding: 0 0.5rem; }

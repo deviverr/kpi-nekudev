@@ -43,7 +43,7 @@ http://kpi-staging.nekudev.com:8080 {
 	handle_errors {
 		@en path /en/*
 		handle @en {
-			rewrite * /en/404.html
+			rewrite * /en/404/index.html
 			file_server
 		}
 		handle {
@@ -90,7 +90,7 @@ http://kpi-staging.nekudev.com:8080 {
 	handle_errors {
 		@en path /en/*
 		handle @en {
-			rewrite * /en/404.html
+			rewrite * /en/404/index.html
 			file_server
 		}
 		handle {

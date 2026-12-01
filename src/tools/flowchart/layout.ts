@@ -19,16 +19,59 @@ export interface LayoutOpts { words: Words; forStyle?: 'limit' | 'hex'; pageH?: 
 export const FONT = 13, CH = 7.4, LH = 16;
 const PADX = 12, PADY = 8, GAP = 24, MINW = 104, HG = 28, MAXCH = 26, DEC_MAXCH = 22, CMT_MAXCH = 22;
 
-export function wrapText(s: string, max: number): string[] {
+/**
+ * Break points of a label line. 'words': after a space, comma or semicolon. 'args': only after a top-level comma
+ * (outside brackets), i.e. between the items of «Вивести a, "b", c». Never inside a string or char literal.
+ */
+function tokens(para: string, mode: 'words' | 'args'): string[] {
+  const out: string[] = [];
+  let cur = '', q = '', depth = 0;
+  for (let i = 0; i < para.length; i++) {
+    const ch = para[i]!;
+    cur += ch;
+    if (q) {
+      if (ch === '\\' && i + 1 < para.length) { cur += para[++i]; continue; }
+      if (ch === q) q = '';
+      continue;
+    }
+    if (ch === '"' || ch === "'") { q = ch; continue; }
+    if (ch === '(' || ch === '[') depth++;
+    else if ((ch === ')' || ch === ']') && depth > 0) depth--;
+    const cut = mode === 'words' ? ch === ' ' || ch === ',' || ch === ';' : ch === ',' && depth === 0;
+    if (cut) {
+      if (mode === 'args') while (para[i + 1] === ' ') cur += para[++i];
+      out.push(cur); cur = '';
+    }
+  }
+  if (cur) out.push(cur);
+  return out;
+}
+const hasLiteral = (t: string) => /["']/.test(t);
+
+/**
+ * Wrap a label to lines of at most `max` characters. String literals are never broken (a line may then be longer).
+ * mode 'args' (input/output blocks) breaks only between the items; an item that alone is too long is wrapped by words.
+ */
+export function wrapText(s: string, max: number, mode: 'words' | 'args' = 'words'): string[] {
   const out: string[] = [];
   for (const para of s.split('\n')) {
     let line = '';
-    for (const word of para.split(/(?<=[ ,;])/)) {
-      if ((line + word).trimEnd().length <= max) { line += word; continue; }
-      if (line.trim()) out.push(line.trimEnd());
-      let w = word;
-      while (w.length > max) { out.push(w.slice(0, max)); w = w.slice(max); }
-      line = w;
+    const push = () => { if (line.trim()) out.push(line.trimEnd()); line = ''; };
+    for (const tok of tokens(para, mode)) {
+      if ((line + tok).trimEnd().length <= max) { line += tok; continue; }
+      push();
+      const w = tok.trimStart();
+      if (w.trimEnd().length <= max) { line = w; continue; }
+      if (mode === 'args') {
+        const sub = wrapText(w, max, 'words');
+        out.push(...sub.slice(0, -1));
+        line = sub[sub.length - 1]! + (/\s$/.test(w) ? ' ' : '');
+        continue;
+      }
+      if (hasLiteral(w)) { line = w; continue; }
+      let r = w;
+      while (r.trimEnd().length > max) { out.push(r.slice(0, max)); r = r.slice(max); }
+      line = r;
     }
     if (line.trim() || !out.length) out.push(line.trimEnd());
   }
@@ -191,7 +234,7 @@ function shapeSize(type: ShapeType, text: string[]): { w: number; h: number } {
 }
 
 function mkShape(key: string, node: string, type: ShapeType, label: string, desc: string, part?: Shape['part']): Shape {
-  const text = type === 'conn' ? [label] : wrapText(label, type === 'dec' ? DEC_MAXCH : MAXCH);
+  const text = type === 'conn' ? [label] : wrapText(label, type === 'dec' ? DEC_MAXCH : MAXCH, type === 'io' ? 'args' : 'words');
   const { w, h } = shapeSize(type, text);
   return { key, node, type, x: -w / 2, y: 0, w, h, text, desc, ...(part ? { part } : {}) };
 }

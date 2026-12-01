@@ -5,10 +5,15 @@
     deck?: string   deck id from src/tools/cards/decks.ts (zszh-basics, ons-basics); without it a deck picker is shown
   Leitner boxes 1–5 are stored in localStorage under `kpi-cards`; new cards are due immediately.
   The counter shows «Нові · До повторення сьогодні · Вивчено» instead of the box numbers.
-  Keys: Space / Enter flips the card; 1 = «знаю», 2 = «не знаю» after flipping.
+  Keys (focus inside the tool, or nothing focused on /tools/cards/): Space / Enter flip the card
+  (on a focused button they press that button); after flipping 1 = «Не знаю», 2 = «Знаю».
+  Screen readers: the card button's name is its visible text (side + question/answer); a separate live region
+  announces the answer on flip and the next question after grading.
 -->
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
+  import { cardKey } from '../../tools/cards/keys';
+  import { CONTROL_SEL, isToolPage } from '../../tools/asd/keys';
   import { DECKS, deckById, type Deck } from '../../tools/cards/decks';
   import { STORAGE_KEY, sanitizeStore, emptyStore, grade, pickNext, deckStats, makeQuiz, type Store, type QuizQ } from '../../tools/cards/leitner';
   import { toolUsed } from '../../lib/progress';
@@ -21,14 +26,14 @@
       fresh: 'Нові', dueToday: 'До повторення сьогодні', learned: 'Вивчено', allDone: 'На сьогодні все повторено.', again: 'Повторити все одно',
       reset: 'Скинути прогрес колоди', note: 'Для самоперевірки: це тренування, а не завдання курсу.', start: 'Почати тест',
       q: 'Питання', of: 'з', next: 'Далі', ok: 'Правильно.', bad: 'Неправильно. Правильна відповідь:', result: 'Результат', more: 'Ще раз',
-      hint: 'Пробіл або Enter — перевернути; 1 — знаю, 2 — не знаю.', front: 'Питання', back: 'Відповідь',
+      hint: 'Пробіл або Enter — перевернути картку; після цього 1 — «Не знаю», 2 — «Знаю».', front: 'Питання', back: 'Відповідь', nextQ: 'Наступне питання',
     },
     en: {
       deck: 'Deck', cards: 'Cards', quiz: 'Quiz', flip: 'Flip', know: 'I know it', dont: 'I don’t know', source: 'Source',
       fresh: 'New', dueToday: 'Due today', learned: 'Learned', allDone: 'Everything due today is reviewed.', again: 'Review anyway',
       reset: 'Reset deck progress', note: 'For self-check only: practice, not a course assignment.', start: 'Start quiz',
       q: 'Question', of: 'of', next: 'Next', ok: 'Correct.', bad: 'Wrong. The correct answer is', result: 'Score', more: 'Again',
-      hint: 'Space or Enter flips; 1 = know, 2 = don’t know.', front: 'Question', back: 'Answer',
+      hint: 'Space or Enter flips the card; then 1 = “I don’t know”, 2 = “I know it”.', front: 'Question', back: 'Answer', nextQ: 'Next question',
     },
   }[lang];
 
@@ -44,13 +49,25 @@
   let curId = $state<string | null>(pickNext(deckById(did)?.cards.map((x) => x.id) ?? [], {}, Date.now()));
   let flipped = $state(false);
   let used = false;
+  let live = $state('');
+  let root: HTMLDivElement;
+  let cardEl = $state<HTMLButtonElement | null>(null);
+  // the Flip / Know buttons disappear after use: keep keyboard focus on the card instead of losing it to <body>
+  async function keepFocus() {
+    if (!root?.contains(document.activeElement)) return;
+    await tick();
+    if (!root.contains(document.activeElement) || document.activeElement === document.body) cardEl?.focus();
+  }
+  const uid = $props.id();
 
   onMount(() => {
+    document.addEventListener('keydown', onDocKey);
     const q = new URLSearchParams(location.search).get('deck');
     if (!deck && q && deckById(q)) did = q;
     try { store = sanitizeStore(JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null')); } catch { store = emptyStore(); }
     now = Date.now();
     curId = choose();
+    return () => document.removeEventListener('keydown', onDocKey);
   });
 
   const st = $derived(store.decks[did] ?? {});
@@ -65,6 +82,7 @@
 
   function answerCard(known: boolean) {
     if (!curId) return;
+    void keepFocus();
     now = Date.now();
     const deckSt = { ...(store.decks[did] ?? {}) };
     deckSt[curId] = grade(deckSt[curId], known, now);
@@ -72,6 +90,13 @@
     persist(); mark();
     flipped = false;
     curId = choose(curId);
+    const nc = d.cards.find((x) => x.id === curId);
+    live = nc ? `${T.nextQ}: ${nc.q[lang]}` : T.allDone;
+  }
+  function flip() {
+    void keepFocus();
+    flipped = !flipped;
+    live = flipped && card ? `${T.back}: ${card.a[lang]}` : card ? `${T.front}: ${card.q[lang]}` : '';
   }
   function changeDeck() { flipped = false; anyway = false; quiz = []; curId = choose(); }
   function reviewAnyway() { anyway = true; curId = choose(); }
@@ -79,13 +104,22 @@
     const decks = { ...store.decks }; delete decks[did];
     store = { ...store, decks }; persist(); anyway = false; flipped = false; now = Date.now(); curId = choose();
   }
-  function onCardKey(e: KeyboardEvent) {
-    if (mode !== 'cards' || !card) return;
-    const tag = (e.target as HTMLElement).tagName;
-    if (tag === 'SELECT' || tag === 'INPUT') return;
-    if ((e.key === ' ' || e.key === 'Enter') && tag !== 'BUTTON') { e.preventDefault(); flipped = !flipped; }
-    else if (flipped && e.key === '1') { e.preventDefault(); answerCard(true); }
-    else if (flipped && e.key === '2') { e.preventDefault(); answerCard(false); }
+  // listened on the document so the keys also work with nothing focused on the tool's own page
+  function onDocKey(e: KeyboardEvent) {
+    if (e.defaultPrevented) return;
+    const t = e.target instanceof Element ? e.target : null;
+    const a = cardKey({
+      key: e.key, mod: e.altKey || e.ctrlKey || e.metaKey,
+      inRoot: !!t && !!root && root.contains(t),
+      onBody: !t || t === document.body || t === document.documentElement,
+      isMain: isToolPage(location.pathname, 'cards'),
+      inField: !!t?.closest('input, select, textarea, [contenteditable="true"]'),
+      onControl: !!t?.closest(CONTROL_SEL),
+      flipped, active: mode === 'cards' && !!card,
+    });
+    if (!a) return;
+    e.preventDefault();
+    if (a === 'flip') flip(); else answerCard(a === 'know');
   }
 
   // quiz
@@ -106,8 +140,7 @@
   const srcOf = (id: string) => d.cards.find((x) => x.id === id)?.source ?? '';
 </script>
 
-<!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="cards" onkeydown={onCardKey}>
+<div class="cards" bind:this={root}>
   <div class="row">
     {#if !deck || !deckById(deck)}
       <label class="lbl">{T.deck}
@@ -127,24 +160,25 @@
       {T.fresh}: {stats.fresh} · {T.dueToday}: {stats.due} · {T.learned}: {stats.learned}
     </p>
     {#if card}
-      <button class="card" class:flipped onclick={() => (flipped = !flipped)} aria-label={flipped ? T.back : T.front} aria-live="polite">
-        <span class="side muted">{flipped ? T.back : T.front}</span>
+      <button class="card" bind:this={cardEl} class:flipped onclick={flip} aria-describedby="{uid}-hint" aria-keyshortcuts="Space Enter">
+        <span class="side muted">{flipped ? T.back : T.front}:</span>
         <span class="txt">{flipped ? card.a[lang] : card.q[lang]}</span>
       </button>
       {#if flipped}
         <p class="small src"><a href={card.source} target="_blank" rel="noopener noreferrer">{T.source}</a></p>
         <div class="row">
-          <button class="primary" onclick={() => answerCard(true)}>{T.know}</button>
-          <button onclick={() => answerCard(false)}>{T.dont}</button>
+          <button onclick={() => answerCard(false)} aria-keyshortcuts="1"><kbd aria-hidden="true">1</kbd> {T.dont}</button>
+          <button class="primary" onclick={() => answerCard(true)} aria-keyshortcuts="2"><kbd aria-hidden="true">2</kbd> {T.know}</button>
         </div>
       {:else}
-        <div class="row"><button onclick={() => (flipped = true)}>{T.flip}</button></div>
+        <div class="row"><button onclick={flip}>{T.flip}</button></div>
       {/if}
-      <p class="muted small">{T.hint}</p>
+      <p class="muted small" id="{uid}-hint">{T.hint}</p>
     {:else}
       <p aria-live="polite">{T.allDone}</p>
       <button onclick={reviewAnyway}>{T.again}</button>
     {/if}
+    <p class="sr-only" aria-live="polite" aria-atomic="true">{live}</p>
     <p><button class="link small" onclick={resetDeck}>{T.reset}</button></p>
   {:else}
     <p class="muted small">{T.note}</p>
@@ -189,6 +223,7 @@
   }
   .card.flipped { border-color: var(--accent); }
   .side { font-size: 0.78rem; }
+  kbd { font: 0.75rem var(--mono); padding: 0 0.3rem; border: 1px solid currentColor; border-radius: 3px; opacity: 0.75; }
   .txt { font-size: 1.1rem; line-height: 1.45; }
   .src { margin: 0 0 0.5rem; }
   .link { background: none; border: 0; padding: 0; min-height: 0; color: var(--muted); text-decoration: underline; }

@@ -3,12 +3,13 @@
   Props:
     lang   'uk' | 'en'
     algo   preset algorithm: 'bubble' | 'selection' | 'insertion' | 'merge' | 'quick' | 'counting' | 'heap' | 'linear' | 'binary' (default 'bubble')
-    input  preset array, e.g. "5 1 4 2 8" (integers −999…999, up to 40 values); random array when omitted
+    input  preset array, e.g. "5 1 4 2 8" (integers −999…999, up to 40 values); default "5 1 4 2 8".
+           The 'Your array' field always shows the array that is drawn; «New array» fills it with the random values.
     target preset value to search for (linear / binary search)
 -->
 <script lang="ts">
   import { onDestroy, onMount } from 'svelte';
-  import { shortcut, isToolPage } from '../../tools/asd/keys';
+  import { shortcut, isToolPage, CONTROL_SEL } from '../../tools/asd/keys';
   import { toolUsed } from '../../lib/progress';
   import CodePanel from './asd/CodePanel.svelte';
   import { ALGOS, SEARCHES, C, INFO, steps, replay, explain, parseArray, randomArray, cProgram, type AlgoId, type Frame } from '../../tools/asd/sort';
@@ -19,7 +20,7 @@
     uk: {
       algo: 'Алгоритм', n: 'Кількість елементів', random: 'Новий масив', custom: 'Свій масив', apply: 'Застосувати', x: 'Шукане x',
       start: 'На початок', back: 'Назад', play: 'Пуск', pause: 'Пауза', step: 'Крок', end: 'В кінець', speed: 'Швидкість', perSec: 'кроків/с',
-      keys: 'Клавіші: → крок, ← назад, пробіл — пуск/пауза, Home — на початок, End — в кінець', out: 'Масив out',
+      keys: 'Клавіші: → крок, ← назад, пробіл або P — пуск/пауза, Home — на початок, End — в кінець (на кнопці пробіл натискає її)', out: 'Масив out',
       cmp: 'Порівняння', swaps: 'Обміни', writes: 'Присвоєння', stepN: 'Крок', bad: 'Введіть від 1 до 40 цілих чисел від −999 до 999 через пробіл.',
       best: 'Найкращий', avg: 'Середній', worst: 'Найгірший', mem: 'Додаткова пам’ять', stable: 'Стійке', inPlace: 'На місці', yes: 'так', no: 'ні',
       kNote: 'k = max − min + 1 (діапазон значень)', sortedNote: 'Для бінарного пошуку масив спершу відсортовано.', code: 'Код C', copy: 'Копіювати програму', copied: 'Скопійовано',
@@ -32,7 +33,7 @@
     en: {
       algo: 'Algorithm', n: 'Number of elements', random: 'New array', custom: 'Your array', apply: 'Apply', x: 'Search for x',
       start: 'Start', back: 'Back', play: 'Play', pause: 'Pause', step: 'Step', end: 'To the end', speed: 'Speed', perSec: 'steps/s',
-      keys: 'Keys: → step, ← back, Space play/pause, Home start, End to the end', out: 'Array out',
+      keys: 'Keys: → step, ← back, Space or P play/pause, Home start, End to the end (on a button Space presses it)', out: 'Array out',
       cmp: 'Comparisons', swaps: 'Swaps', writes: 'Assignments', stepN: 'Step', bad: 'Enter 1 to 40 integers from −999 to 999 separated by spaces.',
       best: 'Best', avg: 'Average', worst: 'Worst', mem: 'Extra memory', stable: 'Stable', inPlace: 'In place', yes: 'yes', no: 'no',
       kNote: 'k = max − min + 1 (value range)', sortedNote: 'Binary search needs a sorted array, so it was sorted first.', code: 'C code', copy: 'Copy program', copied: 'Copied',
@@ -46,10 +47,11 @@
 
   const isAlgo = (s: string): s is AlgoId => (ALGOS as string[]).includes(s);
   let algo = $state<AlgoId>(isAlgo(algoProp) ? algoProp : 'bubble');
-  const preset = inputProp ? parseArray(inputProp) : null;
-  let n = $state(preset?.length ?? 10);
-  let arr = $state<number[]>(preset ?? randomArray(10));
-  let custom = $state(inputProp || '');
+  const DEFAULT = '5 1 4 2 8';
+  const preset = parseArray(inputProp || DEFAULT) ?? parseArray(DEFAULT)!;
+  let n = $state(preset.length);
+  let arr = $state<number[]>(preset);
+  let custom = $state(preset.join(' '));
   let customErr = $state(false);
   let x = $state<number>(target !== undefined && Number.isFinite(Number(target)) ? Number(target) : arr[Math.floor(arr.length / 2)]!);
   let speed = $state(6);
@@ -103,7 +105,7 @@
   function toStart() { stop(); pos = 0; }
   function toEnd() { stop(); used(); pos = last; }
   // Shortcuts: listened on the document so they also work with nothing focused on the tool's own page;
-  // fields and other tools keep their keys. Space on a focused button toggles play only (the click is prevented).
+  // fields and other tools keep their keys. Space on a focused button presses that button; «P» toggles play anywhere.
   let root: HTMLDivElement;
   function onKey(e: KeyboardEvent) {
     if (e.defaultPrevented) return;
@@ -115,6 +117,7 @@
       isMain: isToolPage(location.pathname, 'sort-vis'),
       inField: !!t?.closest('input, select, textarea, [contenteditable="true"]'),
       ownUse: !!t?.closest('summary'),
+      onControl: !!t?.closest(CONTROL_SEL),
     });
     if (!a) return;
     e.preventDefault();
@@ -124,7 +127,7 @@
 
   function newRandom() {
     arr = randomArray(n);
-    custom = '';
+    custom = arr.join(' ');
     customErr = false;
     if (search) x = arr[Math.floor(Math.random() * arr.length)]!;
   }

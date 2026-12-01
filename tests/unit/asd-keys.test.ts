@@ -15,8 +15,21 @@ describe('asd: visualizer keyboard shortcuts', () => {
     expect(shortcut({ ...base, isMain: false })).toBeNull();
     expect(shortcut({ ...base, isMain: false, onBody: false, inRoot: true })).toBe('next');
   });
-  it('Space on a focused button of the tool toggles play (caller prevents the click)', () => {
+  it('Space toggles play with nothing focused or on a non-control element of the tool', () => {
     expect(shortcut({ ...base, key: ' ', onBody: false, inRoot: true })).toBe('play');
+  });
+  it('Space on a focused button is left to the button; P toggles play there', () => {
+    const btn = { ...base, onBody: false, inRoot: true, onControl: true };
+    expect(shortcut({ ...btn, key: ' ' })).toBeNull();
+    expect(shortcut({ ...btn, key: 'Spacebar' })).toBeNull();
+    expect(shortcut({ ...btn, key: 'p' })).toBe('play');
+    expect(shortcut({ ...btn, key: 'P' })).toBe('play');
+    expect(shortcut({ ...btn, key: 'з' })).toBe('play'); // Ukrainian layout
+    expect(shortcut({ ...btn, key: 'ArrowRight' })).toBe('next');
+    expect(shortcut({ ...base, key: 'p' })).toBe('play');
+  });
+  it('P is not taken from text fields', () => {
+    expect(shortcut({ ...base, key: 'p', onBody: false, inRoot: true, inField: true })).toBeNull();
   });
   it('leave fields, other tools, own-use elements and modified keys alone', () => {
     expect(shortcut({ ...base, onBody: false, inRoot: true, inField: true })).toBeNull();

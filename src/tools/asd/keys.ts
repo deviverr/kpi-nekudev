@@ -1,4 +1,4 @@
-// Keyboard shortcuts of the step-by-step visualizers (sort-vis, graph). Pure routing logic, no DOM.
+// Keyboard shortcuts of the step-by-step visualizers (sort-vis, graph, structures-vis). Pure routing logic, no DOM.
 
 export type Action = 'next' | 'prev' | 'start' | 'end' | 'play';
 
@@ -17,18 +17,26 @@ export interface KeyCtx {
   inField: boolean;
   /** Target is an element of the tool that uses these keys itself (graph vertex/edge, <summary>). */
   ownUse?: boolean;
+  /** Target is a button, link or other control that Space activates natively (Space is left to it; «P» still works). */
+  onControl?: boolean;
 }
 
-const MAP: Record<string, Action> = { ArrowRight: 'next', ArrowLeft: 'prev', Home: 'start', End: 'end', ' ': 'play', Spacebar: 'play' };
+const MAP: Record<string, Action> = { ArrowRight: 'next', ArrowLeft: 'prev', Home: 'start', End: 'end', ' ': 'play', Spacebar: 'play', p: 'play', P: 'play', 'з': 'play', 'З': 'play' };
+const SPACE = new Set([' ', 'Spacebar']);
+
+/** CSS selector of elements where Space has its own native meaning (activation). */
+export const CONTROL_SEL = 'button, a[href], [role="button"], [role="link"], [role="checkbox"], [role="switch"], [role="tab"], [role="menuitem"], input[type="checkbox"], input[type="radio"]';
 
 /**
  * The action for a key, or null to leave the event alone. Keys work while focus is inside the tool, and also with nothing
  * focused when the tool is the main content of its page; never in fields, never inside another tool.
- * When an action is returned the caller must preventDefault, so Space on a focused button toggles play only (no click).
+ * Space is never taken from a focused button/control (it activates that control); play/pause there is «P».
+ * When an action is returned the caller must preventDefault.
  */
 export function shortcut(c: KeyCtx, keys: readonly Action[] = ['next', 'prev', 'start', 'end', 'play']): Action | null {
   if (c.mod || c.inField || c.ownUse) return null;
   if (!c.inRoot && !(c.onBody && c.isMain)) return null;
+  if (c.onControl && SPACE.has(c.key)) return null;
   const a = MAP[c.key];
   return a && keys.includes(a) ? a : null;
 }

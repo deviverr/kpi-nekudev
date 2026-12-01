@@ -5,7 +5,7 @@ import { runWasm, normalize } from '../../src/tools/c/run-core';
 import { parseProgram, insertAfter, insertInto, remove, move, template, locate, validate, type Program, type Node } from '../../src/tools/flowchart/tree';
 import { generateC } from '../../src/tools/flowchart/gen';
 import { trace, formatC, arrView } from '../../src/tools/flowchart/interp';
-import { layout, layoutFunc, layoutAll, combine, boxes, WORDS, labelOf, loopRange, type Layout } from '../../src/tools/flowchart/layout';
+import { layout, layoutFunc, layoutAll, combine, boxes, WORDS, labelOf, loopRange, wrapText, type Layout } from '../../src/tools/flowchart/layout';
 import { toSvg } from '../../src/tools/flowchart/svg';
 import { DEFAULT_CODE } from '../../src/tools/flowchart/example';
 
@@ -571,5 +571,55 @@ describe('flowchart: review 2 fixes', () => {
     expect(into.length).toBe(2);
     expect(into.filter((l) => l.arrow).length).toBe(1);
     expect(into.find((l) => l.arrow)!.pts[0]![0]).toBeGreaterThan(cx);
+  });
+});
+
+describe('flowchart: output labels keep literals whole', () => {
+  const src = '#include <stdio.h>\nint main(void) {\n    int max = 1, cnt = 2;\n    printf("max = %d, neg = %d\\n", max, cnt);\n    return 0;\n}\n';
+  const literalsOf = (lines: string[]) => {
+    const j = lines.join('\n');
+    let q = false;
+    for (const ch of j) { if (ch === '"') q = !q; if (q && ch === '\n') return false; }
+    return !q;
+  };
+  it('printf label keeps the space inside the literal', () => {
+    const io = layout(P(src), { words: WORDS.uk }).shapes.find((s) => s.type === 'io')!;
+    expect(io.text.join(' ')).toBe('Вивести "max =", max, ", neg =", cnt');
+    expect(io.text).toEqual(['Вивести "max =", max,', '", neg =", cnt']);
+    expect(literalsOf(io.text)).toBe(true);
+    const en = layout(P(src), { words: WORDS.en }).shapes.find((s) => s.type === 'io')!;
+    expect(en.text.join(' ')).toBe('Output "max =", max, ", neg =", cnt');
+  });
+  it('the SVG used for the screen and the PNG/SVG export has the same whole lines', () => {
+    const L = layout(P(src), { words: WORDS.uk });
+    for (const svg of [toSvg(L), toSvg(L, { interactive: true })]) {
+      expect(svg).toContain('>Вивести &quot;max =&quot;, max,</tspan>');
+      expect(svg).toContain('>&quot;, neg =&quot;, cnt</tspan>');
+    }
+  });
+  it('wrapText: output blocks break only between items, never inside a literal', () => {
+    expect(wrapText('Вивести "a b c d e f g h i j k l", x', 12, 'args')).toEqual(['Вивести', '"a b c d e f g h i j k l",', 'x']); // too long: the literal gets a line of its own
+    expect(wrapText('Вивести a, "x, y", b', 14, 'args')).toEqual(['Вивести a,', '"x, y", b']);
+    expect(wrapText('Вивести f(a, b), c', 16, 'args')).toEqual(['Вивести f(a, b),', 'c']);
+    expect(wrapText('Вивести "q\\"r s", t', 12, 'args')).toEqual(['Вивести', '"q\\"r s", t']); // escaped quote does not end the literal
+    // ordinary blocks: words, and literals stay whole there too
+    expect(wrapText('s = s + a[i] * b[i] - c', 10)).toEqual(['s = s +', 'a[i] *', 'b[i] - c']);
+    expect(wrapText('puts("hello, world")', 8).some((l) => l.includes('"hello, world")'))).toBe(true);
+    expect(wrapText('short', 26)).toEqual(['short']);
+    expect(wrapText('abcdefghij', 4)).toEqual(['abcd', 'efgh', 'ij']);
+  });
+  it('random printf calls: every literal of the label stays on one line', () => {
+    let seed = 7;
+    const r = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+    const words = ['max', 'neg', 'sum', 'avg', 'x', 'result', 'count'];
+    for (let k = 0; k < 60; k++) {
+      const n = 1 + Math.floor(r() * 4);
+      const fmt = Array.from({ length: n }, (_, i) => `${i ? ', ' : ''}${words[Math.floor(r() * words.length)]} = %d`).join('');
+      const args = Array.from({ length: n }, () => words[Math.floor(r() * words.length)]).join(', ');
+      const prog = `#include <stdio.h>\nint main(void) {\n    int max = 0, neg = 0, sum = 0, avg = 0, x = 0, result = 0, count = 0;\n    printf("${fmt}\\n", ${args});\n    return 0;\n}\n`;
+      const io = layout(P(prog), { words: WORDS.uk }).shapes.find((s) => s.type === 'io')!;
+      expect(literalsOf(io.text), io.text.join(' | ')).toBe(true);
+      for (const l of io.text) expect(l).not.toMatch(/^\s|\s$/);
+    }
   });
 });

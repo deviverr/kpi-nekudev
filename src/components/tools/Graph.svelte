@@ -2,10 +2,10 @@
   Graph editor and algorithms (id `graph`).
   Props:
     lang: 'uk' | 'en'
-    preset?: 'dijkstra' | 'mst' | 'bfs' | 'euler' | 'bipartite' | 'directed'   built-in example (default 'dijkstra')
+    preset?: 'dijkstra' | 'mst' | 'bfs' | 'euler' | 'bipartite' | 'directed' | 'negative'   built-in example (default 'dijkstra')
     edges?: string        edge list "u v w" per line (overrides preset), a lone number = isolated vertex
     directed?: boolean    with `edges`
-    algo?: 'bfs' | 'dfs' | 'dijkstra' | 'prim' | 'kruskal'
+    algo?: 'bfs' | 'dfs' | 'dijkstra' | 'bellman' | 'prim' | 'kruskal'   ('bellman' = Bellman–Ford, works with negative weights)
     start?: number        start vertex
   Editing: click empty space = new vertex; click two vertices = edge; click an edge = edit weight;
   drag = move; keyboard: Tab to a vertex, Enter selects, arrows move, Delete removes. The text list is the accessible editor.
@@ -13,14 +13,14 @@
 -->
 <script lang="ts">
   import { onDestroy, onMount } from 'svelte';
-  import { shortcut, isToolPage } from '../../tools/asd/keys';
+  import { shortcut, isToolPage, CONTROL_SEL } from '../../tools/asd/keys';
   import {
-    bfs, dfs, dijkstra, prim, kruskal, adjMatrix, weightMatrix, incMatrix, degrees, components, strongComponents,
+    bfs, dfs, dijkstra, bellmanFord, prim, kruskal, adjMatrix, weightMatrix, incMatrix, degrees, components, strongComponents,
     euler, hamilton, bipartite, parseEdgeList, edgeListText, HAM_LIMIT, type AlgoResult, type Graph as G, type Msg,
   } from '../../tools/kdm/graph';
   import { toolUsed } from '../../lib/progress';
 
-  type Algo = 'bfs' | 'dfs' | 'dijkstra' | 'prim' | 'kruskal';
+  type Algo = 'bfs' | 'dfs' | 'dijkstra' | 'bellman' | 'prim' | 'kruskal';
   let { lang, preset = 'dijkstra', edges: edges0 = '', directed: dir0 = false, algo: algo0 = 'dijkstra', start: start0 = 1 }:
     { lang: 'uk' | 'en'; preset?: string; edges?: string; directed?: boolean; algo?: Algo; start?: number } = $props();
 
@@ -30,32 +30,32 @@
       hint: 'Клік по порожньому місцю — нова вершина; клік по двох вершинах — ребро; клік по ребру — вага; вершини можна перетягувати.',
       selV: 'Вершина', selE: 'Ребро', weight: 'Вага', del: 'Видалити', reverse: 'Змінити напрям', pick2: 'Оберіть другу вершину, щоб провести ребро.',
       algo: 'Алгоритм', start: 'Початкова вершина', run: 'Запустити', first: 'На початок', back: 'Назад', step: 'Крок', play: 'Відтворити', pause: 'Пауза', last: 'В кінець',
-      stepN: 'Крок', of: 'з', line: 'рядок', table: 'Таблиця Дейкстри', iter: 'ітерація', analysis: 'Матриці та властивості',
+      stepN: 'Крок', of: 'з', line: 'рядок', table: 'Таблиця Дейкстри', bfTable: 'Відстані після кожного раунду (Δ: чи були зміни)', iter: 'ітерація', analysis: 'Матриці та властивості',
       adj: 'Матриця суміжності', wm: 'Матриця ваг', inc: 'Матриця інцидентності', deg: 'Степені вершин', comps: 'Компоненти зв’язності',
       weak: 'Компоненти слабкої зв’язності', strong: 'Компоненти сильної зв’язності', eul: 'Ейлерів граф', ham: 'Гамільтонів граф', bip: 'Дводольний граф',
       eCycle: 'є ейлерів цикл', ePath: 'є ейлерів ланцюг (але не цикл)', eNone: 'немає ейлерового циклу чи ланцюга',
       hCycle: 'гамільтонів цикл', hPath: 'гамільтонів ланцюг', hNone: 'немає', tooBig: `перевіряється лише для ≤ ${HAM_LIMIT} вершин`,
       bipYes: 'так, частини', bipNo: 'ні: непарний цикл через ребро', incNote: 'Для орграфа: 1 — ребро виходить з вершини, −1 — входить.',
       vertex: 'Вершина', edge: 'Ребро', graph: 'Граф', in: 'вх', out: 'вих', canvas: 'Полотно графа',
-      names: { bfs: 'Пошук у ширину (BFS)', dfs: 'Пошук у глибину (DFS)', dijkstra: 'Алгоритм Дейкстри', prim: 'Алгоритм Прима', kruskal: 'Алгоритм Крускала' },
-      presets: { dijkstra: 'Дейкстра', mst: 'Остовне дерево', bfs: 'Обхід', euler: 'Конверт (Ейлер)', bipartite: 'Дводольний', directed: 'Орграф' },
-      keys: 'Клавіші: → крок, ← назад, пробіл — відтворення/пауза.', legend: 'поточна · опрацьована · у черзі/стеку', yes: 'так', no: 'ні',
+      names: { bfs: 'Пошук у ширину (BFS)', dfs: 'Пошук у глибину (DFS)', dijkstra: 'Алгоритм Дейкстри', bellman: 'Алгоритм Беллмана — Форда', prim: 'Алгоритм Прима', kruskal: 'Алгоритм Крускала' },
+      presets: { dijkstra: 'Дейкстра', mst: 'Остовне дерево', bfs: 'Обхід', euler: 'Конверт (Ейлер)', bipartite: 'Дводольний', directed: 'Орграф', negative: 'Від’ємні ваги' },
+      keys: 'Клавіші: → крок, ← назад, пробіл або P — відтворення/пауза, Home — на початок, End — в кінець (на кнопці пробіл натискає її).', legend: 'поточна · опрацьована · у черзі/стеку', yes: 'так', no: 'ні',
     },
     en: {
       directed: 'Directed', example: 'Example', list: 'Edge list: "u v weight" per line', apply: 'Apply', clear: 'Clear',
       hint: 'Click empty space for a new vertex; click two vertices for an edge; click an edge to edit its weight; drag vertices to move them.',
       selV: 'Vertex', selE: 'Edge', weight: 'Weight', del: 'Delete', reverse: 'Reverse', pick2: 'Pick a second vertex to draw an edge.',
       algo: 'Algorithm', start: 'Start vertex', run: 'Run', first: 'First', back: 'Back', step: 'Step', play: 'Play', pause: 'Pause', last: 'Last',
-      stepN: 'Step', of: 'of', line: 'line', table: 'Dijkstra table', iter: 'iteration', analysis: 'Matrices and properties',
+      stepN: 'Step', of: 'of', line: 'line', table: 'Dijkstra table', bfTable: 'Distances after each round (Δ: whether anything changed)', iter: 'iteration', analysis: 'Matrices and properties',
       adj: 'Adjacency matrix', wm: 'Weight matrix', inc: 'Incidence matrix', deg: 'Vertex degrees', comps: 'Connected components',
       weak: 'Weakly connected components', strong: 'Strongly connected components', eul: 'Eulerian', ham: 'Hamiltonian', bip: 'Bipartite',
       eCycle: 'has an Euler circuit', ePath: 'has an Euler trail (not a circuit)', eNone: 'no Euler circuit or trail',
       hCycle: 'Hamiltonian cycle', hPath: 'Hamiltonian path', hNone: 'none', tooBig: `checked only for ≤ ${HAM_LIMIT} vertices`,
       bipYes: 'yes, parts', bipNo: 'no: odd cycle through edge', incNote: 'Directed: 1 means the edge leaves the vertex, −1 means it enters.',
       vertex: 'Vertex', edge: 'Edge', graph: 'Graph', in: 'in', out: 'out', canvas: 'Graph canvas',
-      names: { bfs: 'Breadth-first search (BFS)', dfs: 'Depth-first search (DFS)', dijkstra: 'Dijkstra’s algorithm', prim: 'Prim’s algorithm', kruskal: 'Kruskal’s algorithm' },
-      presets: { dijkstra: 'Dijkstra', mst: 'Spanning tree', bfs: 'Traversal', euler: 'Envelope (Euler)', bipartite: 'Bipartite', directed: 'Digraph' },
-      keys: 'Keys: → step, ← back, Space play/pause.', legend: 'current · processed · in queue/stack', yes: 'yes', no: 'no',
+      names: { bfs: 'Breadth-first search (BFS)', dfs: 'Depth-first search (DFS)', dijkstra: 'Dijkstra’s algorithm', bellman: 'Bellman–Ford algorithm', prim: 'Prim’s algorithm', kruskal: 'Kruskal’s algorithm' },
+      presets: { dijkstra: 'Dijkstra', mst: 'Spanning tree', bfs: 'Traversal', euler: 'Envelope (Euler)', bipartite: 'Bipartite', directed: 'Digraph', negative: 'Negative weights' },
+      keys: 'Keys: → step, ← back, Space or P play/pause, Home first, End last (on a button Space presses it).', legend: 'current · processed · in queue/stack', yes: 'yes', no: 'no',
     },
   }[lang];
   const tr = (m: Msg) => m[lang];
@@ -68,6 +68,7 @@
     euler: { directed: false, edges: '1 2\n2 3\n3 4\n4 1\n1 3\n2 4\n3 5\n4 5', pos: [[200, 340], [400, 340], [400, 170], [200, 170], [300, 50]] },
     bipartite: { directed: false, edges: '1 4\n1 5\n2 4\n2 6\n3 5\n3 6\n3 4', pos: [[120, 80], [120, 200], [120, 320], [450, 80], [450, 200], [450, 320]] },
     directed: { directed: true, edges: '1 2 3\n1 3 8\n2 4 1\n3 2 2\n4 3 4\n4 5 2\n5 1 7', pos: [[90, 200], [250, 70], [250, 330], [430, 200], [560, 330]] },
+    negative: { directed: true, edges: '1 2 2\n1 3 5\n3 2 -4\n2 4 3', pos: [[90, 200], [300, 90], [300, 320], [510, 200]] },
   };
 
   const W = 600, H = 400, RAD = 18;
@@ -243,7 +244,7 @@
     stop();
     const s = verts.some((v) => v.id === startV) ? startV : (verts[0]?.id ?? 1);
     const G0 = graph();
-    result = algo === 'bfs' ? bfs(G0, s) : algo === 'dfs' ? dfs(G0, s) : algo === 'dijkstra' ? dijkstra(G0, s) : algo === 'prim' ? prim(G0, s) : kruskal(G0);
+    result = algo === 'bfs' ? bfs(G0, s) : algo === 'dfs' ? dfs(G0, s) : algo === 'dijkstra' ? dijkstra(G0, s) : algo === 'bellman' ? bellmanFord(G0, s) : algo === 'prim' ? prim(G0, s) : kruskal(G0);
     si = 0;
     sel = null;
     toolUsed();
@@ -264,8 +265,10 @@
   onDestroy(stop);
   const stepFwd = () => { if (result) { stop(); si = Math.min(result.steps.length - 1, si + 1); } };
   const stepBack = () => { if (result) { stop(); si = Math.max(0, si - 1); } };
+  const toFirst = () => { stop(); si = 0; };
+  const toLast = () => { if (result) { stop(); si = Math.max(0, result.steps.length - 1); } };
   // Shortcuts while focus is inside the tool, or with nothing focused on the tool's own page (listened on the document).
-  // Fields, vertices/edges (arrows move them) and other tools keep their keys; Space on a button toggles play only.
+  // Fields, vertices/edges (arrows move them) and other tools keep their keys; Space on a button presses it, «P» plays.
   let root: HTMLDivElement;
   function toolKey(e: KeyboardEvent) {
     if (!result || !step || e.defaultPrevented) return;
@@ -277,10 +280,11 @@
       isMain: isToolPage(location.pathname, 'graph'),
       inField: !!t?.closest('input, textarea, select, [contenteditable="true"]'),
       ownUse: !!t?.closest('.vx, .edge, summary'),
-    }, ['next', 'prev', 'play']);
+      onControl: !!t?.closest(CONTROL_SEL),
+    });
     if (!a) return;
     e.preventDefault();
-    if (a === 'next') stepFwd(); else if (a === 'prev') stepBack(); else play();
+    if (a === 'next') stepFwd(); else if (a === 'prev') stepBack(); else if (a === 'start') toFirst(); else if (a === 'end') toLast(); else play();
   }
   onMount(() => { document.addEventListener('keydown', toolKey); return () => document.removeEventListener('keydown', toolKey); });
 
@@ -312,7 +316,7 @@
 <div class="gr" bind:this={root}>
   <div class="row top">
     <label class="inl">{T.example}
-      <select bind:value={presetName} onchange={() => loadPreset(presetName)}>
+      <select bind:value={presetName} onchange={() => { loadPreset(presetName); if (presetName === 'negative' && algo === 'dijkstra') algo = 'bellman'; }}>
         <option value="" disabled>—</option>
         {#each Object.keys(PRESETS) as p}<option value={p}>{T.presets[p as keyof typeof T.presets]}</option>{/each}
       </select>
@@ -400,11 +404,11 @@
       <p class="bad" role="alert">{tr(result.error)}</p>
     {:else if step}
       <div class="row ctl" role="group" aria-label={T.names[algo]}>
-        <button type="button" onclick={() => { stop(); si = 0; }} disabled={si === 0} aria-label={T.first}>⏮</button>
+        <button type="button" onclick={toFirst} disabled={si === 0} aria-label={T.first} aria-keyshortcuts="Home">⏮</button>
         <button type="button" onclick={stepBack} disabled={si === 0} aria-keyshortcuts="ArrowLeft">◀ {T.back}</button>
         <button type="button" class="primary" onclick={stepFwd} disabled={si >= result.steps.length - 1} aria-keyshortcuts="ArrowRight">{T.step} ▶</button>
-        <button type="button" onclick={play} aria-pressed={playing} aria-keyshortcuts="Space">{playing ? `⏸ ${T.pause}` : `▶ ${T.play}`}</button>
-        <button type="button" onclick={() => { stop(); si = result!.steps.length - 1; }} disabled={si >= result.steps.length - 1} aria-label={T.last}>⏭</button>
+        <button type="button" onclick={play} aria-pressed={playing} aria-keyshortcuts="Space P">{playing ? `⏸ ${T.pause}` : `▶ ${T.play}`}</button>
+        <button type="button" onclick={toLast} disabled={si >= result.steps.length - 1} aria-label={T.last} aria-keyshortcuts="End">⏭</button>
         <span class="muted note">{T.stepN} {si + 1} {T.of} {result.steps.length}</span>
       </div>
       <p class="msg" aria-live="polite">{tr(step.msg)}</p>
@@ -414,7 +418,7 @@
       <p class="muted note legend"><span class="sw st-cur"></span><span class="sw st-done"></span><span class="sw st-front"></span> {T.legend}</p>
       {#if result.table && (step.row ?? 0) > 0}
         <table class="dtab">
-          <caption>{T.table}</caption>
+          <caption>{algo === 'bellman' ? T.bfTable : T.table}</caption>
           <thead><tr>{#each result.table.head as h}<th scope="col">{h}</th>{/each}</tr></thead>
           <tbody>
             {#each result.table.rows.slice(0, step.row) as r}

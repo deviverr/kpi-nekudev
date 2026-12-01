@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { DECKS, deckById } from '../../src/tools/cards/decks';
 import { grade, pickNext, boxCounts, dueCount, deckStats, sanitizeStore, makeQuiz, distractorScore, topicOf, INTERVAL_DAYS, BOXES } from '../../src/tools/cards/leitner';
+import { cardKey, type CardKeyCtx } from '../../src/tools/cards/keys';
 
 const DAY = 86_400_000;
 const seeded = (s: number) => () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
@@ -119,3 +120,32 @@ describe('quiz', () => {
   });
 });
 
+
+describe('cards: keyboard', () => {
+  const base: CardKeyCtx = { key: ' ', mod: false, inRoot: false, onBody: true, isMain: true, inField: false, onControl: false, flipped: false, active: true };
+  it('Space / Enter flip with nothing focused on the tool page or on a non-control inside the tool', () => {
+    expect(cardKey(base)).toBe('flip');
+    expect(cardKey({ ...base, key: 'Enter' })).toBe('flip');
+    expect(cardKey({ ...base, onBody: false, inRoot: true })).toBe('flip');
+    expect(cardKey({ ...base, flipped: true })).toBe('flip');
+  });
+  it('Space / Enter on a focused button are left to the button', () => {
+    expect(cardKey({ ...base, onBody: false, inRoot: true, onControl: true })).toBeNull();
+    expect(cardKey({ ...base, key: 'Enter', onBody: false, inRoot: true, onControl: true })).toBeNull();
+  });
+  it('1 = «Не знаю», 2 = «Знаю», only after flipping (also while a button has focus)', () => {
+    expect(cardKey({ ...base, key: '1' })).toBeNull();
+    expect(cardKey({ ...base, key: '2' })).toBeNull();
+    expect(cardKey({ ...base, key: '1', flipped: true })).toBe('dont');
+    expect(cardKey({ ...base, key: '2', flipped: true })).toBe('know');
+    expect(cardKey({ ...base, key: '2', flipped: true, onBody: false, inRoot: true, onControl: true })).toBe('know');
+  });
+  it('ignores fields, other places on the page, embedded use without focus, modifiers and the quiz', () => {
+    expect(cardKey({ ...base, onBody: false, inRoot: true, inField: true })).toBeNull();
+    expect(cardKey({ ...base, onBody: false })).toBeNull();
+    expect(cardKey({ ...base, isMain: false })).toBeNull();
+    expect(cardKey({ ...base, mod: true })).toBeNull();
+    expect(cardKey({ ...base, active: false })).toBeNull();
+    expect(cardKey({ ...base, key: '3', flipped: true })).toBeNull();
+  });
+});

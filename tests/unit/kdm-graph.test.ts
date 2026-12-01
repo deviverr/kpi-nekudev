@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  bfs, dfs, dijkstra, prim, kruskal, floyd, adjMatrix, incMatrix, degrees, components, strongComponents,
+  bfs, dfs, dijkstra, bellmanFord, prim, kruskal, floyd, adjMatrix, incMatrix, degrees, components, strongComponents,
   euler, hamilton, bipartite, parseEdgeList, edgeListText, type Graph,
 } from '../../src/tools/kdm/graph';
 
@@ -122,5 +122,80 @@ describe('matrices and properties', () => {
     expect(g.edges).toEqual([{ u: 1, v: 2, w: 5 }, { u: 2, v: 3, w: 1 }]);
     expect(errors.map((e) => e.line)).toEqual([5, 6, 7]);
     expect(edgeListText(g)).toBe('1 2 5\n2 3 1\n7');
+  });
+});
+
+describe('Bellman–Ford', () => {
+  const E = '1 2 2\n1 3 5\n3 2 -4\n2 4 3';
+  it('topic example (hand-checked): one improving round, then a round without changes', () => {
+    const r = bellmanFord(G(E, true), 1);
+    expect(r.error).toBeUndefined();
+    expect(r.negCycle).toBeUndefined();
+    expect(r.dist).toEqual({ 1: 0, 2: 1, 3: 5, 4: 4 });
+    expect(r.rounds).toBe(2);
+    expect(r.table!.rows.map((x) => x.cells)).toEqual([['1', '0', '1', '5', '4', '+'], ['2', '0', '1', '5', '4', '—']]);
+    expect(r.summary.map((m) => m.en)).toContain('4: 1 → 3 → 2 → 4 (4)');
+    expect(r.steps.some((st) => st.msg.uk.includes('5 + (-4) = 1 < 2'))).toBe(true);
+    expect(r.steps.at(-1)!.msg.en).toMatch(/no negative cycle/);
+  });
+  it('detects the negative cycle 3 → 2 → 4 → 3 (weight −3)', () => {
+    const r = bellmanFord(G(E + '\n4 3 -2', true), 1);
+    expect(r.rounds).toBe(4);
+    const c = r.negCycle!;
+    expect(c[0]).toBe(c.at(-1));
+    expect(new Set(c)).toEqual(new Set([2, 3, 4]));
+    expect(c.length).toBe(4);
+    expect(r.summary[0]!.en).toMatch(/weight -3/);
+    expect(r.steps.at(-1)!.msg.uk).toMatch(/від’ємний цикл/);
+  });
+  it('an undirected negative edge is a negative cycle', () => {
+    const r = bellmanFord(G('1 2 3\n2 3 -1'), 1);
+    expect(r.negCycle).toBeTruthy();
+    expect(new Set(r.negCycle)).toEqual(new Set([2, 3]));
+  });
+  it('a negative cycle unreachable from s is not reported', () => {
+    const r = bellmanFord(G('1 2 1\n3 4 1\n4 3 -5', true), 1);
+    expect(r.negCycle).toBeUndefined();
+    expect(r.dist).toEqual({ 1: 0, 2: 1, 3: Infinity, 4: Infinity });
+  });
+  it('equals Floyd–Warshall on random digraphs with negative edges and no negative cycles', () => {
+    let negSeen = 0;
+    for (let k = 0; k < 80; k++) {
+      const rg = randomGraph(500 + k, 3 + (k % 7), 0.4, true);
+      // potentials p(v) make some weights negative while keeping every cycle weight ≥ 0
+      let s = (k * 7919 + 13) >>> 0;
+      const r = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32);
+      const p: Record<number, number> = {};
+      for (const v of rg.vertices) p[v] = Math.floor(r() * 12);
+      rg.edges = rg.edges.map((e) => ({ ...e, w: e.w + p[e.u]! - p[e.v]! }));
+      if (rg.edges.some((e) => e.w < 0)) negSeen++;
+      const d = floyd(rg);
+      for (const v of rg.vertices) expect(d.get(v)!.get(v)).toBe(0);
+      for (const src of rg.vertices) {
+        const res = bellmanFord(rg, src);
+        expect(res.negCycle).toBeUndefined();
+        expect(res.rounds!).toBeLessThanOrEqual(rg.vertices.length);
+        for (const v of rg.vertices) expect(res.dist![v]).toBe(d.get(src)!.get(v));
+      }
+    }
+    expect(negSeen).toBeGreaterThan(50);
+  });
+  it('finds a negative cycle whenever Floyd–Warshall shows one reachable from s', () => {
+    for (let k = 0; k < 60; k++) {
+      const rg = randomGraph(900 + k, 3 + (k % 5), 0.45, true);
+      rg.edges = rg.edges.map((e, i) => (i % 3 === 0 ? { ...e, w: -e.w } : e));
+      const d = floyd(rg);
+      for (const src of rg.vertices) {
+        const reachNeg = rg.vertices.some((v) => d.get(src)!.get(v)! < Infinity && d.get(v)!.get(v)! < 0);
+        const res = bellmanFord(rg, src);
+        expect(!!res.negCycle).toBe(reachNeg);
+        if (res.negCycle) {
+          const c = res.negCycle;
+          let w = 0;
+          for (let i = 0; i + 1 < c.length; i++) w += rg.edges.find((e) => e.u === c[i] && e.v === c[i + 1])!.w;
+          expect(w).toBeLessThan(0);
+        }
+      }
+    }
   });
 });

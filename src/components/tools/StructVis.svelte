@@ -5,9 +5,12 @@
     structure  preset: 'stack' | 'queue' | 'list' | 'bst' | 'heap' | 'hash' (default 'stack')
     values     optional preset values inserted at start without animation, e.g. "50 30 70 20 40"
     m          optional hash table size: 5 | 7 | 11 | 13 (default 7)
+  Keys (focus inside the tool, or nothing focused on /tools/structures-vis/): → step, ← back, Space or P play/pause
+  (Space on a focused button presses that button), Home start, End to the end.
 -->
 <script lang="ts">
-  import { onDestroy } from 'svelte';
+  import { onDestroy, onMount } from 'svelte';
+  import { shortcut, isToolPage, CONTROL_SEL } from '../../tools/asd/keys';
   import { toolUsed } from '../../lib/progress';
   import CodePanel from './asd/CodePanel.svelte';
   import {
@@ -20,7 +23,8 @@
   const T = {
     uk: {
       structure: 'Структура', x: 'Значення x', k: 'Після k', m: 'Розмір m', fill: 'Заповнити', clear: 'Очистити',
-      start: 'На початок', back: 'Назад', play: 'Пуск', pause: 'Пауза', step: 'Крок', speed: 'Швидкість',
+      start: 'На початок', back: 'Назад', play: 'Пуск', pause: 'Пауза', step: 'Крок', end: 'В кінець', speed: 'Швидкість',
+      keys: 'Клавіші: → крок, ← назад, пробіл або P — пуск/пауза, Home — на початок, End — в кінець (на кнопці пробіл натискає її)',
       names: { stack: 'Стек (масив)', queue: 'Черга (кільцевий буфер)', list: 'Однозв’язний список', bst: 'Бінарне дерево пошуку', heap: 'Бінарна купа (min)', hash: 'Хеш-таблиця (ланцюжки)' },
       inorder: 'Симетричний обхід', preorder: 'Прямий обхід', postorder: 'Зворотний обхід',
       empty: 'Структура порожня. Введіть значення й виберіть операцію.', badX: 'Введіть ціле число від −999 до 999.',
@@ -29,7 +33,8 @@
     },
     en: {
       structure: 'Structure', x: 'Value x', k: 'After k', m: 'Size m', fill: 'Fill', clear: 'Clear',
-      start: 'Start', back: 'Back', play: 'Play', pause: 'Pause', step: 'Step', speed: 'Speed',
+      start: 'Start', back: 'Back', play: 'Play', pause: 'Pause', step: 'Step', end: 'To the end', speed: 'Speed',
+      keys: 'Keys: → step, ← back, Space or P play/pause, Home start, End to the end (on a button Space presses it)',
       names: { stack: 'Stack (array)', queue: 'Queue (circular buffer)', list: 'Singly linked list', bst: 'Binary search tree', heap: 'Binary min-heap', hash: 'Hash table (chaining)' },
       inorder: 'In-order', preorder: 'Pre-order', postorder: 'Post-order',
       empty: 'The structure is empty. Enter a value and choose an operation.', badX: 'Enter an integer from −999 to 999.',
@@ -131,6 +136,27 @@
   function stepFwd() { stop(); if (pos < last) pos++; }
   function stepBack() { stop(); if (pos > 0) pos--; }
   function toStart() { stop(); pos = 0; }
+  function toEnd() { stop(); pos = last; }
+  // Shortcuts, same rules as the sorting visualizer: listened on the document so they also work with nothing focused on
+  // the tool's own page; fields and other tools keep their keys; Space on a focused button presses that button.
+  let root: HTMLDivElement;
+  function onKey(e: KeyboardEvent) {
+    if (e.defaultPrevented) return;
+    const t = e.target instanceof Element ? e.target : null;
+    const a = shortcut({
+      key: e.key, mod: e.altKey || e.ctrlKey || e.metaKey,
+      inRoot: !!t && !!root && root.contains(t),
+      onBody: !t || t === document.body || t === document.documentElement,
+      isMain: isToolPage(location.pathname, 'structures-vis'),
+      inField: !!t?.closest('input, select, textarea, [contenteditable="true"]'),
+      ownUse: !!t?.closest('summary'),
+      onControl: !!t?.closest(CONTROL_SEL),
+    });
+    if (!a) return;
+    e.preventDefault();
+    if (a === 'next') stepFwd(); else if (a === 'prev') stepBack(); else if (a === 'start') toStart(); else if (a === 'end') toEnd(); else togglePlay();
+  }
+  onMount(() => { document.addEventListener('keydown', onKey); return () => document.removeEventListener('keydown', onKey); });
   function onSubmit(e: SubmitEvent) { e.preventDefault(); const d = OPS[sid].find((o) => o.args === 1); if (d) run(d.id, 1); }
 
   // ---- drawing helpers
@@ -188,7 +214,7 @@
   const outText = $derived(f.out !== undefined ? f.out : '');
 </script>
 
-<div class="stv">
+<div class="stv" bind:this={root}>
   <div class="row ctl">
     <label>{T.structure}
       <select bind:value={sid} onchange={onStruct}>
@@ -221,10 +247,11 @@
   {#if err}<p class="bad small" id="{uid}-err" role="alert">{err}</p>{/if}
 
   <div class="row ctl play">
-    <button onclick={toStart} disabled={pos === 0}>{T.start}</button>
-    <button onclick={stepBack} disabled={pos === 0}>{T.back}</button>
-    <button class="primary" onclick={togglePlay} aria-pressed={playing} disabled={!playing && pos >= last}>{playing ? T.pause : T.play}</button>
-    <button onclick={stepFwd} disabled={pos >= last}>{T.step}</button>
+    <button onclick={toStart} disabled={pos === 0} aria-keyshortcuts="Home">{T.start}</button>
+    <button onclick={stepBack} disabled={pos === 0} aria-keyshortcuts="ArrowLeft">{T.back}</button>
+    <button class="primary" onclick={togglePlay} aria-pressed={playing} disabled={!playing && pos >= last} aria-keyshortcuts="Space P">{playing ? T.pause : T.play}</button>
+    <button onclick={stepFwd} disabled={pos >= last} aria-keyshortcuts="ArrowRight">{T.step}</button>
+    <button onclick={toEnd} disabled={pos >= last} aria-keyshortcuts="End">{T.end}</button>
     <label class="speed">{T.speed}<input type="range" min="1" max="10" bind:value={speed} /></label>
   </div>
 
@@ -359,6 +386,7 @@
         <p class="small">{T.load}: α = n / m = {n} / {hashView.s.m} = {(n / hashView.s.m).toFixed(2)}</p>
       {/if}
       <p class="muted small">{pos} / {last}</p>
+      <p class="muted small">{T.keys}</p>
     </div>
     <div class="src">
       <CodePanel {code} line={f.line} label="{T.code}: {T.names[sid]}" />

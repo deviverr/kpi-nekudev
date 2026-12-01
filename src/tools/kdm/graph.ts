@@ -1,4 +1,4 @@
-// Graph algorithms with step-by-step snapshots (BFS, DFS, Dijkstra, Prim, Kruskal) and graph properties.
+// Graph algorithms with step-by-step snapshots (BFS, DFS, Dijkstra, Bellman–Ford, Prim, Kruskal) and graph properties.
 // Graphs are simple: no loops, at most one edge per (unordered, if undirected) vertex pair.
 // Neighbours are always visited in increasing vertex number, as in textbook examples.
 
@@ -27,6 +27,10 @@ export interface AlgoResult {
   order?: number[];
   mstWeight?: number;
   mstEdges?: number[];
+  /** Bellman–Ford: a negative cycle reachable from the start (closed walk, first vertex repeated at the end). */
+  negCycle?: number[];
+  /** Bellman–Ford: number of rounds performed. */
+  rounds?: number;
 }
 
 const fmt = (d: number) => (d === Infinity ? '∞' : String(d));
@@ -167,6 +171,103 @@ export function dijkstra(g: Graph, s: number): AlgoResult {
     : M(`${v}: ${path(v)} (${dist[v]})`, `${v}: ${path(v)} (${dist[v]})`));
   snap(M('Усі досяжні вершини мають постійні мітки — це найкоротші відстані.', 'All reachable vertices have permanent labels: these are the shortest distances.'));
   return { steps, dist, summary, table: { head: ['#', ...V.map(String), '✓'], rows } };
+}
+
+// ---------- Bellman–Ford ----------
+/**
+ * Bellman–Ford from s. Each round relaxes all edges in list order (an undirected edge as u→v, then v→u).
+ * Stops after a round without changes; if round V still improves something, there is a negative cycle reachable from s.
+ */
+export function bellmanFord(g: Graph, s: number): AlgoResult {
+  const V = [...g.vertices].sort((a, b) => a - b);
+  const arcs: { u: number; v: number; w: number; e: number }[] = [];
+  g.edges.forEach((ed, e) => { arcs.push({ u: ed.u, v: ed.v, w: ed.w, e }); if (!g.directed) arcs.push({ u: ed.v, v: ed.u, w: ed.w, e }); });
+  const dist: Record<number, number> = {}, parent: Record<number, number> = {}, pe: Record<number, number> = {};
+  for (const v of V) dist[v] = Infinity;
+  dist[s] = 0;
+  const arrow = g.directed ? '→' : '–';
+  const name = (a: { u: number; v: number }) => `${a.u}→${a.v}`;
+  const wfmt = (w: number) => (w < 0 ? `(${w})` : String(w));
+  const steps: Step[] = [];
+  const rows: { cells: string[]; mark?: number }[] = [];
+  let round = 0;
+  const tree = () => V.filter((v) => pe[v] !== undefined).map((v) => pe[v]!);
+  const snap = (msg: Msg, cur?: number, active?: number) => {
+    const vstate: Record<number, VState> = {}, vlabel: Record<number, string> = {};
+    for (const v of V) { vlabel[v] = fmt(dist[v]!); if (dist[v]! < Infinity) vstate[v] = 'seen'; }
+    if (cur !== undefined) vstate[cur] = 'cur';
+    steps.push({ msg, vstate, vlabel, tree: tree(), active, row: rows.length, info: [
+      { k: M('Раунд', 'Round'), v: round ? `${round} / ${V.length}` : '—' },
+      { k: M('Відстані', 'Distances'), v: V.map((v) => `${v}:${fmt(dist[v]!)}`).join('  ') },
+      { k: M('Порядок ребер', 'Edge order'), v: g.edges.map((e) => `${e.u}${arrow}${e.v}(${e.w})`).join(' ') || '∅' },
+    ] });
+  };
+  snap(M(`Початок: d(${s}) = 0, решта ∞. У кожному раунді релаксуємо всі ребра в тому самому порядку.`,
+    `Start: d(${s}) = 0, all others ∞. Every round relaxes all edges in the same order.`), s);
+  let lastChanged: number | null = null, neg = false;
+  for (round = 1; round <= V.length; round++) {
+    let changed = false;
+    for (const a of arcs) {
+      const du = dist[a.u]!;
+      if (du === Infinity) {
+        snap(M(`Раунд ${round}, ребро ${name(a)}: d(${a.u}) = ∞, пропускаємо.`, `Round ${round}, edge ${name(a)}: d(${a.u}) = ∞, skip.`), a.u, a.e);
+        continue;
+      }
+      const nd = du + a.w, old = dist[a.v]!;
+      if (nd < old) {
+        dist[a.v] = nd; parent[a.v] = a.u; pe[a.v] = a.e; changed = true; lastChanged = a.v;
+        snap(M(`Раунд ${round}, ребро ${name(a)}: d(${a.u}) + w = ${du} + ${wfmt(a.w)} = ${nd} < ${fmt(old)} — оновлюємо d(${a.v}) = ${nd}.`,
+          `Round ${round}, edge ${name(a)}: d(${a.u}) + w = ${du} + ${wfmt(a.w)} = ${nd} < ${fmt(old)}: update d(${a.v}) = ${nd}.`), a.v, a.e);
+      } else {
+        snap(M(`Раунд ${round}, ребро ${name(a)}: ${du} + ${wfmt(a.w)} = ${nd} ≥ ${fmt(old)} — без змін.`,
+          `Round ${round}, edge ${name(a)}: ${du} + ${wfmt(a.w)} = ${nd} ≥ ${fmt(old)}: no change.`), a.v, a.e);
+      }
+    }
+    rows.push({ cells: [String(round), ...V.map((v) => fmt(dist[v]!)), changed ? '+' : '—'] });
+    if (!changed) {
+      snap(M(`Раунд ${round} нічого не змінив — відстані остаточні, від’ємного циклу немає.`,
+        `Round ${round} changed nothing: the distances are final and there is no negative cycle.`));
+      break;
+    }
+    if (round === V.length) {
+      neg = true;
+      snap(M(`Раунд ${round} = V ще покращує відстані — є від’ємний цикл, досяжний з ${s}.`,
+        `Round ${round} = V still improves distances: there is a negative cycle reachable from ${s}.`), lastChanged ?? undefined);
+      break;
+    }
+    snap(M(`Кінець раунду ${round}: щось змінилося, потрібен ще один раунд.`, `End of round ${round}: something changed, one more round is needed.`));
+  }
+  const rounds = Math.min(round, V.length);
+  const table = { head: ['#', ...V.map(String), 'Δ'], rows };
+  if (neg) {
+    // walk back V times from the last improved vertex to land on the cycle, then trace it
+    let x = lastChanged!;
+    for (let i = 0; i < V.length; i++) x = parent[x]!;
+    const cyc = [x];
+    for (let y = parent[x]!; y !== x; y = parent[y]!) cyc.push(y);
+    cyc.reverse(); cyc.push(cyc[0]!);
+    const wsum = cyc.slice(1).reduce((acc, v, i) => acc + edgeW(g, cyc[i]!, v), 0);
+    const c = cyc.join(' → ');
+    const lastStep = steps[steps.length - 1]!;
+    lastStep.tree = cyc.slice(1).map((v, i) => g.edges.findIndex((e) => (e.u === cyc[i] && e.v === v) || (!g.directed && e.u === v && e.v === cyc[i])));
+    lastStep.vstate = Object.fromEntries(cyc.map((v) => [v, 'cur' as VState]));
+    lastStep.msg = M(`Раунд ${rounds} = V ще покращує відстані — від’ємний цикл ${c} (вага ${wsum}). Найкоротших шляхів не існує.`,
+      `Round ${rounds} = V still improves distances: negative cycle ${c} (weight ${wsum}). Shortest paths do not exist.`);
+    return { steps, dist, rounds, negCycle: cyc, table,
+      summary: [M(`Від’ємний цикл: ${c} (вага ${wsum})`, `Negative cycle: ${c} (weight ${wsum})`)] };
+  }
+  const path = (t: number) => { const p = [t]; while (p[0] !== s) p.unshift(parent[p[0]!]!); return p.join(' → '); };
+  const summary = V.filter((v) => v !== s).map((v) => dist[v] === Infinity
+    ? M(`${v}: недосяжна`, `${v}: unreachable`)
+    : M(`${v}: ${path(v)} (${dist[v]})`, `${v}: ${path(v)} (${dist[v]})`));
+  summary.push(M(`Раундів: ${rounds}`, `Rounds: ${rounds}`));
+  return { steps, dist, rounds, table, summary };
+}
+/** Weight of edge u→v (or u–v when undirected); the smallest if several. */
+function edgeW(g: Graph, u: number, v: number): number {
+  let w = Infinity;
+  for (const e of g.edges) if ((e.u === u && e.v === v) || (!g.directed && e.u === v && e.v === u)) w = Math.min(w, e.w);
+  return w;
 }
 
 // ---------- Prim ----------

@@ -31,9 +31,11 @@ const enPath = lang === 'en' ? path : other;
     <meta name="description" content={desc} />
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={site + path} />
-    <link rel="alternate" hreflang="uk" href={site + ukPath} />
-    <link rel="alternate" hreflang="en" href={site + enPath} />
-    <link rel="alternate" hreflang="x-default" href={site + ukPath} />
+    {!noindex && <Fragment>
+      <link rel="alternate" hreflang="uk" href={site + ukPath} />
+      <link rel="alternate" hreflang="en" href={site + enPath} />
+      <link rel="alternate" hreflang="x-default" href={site + ukPath} />
+    </Fragment>}
     <meta name="theme-color" content="#121316" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />

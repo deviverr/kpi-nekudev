@@ -10,7 +10,7 @@ $A + B$, $\lambda A$: entry by entry; $AB$: columns of $A$ = rows of $B$, $c_{ij
 
 ## Determinants
 
-$\begin{vmatrix} a & b \\ c & d \end{vmatrix} = ad - bc$; $\;\begin{vmatrix} a_{11} & a_{12} & a_{13} \\ a_{21} & a_{22} & a_{23} \\ a_{31} & a_{32} & a_{33} \end{vmatrix} = a_{11}a_{22}a_{33} + a_{12}a_{23}a_{31} + a_{13}a_{21}a_{32} - a_{13}a_{22}a_{31} - a_{11}a_{23}a_{32} - a_{12}a_{21}a_{33}$
+$\begin{vmatrix} a & b \\ c & d \end{vmatrix} = ad - bc$; $\;\begin{vmatrix} a_{11} & a_{12} & a_{13} \\ a_{21} & a_{22} & a_{23} \\ a_{31} & a_{32} & a_{33} \end{vmatrix} = a_{11}a_{22}a_{33} + a_{12}a_{23}a_{31} + a_{13}a_{21}a_{32} - a_{13}a_{22}a_{31} - a_{11}a_{23}a_{32} - a_{12}a_{21}a_{33}$ (the triangle rule and the rule of Sarrus are two ways to get these six terms)
 
 $A_{ij} = (-1)^{i+j} M_{ij}$, $\det A = \sum_j a_{ij} A_{ij}$. Properties: $\det A^T = \det A$; swapping two rows flips the sign; a zero row or two proportional rows give $0$; row $\cdot\,\lambda$ gives $\det \cdot\,\lambda$, $\det(\lambda A) = \lambda^n \det A$; $R_i + \lambda R_j$ changes nothing; triangular: product of the diagonal; $\det(AB) = \det A \det B$.
 
@@ -68,4 +68,4 @@ $r_{1,2}$ are the distances to the foci; ellipse: $r_1 + r_2 = 2a$; hyperbola: $
 
 ## Eigenvalues
 
-$\mathcal{A}x = \lambda x$, $x \ne \theta$; $\det(A - \lambda E) = 0$ → $\lambda_i$; eigenvectors from $(A - \lambda_i E)X = O$; $\sum \lambda_i = a_{11} + \ldots + a_{nn}$ (trace), $\prod \lambda_i = \det A$.
+$AX = \lambda X$, $X \ne O$; $\det(A - \lambda E) = 0$ → $\lambda_i$; eigenvectors from $(A - \lambda_i E)X = O$; $\sum \lambda_i = a_{11} + \ldots + a_{nn}$ (trace), $\prod \lambda_i = \det A$.

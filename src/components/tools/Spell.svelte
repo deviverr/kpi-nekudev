@@ -3,6 +3,7 @@
   Props:
     lang: 'uk' | 'en'
     q?: string   initial query
+  On English pages entries of the error map show a short English meaning (`en`).
   Fuzzy search: edit distance ≤ 2 (≤ 1 for words up to 4 letters), stress marks and apostrophe variants ignored.
 -->
 <script lang="ts">
@@ -18,12 +19,12 @@
   };
   const T = {
     uk: {
-      label: 'Слово або вислів', ph: 'напр. каталог, проект, приймати участь', none: 'У словнику цього слова немає. Перевірте за орфографічним словником.',
+      label: 'Слово або вислів', ph: 'напр. каталог, проект, приймати участь', none: 'У нашому списку цього слова немає. Перевірте у словнику:', dict: 'Горох (СУМ і словозміна)',
       stress: 'наголос', youTyped: 'ви ввели', wrongForm: 'помилкове написання', correct: 'Правильно', instead: 'замість',
       typo: 'схоже', count: (w: number, e: number) => `У словнику ${w} ${plural(w, 'слово', 'слова', 'слів')} і ${e} ${plural(e, 'типова помилка', 'типові помилки', 'типових помилок')}.`,
     },
     en: {
-      label: 'Word or phrase', ph: 'e.g. каталог, проект, приймати участь', none: 'Not in the list. Check a spelling dictionary.',
+      label: 'Word or phrase', ph: 'e.g. каталог, проект, приймати участь', none: 'Not in our list. Look it up in a dictionary:', dict: 'Goroh (Ukrainian dictionaries)',
       stress: 'stress', youTyped: 'you typed', wrongForm: 'misspelling', correct: 'Correct', instead: 'instead of',
       typo: 'close match', count: (w: number, e: number) => `The list has ${w} words and ${e} common errors.`,
     },
@@ -56,7 +57,7 @@
 
   <div aria-live="polite">
     {#if query.trim() && !hits.length}
-      <p class="muted">{T.none}</p>
+      <p class="muted">{T.none} <a href={`https://goroh.pp.ua/Тлумачення/${encodeURIComponent(query.trim())}`} target="_blank" rel="noopener noreferrer">{T.dict}</a></p>
     {/if}
     {#if hits.length}
       <ul class="hits">
@@ -71,6 +72,7 @@
             {:else}
               <span class="w" lang="uk"><s class="bad">{h.entry.wrong}</s> → <b class="ok">{h.entry.right}</b></span>
               {#if h.dist > 0}<span class="tag muted">{T.typo}</span>{/if}
+              {#if lang === 'en' && h.entry.en}<div class="gloss">{h.entry.en}</div>{/if}
               {#if h.entry.note}<div class="note" lang="uk">{h.entry.note}</div>{/if}
             {/if}
           </li>
@@ -91,6 +93,7 @@
   .sv { color: var(--accent); text-decoration: underline; text-underline-offset: 0.15em; }
   .acute { margin-right: 0.5rem; }
   .tag { font-size: 0.8rem; border: 1px solid var(--line); border-radius: 99px; padding: 0 0.5rem; white-space: nowrap; }
+  .gloss { font-size: 0.95rem; margin-top: 0.15rem; }
   .note { font-size: 0.9rem; color: var(--muted); margin-top: 0.15rem; }
   s { text-decoration-thickness: 1px; }
 </style>

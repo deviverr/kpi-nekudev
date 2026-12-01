@@ -1,5 +1,6 @@
 // Drill items for «Українська мова за професійним спрямуванням».
-// Norm: «Український правопис» (2019). Questions stay Ukrainian; explanations have a UA and an EN line.
+// Norm: «Український правопис» (2019). Tested words and sentences stay Ukrainian; each item has an English
+// instruction (qEn) and explanations in Ukrainian (ex) and English (exEn).
 // Authoring: each raw item is [question, correct, wrong(s), ruleKey, note?].
 // A question containing ___ is a gap (the student may type the answer); otherwise "choose the correct form".
 import { ORTH } from './drills-orth';
@@ -14,6 +15,8 @@ export interface DrillItem {
   topic: TopicId;
   kind: 'choose' | 'gap';
   q: string;
+  /** English task instruction (gap: what to do; choose: the question itself, Ukrainian words kept) */
+  qEn: string;
   /** options[answer] is the only correct one */
   options: string[];
   answer: number;
@@ -39,11 +42,20 @@ export const TOPICS: { id: TopicId; uk: string; en: string }[] = [
   { id: 'business', uk: 'Ділова лексика й кальки', en: 'Business vocabulary and calques' },
 ];
 
-const PROMPT: Partial<Record<TopicId, string>> = {
-  capital: 'Оберіть правильне написання',
-  punct: 'Оберіть речення з правильною пунктуацією',
-  business: 'Оберіть нормативний варіант',
+const PROMPT: Partial<Record<TopicId, [uk: string, en: string]>> = {
+  capital: ['Оберіть правильне написання', 'Choose the correct spelling'],
+  punct: ['Оберіть речення з правильною пунктуацією', 'Choose the sentence with correct punctuation'],
+  business: ['Оберіть нормативний варіант', 'Choose the standard form'],
 };
+const DEFAULT_PROMPT: [string, string] = ['Оберіть правильне написання', 'Choose the correct spelling'];
+export const GAP_EN = 'Fill in the gap: type the missing part or pick it below';
+
+/** English version of a custom Ukrainian question (Ukrainian words in «» are kept). */
+function questionEn(q: string): string {
+  const m = q.match(/^Який варіант Правопис 2019 допускає поряд зі словом («[^»]+»)\?$/);
+  if (m) return `Which variant does the 2019 orthography allow alongside ${m[1]}?`;
+  throw new Error(`drills: no English version for question «${q}»`);
+}
 
 function build(topic: TopicId, data: TopicData): DrillItem[] {
   return data.items.map((r, i) => {
@@ -55,7 +67,8 @@ function build(topic: TopicId, data: TopicData): DrillItem[] {
       id: `${topic}-${i + 1}`,
       topic,
       kind: gap ? 'gap' : 'choose',
-      q: q || PROMPT[topic] || 'Оберіть правильне написання',
+      q: q || (PROMPT[topic] ?? DEFAULT_PROMPT)[0],
+      qEn: gap ? GAP_EN : q ? questionEn(q) : (PROMPT[topic] ?? DEFAULT_PROMPT)[1],
       options: [correct, ...(Array.isArray(wrong) ? wrong : [wrong])],
       answer: 0,
       ex: note ? `${note} ${rr[0]}` : rr[0],

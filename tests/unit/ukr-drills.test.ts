@@ -5,6 +5,16 @@ import { newRound, answer, done, score, current, isRepeat, shuffle, MAX_REPEATS 
 const seeded = (s: number) => () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
 
 describe('drill data integrity', () => {
+  it('every item has an English instruction; Cyrillic only inside «»', () => {
+    for (const d of DRILLS) {
+      expect(d.qEn.trim(), d.id).not.toBe('');
+      expect(d.qEn.replace(/«[^»]*»/g, ''), d.id).not.toMatch(/[а-яіїєґ]/i);
+      expect(d.exEn.trim(), d.id).not.toBe('');
+    }
+  });
+  it('explanations do not use the «вибачаю себе» folk etymology', () => {
+    for (const d of DRILLS) expect(d.ex, d.id).not.toMatch(/вибачаю себе/);
+  });
   it('has at least 25 items per topic and 250 in total', () => {
     for (const t of TOPICS) expect(drillsFor(t.id).length, t.id).toBeGreaterThanOrEqual(25);
     expect(DRILLS.length).toBeGreaterThanOrEqual(250);

@@ -18,13 +18,21 @@ sources:
 
 **Order 2:** $\begin{vmatrix} 3 & -2 \\ 4 & 5 \end{vmatrix} = 3\cdot5 - (-2)\cdot4 = 15 + 8 = 23.$
 
-**Order 3**, rule of Sarrus (triangle rule):
+**Order 3**, triangle rule:
 
 $$\Delta = \begin{vmatrix} 2 & 1 & -1 \\ 0 & 3 & 2 \\ 1 & -2 & 4 \end{vmatrix}$$
 
 - "Plus": the main diagonal and the two triangles next to it: $2\cdot3\cdot4 + 1\cdot2\cdot1 + (-1)\cdot0\cdot(-2) = 24 + 2 + 0 = 26$.
 - "Minus": the anti-diagonal and its two triangles: $(-1)\cdot3\cdot1 + 1\cdot0\cdot4 + 2\cdot2\cdot(-2) = -3 + 0 - 8 = -11$.
 - $\Delta = 26 - (-11) = 37$.
+
+**Rule of Sarrus** is a different method for $3\times3$: copy the first two columns to the right.
+
+$$\left|\begin{array}{rrr|rr} 2 & 1 & -1 & 2 & 1 \\ 0 & 3 & 2 & 0 & 3 \\ 1 & -2 & 4 & 1 & -2 \end{array}\right.$$
+
+- The three diagonals going down to the right give the "plus" terms: $2\cdot3\cdot4$, $1\cdot2\cdot1$, $(-1)\cdot0\cdot(-2)$.
+- The three diagonals going down to the left, starting at $a_{13}$, $a_{14}$, $a_{15}$, give the "minus" terms: $(-1)\cdot3\cdot1$, $2\cdot2\cdot(-2)$, $1\cdot0\cdot4$.
+- The terms are the same as in the triangle rule, so $\Delta = 37$.
 
 **Check by expansion along the first row:**
 
@@ -61,7 +69,7 @@ Compute the same determinant another way: switch the method to cofactor expansio
 <div class="mistake">
 
 - Forgetting the sign $(-1)^{i+j}$ in a cofactor: $A_{12} = -M_{12}$.
-- Using the rule of Sarrus on a 4×4 determinant: it works only for $3\times3$.
+- Using the triangle rule or the rule of Sarrus on a 4×4 determinant: they work only for $3\times3$.
 - Thinking that multiplying a matrix by $\lambda$ multiplies the determinant by $\lambda$: it is $\lambda^n$.
 - Looking for the determinant of a non-square matrix: it is not defined.
 - Reading $|A|$ as an absolute value: here it is the determinant and may be negative.

@@ -44,7 +44,7 @@ int main(void) {
 - `sizeof *a` is an idiom: the size comes from the pointer itself, so the line keeps working if the type of `a` changes.
 - `if (a == NULL)`: `malloc` returns `NULL` when there is no memory; without the check the program crashes on the first write.
 - `a[i]`: the block is used like an ordinary array.
-- `free(a)` returns the block; `a = NULL` keeps you from using the old address by accident.
+- `free(a)` returns the block; after `a = NULL` a second `free(a)` does nothing and a mistaken access through `a` becomes visible. Other copies of the old address are not protected.
 
 ## Rules
 
@@ -95,7 +95,7 @@ int main(void) {
 - `malloc(n)` instead of `malloc(n * sizeof *a)` allocates $n$ bytes, not $n$ numbers, so writes go past the block.
 - `sizeof a` instead of `sizeof *a` is the size of the pointer, not of an element.
 - No `NULL` check before the first write.
-- A double `free(a)` or reading `a[0]` after `free` is undefined behaviour; after freeing, set `a = NULL`.
+- A double `free(a)` or reading `a[0]` after `free` is undefined behaviour; do not touch the block after `free`; `a = NULL` helps catch mistakes through `a`, but not through other copies of the address.
 - A second `a = malloc(...)` without freeing the previous block is a leak: the old address is lost.
 
 </div>

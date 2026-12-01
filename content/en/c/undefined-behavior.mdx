@@ -34,7 +34,7 @@ for (int i = 0; i <= 3; i++)    /* i == 3: a[3] is past the end */
 | out-of-bounds access | `a[n]` for `int a[n]` | indexes `0 … n-1`, condition `i < n` |
 | uninitialised variable | `int s; s += x;` | `int s = 0;` |
 | signed integer overflow | `INT_MAX + 1` | check before the operation, wider type |
-| use after `free` | `free(p); *p = 1;` | `p = NULL` after `free` |
+| use after `free` | `free(p); *p = 1;` | do not touch the memory after `free`; `p = NULL` only guards against a second `free(p)` and makes a mistake through `p` easier to spot, but other copies of the pointer still dangle |
 | wrong `printf` format | `printf("%d", 3.5)` | `%f` for `double`, `%zu` for `size_t` |
 | modifying a string literal | `char *s = "hi"; s[0] = 'H';` | `char s[] = "hi";` |
 | division by zero | `x / 0`, `x % 0` | check the divisor |

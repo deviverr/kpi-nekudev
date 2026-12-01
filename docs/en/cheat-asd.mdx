@@ -27,7 +27,7 @@ $O(1) < O(\log n) < O(n) < O(n \log n) < O(n^2) < O(2^n)$. For $n = 10^6$: $\log
 | | Requirement | Worst |
 |---|---|---|
 | linear | — | $n$ |
-| binary | sorted | $\lfloor \log_2 n \rfloor + 1$ comparisons |
+| binary | sorted | $\lfloor \log_2 n \rfloor + 1$ iterations (up to 2 comparisons each) |
 
 ## Data structures
 
@@ -38,10 +38,10 @@ $O(1) < O(\log n) < O(n) < O(n \log n) < O(n^2) < O(2^n)$. For $n = 10^6$: $\log
 | stack (LIFO) | `push`, `pop`, `peek` $O(1)$ |
 | queue (FIFO), circular buffer | `enqueue`, `dequeue` $O(1)$ |
 | binary heap | min $O(1)$; insert, `extract_min` $O(\log n)$; build $O(n)$ |
-| hash table (chaining) | search/insert/delete $O(1 + \alpha)$, worst $O(n)$ |
+| hash table (chaining) | search/insert/delete $O(1 + \alpha)$, where $\alpha = n / m$ is the load factor; worst $O(n)$ |
 | BST | $O(h)$: balanced $O(\log n)$, degenerate $O(n)$ |
 
-Heap in an array (from 0): parent `(i - 1) / 2`, children `2i + 1`, `2i + 2`. $\alpha = n / m$.
+Heap in an array (from 0): parent `(i - 1) / 2`, children `2i + 1`, `2i + 2`.
 
 ## Graphs
 
@@ -82,12 +82,12 @@ return lo;
 ## Partition (quicksort)
 
 ```c
-int partition(int a[], int lo, int hi) {   /* pivot a[hi] */
-    int p = a[hi], i = lo;
+int partition(int a[], int lo, int hi) {   /* Lomuto, pivot a[hi] */
+    int pivot = a[hi], i = lo - 1;
     for (int j = lo; j < hi; j++)
-        if (a[j] < p) { int t = a[i]; a[i] = a[j]; a[j] = t; i++; }
-    int t = a[i]; a[i] = a[hi]; a[hi] = t;
-    return i;
+        if (a[j] <= pivot) { i++; int t = a[i]; a[i] = a[j]; a[j] = t; }
+    int t = a[i + 1]; a[i + 1] = a[hi]; a[hi] = t;
+    return i + 1;
 }
 ```
 

@@ -25,6 +25,20 @@ describe('word list integrity', () => {
     expect(new Set(k).size).toBe(k.length);
     for (const e of ERRORS) { expect(e.right.trim()).not.toBe(''); expect(norm(e.right)).not.toBe(norm(e.wrong)); }
   });
+  it('keeps dictionary stresses fixed after the review (СУМ, «Словники України»)', () => {
+    const w = (p: string) => WORDS.filter((x) => x.plain === p).map((x) => x.w);
+    expect(w('донька')).toEqual(['дОнька']);
+    expect(w('подруга')).toEqual(['пОдруга']);
+    expect(w('колесо')).toEqual(['кОлесо']);
+    expect(w('фаховий')).toEqual(['фаховИй']);
+    expect(w('знання')).toEqual(['знаннЯ']);
+    // reference dictionaries disagree on these: not shown as a norm
+    for (const p of ['ненавидіти', 'решето', 'індустрія']) expect(w(p)).toEqual([]);
+  });
+  it('error entries have an English gloss', () => {
+    for (const e of ERRORS) expect(e.en?.trim(), e.wrong).toBeTruthy();
+    expect(ERRORS.find((e) => e.wrong === 'вибачаюсь')?.note).not.toMatch(/себе/);
+  });
   it('parses entries and renders the acute accent', () => {
     expect(parseEntry('зАмок|споруда~замок')).toEqual({ w: 'зАмок', plain: 'замок', note: 'споруда', wrong: ['замок'] });
     expect(withAcute('вимОга')).toBe('вимо́га');
@@ -54,8 +68,8 @@ describe('search', () => {
   it('finds words with typos (distance ≤ 2)', () => {
     const top = (q: string) => { const h = search(q)[0]; return h?.kind === 'word' ? h.word.w : h?.kind === 'error' ? h.entry.right : undefined; };
     expect(top('катлог')).toBe('каталОг');
-    expect(top('гуртожиток')).toBe('гуртожИток');
-    expect(top('гуртожитк')).toBe('гуртожИток');
+    expect(top('бюлетень')).toBe('бюлетЕнь');
+    expect(top('бюлетн')).toBe('бюлетЕнь');
     expect(top('алфовіт')).toBe('алфавІт');
     expect(top('кілометер')).toBe('кіломЕтр');
   });
@@ -63,8 +77,8 @@ describe('search', () => {
     const h = search('проект')[0]!;
     expect(h.kind === 'word' && h.word.w).toBe('проЄкт');
     expect(h.kind === 'word' && h.viaWrong).toBe(true);
-    const f = search('фойє')[0]!;
-    expect(f.kind === 'word' && f.word.w).toBe('фоЄ');
+    const f = search('проектор')[0]!;
+    expect(f.kind === 'word' && f.word.w).toBe('проЄктор');
   });
   it('finds entries of the error map, also with typos', () => {
     const e = search('приймати участь')[0]!;

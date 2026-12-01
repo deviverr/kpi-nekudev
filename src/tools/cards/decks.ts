@@ -92,15 +92,15 @@ const zszh: Card[] = [
   c('aid-recovery', 'Коли людину кладуть у стабільне (відновлювальне) положення?', 'When is a person placed in the recovery position?',
     'Коли вона без свідомості, але нормально дихає (і немає підстав підозрювати травму, що цьому заважає).', 'When they are unresponsive but breathing normally.', ERC),
   c('aid-bleeding', 'Як зупинити сильну зовнішню кровотечу?', 'How do you stop severe external bleeding?',
-    'Сильно притиснути рану безпосередньо; турнікет — при загрозливій для життя кровотечі з кінцівки, якщо тиск не допомагає.',
-    'Apply firm direct pressure; use a tourniquet for life-threatening limb bleeding if pressure fails.', ERC),
+    'Сильно й безперервно притиснути рану; при загрозливій для життя кровотечі з кінцівки — якомога швидше турнікет на 5–7 см вище рани, не на суглоб.',
+    'Apply firm, continuous direct pressure; for life-threatening limb bleeding apply a tourniquet as soon as possible, 5–7 cm above the wound, not over a joint.', ERC),
   c('aid-burn', 'Що робити з термічним опіком?', 'What do you do for a thermal burn?',
-    'Якомога швидше охолоджувати прохолодною (не крижаною) водою; лід не прикладати.', 'Cool it as soon as possible with cool (not freezing) water; do not apply ice.', ERC),
+    'Якомога швидше охолоджувати прохолодною (не крижаною) проточною водою 20 хвилин; лід не прикладати.', 'Cool it as soon as possible with cool (not freezing) running water for 20 minutes; do not apply ice.', ERC),
   c('aid-choking', 'Як допомогти дорослому, що вдавився, якщо кашель неефективний?', 'How do you help a choking adult whose cough is ineffective?',
     'До 5 ударів між лопатками, потім до 5 поштовхів у живіт; чергувати, викликати 112.', 'Up to 5 back blows, then up to 5 abdominal thrusts; alternate and call 112.', ERC),
   c('stroke-fast', 'Що означає FAST для розпізнавання інсульту?', 'What does FAST mean for recognising a stroke?',
-    'Face — обличчя перекошене; Arms — не може підняти обидві руки; Speech — порушене мовлення; Time — негайно викликати допомогу.',
-    'Face drooping, Arms cannot both be lifted, Speech slurred, Time to call emergency services.', NHS_STROKE),
+    'Face — обличчя перекошене; Arms — одна рука слабка або опускається; Speech — порушене мовлення; Time — негайно викликати допомогу.',
+    'Face drooping, Arms: one arm is weak or drifts down, Speech slurred, Time to call emergency services.', NHS_STROKE),
 ];
 
 const LAW_AD = 'https://zakon.rada.gov.ua/laws/show/4742-20';

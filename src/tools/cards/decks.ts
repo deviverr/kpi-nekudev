@@ -288,7 +288,7 @@ const asd: Card[] = [
 
 export const DECKS: Deck[] = [
   { id: 'zszh-basics', title: { uk: 'Здоровий спосіб життя: основи', en: 'Healthy lifestyle: basics' }, cards: zszh },
-  { id: 'ons-basics', title: { uk: 'Основи наукових студій', en: 'Academic skills: basics' }, cards: ons },
+  { id: 'ons-basics', title: { uk: 'Академічні навички: основи', en: 'Academic skills: basics' }, cards: ons },
   { id: 'asd-basics', title: { uk: 'АСД: складності й властивості', en: 'Algorithms: complexities and properties' }, cards: asd },
 ];
 

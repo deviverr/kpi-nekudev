@@ -8,7 +8,8 @@ type RunClang = (args: string[], files: Record<string, unknown>, opts: object) =
 export async function compileC(runClang: RunClang, src: string, files: Record<string, string> = {}): Promise<CompileResult> {
   let diag = '';
   const dec = new TextDecoder();
-  const all: Record<string, string> = { 'main.c': src, ...files };
+  // A hidden file makes stdout unbuffered, so text printed before a crash is not lost.
+  const all: Record<string, string> = { 'main.c': src, ...files, '__kpi_init.c': '#include <stdio.h>\n__attribute__((constructor)) static void kpi_init(void) { setvbuf(stdout, NULL, _IONBF, 0); }\n' };
   const cfiles = Object.keys(all).filter((f) => f.endsWith('.c'));
   try {
     const out = await runClang(['clang', ...CFLAGS, ...cfiles, '-o', 'main.wasm', '-lm'], all, {

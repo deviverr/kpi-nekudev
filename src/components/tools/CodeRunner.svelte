@@ -23,8 +23,8 @@
 
   const T = UI[lang];
   const L = lang === 'uk'
-    ? { line: 'рядок', firstRun: 'Перший запуск завантажить компілятор (≈17 МБ). Далі він працює з кешу, навіть офлайн.', hidden: 'прихований тест', diffLine: 'Вивід відрізняється в рядку', rule: 'Перевірка коду', more: 'Ще підказка', solutionAfter: 'Розв’язок стане доступним після кількох спроб і всіх підказок.', truncated: 'Вивід обрізано: показано перші 200 рядків.', shown: 'Підказка', crashed: 'Програма аварійно зупинилась на цьому тесті (див. пояснення нижче). Перевірте великі значення: чи вміщується результат у тип (int до 2 147 483 647)?', input: 'Вхідні дані' }
-    : { line: 'line', firstRun: 'The first run downloads the compiler (≈17 MB). After that it runs from cache, even offline.', hidden: 'hidden test', diffLine: 'Output differs at line', rule: 'Code check', more: 'Next hint', solutionAfter: 'The solution unlocks after a few attempts and all hints.', truncated: 'Output truncated: first 200 lines shown.', shown: 'Hint', crashed: 'The program crashed on this test (see the note below). Check large values: does the result fit the type (int up to 2,147,483,647)?', input: 'Input' };
+    ? { line: 'рядок', firstRun: 'Перший запуск завантажить компілятор (≈17 МБ). Далі він працює з кешу, навіть офлайн.', hidden: 'прихований тест', diffLine: 'Вивід відрізняється в рядку', rule: 'Перевірка коду', more: 'Ще підказка', solutionAfter: 'Розв’язок стане доступним після двох невдалих спроб зі зміненим кодом і всіх підказок.', truncated: 'Вивід обрізано: показано перші 200 рядків.', shown: 'Підказка', crashed: 'Програма аварійно зупинилась на цьому тесті (див. пояснення нижче). Перевірте великі значення: чи вміщується результат у тип (int до 2 147 483 647)?', input: 'Вхідні дані' }
+    : { line: 'line', firstRun: 'The first run downloads the compiler (≈17 MB). After that it runs from cache, even offline.', hidden: 'hidden test', diffLine: 'Output differs at line', rule: 'Code check', more: 'Next hint', solutionAfter: 'The solution unlocks after two failed attempts with changed code and all hints.', truncated: 'Output truncated: first 200 lines shown.', shown: 'Hint', crashed: 'The program crashed on this test (see the note below). Check large values: does the result fit the type (int up to 2,147,483,647)?', input: 'Input' };
 
   let host: HTMLDivElement;
   let view: EditorView | null = null;
@@ -70,9 +70,12 @@
   async function build() {
     const r = await getApi();
     status = r.compilerReady ? T['runner.compiling'] : T['runner.loading'];
+    const t0 = Date.now();
+    let pct = '';
+    const tick = r.compilerReady ? 0 : window.setInterval(() => { status = `${T['runner.loading']} ${pct} ${Math.round((Date.now() - t0) / 1000)} с`; }, 1000);
     const res = await r.compile(src, {}, (done, total) => {
-      status = `${T['runner.loading']} ${total ? Math.min(99, Math.round((done / total) * 100)) : 0}%`;
-    });
+      pct = total ? `${Math.min(99, Math.round((done / total) * 100))}%` : '';
+    }).finally(() => clearInterval(tick));
     firstRun = false;
     rawDiag = res.diagnostics;
     diags = parseDiagnostics(res.diagnostics, lang);
@@ -89,7 +92,7 @@
 
   function reveal() { requestAnimationFrame(() => resultEl?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })); }
   function countFail() { if (src !== lastFailedSrc && src.trim() !== code.trim()) fails++; lastFailedSrc = src; markFailed(); }
-  function reset_() { output = null; verdict = null; runtimeNote = null; ruleMsg = null; status = ''; }
+  function reset_() { output = null; verdict = null; runtimeNote = null; ruleMsg = null; status = ''; diags = []; rawDiag = ''; }
 
   async function onRun() {
     if (busy) return;
@@ -124,7 +127,7 @@
           verdict = { pass: false, idx: i, hidden, input: tc.in, expected: tc.out, got, total: all.length, diffAt: k + 1, crashed };
           countFail();
         };
-        if (!o) { fail(''); return; }
+        if (!o) { fail(''); if (verdict) verdict.crashed = true; runtimeNote = T['runner.timeout']; return; }
         if (normalize(o.stdout) !== normalize(tc.out)) {
           crashed = !!o.trap;
           runtimeNote = o.trap || o.exit ? explainRuntime(o.exit, o.trap, lang) : null;
@@ -138,6 +141,13 @@
     finally { busy = false; reveal(); }
   }
 
+  function insertKey(k: string) {
+    if (!view) return;
+    const text = k === 'Tab' ? '    ' : k === '\\n' ? '\\n' : k;
+    const r = view.state.selection.main;
+    view.dispatch({ changes: { from: r.from, to: r.to, insert: text }, selection: { anchor: r.from + text.length } });
+    view.focus();
+  }
   function setDoc(text: string) { view?.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: text } }); }
   function jump(line: number) {
     if (!view || line < 1 || line > view.state.doc.lines) return;
@@ -154,13 +164,20 @@
 </script>
 
 <div class="runner" class:compact>
-  <div class="ed" bind:this={host}></div>
+  <div class="ed" bind:this={host} style:min-height={ready ? null : `${Math.min(32, code.split('\n').length) * 21 + 14}px`}></div>
+  {#if ready}
+    <div class="keys" aria-label={lang === 'uk' ? 'Символи' : 'Symbols'}>
+      {#each [';', '{', '}', '(', ')', '[', ']', '*', '&', '%', '"', '<', '>', '=', '\\n', 'Tab'] as k}
+        <button type="button" tabindex="-1" onmousedown={(e) => e.preventDefault()} onclick={() => insertKey(k)}>{k === '\\n' ? '\\n' : k}</button>
+      {/each}
+    </div>
+  {/if}
   {#if !compact || showStdin || /scanf|getchar|fgets|getline|stdin/.test(src)}
-    <label class="lbl">{T['runner.stdin']}{#if tests.length || testsUrl} <span class="muted">({lang === 'uk' ? 'для «Запустити»' : 'for “Run”'})</span>{/if}
+    <label class="lbl">{T['runner.stdin']}{#if tests.length || testsUrl}&nbsp;<span class="muted">({lang === 'uk' ? 'для «Запустити»' : 'for “Run”'})</span>{/if}
       <textarea rows="2" bind:value={input} spellcheck="false"></textarea>
     </label>
   {:else}
-    <button class="link small" onclick={() => (showStdin = true)}>+ {T['runner.stdin']}</button>
+    <button class="link small stdin-toggle" onclick={() => (showStdin = true)}>+ {T['runner.stdin']}</button>
   {/if}
   <div class="row bar">
     {#if tests.length || testsUrl}
@@ -176,7 +193,7 @@
   </div>
   {#if firstRun && !busy}<p class="note">{L.firstRun}</p>{/if}
   {#each hints.slice(0, hintsShown) as h, i}<p class="hint"><span class="muted">{L.shown} {i + 1}.</span> {@html inline(h)}</p>{/each}
-  {#if solution && !canSolve && fails > 0 && hints.length}<p class="note">{L.solutionAfter}</p>{/if}
+  {#if solution && !canSolve && (fails > 0 || lastFailedSrc)}<p class="note">{L.solutionAfter}</p>{/if}
 
   <div aria-live="polite" bind:this={resultEl}>
     {#if ruleMsg}<p class="bad verdict">✗ {L.rule}: {@html inline(ruleMsg)}</p>{/if}
@@ -185,8 +202,9 @@
       <ul class="diags">
         {#each diags.filter((d, i, a) => a.findIndex((x) => x.msg === d.msg && x.kind === d.kind) === i) as d}
           <li class={d.kind}>
-            <button class="link" onclick={() => jump(d.line)} disabled={!d.line}>{d.line ? `${L.line} ${d.line}` : 'ld'}</button>
+            <button class="link" onclick={() => jump(d.line)} disabled={!d.line}>{d.line ? `${L.line} ${d.line}:${d.col}` : 'ld'}</button>
             <code>{d.kind}: {d.msg}</code>
+            {#if d.line && src.split('\n')[d.line - 1] !== undefined}<pre class="caret">{src.split('\n')[d.line - 1]}{'\n'}{' '.repeat(Math.max(0, d.col - 1))}^</pre>{/if}
             {#if d.explain}<p>{@html inline(d.explain)}</p>{/if}
           </li>
         {/each}
@@ -233,6 +251,11 @@
   .ed :global(.cm-editor) { max-height: 32rem; }
   .ed :global(.cm-scroller) { min-height: 6rem; }
   .compact .ed :global(.cm-scroller) { min-height: 3rem; }
+  .keys { display: none; gap: 0.25rem; overflow-x: auto; padding: 0.3rem 0; }
+  .keys button { min-width: 44px; min-height: 40px; font: 1rem var(--mono); padding: 0 0.4rem; flex: none; }
+  @media (pointer: coarse) { .keys { display: flex; } }
+  .stdin-toggle { min-height: 44px; padding: 0.3rem 0; }
+  .caret { margin: 0.3rem 0 0; padding: 0.3rem 0.5rem; font-size: 0.8rem; }
   .lbl { display: block; margin-top: 0.5rem; font-size: 0.85rem; color: var(--muted); }
   .lbl textarea { display: block; width: 100%; margin-top: 0.2rem; color: var(--fg); }
   .bar { margin-top: 0.5rem; }

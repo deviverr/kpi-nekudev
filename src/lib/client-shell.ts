@@ -41,8 +41,8 @@ function openSearch() {
 
 document.getElementById('search-open')?.addEventListener('click', openSearch);
 document.addEventListener('keydown', (e) => {
-  const tgt = e.target as HTMLElement;
-  const typing = tgt.closest('input, textarea, [contenteditable="true"], .cm-editor, math-field');
+  // composedPath sees inputs inside shadow DOM (MathLive's math-field) too.
+  const typing = e.composedPath().some((n) => n instanceof HTMLElement && (n.isContentEditable || /^(INPUT|TEXTAREA|SELECT|MATH-FIELD)$/.test(n.tagName) || n.classList?.contains('cm-editor')));
   if ((e.key === 'k' && (e.ctrlKey || e.metaKey)) || (e.key === '/' && !typing)) {
     e.preventDefault();
     openSearch();
@@ -58,9 +58,21 @@ input?.addEventListener('input', async () => {
   if (!results) return;
   if (!q) { results.innerHTML = ''; if (countEl) countEl.textContent = ''; return; }
   const p = await pagefind();
-  if (!p || my !== seq) return;
+  if (my !== seq) return;
+  if (!p) {
+    results.innerHTML = '';
+    const li = document.createElement('li');
+    li.className = 'muted'; li.style.padding = '0.7rem 0.2rem';
+    li.textContent = root.lang === 'uk' ? 'Пошук недоступний офлайн.' : 'Search is unavailable offline.';
+    results.append(li);
+    return;
+  }
   const r = await p.search(q);
-  const top = await Promise.all(r.results.slice(0, 10).map((x) => x.data()));
+  const here = location.pathname.replace(/^\/en/, '').split('/')[1] ?? '';
+  const ranked = await Promise.all(r.results.slice(0, 20).map((x) => x.data()));
+  // Results from the subject you are in come first (stable order otherwise).
+  const top = ranked.map((d, i) => ({ d, i, same: here && d.url.replace(/^\/en/, '').split('/')[1] === here ? 0 : 1 }))
+    .sort((a, b) => a.same - b.same || a.i - b.i).slice(0, 10).map((x) => x.d);
   if (my !== seq) return;
   results.innerHTML = '';
   const n = r.results.length, uk = document.documentElement.lang === 'uk';

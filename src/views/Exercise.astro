@@ -13,7 +13,9 @@ const ex = exerciseById(id)!;
 const s = subjectById(ex.subject)!;
 const sameTopic = EXERCISES.filter((e) => e.topic === ex.topic && e.subject === ex.subject);
 const j = sameTopic.indexOf(ex);
-const next = sameTopic[j + 1] ?? EXERCISES[EXERCISES.indexOf(ex) + 1];
+const ordered = (await Promise.all(EXERCISES.filter((e) => e.subject === ex.subject).map(async (e) => ({ e, o: (await getEntry('topics', `${lang}/${e.subject}/${e.topic}`))?.data.order ?? 99 }))))
+  .sort((a, b) => a.o - b.o).map((x) => x.e);
+const next = sameTopic[j + 1] ?? ordered[ordered.indexOf(ex) + 1];
 const topicEntry = await getEntry('topics', `${lang}/${ex.subject}/${ex.topic}`);
 const hiddenN = ex.tests.length - ex.sample;
 const hiddenText = lang === 'uk'

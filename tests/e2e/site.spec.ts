@@ -126,3 +126,12 @@ test('exercise rules and hidden tests', async ({ page }) => {
   await expect(page.getByText(/Перевірка коду/)).toBeVisible({ timeout: 45_000 });
   await expect(page.getByText('Ще 2 приховані тести.')).toBeVisible();
 });
+
+test('slash in the formula editor does not open search', async ({ page }) => {
+  await page.goto('/tools/formula/');
+  const mf = page.locator('math-field').first();
+  await mf.waitFor({ timeout: 20_000 });
+  await mf.click();
+  await page.keyboard.type('1/2');
+  await expect(page.locator('#search')).not.toHaveAttribute('open', '');
+});

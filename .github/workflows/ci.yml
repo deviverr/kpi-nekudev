@@ -16,7 +16,7 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
-      - run: node scripts/check-links.mjs --internal
+      - run: node scripts/check-links.mjs --internal --skip-pdf
       - run: node scripts/check-i18n.mjs
       - uses: gitleaks/gitleaks-action@v2
         env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }

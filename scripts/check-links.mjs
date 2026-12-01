@@ -23,6 +23,7 @@ let bad = 0;
 for (const [u, from] of internal) {
   const path = decodeURI(u.split(/[?#]/)[0]);
   if (path.startsWith('/api/')) continue;
+  if (process.argv.includes('--skip-pdf') && path.startsWith('/pdf/')) continue; // PDFs are generated at deploy time
   const ok = existsSync(join(root, path)) && (statSync(join(root, path)).isFile() || existsSync(join(root, path, 'index.html')));
   if (!ok) { bad++; console.error(`broken internal ${u} (from ${[...from][0]})`); }
 }

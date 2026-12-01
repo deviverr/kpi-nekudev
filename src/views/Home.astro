@@ -1,21 +1,67 @@
 ---
 import Base from '../layouts/Base.astro';
 import { SUBJECTS, type Lang } from '../data/subjects';
+import { UNITS } from '../data/units';
 import { t, href } from '../i18n/ui';
-import { topicsOf } from '../lib/topics';
+import { topicsOf, topicKey } from '../lib/topics';
+import Tutorial from '../components/Tutorial.svelte';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-const counts = await Promise.all(SUBJECTS.map(async (s) => (await topicsOf(lang, s.id)).length));
+const subjects = await Promise.all(SUBJECTS.map(async (s) => {
+  const list = await topicsOf(lang, s.id);
+  const order = (UNITS[s.id] ?? []).flatMap((u) => u.slugs);
+  return { s, count: list.length, keys: order.map((slug) => topicKey(s.id, slug)) };
+}));
+const L = lang === 'uk'
+  ? { subjects: 'Предмети', tests: 'Тести', ex: 'Вправи', more: 'Ще' }
+  : { subjects: 'Subjects', tests: 'Tests', ex: 'Exercises', more: 'More' };
 ---
 <Base lang={lang}>
   <h1 class="sr-only">{t(lang, 'site.name')}</h1>
-  <ul class="list home">
-    {SUBJECTS.map((s, i) => (
-      <li><a href={href(lang, `/${s.id}/`)}><span>{s.name[lang]}</span><span class="sub">{counts[i]}</span></a></li>
+  <Tutorial client:idle lang={lang} />
+  <slot name="top" />
+
+  <h2 class="h">{L.subjects}</h2>
+  <ul class="cards">
+    {subjects.map(({ s, count, keys }) => (
+      <li>
+        <a class="card" href={href(lang, `/${s.id}/`)} data-keys={keys.join(' ')}>
+          <span class="name">{s.name[lang]}</span>
+          <span class="bar" aria-hidden="true"><span></span></span>
+          <span class="meta muted"><span class="done-n">0</span> / {count}</span>
+        </a>
+      </li>
     ))}
-    <li><a href={href(lang, '/docs/')}><span>{t(lang, 'nav.docs')}</span></a></li>
-    <li><a href={href(lang, '/exercises/')}><span>{lang === 'uk' ? 'Вправи з автоперевіркою' : 'Auto-checked exercises'}</span></a></li>
-    <li><a href={href(lang, '/tools/')}><span>{t(lang, 'nav.tools')}</span></a></li>
+  </ul>
+
+  <h2 class="h">{L.more}</h2>
+  <ul class="chips more">
+    <li><a href={href(lang, '/tests/')}>{L.tests}</a></li>
+    <li><a href={href(lang, '/exercises/')}>{L.ex}</a></li>
+    <li><a href={href(lang, '/docs/')}>{t(lang, 'nav.docs')}</a></li>
+    <li><a href={href(lang, '/tools/')}>{t(lang, 'nav.tools')}</a></li>
   </ul>
 </Base>
-<style>.home { margin-top: 1.5rem; } .home a { font-size: 1.1rem; padding: 0.85rem 0.2rem; }</style>
+
+<script>
+  import { load } from '../lib/progress';
+  const p = load() as ReturnType<typeof load> & { lessons?: Record<string, { done?: boolean }> };
+  document.querySelectorAll<HTMLAnchorElement>('.card[data-keys]').forEach((a) => {
+    const keys = a.dataset.keys!.split(' ').filter(Boolean);
+    const d = keys.filter((k) => p.lessons?.[k]?.done || p.read[k]).length;
+    a.querySelector('.done-n')!.textContent = String(d);
+    (a.querySelector('.bar span') as HTMLElement).style.width = `${keys.length ? (d / keys.length) * 100 : 0}%`;
+  });
+</script>
+
+<style>
+  .h { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin: 1.6rem 0 0.6rem; }
+  .cards { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.6rem; }
+  .card { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.9rem 1rem; height: 100%; border: 1px solid var(--line); border-radius: 12px; background: var(--bg2); color: var(--fg); text-decoration: none; }
+  .card:hover { border-color: var(--accent); }
+  .name { font-weight: 700; line-height: 1.3; }
+  .bar { height: 6px; border-radius: 3px; background: var(--bg3); overflow: hidden; margin-top: auto; }
+  .bar span { display: block; height: 100%; width: 0; background: var(--ok); }
+  .meta { font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+  .more a { font-size: 0.95rem; padding: 0.3rem 0.9rem; }
+</style>

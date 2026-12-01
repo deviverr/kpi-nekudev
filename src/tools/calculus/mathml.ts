@@ -35,8 +35,8 @@ export function sanitizeMathMl(mml: string): string {
       continue;
     }
     if (stack.some((t) => TOKENS.has(t)) || !stack.length) { out += p; continue; }
-    const hasNbsp = /&#160;|&#xa0;| /i.test(p);
-    const stripped = p.replace(/&#160;|&#xa0;| /gi, ' ');
+    const hasNbsp = /&#160;|&#xa0;|\u00a0/i.test(p);
+    const stripped = p.replace(/&#160;|&#xa0;|\u00a0/gi, ' ');
     if (!stripped.trim()) { if (hasNbsp) out += '<mspace width="0.25em"/>'; continue; }
     out += `<mtext>${p.trim()}</mtext>`;
   }

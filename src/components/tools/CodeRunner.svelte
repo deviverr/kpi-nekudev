@@ -14,9 +14,9 @@
   let {
     lang, code = '', stdin = '', id = '', tests = [] as Test[], sample = 0, files = {} as Record<string, string>,
     hints = [] as string[], solution = '', compact = false, args = [] as string[], must = [] as Rule[], mustNot = [] as Rule[],
-    testsUrl = '', testCount = 0,
+    testsUrl = '',
   }: {
-    testsUrl?: string; testCount?: number;
+    testsUrl?: string;
     lang: 'uk' | 'en'; code?: string; stdin?: string; id?: string; tests?: Test[]; sample?: number; files?: Record<string, string>;
     hints?: string[]; solution?: string; compact?: boolean; args?: string[]; must?: Rule[]; mustNot?: Rule[];
   } = $props();

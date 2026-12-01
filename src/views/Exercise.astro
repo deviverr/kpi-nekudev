@@ -30,7 +30,7 @@ const samples = ex.tests.slice(0, ex.sample);
     <tbody>{samples.map((tc) => <tr><td><pre>{tc.in || ' '}</pre></td><td><pre>{tc.out}</pre></td></tr>)}</tbody>
   </table>
   {hiddenN > 0 && <p class="muted small">{hiddenText}</p>}
-  <CodeRunner client:load lang={lang} id={`ex:${ex.id}`} code={ex.starter} tests={ex.tests.slice(0, ex.sample)} testCount={ex.tests.length} testsUrl={`/exercise-tests/${ex.id}.json`} sample={ex.sample} hints={ex.hints[lang]} solution={ex.solution} must={ex.must ?? []} mustNot={ex.mustNot ?? []} />
+  <CodeRunner client:load lang={lang} id={`ex:${ex.id}`} code={ex.starter} tests={ex.tests.slice(0, ex.sample)} testsUrl={`/exercise-tests/${ex.id}.json`} sample={ex.sample} hints={ex.hints[lang]} solution={ex.solution} must={ex.must ?? []} mustNot={ex.mustNot ?? []} />
   {next && <nav class="pager"><span /><a href={href(lang, `/exercises/${next.id}/`)}>{next.title[lang]} →</a></nav>}
 </Base>
 <style>

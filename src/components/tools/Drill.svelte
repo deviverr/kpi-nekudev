@@ -103,7 +103,7 @@
 
   {#if round && item}
     <p class="meta muted">
-      {T.q} {Math.min(answeredCount, round.total)} {T.of} {round.total}{#if isRepeat(round)}{' · '}<span class="rep">{T.repeat}</span>{/if}
+      {T.q} {Math.min(answeredCount, round.total)} {T.of} {round.total}{#if isRepeat(round)}&nbsp;·&nbsp;<span class="rep">{T.repeat}</span>{/if}
     </p>
     {#if lang === 'en' && item.kind === 'gap'}<p class="instr">{item.qEn}</p>{/if}
     <p class="q" lang={lang === 'en' && item.kind === 'choose' ? 'en' : 'uk'}>

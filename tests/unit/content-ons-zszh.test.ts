@@ -114,7 +114,8 @@ describe('arithmetic in examples', () => {
     const moderate = 3 * 40 + 40, vigorousEq = 25 * 2;
     expect(moderate).toBe(160);
     expect(moderate + vigorousEq).toBe(210);
-    expect(210 >= 150 && 210 <= 300).toBe(true);
+    const weekly = 210;
+    expect(weekly >= 150 && weekly <= 300).toBe(true);
   });
   it('nutrition: sugar grams and BMI', () => {
     expect((2000 * 0.1) / 4).toBe(50);

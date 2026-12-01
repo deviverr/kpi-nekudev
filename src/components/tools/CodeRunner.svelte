@@ -22,6 +22,7 @@
   } = $props();
 
   const T = UI[lang];
+  const NL = '\n';
   const L = lang === 'uk'
     ? { line: 'рядок', firstRun: 'Перший запуск завантажить компілятор (≈17 МБ). Далі він працює з кешу, навіть офлайн.', hidden: 'прихований тест', diffLine: 'Вивід відрізняється в рядку', rule: 'Перевірка коду', more: 'Ще підказка', solutionAfter: 'Розв’язок стане доступним після двох невдалих спроб зі зміненим кодом і всіх підказок.', truncated: 'Вивід обрізано: показано перші 200 рядків.', shown: 'Підказка', crashed: 'Програма аварійно зупинилась на цьому тесті (див. пояснення нижче). Перевірте великі значення: чи вміщується результат у тип (int до 2 147 483 647)?', input: 'Вхідні дані' }
     : { line: 'line', firstRun: 'The first run downloads the compiler (≈17 MB). After that it runs from cache, even offline.', hidden: 'hidden test', diffLine: 'Output differs at line', rule: 'Code check', more: 'Next hint', solutionAfter: 'The solution unlocks after two failed attempts with changed code and all hints.', truncated: 'Output truncated: first 200 lines shown.', shown: 'Hint', crashed: 'The program crashed on this test (see the note below). Check large values: does the result fit the type (int up to 2,147,483,647)?', input: 'Input' };
@@ -204,7 +205,7 @@
           <li class={d.kind}>
             <button class="link" onclick={() => jump(d.line)} disabled={!d.line}>{d.line ? `${L.line} ${d.line}:${d.col}` : 'ld'}</button>
             <code>{d.kind}: {d.msg}</code>
-            {#if d.line && src.split('\n')[d.line - 1] !== undefined}<pre class="caret">{src.split('\n')[d.line - 1]}{'\n'}{' '.repeat(Math.max(0, d.col - 1))}^</pre>{/if}
+            {#if d.line && src.split('\n')[d.line - 1] !== undefined}<pre class="caret">{src.split('\n')[d.line - 1] + NL}{' '.repeat(Math.max(0, d.col - 1))}^</pre>{/if}
             {#if d.explain}<p>{@html inline(d.explain)}</p>{/if}
           </li>
         {/each}

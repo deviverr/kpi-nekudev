@@ -53,7 +53,8 @@ test('exercise: fail, then pass, kitten gains XP', async ({ page }) => {
   await typeCode('#include <stdio.h>\nint main(void){printf("0\\n");return 0;}');
   await page.getByRole('button', { name: 'Перевірити' }).click();
   await expect(page.locator('.verdict')).toContainText('Тест не пройдено', { timeout: 45_000 });
-  await page.getByRole('button', { name: /Підказка/ }).click();
+  const hintBtn = page.getByRole('button', { name: /Підказка|Ще підказка/ });
+  while (await hintBtn.count()) await hintBtn.first().click();
   await expect(page.locator('.runner .hint').first()).toBeVisible();
   await typeCode('#include <stdio.h>\nint main(void){printf("1\\n");return 0;}');
   await page.getByRole('button', { name: 'Перевірити' }).click();
@@ -132,6 +133,7 @@ test('slash in the formula editor does not open search', async ({ page }) => {
   const mf = page.locator('math-field').first();
   await mf.waitFor({ timeout: 20_000 });
   await mf.click();
+  await page.waitForTimeout(500);
   await page.keyboard.type('1/2');
   await expect(page.locator('#search')).not.toHaveAttribute('open', '');
 });

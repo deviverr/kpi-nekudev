@@ -17,7 +17,8 @@ const { lang, title, description, wide = false, noindex = false } = Astro.props;
 const fullTitle = title ? `${title} · ${t(lang, 'site.name')}` : t(lang, 'site.name');
 const desc = description ?? t(lang, 'site.desc');
 const path = Astro.url.pathname;
-const other = switchHref(lang, path);
+// Pages without a twin (404, offline) switch language to the other home page.
+const other = noindex && !path.includes('/account') ? (lang === 'uk' ? '/en/' : '/') : switchHref(lang, path);
 const site = Astro.site!.origin;
 const ukPath = lang === 'uk' ? path : other;
 const enPath = lang === 'en' ? path : other;

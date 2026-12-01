@@ -8,7 +8,7 @@ Every topic gives the idea in one sentence, a minimal example, common mistakes, 
 
 - C runs in the browser: real clang compiled to WebAssembly ([YoWASP](https://yowasp.org/)), with stdin, `math.h`, `string.h`, `stdlib.h`, and exercises checked against hidden tests.
 - Tools: flowchart maker (ISO 5807), memory/pointer visualizer, sorting and data-structure visualizers, matrix calculator with steps, formula editor, function plotter, derivative/limit helper, truth tables, Karnaugh maps, Venn diagrams, graph algorithms, Ukrainian spelling drills, document templates, flashcards.
-- Works without an account (progress stays in the browser). Optional sign-in with Google, GitHub or Telegram syncs progress. Works offline after the first visit.
+- Works without an account (progress stays in the browser). Optional sign-in with Google or GitHub syncs progress. Works offline after the first visit.
 - cwat, a pixel kitten, grows as you learn. You can hide it.
 
 ## Run locally
@@ -60,7 +60,7 @@ The explanations are written from scratch. Their choice of topics and order foll
 
 - C запускається просто в браузері: справжній clang, скомпільований у WebAssembly, зі stdin, `math.h`, `string.h`, `stdlib.h`. Вправи перевіряються на прихованих тестах.
 - Інструменти: блок-схеми (ДСТУ ISO 5807), візуалізація пам’яті й вказівників, сортувань і структур даних, матричний калькулятор із кроками, редактор формул, графіки функцій, похідні й границі, таблиці істинності, карти Карно, діаграми Венна, алгоритми на графах, тренажер правопису, шаблони документів, картки.
-- Працює без акаунта (прогрес зберігається в браузері). Вхід через Google, GitHub або Telegram синхронізує прогрес. Після першого відвідування працює офлайн.
+- Працює без акаунта (прогрес зберігається в браузері). Вхід через Google або GitHub синхронізує прогрес. Після першого відвідування працює офлайн.
 - Піксельне кошеня cwat росте разом із вашими знаннями. Його можна сховати.
 
 Запуск локально, додавання теми й ліцензія — див. англійську частину вище. Код — MIT, тексти — CC BY-SA 4.0. Пояснення написані з нуля; добір і порядок тем відповідають лекціям курсів КПІ, на які є посилання на кожній сторінці. Файлів лекцій у репозиторії немає.

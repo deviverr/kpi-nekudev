@@ -1,33 +1,18 @@
 import { describe, it, expect } from 'vitest';
-import { createHash, createHmac } from 'node:crypto';
 import { createApp } from '../../api/src/app';
 import { openDb } from '../../api/src/db';
-import { verifyTelegram, RateLimiter } from '../../api/src/security';
+import { RateLimiter } from '../../api/src/security';
 
 const ORIGIN = 'https://kpi.test';
 const H = { origin: ORIGIN, 'x-kpi': '1', 'content-type': 'application/json' };
 
-function tgSign(data: Record<string, string>, bot: string) {
-  const check = Object.keys(data).sort().map((k) => `${k}=${data[k]}`).join('\n');
-  const secret = createHash('sha256').update(bot).digest();
-  return { ...data, hash: createHmac('sha256', secret).update(check).digest('hex') };
-}
-
 function setup(fetchImpl?: typeof fetch) {
   const db = openDb(':memory:');
-  const app = createApp({ origin: ORIGIN, secureCookies: true, mock: true, telegram: { botToken: '123:ABC', botName: 'kpi_bot' }, google: { id: 'gid', secret: 'gsec' } }, db, fetchImpl);
+  const app = createApp({ origin: ORIGIN, secureCookies: true, mock: true, google: { id: 'gid', secret: 'gsec' } }, db, fetchImpl);
   return { app, db };
 }
 const cookieOf = (r: Response) => { const all = r.headers.getSetCookie(); return (all.find((c) => c.startsWith('sid=') && !c.startsWith('sid=;')) ?? all[0] ?? '').split(';')[0]!; };
 
-describe('telegram verification', () => {
-  const now = 1_800_000_000;
-  const base = { id: '42', first_name: 'Ada', auth_date: String(now - 10) };
-  it('accepts a valid signature', () => expect(verifyTelegram(tgSign(base, '123:ABC'), '123:ABC', now)).toBe(true));
-  it('rejects tampered data', () => expect(verifyTelegram({ ...tgSign(base, '123:ABC'), first_name: 'Eve' }, '123:ABC', now)).toBe(false));
-  it('rejects wrong bot token', () => expect(verifyTelegram(tgSign(base, 'other'), '123:ABC', now)).toBe(false));
-  it('rejects stale auth_date', () => expect(verifyTelegram(tgSign({ ...base, auth_date: String(now - 90000) }, '123:ABC'), '123:ABC', now)).toBe(false));
-});
 
 describe('rate limiter', () => {
   it('limits per window', () => {
@@ -80,14 +65,7 @@ describe('api', () => {
     expect((await app.request('/api/progress')).status).toBe(401);
   });
 
-  it('telegram login endpoint', async () => {
-    const { app } = setup();
-    const body = tgSign({ id: '99', first_name: 'Tg', auth_date: String(Math.floor(Date.now() / 1000)) }, '123:ABC');
-    const ok = await app.request('/api/auth/telegram', { method: 'POST', headers: H, body: JSON.stringify(body) });
-    expect(ok.status).toBe(200);
-    const bad = await app.request('/api/auth/telegram', { method: 'POST', headers: H, body: JSON.stringify({ ...body, id: '100' }) });
-    expect(bad.status).toBe(401);
-  });
+
 
   it('google oauth: state + PKCE + code exchange', async () => {
     const calls: string[] = [];
@@ -126,14 +104,3 @@ describe('api', () => {
   });
 });
 
-describe('telegram redirect flow', () => {
-  it('verifies query params and redirects', async () => {
-    const { app } = setup();
-    const body = tgSign({ id: '77', first_name: 'Ra', auth_date: String(Math.floor(Date.now() / 1000)) }, '123:ABC');
-    const ok = await app.request(`/api/auth/telegram/callback/en?${new URLSearchParams(body)}`);
-    expect(ok.status).toBe(302);
-    expect(ok.headers.get('location')).toBe('/en/account/?login=1');
-    const bad = await app.request(`/api/auth/telegram/callback/uk?${new URLSearchParams({ ...body, id: '78' })}`);
-    expect(bad.headers.get('location')).toBe('/account/?login=failed');
-  });
-});

@@ -1,4 +1,4 @@
-import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 
 export const token = (bytes = 32) => randomBytes(bytes).toString('base64url');
 export const sha256 = (s: string) => createHash('sha256').update(s).digest('hex');
@@ -10,21 +10,6 @@ export function safeEqual(a: string, b: string) {
 
 /** PKCE S256 challenge. */
 export const challenge = (verifier: string) => createHash('sha256').update(verifier).digest('base64url');
-
-/**
- * Verify Telegram Login Widget data: https://core.telegram.org/widgets/login#checking-authorization
- * secret = SHA256(bot_token); hash = HMAC_SHA256(data_check_string, secret).
- */
-export function verifyTelegram(data: Record<string, string>, botToken: string, nowSec = Math.floor(Date.now() / 1000), maxAgeSec = 86400): boolean {
-  const { hash, ...rest } = data;
-  if (!hash || !/^[0-9a-f]{64}$/.test(hash) || !rest.id || !rest.auth_date) return false;
-  const check = Object.keys(rest).sort().map((k) => `${k}=${rest[k]}`).join('\n');
-  const secret = createHash('sha256').update(botToken).digest();
-  const expected = createHmac('sha256', secret).update(check).digest('hex');
-  if (!safeEqual(expected, hash)) return false;
-  const age = nowSec - Number(rest.auth_date);
-  return Number.isFinite(age) && age >= -60 && age <= maxAgeSec;
-}
 
 /** Fixed-window rate limiter keyed by string. */
 export class RateLimiter {

@@ -18,13 +18,13 @@ walk(root);
 
 export const policy = (h) => [
   "default-src 'self'",
-  `script-src 'self' 'wasm-unsafe-eval' https://telegram.org ${[...h].join(' ')}`,
+  `script-src 'self' 'wasm-unsafe-eval' ${[...h].join(' ')}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://*.googleusercontent.com https://avatars.githubusercontent.com https://t.me https://*.telegram.org",
+  "img-src 'self' data: blob: https://*.googleusercontent.com https://avatars.githubusercontent.com",
   "font-src 'self' data:",
   "connect-src 'self'",
   "worker-src 'self' blob:",
-  "frame-src https://oauth.telegram.org",
+  "frame-src 'none'",
   "form-action 'self'",
   "base-uri 'self'",
   "object-src 'none'",

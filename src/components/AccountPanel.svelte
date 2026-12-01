@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount, tick } from 'svelte';
+  import { onMount } from 'svelte';
   import { UI } from '../i18n/ui';
   import { load } from '../lib/progress';
   import { api, syncNow, setSignedIn } from '../lib/sync';
@@ -9,13 +9,12 @@
   const T = UI[lang];
   type Me = { name: string; avatar: string; provider: string } | null;
   let me = $state<Me>(null);
-  let providers = $state<{ google: boolean; github: boolean; telegram: string | null; mock: boolean } | null>(null);
+  let providers = $state<{ google: boolean; github: boolean; mock: boolean } | null>(null);
   let offline = $state(false);
   let status = $state('');
   let stats = $state({ xp: 0, solved: 0, read: 0, streak: 0 });
   let catHidden = $state(false);
   let failed = $state(false);
-  let tg: HTMLDivElement;
   const ret = lang === 'uk' ? '/account/' : '/en/account/';
 
   function refresh() {
@@ -26,18 +25,6 @@
   onMount(async () => {
     refresh();
     failed = new URLSearchParams(location.search).get('login') === 'failed';
-    // Telegram's widget returns to this page with #tgAuthResult=<base64 JSON>; the server verifies the signature.
-    const m = location.hash.match(/tgAuthResult=([A-Za-z0-9_\-+/=]+)/);
-    if (m) {
-      history.replaceState(null, '', location.pathname + location.search);
-      try {
-        const b64 = m[1]!.replace(/-/g, '+').replace(/_/g, '/');
-        const user = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4)), (ch) => ch.charCodeAt(0))));
-        const r = await fetch('/api/auth/telegram', { method: 'POST', headers: { 'x-kpi': '1', 'content-type': 'application/json' }, body: JSON.stringify(user), credentials: 'same-origin' });
-        if (r.ok) { location.replace(location.pathname + '?login=1'); return; }
-        failed = true;
-      } catch { failed = true; }
-    }
     try { catHidden = localStorage.getItem('cat-hidden') === '1'; } catch { /* ignore */ }
     addEventListener('kpi:progress', refresh);
     try {
@@ -45,25 +32,9 @@
       me = m.user; providers = p;
       setSignedIn(!!me);
       if (me) { status = (await syncNow()) ? T['acct.synced'] : ''; refresh(); }
-      else if (p.telegram) { await tick(); mountTelegram(p.telegram); }
     } catch { offline = true; }
     return () => removeEventListener('kpi:progress', refresh);
   });
-
-  function mountTelegram(bot: string) {
-    // Redirect mode: no inline callback, so the strict CSP (no eval) is kept.
-    const s = document.createElement('script');
-    s.async = true;
-    s.src = 'https://telegram.org/js/telegram-widget.js?22';
-    s.dataset.telegramLogin = bot;
-    s.dataset.size = 'medium';
-    s.dataset.radius = '6';
-    s.dataset.authUrl = `${location.origin}/api/auth/telegram/callback/${lang}`;
-    s.dataset.requestAccess = '';
-    s.dataset.lang = lang === 'uk' ? 'uk' : 'en';
-    // eslint-disable-next-line svelte/no-dom-manipulating -- the Telegram widget script must be injected
-    tg?.append(s);
-  }
 
   async function logout() { await api('/logout', 'POST'); setSignedIn(false); me = null; location.reload(); }
   async function del() {
@@ -116,7 +87,6 @@
       {#if providers.github}<a class="btn" href={`/api/auth/github?return=${ret}`}>{T['acct.login']} GitHub</a>{/if}
       {#if providers.mock}<button onclick={async () => { await fetch('/api/auth/mock', { method: 'POST', headers: { 'x-kpi': '1', 'content-type': 'application/json' }, body: '{"id":"e2e","name":"Test"}' }); location.reload(); }}>Mock login</button>{/if}
     </div>
-    <div class="tg" bind:this={tg}></div>
   {/if}
   <div class="row"><button onclick={exportLocal}>{T['acct.export']}</button></div>
 {/if}
@@ -134,5 +104,4 @@
   .small { font-size: 0.85rem; }
   .row { margin: 0.8rem 0; }
   .danger { color: var(--bad); }
-  .tg { margin: 0.6rem 0; min-height: 0; }
 </style>

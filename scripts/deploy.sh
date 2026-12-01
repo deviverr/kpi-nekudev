@@ -36,8 +36,7 @@ rsync -az api/dist/server.mjs "$DEPLOY_HOST:$REMOTE/api/dist/"
 if [ -f .env.production ]; then
   for pair in "api.env https://kpi.nekudev.com" "api-staging.env https://kpi-staging.nekudev.com"; do
     set -- $pair
-    # The Telegram login widget only works on the domain set in BotFather (production).
-    filter='^[A-Z_]+=.+'; [ "$1" = api-staging.env ] && filter='^(GOOGLE|GITHUB)_[A-Z_]+=.+'
+    filter='^(GOOGLE|GITHUB)_[A-Z_]+=.+'
     { echo "ORIGIN=$2"; echo "TRUST_PROXY=1"; grep -E "$filter" .env.production; } | ssh "$DEPLOY_HOST" "umask 077; cat > $REMOTE/$1"
   done
 fi

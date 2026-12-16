@@ -1,5 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
+// PW_CHANNEL=chrome uses the installed Chrome instead of Playwright's own browser.
+const channel = process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {};
+
 export default defineConfig({
   testDir: 'tests/e2e',
   timeout: 60_000,
@@ -8,8 +11,8 @@ export default defineConfig({
   reporter: [['list'], ['html', { open: 'never' }]],
   use: { baseURL: 'http://localhost:4322', trace: 'retain-on-failure' },
   projects: [
-    { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
-    { name: 'mobile', use: { ...devices['Pixel 7'] } },
+    { name: 'desktop', use: { ...devices['Desktop Chrome'], ...channel } },
+    { name: 'mobile', use: { ...devices['Pixel 7'], ...channel } },
   ],
   // Locally the servers are usually already running; in CI they are started here.
   webServer: process.env.CI ? [

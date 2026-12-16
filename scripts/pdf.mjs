@@ -4,7 +4,7 @@ import { readdirSync, mkdirSync } from 'node:fs';
 
 const base = process.argv[2] ?? 'http://localhost:4322';
 mkdirSync('dist/pdf', { recursive: true });
-const browser = await chromium.launch();
+const browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});
 const page = await browser.newPage();
 for (const lang of ['uk', 'en']) {
   for (const f of readdirSync(`docs/${lang}`).filter((f) => f.startsWith('cheat-'))) {

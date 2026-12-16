@@ -1,0 +1,78 @@
+---
+title: Improper integrals
+idea: An integral over an infinite interval or of an unbounded function is defined as a limit of ordinary integrals; if the limit is finite, the integral converges.
+order: 18
+keywords: ["improper integral", "improper integrals", "convergence", "divergence", "p-integral", "comparison test", "infinite limit", "unbounded integrand"]
+sources:
+  - title: Paul's Online Math Notes — Improper Integrals
+    url: https://tutorial.math.lamar.edu/Classes/CalcII/ImproperIntegrals.aspx
+  - title: Paul's Online Math Notes — Comparison Test for Improper Integrals
+    url: https://tutorial.math.lamar.edu/Classes/CalcII/ImproperIntegralsCompTest.aspx
+  - title: Wikipedia — Improper integral
+    url: https://en.wikipedia.org/wiki/Improper_integral
+---
+
+## Example
+
+**An infinite limit**: $\displaystyle\int_2^{+\infty} \frac{dx}{x^2 - 1}$.
+
+- Replace $+\infty$ with $b$: $\displaystyle\int_2^{b} \frac{dx}{x^2 - 1} = \left.\frac12\ln\frac{x - 1}{x + 1}\right|_2^b = \frac12\ln\frac{b - 1}{b + 1} - \frac12\ln\frac13$.
+- As $b \to +\infty$, the fraction $\frac{b - 1}{b + 1} \to 1$ and its logarithm tends to $0$.
+- The integral converges and equals $\frac12\ln 3 \approx 0.549$.
+
+**An unbounded integrand**: $\displaystyle\int_0^4 \frac{dx}{\sqrt x}$. The function is unbounded near $x = 0$, so we step back by $\varepsilon \gt 0$:
+
+$$\int_0^4 \frac{dx}{\sqrt x} = \lim_{\varepsilon \to 0+} 2\sqrt x\,\Big|_{\varepsilon}^4 = \lim_{\varepsilon \to 0+} \left(4 - 2\sqrt{\varepsilon}\right) = 4.$$
+
+**A divergent one**: $\displaystyle\int_1^{+\infty} \frac{dx}{x} = \lim_{b \to +\infty} \ln b = +\infty$.
+
+## Definitions
+
+| Singularity | Definition |
+|---|---|
+| infinite limit (type I) | $\displaystyle\int_a^{+\infty} f\,dx = \lim_{b \to +\infty} \int_a^b f\,dx$ |
+| $f$ unbounded near $a$ (type II) | $\displaystyle\int_a^b f\,dx = \lim_{\varepsilon \to 0+} \int_{a+\varepsilon}^b f\,dx$ |
+| $f$ unbounded near $b$ | $\displaystyle\int_a^b f\,dx = \lim_{\varepsilon \to 0+} \int_a^{b-\varepsilon} f\,dx$ |
+
+- The integral **converges** if the limit exists and is finite; otherwise it **diverges**.
+- If there are several singularities, or one lies inside the interval, split the integral so that each part has a single singularity at an endpoint. **All** parts must converge.
+
+**The p-integral**:
+
+| Integral | Converges | Diverges |
+|---|---|---|
+| $\displaystyle\int_1^{+\infty} \frac{dx}{x^p}$ | $p \gt 1$, value $\frac{1}{p - 1}$ | $p \le 1$ |
+| $\displaystyle\int_0^1 \frac{dx}{x^p}$ | $p \lt 1$, value $\frac{1}{1 - p}$ | $p \ge 1$ |
+
+## Comparison tests
+
+They give the answer without an antiderivative. Let $f \ge 0$ and $g \gt 0$ near the singularity.
+
+- **Comparison**: if $f \le g$ and $\int g\,dx$ converges, then $\int f\,dx$ converges; if $f \ge g$ and $\int g\,dx$ diverges, then $\int f\,dx$ diverges.
+- **Limit comparison**: if $\frac{f}{g} \to c$ with $0 \lt c \lt +\infty$, then both integrals converge or both diverge.
+- **Absolute convergence**: if $\int \lvert f\rvert\,dx$ converges, so does $\int f\,dx$. This handles functions that change sign.
+
+| Integral | Compare with | Conclusion |
+|---|---|---|
+| $\int_1^{+\infty} \frac{dx}{x^3 + x + 1}$ | $\frac{1}{x^3 + x + 1} \lt \frac{1}{x^3}$, $p = 3$ | converges |
+| $\int_1^{+\infty} \frac{2x^2 + 1}{x^3 + x + 4}\,dx$ | the ratio to $\frac1x$ tends to $2$, $p = 1$ | diverges |
+| $\int_0^1 \frac{\cos x}{\sqrt x}\,dx$ | the ratio to $\frac{1}{\sqrt x}$ tends to $1$, $p = \frac12$ | converges |
+| $\int_1^{+\infty} \frac{\sin x}{x^2}\,dx$ | $\left\lvert\frac{\sin x}{x^2}\right\rvert \le \frac{1}{x^2}$, $p = 2$ | converges absolutely |
+
+## Try it
+
+The expression $1 - \frac1x$ is $\int_1^x \frac{dt}{t^2}$, so its limit at infinity is the value of the improper integral. Replace it with `ln(x)` (the integral of $\frac1t$) or `2sqrt(x) - 2` (of $\frac{1}{\sqrt t}$): the limit becomes infinite.
+
+<Tool id="derivative" mode="limit" expr="1 - 1/x" point="+inf" />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Missing a singularity inside the interval: $\int_{-1}^{2} \frac{dx}{x^2}$ diverges, although formal substitution gives $-\frac32$.
+- Thinking that $f(x) \to 0$ implies convergence: $\frac1x \to 0$, but $\int_1^{+\infty} \frac{dx}{x}$ diverges.
+- Mixing up the conditions on $p$: at infinity we need $p \gt 1$, near zero $p \lt 1$.
+- Cancelling infinities: $\int_{-1}^{1} \frac{dx}{x}$ diverges because each of its two parts diverges; it is not $0$.
+- Drawing a conclusion from a useless inequality: $f \le g$ with a divergent $\int g\,dx$ says nothing about $f$.
+
+</div>

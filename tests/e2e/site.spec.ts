@@ -172,3 +172,11 @@ test('lesson steps: a wrong answer is queued again', async ({ page }) => {
   const p = await page.evaluate(() => JSON.parse(localStorage.getItem('kpi-progress') || '{}'));
   expect(Object.keys(p.q ?? {}).some((k) => k.startsWith('c/first-program'))).toBe(true);
 });
+
+test('no page is wider than a small phone', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  for (const url of ['/', '/en/', '/kdm/', '/kdm/automata/#ref', '/en/calculus/integral-applications/#ref', '/tests/', '/account/']) {
+    await page.goto(url);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), url).toBeLessThanOrEqual(0);
+  }
+});

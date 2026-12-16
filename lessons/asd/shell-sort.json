@@ -1,0 +1,172 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Вставки зсувають елемент лише на одну позицію за раз, тому малий елемент із кінця масиву йде до початку довго.\n\n**Сортування Шелла** (Shell sort) спершу порівнює елементи на відстані **кроку** (gap), а потім зменшує крок до 1.",
+        "en": "Insertion sort shifts an element by only one position at a time, so a small element at the end takes long to reach the start.\n\n**Shell sort** first compares elements a **gap** apart, then shrinks the gap to 1."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "first-pass",
+      "q": {
+        "uk": "Масив `9 6 8 7 2 4 3 1`, крок 4: сортуємо пари 9–2, 6–4, 8–3, 7–1. Що вийде?",
+        "en": "Array `9 6 8 7 2 4 3 1`, gap 4: we sort the pairs 9–2, 6–4, 8–3, 7–1. What is the result?"
+      },
+      "options": {
+        "uk": [
+          "`1 2 3 4 6 7 8 9`",
+          "`2 4 3 1 9 6 8 7`",
+          "`6 9 7 8 2 4 1 3`",
+          "`2 6 3 7 9 4 8 1`"
+        ],
+        "en": [
+          "`1 2 3 4 6 7 8 9`",
+          "`2 4 3 1 9 6 8 7`",
+          "`6 9 7 8 2 4 1 3`",
+          "`2 6 3 7 9 4 8 1`"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "У кожній парі менший елемент стає ліворуч. Масив ще не відсортований, але малі числа вже в першій половині.",
+        "en": "In each pair the smaller element goes left. The array is not sorted yet, but the small numbers are already in the first half."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Один прохід — це вставки, де 1 замінено на `gap`:\n\n```c\nfor (int i = gap; i < n; i++) {\n    int key = a[i], j = i;\n    while (j >= gap && a[j - gap] > key) {\n        a[j] = a[j - gap];\n        j -= gap;\n    }\n    a[j] = key;\n}\n```",
+        "en": "One pass is insertion sort with 1 replaced by `gap`:\n\n```c\nfor (int i = gap; i < n; i++) {\n    int key = a[i], j = i;\n    while (j >= gap && a[j - gap] > key) {\n        a[j] = a[j - gap];\n        j -= gap;\n    }\n    a[j] = key;\n}\n```"
+      }
+    },
+    {
+      "t": "gap",
+      "id": "last-gap",
+      "q": {
+        "uk": "Щоб масив точно став відсортованим, останній крок має дорівнювати ___.",
+        "en": "For the array to be sorted for certain, the last gap must be ___."
+      },
+      "answers": {
+        "uk": [
+          "1",
+          "один",
+          "одиниці"
+        ],
+        "en": [
+          "1",
+          "one"
+        ]
+      },
+      "why": {
+        "uk": "З кроком 1 це звичайне сортування вставками, і воно завжди дає відсортований масив.",
+        "en": "With gap 1 this is ordinary insertion sort, which always produces a sorted array."
+      }
+    },
+    {
+      "t": "code",
+      "id": "write-shell",
+      "q": {
+        "uk": "Допишіть внутрішній цикл: зсувайте більші елементи на `gap` праворуч, доки не знайдеться місце для `key`.",
+        "en": "Complete the inner loop: shift larger elements right by `gap` until the place for `key` is found."
+      },
+      "starter": "#include <stdio.h>\n\nvoid shell_sort(int a[], int n) {\n    for (int gap = n / 2; gap > 0; gap /= 2)\n        for (int i = gap; i < n; i++) {\n            int key = a[i], j = i;\n            /* TODO */\n            a[j] = key;\n        }\n}\n\nint main(void) {\n    int n, a[100];\n    if (scanf(\"%d\", &n) != 1 || n < 1 || n > 100) return 1;\n    for (int i = 0; i < n; i++)\n        if (scanf(\"%d\", &a[i]) != 1) return 1;\n    shell_sort(a, n);\n    for (int i = 0; i < n; i++) printf(\"%d \", a[i]);\n    printf(\"\\n\");\n    return 0;\n}\n",
+      "solution": "#include <stdio.h>\n\nvoid shell_sort(int a[], int n) {\n    for (int gap = n / 2; gap > 0; gap /= 2)\n        for (int i = gap; i < n; i++) {\n            int key = a[i], j = i;\n            while (j >= gap && a[j - gap] > key) {\n                a[j] = a[j - gap];\n                j -= gap;\n            }\n            a[j] = key;\n        }\n}\n\nint main(void) {\n    int n, a[100];\n    if (scanf(\"%d\", &n) != 1 || n < 1 || n > 100) return 1;\n    for (int i = 0; i < n; i++)\n        if (scanf(\"%d\", &a[i]) != 1) return 1;\n    shell_sort(a, n);\n    for (int i = 0; i < n; i++) printf(\"%d \", a[i]);\n    printf(\"\\n\");\n    return 0;\n}\n",
+      "tests": [
+        {
+          "in": "8\n9 6 8 7 2 4 3 1\n",
+          "out": "1 2 3 4 6 7 8 9"
+        },
+        {
+          "in": "1\n5\n",
+          "out": "5"
+        },
+        {
+          "in": "7\n3 -1 3 0 -7 3 2\n",
+          "out": "-7 -1 0 2 3 3 3"
+        },
+        {
+          "in": "8\n1 5 2 6 3 7 4 8\n",
+          "out": "1 2 3 4 5 6 7 8"
+        }
+      ],
+      "hints": {
+        "uk": [
+          "Потрібен цикл `while` з двома умовами.",
+          "Перша умова не дає вийти за початок масиву: порівняйте `j` і `gap`.",
+          "У тілі скопіюйте `a[j - gap]` в `a[j]` і зменште `j` на `gap`."
+        ],
+        "en": [
+          "You need a `while` loop with two conditions.",
+          "The first condition keeps you inside the array: compare `j` with `gap`.",
+          "In the body copy `a[j - gap]` into `a[j]` and decrease `j` by `gap`."
+        ]
+      },
+      "must": [
+        {
+          "re": "j\\s*-=\\s*gap|j\\s*=\\s*j\\s*-\\s*gap",
+          "msg": {
+            "uk": "Рухайтеся з кроком `gap`: зменшуйте `j` на `gap`.",
+            "en": "Move in steps of `gap`: decrease `j` by `gap`."
+          }
+        }
+      ]
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Швидкість залежить від **послідовності кроків**:\n- Шелла $n/2, n/4, \\dots, 1$: найгірший випадок $\\Theta(n^2)$;\n- Кнута 1, 4, 13, 40, 121, …: найгірший випадок $\\Theta(n^{3/2})$;\n- Циури 1, 4, 10, 23, 57, 132, 301, 701: дібрана дослідами.\n\nКроки беруть від більшого до меншого.",
+        "en": "Speed depends on the **gap sequence**:\n- Shell's $n/2, n/4, \\dots, 1$: worst case $\\Theta(n^2)$;\n- Knuth's 1, 4, 13, 40, 121, …: worst case $\\Theta(n^{3/2})$;\n- Ciura's 1, 4, 10, 23, 57, 132, 301, 701: found by experiment.\n\nGaps are used from largest to smallest."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "knuth",
+      "q": {
+        "uk": "Кроки Кнута: $h = 3h + 1$. Після 40 іде ___.",
+        "en": "Knuth's gaps: $h = 3h + 1$. After 40 comes ___."
+      },
+      "answers": {
+        "uk": [
+          "121"
+        ],
+        "en": [
+          "121"
+        ]
+      },
+      "why": {
+        "uk": "$3 \\cdot 40 + 1 = 121$. Назад рухаємося цілочисловим діленням на 3: 121 → 40 → 13 → 4 → 1.",
+        "en": "$3 \\cdot 40 + 1 = 121$. To go back, use integer division by 3: 121 → 40 → 13 → 4 → 1."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "properties",
+      "q": {
+        "uk": "Яке твердження про сортування Шелла правильне?",
+        "en": "Which statement about Shell sort is true?"
+      },
+      "options": {
+        "uk": [
+          "Воно стійке, бо побудоване на вставках",
+          "Воно завжди працює за $O(n \\log n)$",
+          "Воно на місці, але нестійке",
+          "Йому потрібен другий масив"
+        ],
+        "en": [
+          "It is stable because it is built on insertion sort",
+          "It always runs in $O(n \\log n)$",
+          "It is in place but not stable",
+          "It needs a second array"
+        ]
+      },
+      "answer": 2,
+      "why": {
+        "uk": "Далекий зсув може перенести елемент через рівний йому. Складність залежить від кроків, а додаткової пам’яті потрібно $O(1)$.",
+        "en": "A long shift can carry an element over an equal one. The complexity depends on the gaps, and only $O(1)$ extra memory is needed."
+      }
+    }
+  ]
+}

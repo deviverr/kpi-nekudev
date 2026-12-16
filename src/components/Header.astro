@@ -40,6 +40,7 @@ const { lang, other } = Astro.props;
   .ghost:hover { color: var(--fg); border-color: var(--line); }
   kbd { font: 0.75rem var(--mono); border: 1px solid var(--line); border-radius: 4px; padding: 0 0.3rem; }
   @media (max-width: 520px) { .hint, kbd { display: none; } .brand span { font-size: 0.85rem; } }
+  @media (max-width: 430px) { .top { padding-inline: 0.4rem; gap: 0; } .right { gap: 0; } .ghost { padding-inline: 0.2rem; min-width: 40px; } .brand { gap: 0.3rem; } .brand span { font-size: 0.8rem; } }
   dialog { width: min(40rem, 94vw); max-height: 80vh; margin: 8vh auto auto; padding: 0.6rem; background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 10px; }
   dialog::backdrop { background: rgb(0 0 0 / 0.55); }
   .sbox input { width: 100%; font-size: 1.05rem; padding: 0.6rem 0.7rem; }

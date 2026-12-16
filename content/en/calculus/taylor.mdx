@@ -1,0 +1,76 @@
+---
+title: Taylor's formula
+idea: Near a point x₀ a function can be replaced by a polynomial whose derivatives at x₀ match those of the function, and the remainder shows how large the error is.
+order: 11.5
+keywords: ["taylor", "taylor's theorem", "taylor polynomial", "taylor series", "maclaurin", "remainder", "lagrange remainder", "peano", "expansion", "approximation"]
+sources:
+  - title: Wikipedia — Taylor's theorem
+    url: https://en.wikipedia.org/wiki/Taylor%27s_theorem
+  - title: Wikipedia — Taylor series
+    url: https://en.wikipedia.org/wiki/Taylor_series
+  - title: Paul's Online Math Notes — Taylor Series
+    url: https://tutorial.math.lamar.edu/Classes/CalcII/TaylorSeries.aspx
+  - title: Paul's Online Math Notes — Applications of Series
+    url: https://tutorial.math.lamar.edu/Classes/CalcII/TaylorSeriesApps.aspx
+---
+
+## Example
+
+**An approximation.** Find $e^{0.2}$ with a polynomial of degree three and bound the error.
+
+- All derivatives of $e^x$ at $0$ equal $1$, so $e^x \approx 1 + x + \dfrac{x^2}{2!} + \dfrac{x^3}{3!}$.
+- $e^{0.2} \approx 1 + 0.2 + 0.02 + 0.001333 = 1.221333$.
+- The error is $\dfrac{e^{\xi}}{4!} \cdot 0.2^4$ with $0 \lt \xi \lt 0.2$. Since $e^{\xi} \lt 3^{0.2} \lt 1.25$, it is less than $\dfrac{1.25 \cdot 0.0016}{24} \lt 0.0001$.
+- The exact value is $1.221402\ldots$: the true error is about $0.00007$.
+
+**A limit.** Find $\lim\limits_{x\to 0} \dfrac{\ln(1 + x) - \sin x + \frac{x^2}{2}}{x^3}$.
+
+- The denominator is $x^3$, so expand the numerator up to $x^3$: $\ln(1 + x) = x - \dfrac{x^2}{2} + \dfrac{x^3}{3} + o(x^3)$, $\;\sin x = x - \dfrac{x^3}{6} + o(x^3)$.
+- The numerator is $\dfrac{x^3}{3} + \dfrac{x^3}{6} + o(x^3) = \dfrac{x^3}{2} + o(x^3)$.
+- The limit is $\dfrac12$.
+
+## The formula and the remainder
+
+$$f(x) = \sum_{k=0}^{n} \frac{f^{(k)}(x_0)}{k!}(x - x_0)^k + R_n(x).$$
+
+The sum is the **Taylor polynomial**, $R_n$ is the **remainder**. For $x_0 = 0$ it is called the **Maclaurin formula**.
+
+| Form of $R_n$ | Expression | Condition | Used for |
+|---|---|---|---|
+| Peano | $o\big((x - x_0)^n\big)$, $x \to x_0$ | $f^{(n)}(x_0)$ exists | limits |
+| Lagrange | $\dfrac{f^{(n+1)}(\xi)}{(n+1)!}(x - x_0)^{n+1}$, $\xi$ between $x_0$ and $x$ | $f^{(n+1)}$ exists near $x_0$ | error bounds |
+
+**Error bound**: if $\lvert f^{(n+1)}(t)\rvert \le M$ for all $t$ between $x_0$ and $x$, then $\lvert R_n(x)\rvert \le \dfrac{M\,\lvert x - x_0\rvert^{n+1}}{(n+1)!}$.
+
+An example with $x_0 \ne 0$: $\sqrt x = 2 + \dfrac{x - 4}{4} - \dfrac{(x - 4)^2}{64} + R_2$, where $R_2 = \dfrac{(x - 4)^3}{16\,\xi^{5/2}}$. For $x = 4.2$ this gives $\sqrt{4.2} \approx 2.049375$ with an error below $\dfrac{0.008}{16 \cdot 32} \lt 0.00002$.
+
+## Standard expansions as x → 0
+
+| Function | Expansion |
+|---|---|
+| $e^x$ | $1 + x + \frac{x^2}{2!} + \dots + \frac{x^n}{n!} + o(x^n)$ |
+| $\sin x$ | $x - \frac{x^3}{3!} + \frac{x^5}{5!} - \dots + \frac{(-1)^n x^{2n+1}}{(2n+1)!} + o(x^{2n+2})$ |
+| $\cos x$ | $1 - \frac{x^2}{2!} + \frac{x^4}{4!} - \dots + \frac{(-1)^n x^{2n}}{(2n)!} + o(x^{2n+1})$ |
+| $\ln(1 + x)$ | $x - \frac{x^2}{2} + \frac{x^3}{3} - \dots + \frac{(-1)^{n-1}x^n}{n} + o(x^n)$ |
+| $(1 + x)^{\alpha}$ | $1 + \alpha x + \frac{\alpha(\alpha - 1)}{2!}x^2 + \dots + \frac{\alpha(\alpha-1)\cdots(\alpha-n+1)}{n!}x^n + o(x^n)$ |
+| $\arctan x$ | $x - \frac{x^3}{3} + \frac{x^5}{5} - \dots + \frac{(-1)^n x^{2n+1}}{2n+1} + o(x^{2n+2})$ |
+
+Known expansions can be substituted into one another: $e^{-x^2} = 1 - x^2 + \dfrac{x^4}{2} + o(x^4)$ comes from putting $-x^2$ for $x$ in the expansion of $e^x$.
+
+## Try it
+
+The sine and its polynomials of degree $1$, $3$ and $5$: the higher the degree, the farther from zero the polynomial stays close to the graph.
+
+<Tool id="plot" fns={['sin(x)', 'x', 'x - x^3/6', 'x - x^3/6 + x^5/120']} view={[-6, 6, -3, 3]} />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Forgetting the factorials: the coefficient of $(x - x_0)^k$ is $\frac{f^{(k)}(x_0)}{k!}$, not $f^{(k)}(x_0)$.
+- Writing factorials in the expansions of $\ln(1 + x)$ and $\arctan x$: their denominators are $2, 3, 4, \dots$ without factorials.
+- Cutting the expansion too early: in $\lim\limits_{x\to 0} \frac{x - \sin x}{x^3}$ the replacement $\sin x \approx x$ gives a wrong $0$ instead of $\frac16$.
+- Using an expansion about zero for a distant $x$: the error grows quickly with $\lvert x - x_0\rvert$.
+- Setting $\xi = x_0$ in Lagrange's formula: the point $\xi$ is unknown, so we bound the derivative by its maximum on the interval.
+
+</div>

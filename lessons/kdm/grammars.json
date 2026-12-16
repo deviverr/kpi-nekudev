@@ -1,0 +1,176 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Мова** — множина слів. **Граматика** (grammar) породжує її правилами заміни:\n\n- **термінали** (малі літери) — з них складається готове слово;\n- **нетермінали** (великі літери) — їх замінюють за правилами;\n- виведення починається з початкового символу $S$.",
+        "en": "A **language** is a set of words. A **grammar** generates it with rewriting rules:\n\n- **terminals** (small letters) make up the finished word;\n- **nonterminals** (capital letters) are replaced by the rules;\n- a derivation begins with the start symbol $S$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Правила $S \\to aSa \\mid bSb \\mid c$ дають:\n\n$$S \\Rightarrow aSa \\Rightarrow abSba \\Rightarrow abcba$$\n\nЗаписане деревом, виведення називають **деревом виведення** (parse tree): корінь — $S$, листки дають слово.",
+        "en": "The rules $S \\to aSa \\mid bSb \\mid c$ give:\n\n$$S \\Rightarrow aSa \\Rightarrow abSba \\Rightarrow abcba$$\n\nDrawn as a tree, a derivation is called a **parse tree**: the root is $S$, the leaves give the word."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "in-language",
+      "q": {
+        "uk": "Яке слово породжує граматика $S \\to aSa \\mid bSb \\mid c$?",
+        "en": "Which word does the grammar $S \\to aSa \\mid bSb \\mid c$ generate?"
+      },
+      "options": {
+        "uk": [
+          "$abcab$",
+          "$abba$",
+          "$acca$",
+          "$bacab$"
+        ],
+        "en": [
+          "$abcab$",
+          "$abba$",
+          "$acca$",
+          "$bacab$"
+        ]
+      },
+      "answer": 3,
+      "why": {
+        "uk": "Слово має бути дзеркальним навколо єдиної $c$: $S \\Rightarrow bSb \\Rightarrow baSab \\Rightarrow bacab$.",
+        "en": "The word must be a mirror image around a single $c$: $S \\Rightarrow bSb \\Rightarrow baSab \\Rightarrow bacab$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Ієрархія Хомського** — від найвужчого класу до найширшого:\n\n- тип 3, **регулярні**: $A \\to xB$, $A \\to x$ — скінченний автомат;\n- тип 2, **контекстно вільні**: $A \\to \\gamma$ — автомат зі стеком;\n- тип 1, **контекстно залежні** — лінійно обмежений автомат;\n- тип 0, загального вигляду — машина Тьюринга.",
+        "en": "The **Chomsky hierarchy**, from the narrowest class to the widest:\n\n- type 3, **regular**: $A \\to xB$, $A \\to x$, finite automaton;\n- type 2, **context-free**: $A \\to \\gamma$, automaton with a stack;\n- type 1, **context-sensitive**, linear bounded automaton;\n- type 0, unrestricted, Turing machine."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "anbn",
+      "q": {
+        "uk": "Чому скінченний автомат не розпізнає мову слів $a^n b^n$?",
+        "en": "Why can no finite automaton recognise the language of words $a^n b^n$?"
+      },
+      "options": {
+        "uk": [
+          "Бо мова нескінченна",
+          "Бо треба пам’ятати довільно велику кількість $a$",
+          "Бо в алфавіті два символи"
+        ],
+        "en": [
+          "Because the language is infinite",
+          "Because it would have to remember an arbitrarily large number of $a$",
+          "Because the alphabet has two symbols"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Станів скінченна кількість, а $n$ необмежене. Нескінченність сама не заважає: $a^*$ теж нескінченна, але регулярна.",
+        "en": "There are finitely many states, while $n$ is unbounded. Being infinite is not the obstacle: $a^*$ is infinite too, yet regular."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Регулярний вираз** (regular expression) будують трьома операціями: об’єднання $+$, конкатенація та ітерація $*$ (нуль або більше повторень).\n\n$(a + b)^* aa (a + b)^*$ — усі слова над $\\{a, b\\}$, що містять $aa$.",
+        "en": "A **regular expression** is built with three operations: union $+$, concatenation and iteration $*$ (zero or more repetitions).\n\n$(a + b)^* aa (a + b)^*$ describes all words over $\\{a, b\\}$ that contain $aa$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "regex",
+      "q": {
+        "uk": "Яке слово **не** належить мові виразу $a^* b^*$?",
+        "en": "Which word is **not** in the language of $a^* b^*$?"
+      },
+      "options": {
+        "uk": [
+          "$aab$",
+          "$\\varepsilon$",
+          "$aba$",
+          "$bbb$"
+        ],
+        "en": [
+          "$aab$",
+          "$\\varepsilon$",
+          "$aba$",
+          "$bbb$"
+        ]
+      },
+      "answer": 2,
+      "why": {
+        "uk": "Після першої $b$ літери $a$ вже бути не може. Порожнє слово належить: обидві ітерації беремо нуль разів.",
+        "en": "No $a$ may follow the first $b$. The empty word belongs: take both iterations zero times."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Нормальна форма Хомського**: лише правила $A \\to BC$ та $A \\to x$. Слово довжини $n$ виводиться за $2n - 1$ кроків.\n\n**Нормальна форма Грейбах**: лише $A \\to x\\delta$, де $\\delta$ — нетермінали, можливо жодного. Тут кроків рівно $n$.",
+        "en": "**Chomsky normal form**: only rules $A \\to BC$ and $A \\to x$. A word of length $n$ takes $2n - 1$ steps.\n\n**Greibach normal form**: only $A \\to x\\delta$, where $\\delta$ is nonterminals, possibly none. Here it takes exactly $n$ steps."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "normal-form",
+      "q": {
+        "uk": "Яке правило відповідає формі Грейбах, але **не** формі Хомського?",
+        "en": "Which rule fits Greibach form but **not** Chomsky form?"
+      },
+      "options": {
+        "uk": [
+          "$S \\to aSA$",
+          "$S \\to AX$",
+          "$A \\to a$",
+          "$S \\to SAa$"
+        ],
+        "en": [
+          "$S \\to aSA$",
+          "$S \\to AX$",
+          "$A \\to a$",
+          "$S \\to SAa$"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "$aSA$ починається з термінала, далі йдуть нетермінали. Правило $A \\to a$ підходить до обох форм, $S \\to AX$ — лише до форми Хомського.",
+        "en": "$aSA$ starts with a terminal followed by nonterminals. $A \\to a$ fits both forms, $S \\to AX$ only Chomsky form."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Алгоритм Кока — Янгера — Касамі** (CYK) перевіряє слово за граматикою у формі Хомського. Для кожного підслова він шукає нетермінали, з яких воно виводиться: спершу для довжини 1, потім 2 і так далі. Довше підслово ділять на дві частини й шукають правило $A \\to BC$.",
+        "en": "The **Cocke–Younger–Kasami algorithm** (CYK) tests a word against a grammar in Chomsky form. For every subword it finds the nonterminals that derive it: first for length 1, then 2 and so on. A longer subword is split in two, and a rule $A \\to BC$ is looked up."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "steps",
+      "q": {
+        "uk": "Граматика має форму Хомського. За скільки кроків виводиться слово довжини 5? ___",
+        "en": "A grammar is in Chomsky form. How many steps does a word of length 5 take to derive? ___"
+      },
+      "answers": {
+        "uk": [
+          "9",
+          "дев’ять",
+          "дев'ять"
+        ],
+        "en": [
+          "9",
+          "nine"
+        ]
+      },
+      "why": {
+        "uk": "$2 \\cdot 5 - 1 = 9$: чотири кроки $A \\to BC$ збільшують довжину з 1 до 5, ще п’ять ставлять термінали.",
+        "en": "$2 \\cdot 5 - 1 = 9$: four steps $A \\to BC$ grow the length from 1 to 5, five more put in the terminals."
+      }
+    }
+  ]
+}

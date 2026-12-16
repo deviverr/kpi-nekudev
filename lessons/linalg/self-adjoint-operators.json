@@ -1,0 +1,177 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Спряжений оператор** (adjoint) $\\mathcal{A}^*$ визначає рівність $(\\mathcal{A}x, y) = (x, \\mathcal{A}^*y)$ для всіх $x, y$. В **ортонормованому** базисі його матриця — це $A^T$.",
+        "en": "The **adjoint** $\\mathcal{A}^*$ is defined by $(\\mathcal{A}x, y) = (x, \\mathcal{A}^*y)$ for all $x, y$. In an **orthonormal** basis its matrix is $A^T$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "adjoint",
+      "q": {
+        "uk": "В ортонормованому базисі $A = \\begin{pmatrix} 1 & 4 \\\\ 7 & 3 \\end{pmatrix}$. У матриці оператора $\\mathcal{A}^*$ елемент першого рядка і другого стовпця дорівнює ___",
+        "en": "In an orthonormal basis $A = \\begin{pmatrix} 1 & 4 \\\\ 7 & 3 \\end{pmatrix}$. In the matrix of $\\mathcal{A}^*$ the entry in row one, column two is ___"
+      },
+      "answers": {
+        "uk": [
+          "7"
+        ],
+        "en": [
+          "7"
+        ]
+      },
+      "why": {
+        "uk": "Транспонуємо: $A^T = \\begin{pmatrix} 1 & 7 \\\\ 4 & 3 \\end{pmatrix}$. Рядки стали стовпцями.",
+        "en": "Transpose: $A^T = \\begin{pmatrix} 1 & 7 \\\\ 4 & 3 \\end{pmatrix}$. The rows became columns."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Самоспряжений оператор** (self-adjoint): $\\mathcal{A}^* = \\mathcal{A}$. В ортонормованому базисі це означає $A = A^T$ — матриця симетрична. Усі його власні числа дійсні.",
+        "en": "A **self-adjoint operator** satisfies $\\mathcal{A}^* = \\mathcal{A}$. In an orthonormal basis this means $A = A^T$: the matrix is symmetric. All its eigenvalues are real."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "symmetric",
+      "q": {
+        "uk": "Яка матриця в ортонормованому базисі задає самоспряжений оператор?",
+        "en": "Which matrix gives a self-adjoint operator in an orthonormal basis?"
+      },
+      "options": {
+        "uk": [
+          "$\\begin{pmatrix} 1 & 2 \\\\ -2 & 1 \\end{pmatrix}$",
+          "$\\begin{pmatrix} 3 & -1 \\\\ -1 & 0 \\end{pmatrix}$",
+          "$\\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$",
+          "$\\begin{pmatrix} 0 & 2 \\\\ 3 & 0 \\end{pmatrix}$"
+        ],
+        "en": [
+          "$\\begin{pmatrix} 1 & 2 \\\\ -2 & 1 \\end{pmatrix}$",
+          "$\\begin{pmatrix} 3 & -1 \\\\ -1 & 0 \\end{pmatrix}$",
+          "$\\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$",
+          "$\\begin{pmatrix} 0 & 2 \\\\ 3 & 0 \\end{pmatrix}$"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Симетрична лише друга: $a_{12} = a_{21} = -1$. Елементи на діагоналі можуть бути будь-якими.",
+        "en": "Only the second one is symmetric: $a_{12} = a_{21} = -1$. The diagonal entries can be anything."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Власні вектори самоспряженого оператора для **різних** власних чисел ортогональні. **Спектральна теорема**: з власних векторів завжди можна скласти ортонормований базис, і матриця в ньому діагональна.",
+        "en": "Eigenvectors of a self-adjoint operator for **different** eigenvalues are orthogonal. **Spectral theorem**: one can always build an orthonormal basis of eigenvectors, and in it the matrix is diagonal."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "orthogonal-pair",
+      "q": {
+        "uk": "Симетрична матриця порядку $2$ має різні власні числа. Один власний вектор — $(1, 3)$, інший — $(3, a)$. Тоді $a =$ ___",
+        "en": "A symmetric matrix of order $2$ has different eigenvalues. One eigenvector is $(1, 3)$, the other is $(3, a)$. Then $a =$ ___"
+      },
+      "answers": {
+        "uk": [
+          "-1",
+          "−1"
+        ],
+        "en": [
+          "-1",
+          "−1"
+        ]
+      },
+      "why": {
+        "uk": "Вектори ортогональні: $1 \\cdot 3 + 3a = 0$, тому $a = -1$.",
+        "en": "The vectors are orthogonal: $1 \\cdot 3 + 3a = 0$, so $a = -1$."
+      }
+    },
+    {
+      "t": "order",
+      "id": "steps",
+      "q": {
+        "uk": "Розташуйте кроки побудови ортонормованого базису з власних векторів симетричної матриці.",
+        "en": "Put in order the steps of building an orthonormal eigenvector basis of a symmetric matrix."
+      },
+      "items": {
+        "uk": [
+          "Розв’язати $\\det(A - \\lambda E) = 0$",
+          "Для кожного $\\lambda$ знайти власні вектори",
+          "Для кратного $\\lambda$ ортогоналізувати вектори його підпростору",
+          "Поділити кожен вектор на його довжину",
+          "Записати вектори у стовпці матриці $Q$"
+        ],
+        "en": [
+          "Solve $\\det(A - \\lambda E) = 0$",
+          "Find the eigenvectors for each $\\lambda$",
+          "For a repeated $\\lambda$ orthogonalise the vectors of its subspace",
+          "Divide each vector by its length",
+          "Write the vectors into the columns of $Q$"
+        ]
+      },
+      "why": {
+        "uk": "Нормуємо після ортогоналізації: вона змінює довжини. Тоді $Q^TAQ$ діагональна.",
+        "en": "Normalise after orthogonalising, because that changes the lengths. Then $Q^TAQ$ is diagonal."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Ортогональний оператор** (orthogonal operator) зберігає скалярний добуток, а отже, довжини й кути. Його матриця $Q$ в ортонормованому базисі задовольняє $Q^TQ = E$: стовпці одиничні й попарно ортогональні, $Q^{-1} = Q^T$, $\\det Q = \\pm1$.",
+        "en": "An **orthogonal operator** preserves the inner product, and hence lengths and angles. Its matrix $Q$ in an orthonormal basis satisfies $Q^TQ = E$: the columns are unit and pairwise orthogonal, $Q^{-1} = Q^T$, $\\det Q = \\pm1$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "orthogonal-matrix",
+      "q": {
+        "uk": "Яка матриця ортогональна?",
+        "en": "Which matrix is orthogonal?"
+      },
+      "options": {
+        "uk": [
+          "$\\begin{pmatrix} 1 & 1 \\\\ 1 & -1 \\end{pmatrix}$",
+          "$\\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$",
+          "$\\frac15\\begin{pmatrix} 3 & 4 \\\\ 4 & -3 \\end{pmatrix}$",
+          "$\\frac15\\begin{pmatrix} 3 & 4 \\\\ 4 & 3 \\end{pmatrix}$"
+        ],
+        "en": [
+          "$\\begin{pmatrix} 1 & 1 \\\\ 1 & -1 \\end{pmatrix}$",
+          "$\\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$",
+          "$\\frac15\\begin{pmatrix} 3 & 4 \\\\ 4 & -3 \\end{pmatrix}$",
+          "$\\frac15\\begin{pmatrix} 3 & 4 \\\\ 4 & 3 \\end{pmatrix}$"
+        ]
+      },
+      "answer": 2,
+      "why": {
+        "uk": "Стовпці $\\frac15(3, 4)$ і $\\frac15(4, -3)$ одиничні й ортогональні. У першій матриці стовпці ортогональні, але мають довжину $\\sqrt2$; визначника $1$ у другій теж недостатньо.",
+        "en": "The columns $\\frac15(3, 4)$ and $\\frac15(4, -3)$ are unit and orthogonal. In the first matrix the columns are orthogonal but have length $\\sqrt2$; determinant $1$ in the second is not enough either."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "length",
+      "q": {
+        "uk": "Оператор $\\mathcal{Q}$ ортогональний, $x = (6, 8)$ в ортонормованому базисі. Довжина вектора $\\mathcal{Q}x$ дорівнює ___",
+        "en": "The operator $\\mathcal{Q}$ is orthogonal and $x = (6, 8)$ in an orthonormal basis. The length of $\\mathcal{Q}x$ is ___"
+      },
+      "answers": {
+        "uk": [
+          "10"
+        ],
+        "en": [
+          "10"
+        ]
+      },
+      "why": {
+        "uk": "Ортогональний оператор зберігає довжину: $\\|\\mathcal{Q}x\\| = \\|x\\| = \\sqrt{36 + 64} = 10$.",
+        "en": "An orthogonal operator preserves length: $\\|\\mathcal{Q}x\\| = \\|x\\| = \\sqrt{36 + 64} = 10$."
+      }
+    }
+  ]
+}

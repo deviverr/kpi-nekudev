@@ -1,0 +1,123 @@
+---
+title: Network flows
+idea: Increase the flow along augmenting paths while they exist; the maximum flow equals the capacity of the minimum cut.
+order: 13.2
+keywords: ["network flow", "flow network", "maximum flow", "max flow", "minimum cut", "min cut", "capacity", "residual network", "augmenting path", "ford-fulkerson", "edmonds-karp", "source", "sink"]
+lecture: «Потоки в мережах»
+sources:
+  - title: Wikipedia — Maximum flow problem
+    url: https://en.wikipedia.org/wiki/Maximum_flow_problem
+  - title: Wikipedia — Ford–Fulkerson algorithm
+    url: https://en.wikipedia.org/wiki/Ford%E2%80%93Fulkerson_algorithm
+  - title: Wikipedia — Max-flow min-cut theorem
+    url: https://en.wikipedia.org/wiki/Max-flow_min-cut_theorem
+  - title: cp-algorithms — Maximum flow, Ford-Fulkerson and Edmonds-Karp
+    url: https://cp-algorithms.com/graph/edmonds_karp.html
+---
+
+## Example
+
+Find the maximum flow from $s$ to $t$. The table gives the capacity $c$ of each arc and the flow on it after each step.
+
+| Arc | $c$ | step 1 | step 2 | step 3 |
+|---|---|---|---|---|
+| $s \to a$ | 3 | 2 | 3 | 3 |
+| $s \to b$ | 4 | 0 | 0 | 2 |
+| $a \to b$ | 2 | 2 | 2 | 0 |
+| $a \to t$ | 4 | 0 | 1 | 3 |
+| $b \to t$ | 2 | 2 | 2 | 2 |
+| **flow value** | | **2** | **3** | **5** |
+
+- Step 1: path $s \to a \to b \to t$, add $\min(3, 2, 2) = 2$.
+- Step 2: path $s \to a \to t$, add $\min(3 - 2, 4) = 1$.
+- Step 3: no path follows the arc directions any more, but the arc $a \to b$ can be **unloaded**. The path $s \to b \to a \to t$ gives $\min(4, 2, 4 - 1) = 2$: the flow on $a \to b$ drops from 2 to 0.
+- Now only $b$ is reachable from $s$, so the algorithm stops. The cut $S = \{s, b\}$, $T = \{a, t\}$ has capacity $c(s, a) + c(b, t) = 3 + 2 = 5$.
+- The flow 5 equals the cut 5, so it is maximum.
+
+## Terms
+
+- **Flow network**: a digraph in which every arc has a **capacity** $c(u, v) \ge 0$, with a **source** $s$ and a **sink** $t$.
+- A **flow** $\varphi$ satisfies two conditions. Capacity: $0 \le \varphi(u, v) \le c(u, v)$. Conservation: as much enters every intermediate vertex as leaves it.
+- **Flow value**: what leaves $s$ minus what enters $s$.
+- **Cut** $(S, T)$: a split of the vertices into two parts with $s \in S$, $t \in T$. Its capacity is the sum of $c$ over arcs **only from $S$ to $T$**.
+- **Residual network**: for an arc $u \to v$, $c - \varphi$ is left forward, and $\varphi$ can be returned backward, from $v$ to $u$.
+- **Augmenting path**: a path from $s$ to $t$ in the residual network. Its bottleneck is the smallest residual value on the path.
+
+**Max-flow min-cut theorem** (Ford–Fulkerson): the maximum flow value equals the minimum cut capacity.
+
+## The Ford–Fulkerson algorithm
+
+1. Start with the zero flow.
+2. Find an augmenting path. During the search a vertex gets the label $(+u, l)$ if the flow can grow by $l$ along an arc from $u$, or $(-u, l)$ if the flow on an arc into $u$ can be reduced.
+3. Change the flow by the bottleneck: add on forward arcs, subtract on backward ones. Return to step 2.
+4. If there is no path, the flow is maximum. The labelled vertices form $S$ of a minimum cut.
+
+In step 3 of the example the labels are $b\,(+s, 4)$, $a\,(-b, 2)$, $t\,(+a, 2)$.
+
+With integer capacities the algorithm terminates and the flow it finds is an integer flow. Always taking a path with the fewest arcs (BFS) gives the **Edmonds–Karp algorithm** with complexity $O(VE^2)$.
+
+Several sources or sinks reduce to one: add a dummy source $s$ with arcs to all the sources and a dummy sink $t$ with arcs from all the sinks.
+
+## Try it
+
+This is the network from the example; the vertices $s, a, b, t$ are numbered 0–3. Change $c(b, t)$ from 2 to 4 and see how the flow and the cut change.
+
+<Run code={`#include <stdio.h>
+
+#define N 4
+const char *name = "sabt";
+/* r[u][v]: residual capacity */
+int r[N][N] = {
+    {0, 3, 4, 0},
+    {0, 0, 2, 4},
+    {0, 0, 0, 2},
+    {0, 0, 0, 0}};
+int seen[N];
+
+int push(int u, int limit) {
+    if (u == N - 1) return limit;
+    seen[u] = 1;
+    for (int v = 0; v < N; v++) {
+        if (seen[v] || r[u][v] == 0) continue;
+        int got = push(v, r[u][v] < limit ? r[u][v] : limit);
+        if (got > 0) {
+            r[u][v] -= got;
+            r[v][u] += got;
+            return got;
+        }
+    }
+    return 0;
+}
+
+int main(void) {
+    int flow = 0, got;
+    while ((got = push(0, 1000000)) > 0) {
+        flow += got;
+        printf("+%d, flow = %d\\n", got, flow);
+        for (int v = 0; v < N; v++) seen[v] = 0;
+    }
+    printf("max flow = %d\\nS =", flow);
+    for (int v = 0; v < N; v++)
+        if (seen[v]) printf(" %c", name[v]);
+    printf("\\n");
+    return 0;
+}
+/* output:
++2, flow = 2
++1, flow = 3
++2, flow = 5
+max flow = 5
+S = s b
+*/`} />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Searching for a path only along the arc directions. Without backward arcs the example would stop at flow 3 instead of 5.
+- Adding arcs from $T$ to $S$ to the cut. In the example $a \to b$ goes from $T$ to $S$, so its 2 does not count.
+- Increasing the flow by the sum of the residuals on the path instead of the smallest one.
+- Checking only capacities and forgetting flow conservation at intermediate vertices.
+- Assuming a saturated arc always lies in a minimum cut: other arcs can be saturated too.
+
+</div>

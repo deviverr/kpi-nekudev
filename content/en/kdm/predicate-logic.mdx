@@ -1,0 +1,118 @@
+---
+title: Predicate logic
+idea: A predicate becomes a proposition once you replace its variables with objects or bind them with the quantifiers "for all" and "there exists".
+order: 9.2
+keywords: ["predicate", "quantifier", "universal quantifier", "existential quantifier", "free variable", "bound variable", "prenex normal form", "pnf", "predicate calculus", "first-order logic"]
+sources:
+  - title: Wikipedia — First-order logic
+    url: https://en.wikipedia.org/wiki/First-order_logic
+  - title: Wikipedia — Quantifier (logic)
+    url: https://en.wikipedia.org/wiki/Quantifier_(logic)
+  - title: Wikipedia — Prenex normal form
+    url: https://en.wikipedia.org/wiki/Prenex_normal_form
+  - title: Stanford Encyclopedia of Philosophy — Classical Logic
+    url: https://plato.stanford.edu/entries/logic-classical/
+---
+
+## Example
+
+Let $P(x, y)$ mean "$x \ne y$", with variables taking values from $M = \{1, 2, 3\}$.
+
+| Formula | Reads as | Value |
+|---|---|---|
+| $\forall x\, \exists y\, P(x, y)$ | for every $x$ there is another number | 1 |
+| $\exists y\, \forall x\, P(x, y)$ | some number differs from all of them | 0 |
+| $\exists x\, \exists y\, P(x, y)$ | there are two different numbers | 1 |
+| $\forall x\, \forall y\, P(x, y)$ | any two values are different | 0 |
+
+- In the first formula $y$ depends on $x$: for $1$ take $2$, for $2$ take $3$, for $3$ take $1$.
+- In the second, one $y$ must serve every $x$, but $x = y$ gives $P(y, y) = 0$.
+- So $\forall$ and $\exists$ cannot simply be swapped.
+
+Negation of the first formula: $\neg \forall x\, \exists y\, P(x, y) \equiv \exists x\, \forall y\, \neg P(x, y)$, "some $x$ equals every $y$" (0).
+
+## Predicates and quantifiers
+
+A **predicate** $P(x_1, \dots, x_n)$ is a function that maps every tuple of objects from the **domain** $M$ to 0 or 1. A **term** is a constant, a variable or a function of terms: in $x + 1 > x$ the terms are $x$, $1$ and $x + 1$.
+
+| Quantifier | True when | On $M = \{a_1, \dots, a_n\}$ |
+|---|---|---|
+| universal $\forall x\, F(x)$ | $F(x) = 1$ for **all** $x$ | $F(a_1) \land \dots \land F(a_n)$ |
+| existential $\exists x\, F(x)$ | $F(x) = 1$ for at least **one** $x$ | $F(a_1) \lor \dots \lor F(a_n)$ |
+
+- The **scope** of a quantifier is the part of the formula it applies to.
+- A variable in the scope of its own quantifier is **bound**, otherwise it is **free**. In $Q(x) \land \exists y\, P(x, y)$ the variable $x$ is free and $y$ is bound.
+- An **interpretation** fixes a domain $M \ne \varnothing$ and the values of constants, functions and predicates. In it, a formula with no free variables is either true or false.
+- A formula is **valid** if it is true in every interpretation.
+
+"All students passed the exam" is $\forall x\, (S(x) \to E(x))$, while "some students passed the exam" is $\exists x\, (S(x) \land E(x))$.
+
+**Predicate calculus** adds two axioms to those of propositional calculus: $\forall x\, F(x) \to F(t)$ and $F(t) \to \exists x\, F(x)$. The variables of the term $t$ must not become bound after the substitution. Modus ponens is joined by two rules ($x$ is not free in $G$):
+
+- from $G \to F(x)$ derive $G \to \forall x\, F(x)$;
+- from $F(x) \to G$ derive $\exists x\, F(x) \to G$.
+
+For example, $\forall x\, (D(x) \to E(x))$ and $D(12)$ give $D(12) \to E(12)$, and then modus ponens gives $E(12)$.
+
+## Equivalences and prenex form
+
+All laws of propositional logic still hold. Laws for quantifiers ($x$ is not free in $G$):
+
+| Law | Equivalences |
+|---|---|
+| De Morgan | $\neg \forall x\, F(x) \equiv \exists x\, \neg F(x)$, $\neg \exists x\, F(x) \equiv \forall x\, \neg F(x)$ |
+| renaming | $\forall x\, F(x) \equiv \forall y\, F(y)$, $\exists x\, F(x) \equiv \exists y\, F(y)$ for a new $y$ |
+| same quantifiers | $\forall x\, \forall y\, P \equiv \forall y\, \forall x\, P$, $\exists x\, \exists y\, P \equiv \exists y\, \exists x\, P$ |
+| distribution | $\forall x\, F \land \forall x\, H \equiv \forall x\, (F \land H)$, $\exists x\, F \lor \exists x\, H \equiv \exists x\, (F \lor H)$ |
+| extraction | $\forall x\, F \lor G \equiv \forall x\, (F \lor G)$, $\exists x\, F \land G \equiv \exists x\, (F \land G)$; likewise for $\forall$ with $\land$ and $\exists$ with $\lor$ |
+
+**Prenex normal form** (PNF): all quantifiers stand at the front (the **prefix**), followed by a quantifier-free formula (the **matrix**). Let us convert $\forall x\, P(x) \to \forall x\, (Q(x) \to \exists y\, R(x, y))$:
+
+1. Remove $\to$: $\neg \forall x\, P(x) \lor \forall x\, (\neg Q(x) \lor \exists y\, R(x, y))$.
+2. Push $\neg$ down to the predicates: $\exists x\, \neg P(x) \lor \forall x\, (\neg Q(x) \lor \exists y\, R(x, y))$.
+3. Rename the second $x$: $\exists x\, \neg P(x) \lor \forall z\, (\neg Q(z) \lor \exists y\, R(z, y))$.
+4. Pull the quantifiers out: $\exists x\, \forall z\, \exists y\, (\neg P(x) \lor \neg Q(z) \lor R(z, y))$.
+
+A PNF is not unique: the prefix $\forall z\, \exists x\, \exists y$ is also correct here. The order $\forall z\, \exists y$ must stay, though, because $y$ depends on $z$.
+
+## Try it
+
+The program checks both quantifier orders on $M = \{1, 2, 3\}$. Change the condition `x != y` to `x <= y` and explain the new result.
+
+<Run code={`#include <stdio.h>
+#define N 3
+
+int P(int x, int y) { return x != y; }
+
+int main(void) {
+    int all_exists = 1, exists_all = 0;
+    for (int x = 1; x <= N; x++) {
+        int found = 0;
+        for (int y = 1; y <= N; y++) if (P(x, y)) found = 1;
+        if (!found) all_exists = 0;
+    }
+    for (int y = 1; y <= N; y++) {
+        int every = 1;
+        for (int x = 1; x <= N; x++) if (!P(x, y)) every = 0;
+        if (every) exists_all = 1;
+    }
+    printf("for all x exists y: %d\\n", all_exists);
+    printf("exists y for all x: %d\\n", exists_all);
+    return 0;
+}
+/* output:
+for all x exists y: 1
+exists y for all x: 0
+*/`} />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Negating only the predicate: $\neg \forall x\, F(x)$ is $\exists x\, \neg F(x)$, not $\forall x\, \neg F(x)$.
+- Writing $\forall x\, (S(x) \land E(x))$ instead of $\forall x\, (S(x) \to E(x))$: the first says that every object is a student.
+- Merging $\forall x\, F(x) \lor \forall x\, H(x)$ into one quantifier: "every number is even or odd" is true, "all numbers are even or all are odd" is not.
+- The same with $\exists$ and $\land$: $\exists x\, F(x) \land \exists x\, H(x)$ does not say that one $x$ has both properties.
+- Pulling quantifiers out without renaming when the same letter is bound twice or is also free.
+
+</div>

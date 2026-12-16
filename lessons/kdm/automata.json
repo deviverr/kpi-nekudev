@@ -1,0 +1,169 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Скінченний автомат** (finite automaton) читає слово по символу й пам’ятає лише поточний стан. Він має початковий стан, таблицю переходів і завершальні стани. Слово прийнято, якщо після останнього символу автомат у завершальному стані.",
+        "en": "A **finite automaton** reads a word symbol by symbol and remembers only its current state. It has a start state, a transition table and accepting states. A word is accepted if the automaton is in an accepting state after the last symbol."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Автомат для слів, що містять $aa$:\n\n- із $A$: за $a$ — у $B$, за $b$ — в $A$;\n- із $B$: за $a$ — в $E$, за $b$ — в $A$;\n- із $E$: завжди в $E$.\n\nПочатковий стан — $A$, завершальний — $E$.",
+        "en": "An automaton for words that contain $aa$:\n\n- from $A$: on $a$ to $B$, on $b$ to $A$;\n- from $B$: on $a$ to $E$, on $b$ to $A$;\n- from $E$: always to $E$.\n\nThe start state is $A$, the accepting one is $E$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "run",
+      "q": {
+        "uk": "У якому стані цей автомат закінчить читати $abab$?",
+        "en": "In which state does this automaton finish reading $abab$?"
+      },
+      "options": {
+        "uk": [
+          "$B$",
+          "$E$",
+          "$A$"
+        ],
+        "en": [
+          "$B$",
+          "$E$",
+          "$A$"
+        ]
+      },
+      "answer": 2,
+      "why": {
+        "uk": "$A \\to B \\to A \\to B \\to A$. Двох $a$ поспіль немає, слово не прийнято.",
+        "en": "$A \\to B \\to A \\to B \\to A$. There are no two $a$ in a row, so the word is rejected."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Автомати-перетворювачі видають вихідне слово:\n\n- **автомат Мілі** (Mealy): вихід залежить від стану й вхідного символу;\n- **автомат Мура** (Moore): вихід залежить лише від стану.",
+        "en": "Transducers produce an output word:\n\n- **Mealy machine**: the output depends on the state and the input symbol;\n- **Moore machine**: the output depends on the state only."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "moore",
+      "q": {
+        "uk": "Вихідну функцію задано як $g: S \\to O$. Який це автомат?",
+        "en": "The output function is $g: S \\to O$. Which machine is this?"
+      },
+      "options": {
+        "uk": [
+          "автомат Мілі",
+          "автомат Мура",
+          "розпізнавач",
+          "генератор без станів"
+        ],
+        "en": [
+          "Mealy machine",
+          "Moore machine",
+          "acceptor",
+          "a generator without states"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Вихід визначає лише стан — це автомат Мура. У Мілі $g: S \\times I \\to O$, а розпізнавач виходу не має.",
+        "en": "Only the state determines the output, so it is a Moore machine. For Mealy, $g: S \\times I \\to O$, and an acceptor has no output."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "У **недетермінованого** автомата (НСА) для одного символу може бути кілька переходів або жодного. Він приймає слово, якщо до завершального стану веде **хоча б один** шлях.\n\n**Детермінізація**: станом нового автомата стає множина станів, у яких міг би бути НСА.",
+        "en": "A **nondeterministic** automaton (NFA) may have several moves on one symbol, or none. It accepts a word if **at least one** path leads to an accepting state.\n\n**Determinization**: a state of the new automaton is the set of states the NFA could be in."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "subset",
+      "q": {
+        "uk": "НСА: $q_0 \\xrightarrow{a} \\{q_0, q_1\\}$, $q_1 \\xrightarrow{a} \\{q_2\\}$. Куди за $a$ переходить стан $\\{q_0, q_1\\}$ детермінованого автомата?",
+        "en": "NFA: $q_0 \\xrightarrow{a} \\{q_0, q_1\\}$, $q_1 \\xrightarrow{a} \\{q_2\\}$. Where does the DFA state $\\{q_0, q_1\\}$ go on $a$?"
+      },
+      "options": {
+        "uk": [
+          "$\\{q_0, q_1, q_2\\}$",
+          "$\\{q_2\\}$",
+          "$\\{q_0, q_1\\}$",
+          "$\\varnothing$"
+        ],
+        "en": [
+          "$\\{q_0, q_1, q_2\\}$",
+          "$\\{q_2\\}$",
+          "$\\{q_0, q_1\\}$",
+          "$\\varnothing$"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Беремо об’єднання переходів з обох станів: $\\{q_0, q_1\\} \\cup \\{q_2\\}$.",
+        "en": "Take the union of the moves from both states: $\\{q_0, q_1\\} \\cup \\{q_2\\}$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Мінімізація**: спершу ділимо стани на завершальні й решту. Клас ділимо далі, якщо за якимось символом його стани потрапляють у **різні класи**. Коли поділ не змінюється, кожен клас стає одним станом.\n\nОкремо: **ε-переходи** автомат робить, не читаючи символу.",
+        "en": "**Minimization**: first split the states into accepting ones and the rest. Split a class further if some symbol takes its states to **different classes**. When nothing changes, each class becomes one state.\n\nSeparately: **ε-moves** are made without reading a symbol."
+      }
+    },
+    {
+      "t": "order",
+      "id": "pipeline",
+      "q": {
+        "uk": "Є ε-автомат. Розставте кроки до мінімального детермінованого автомата.",
+        "en": "You have an ε-automaton. Put the steps to a minimal deterministic automaton in order."
+      },
+      "items": {
+        "uk": [
+          "Знайти ε-замикання початкового стану",
+          "Побудувати всі досяжні множини станів",
+          "Відокремити завершальні множини від решти",
+          "Ділити класи, доки поділ змінюється",
+          "Злити кожен клас в один стан"
+        ],
+        "en": [
+          "Find the ε-closure of the start state",
+          "Build all reachable sets of states",
+          "Separate accepting sets from the rest",
+          "Split classes until nothing changes",
+          "Merge each class into one state"
+        ]
+      },
+      "why": {
+        "uk": "Спершу детермінізація (з ε-замиканням), потім мінімізація.",
+        "en": "First determinization (with ε-closures), then minimization."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "bound",
+      "q": {
+        "uk": "НСА має 3 стани. Щонайбільше скільки станів може дати детермінізація? ___",
+        "en": "An NFA has 3 states. At most how many states can determinization produce? ___"
+      },
+      "answers": {
+        "uk": [
+          "8",
+          "вісім"
+        ],
+        "en": [
+          "8",
+          "eight"
+        ]
+      },
+      "why": {
+        "uk": "Стани — підмножини, а їх $2^3 = 8$ разом із $\\varnothing$. Насправді досяжних часто набагато менше.",
+        "en": "States are subsets, and there are $2^3 = 8$ of them, counting $\\varnothing$. Often far fewer are reachable."
+      }
+    }
+  ]
+}

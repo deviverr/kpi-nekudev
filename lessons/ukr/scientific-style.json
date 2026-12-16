@@ -1,0 +1,155 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Функційний стиль** — різновид літературної мови для певної сфери: науковий, офіційно-діловий, публіцистичний, художній, розмовний, конфесійний.\n\n**Науковий стиль** повідомляє й доводить знання. Його ознаки: точність, логічність, об’єктивність, доказовість, узагальненість.",
+        "en": "A **functional style** is a variety of the standard language for a certain sphere: scientific, official business, journalistic, literary, colloquial, religious.\n\nThe **scientific style** (науковий стиль) reports and proves knowledge. Its features are precision, logic, objectivity, evidence and generality."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "pick-style",
+      "q": {
+        "uk": "Яке речення написано науковим стилем?",
+        "en": "Which sentence is in the scientific style?"
+      },
+      "options": {
+        "uk": [
+          "Цей алгоритм просто супер!",
+          "Порівняно час роботи двох алгоритмів на однакових даних.",
+          "Прошу надати мені відпустку.",
+          "Ми трохи поганяли обидва сортування."
+        ],
+        "en": [
+          "Цей алгоритм просто супер!",
+          "Порівняно час роботи двох алгоритмів на однакових даних.",
+          "Прошу надати мені відпустку.",
+          "Ми трохи поганяли обидва сортування."
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Є точні поняття й немає оцінок. Перше й четверте речення розмовні, третє — офіційно-ділове.",
+        "en": "It has precise concepts and no value judgements. The first and fourth are colloquial, the third is official business style."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Один термін — одне поняття. Якщо почали з *масиву*, не замінюйте його на *список* чи *набір*: для читача це різні речі.\n\nПрипущення позначають: *імовірно*, *можна пояснити*, *дані свідчать*. Це **геджування** (hedging).",
+        "en": "One term, one concept. If you started with *масив* (array), do not switch to *список* (list) or *набір* (set): the reader sees different things.\n\nAssumptions are marked: *імовірно*, *можна пояснити*, *дані свідчать*. This is **hedging** (геджування)."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "hedging",
+      "q": {
+        "uk": "Дослід провели на одному комп’ютері. Який висновок коректний?",
+        "en": "The test was run on one computer. Which conclusion is sound?"
+      },
+      "options": {
+        "uk": [
+          "Алгоритм А завжди швидший.",
+          "Усім зрозуміло, що А швидший.",
+          "Дані свідчать, що за цих умов А швидший."
+        ],
+        "en": [
+          "Алгоритм А завжди швидший.",
+          "Усім зрозуміло, що А швидший.",
+          "Дані свідчать, що за цих умов А швидший."
+        ]
+      },
+      "answer": 2,
+      "why": {
+        "uk": "Висновок не ширший за дослід: названо умови й немає *завжди*.",
+        "en": "The claim is no wider than the test: it names the conditions and avoids *завжди* (always)."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Стаття має сталу будову: вступ (проблема й мета), методи (як зроблено), результати (що отримано), обговорення (що це означає), висновки.\n\n**Анотація** (abstract) стоїть на початку й стисло подає мету, метод, результат і висновок.",
+        "en": "An article has a fixed structure: introduction (problem and aim), methods (how it was done), results (what was found), discussion (what it means), conclusions.\n\nThe **abstract** (анотація) stands at the start and briefly gives the aim, method, result and conclusion."
+      }
+    },
+    {
+      "t": "order",
+      "id": "article-parts",
+      "q": {
+        "uk": "Розставте частини статті за порядком",
+        "en": "Put the parts of an article in order"
+      },
+      "items": {
+        "uk": [
+          "анотація",
+          "вступ",
+          "методи",
+          "результати",
+          "обговорення",
+          "висновки"
+        ],
+        "en": [
+          "abstract",
+          "introduction",
+          "methods",
+          "results",
+          "discussion",
+          "conclusions"
+        ]
+      },
+      "why": {
+        "uk": "Спершу мета й спосіб, потім результат і його тлумачення. Анотація стоїть першою, хоча пишуть її зазвичай наприкінці.",
+        "en": "First the aim and the method, then the result and its meaning. The abstract comes first, although it is usually written last."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "abstract",
+      "q": {
+        "uk": "Чого бракує анотації: *«У статті розглянуто питання сортування масивів»*?",
+        "en": "What is missing from this abstract: *«У статті розглянуто питання сортування масивів»* (The article discusses array sorting)?"
+      },
+      "options": {
+        "uk": [
+          "результату й висновку",
+          "емоційної оцінки",
+          "списку літератури",
+          "біографії автора"
+        ],
+        "en": [
+          "the result and the conclusion",
+          "an emotional judgement",
+          "a reference list",
+          "the author's biography"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Анотація має сама повідомляти, що зроблено й отримано, а не лише називати тему.",
+        "en": "An abstract should itself say what was done and found, not just name the topic."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "tezy",
+      "q": {
+        "uk": "Короткий виклад доповіді для конференції — це ___ доповіді.",
+        "en": "The Ukrainian word for a short summary of a conference talk: ___ доповіді."
+      },
+      "answers": {
+        "uk": [
+          "тези"
+        ],
+        "en": [
+          "тези"
+        ]
+      },
+      "why": {
+        "uk": "*Тези* — короткий виклад доповіді. Англійське *thesis* означає інше: дисертацію або кваліфікаційну роботу.",
+        "en": "*Тези* are a short summary of a talk. The English *thesis* is different: a dissertation or a degree paper."
+      }
+    }
+  ]
+}

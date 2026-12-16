@@ -15,6 +15,8 @@ import { templateById } from '../../src/tools/ukr/templates';
 
 const SLUGS = ['norms', 'pravopys-2019', 'apostrophe-soft-sign', 'consonants', 'prefixes', 'capital-letters', 'compound-words',
   'loanwords', 'vocative', 'punctuation', 'business-style', 'documents', 'terminology', 'calques-surzhyk', 'numerals', 'rhetoric'];
+/** Added later; their facts are checked in content-ukr-shell.test.ts. */
+const MORE = ['language-policy', 'scientific-style', 'academic-integrity', 'communication'];
 const LANGS = ['uk', 'en'] as const;
 
 const file = (lang: string, slug: string) => readFileSync(join('content', lang, 'ukr', `${slug}.mdx`), 'utf8');
@@ -40,7 +42,7 @@ const plain = (s: string) => norm(s.replace(/[*«»]/g, ''));
 
 describe('ukr topics exist', () => {
   it('both languages, every slug, nothing extra', () => {
-    for (const lang of LANGS) expect(readdirSync(join('content', lang, 'ukr')).sort()).toEqual(SLUGS.map((s) => `${s}.mdx`).sort());
+    for (const lang of LANGS) expect(readdirSync(join('content', lang, 'ukr')).sort()).toEqual([...SLUGS, ...MORE].map((s) => `${s}.mdx`).sort());
   });
   it('same order numbers in both languages, 1..16 as listed', () => {
     SLUGS.forEach((s, i) => {

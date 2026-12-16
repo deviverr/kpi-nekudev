@@ -1,0 +1,172 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Предикат** (predicate) — твердження зі змінними. «$x > 2$» стає істинним або хибним, лише коли замість $x$ підставити об’єкт із **предметної області** $M$: $P(5) = 1$, $P(1) = 0$.",
+        "en": "A **predicate** is a statement with variables. \"$x > 2$\" becomes true or false only when an object from the **domain** $M$ replaces $x$: $P(5) = 1$, $P(1) = 0$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Квантори** (quantifiers) зв’язують змінну:\n\n- $\\forall x\\, P(x)$ — «для всіх $x$», велика кон’юнкція;\n- $\\exists x\\, P(x)$ — «існує $x$», велика диз’юнкція.\n\nЗмінна в області дії свого квантора **зв’язана**, інакше — **вільна**.",
+        "en": "**Quantifiers** bind a variable:\n\n- $\\forall x\\, P(x)$ means 'for all $x$', a big conjunction;\n- $\\exists x\\, P(x)$ means 'there exists $x$', a big disjunction.\n\nA variable in the scope of its quantifier is **bound**, otherwise it is **free**."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "free",
+      "q": {
+        "uk": "Яка змінна вільна у формулі $Q(x) \\land \\exists y\\, P(x, y)$?",
+        "en": "Which variable is free in $Q(x) \\land \\exists y\\, P(x, y)$?"
+      },
+      "options": {
+        "uk": [
+          "лише $y$",
+          "лише $x$",
+          "обидві",
+          "жодна"
+        ],
+        "en": [
+          "only $y$",
+          "only $x$",
+          "both",
+          "neither"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Змінну $y$ зв’язує квантор $\\exists y$, а для $x$ квантора немає.",
+        "en": "$y$ is bound by $\\exists y$, while $x$ has no quantifier."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Порядок різних кванторів важливий. Нехай $M = \\{1, 2, 3\\}$:\n\n- $\\forall x\\, \\exists y\\, (x \\ne y)$ — істинне: для кожного $x$ є своє $y$;\n- $\\exists y\\, \\forall x\\, (x \\ne y)$ — хибне: одне $y$ не може відрізнятися від самого себе.",
+        "en": "The order of different quantifiers matters. Let $M = \\{1, 2, 3\\}$:\n\n- $\\forall x\\, \\exists y\\, (x \\ne y)$ is true: each $x$ has its own $y$;\n- $\\exists y\\, \\forall x\\, (x \\ne y)$ is false: a single $y$ cannot differ from itself."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "order-le",
+      "q": {
+        "uk": "$M = \\{1, 2, 3\\}$. Чи істинна формула $\\exists y\\, \\forall x\\, (x \\le y)$?",
+        "en": "$M = \\{1, 2, 3\\}$. Is $\\exists y\\, \\forall x\\, (x \\le y)$ true?"
+      },
+      "options": {
+        "uk": [
+          "Так, годиться $y = 3$",
+          "Ні, для кожного $x$ потрібне інше $y$",
+          "Ні, бо $1 \\le 1$ хибне"
+        ],
+        "en": [
+          "Yes, $y = 3$ works",
+          "No, each $x$ needs a different $y$",
+          "No, because $1 \\le 1$ is false"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "$y = 3$ не менше від кожного елемента $M$. На множині всіх натуральних чисел ця формула була б хибною.",
+        "en": "$y = 3$ is at least as large as every element of $M$. Over all natural numbers the formula would be false."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Заперечення міняє квантор на протилежний і переходить усередину:\n\n$$\\neg \\forall x\\, F(x) \\equiv \\exists x\\, \\neg F(x), \\quad \\neg \\exists x\\, F(x) \\equiv \\forall x\\, \\neg F(x)$$",
+        "en": "Negation flips the quantifier and moves inside:\n\n$$\\neg \\forall x\\, F(x) \\equiv \\exists x\\, \\neg F(x), \\quad \\neg \\exists x\\, F(x) \\equiv \\forall x\\, \\neg F(x)$$"
+      }
+    },
+    {
+      "t": "choice",
+      "id": "negation",
+      "q": {
+        "uk": "Чому рівносильне $\\neg \\forall x\\, (S(x) \\to E(x))$?",
+        "en": "What is $\\neg \\forall x\\, (S(x) \\to E(x))$ equivalent to?"
+      },
+      "options": {
+        "uk": [
+          "$\\forall x\\, (S(x) \\land \\neg E(x))$",
+          "$\\exists x\\, (S(x) \\to \\neg E(x))$",
+          "$\\exists x\\, (S(x) \\land \\neg E(x))$",
+          "$\\forall x\\, \\neg(S(x) \\to E(x))$"
+        ],
+        "en": [
+          "$\\forall x\\, (S(x) \\land \\neg E(x))$",
+          "$\\exists x\\, (S(x) \\to \\neg E(x))$",
+          "$\\exists x\\, (S(x) \\land \\neg E(x))$",
+          "$\\forall x\\, \\neg(S(x) \\to E(x))$"
+        ]
+      },
+      "answer": 2,
+      "why": {
+        "uk": "Квантор стає $\\exists$, а $\\neg(S \\to E) \\equiv S \\land \\neg E$: є студент, який не склав іспит.",
+        "en": "The quantifier becomes $\\exists$, and $\\neg(S \\to E) \\equiv S \\land \\neg E$: some student did not pass."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Випереджена нормальна форма** (prenex normal form): усі квантори на початку, далі — формула без кванторів. Закони розподілу: $\\forall$ виноситься з $\\land$, а $\\exists$ — з $\\lor$. В інших випадках спершу перейменуйте змінну.",
+        "en": "**Prenex normal form**: all quantifiers at the front, then a quantifier-free formula. Distribution: $\\forall$ merges over $\\land$ and $\\exists$ over $\\lor$. Otherwise rename a variable first."
+      }
+    },
+    {
+      "t": "order",
+      "id": "prenex",
+      "q": {
+        "uk": "Зведіть $\\forall x\\, P(x) \\to \\forall x\\, Q(x)$ до випередженої нормальної форми.",
+        "en": "Convert $\\forall x\\, P(x) \\to \\forall x\\, Q(x)$ to prenex normal form."
+      },
+      "items": {
+        "uk": [
+          "$\\neg \\forall x\\, P(x) \\lor \\forall x\\, Q(x)$",
+          "$\\exists x\\, \\neg P(x) \\lor \\forall x\\, Q(x)$",
+          "$\\exists x\\, \\neg P(x) \\lor \\forall z\\, Q(z)$",
+          "$\\exists x\\, \\forall z\\, (\\neg P(x) \\lor Q(z))$"
+        ],
+        "en": [
+          "$\\neg \\forall x\\, P(x) \\lor \\forall x\\, Q(x)$",
+          "$\\exists x\\, \\neg P(x) \\lor \\forall x\\, Q(x)$",
+          "$\\exists x\\, \\neg P(x) \\lor \\forall z\\, Q(z)$",
+          "$\\exists x\\, \\forall z\\, (\\neg P(x) \\lor Q(z))$"
+        ]
+      },
+      "why": {
+        "uk": "Прибрали $\\to$, опустили $\\neg$, перейменували змінну, винесли квантори.",
+        "en": "Remove $\\to$, push $\\neg$ down, rename the variable, pull the quantifiers out."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "distribute",
+      "q": {
+        "uk": "Яка рівносильність **неправильна**?",
+        "en": "Which equivalence is **wrong**?"
+      },
+      "options": {
+        "uk": [
+          "$\\forall x\\, F \\land \\forall x\\, H \\equiv \\forall x\\, (F \\land H)$",
+          "$\\exists x\\, F \\lor \\exists x\\, H \\equiv \\exists x\\, (F \\lor H)$",
+          "$\\forall x\\, \\forall y\\, P \\equiv \\forall y\\, \\forall x\\, P$",
+          "$\\forall x\\, F \\lor \\forall x\\, H \\equiv \\forall x\\, (F \\lor H)$"
+        ],
+        "en": [
+          "$\\forall x\\, F \\land \\forall x\\, H \\equiv \\forall x\\, (F \\land H)$",
+          "$\\exists x\\, F \\lor \\exists x\\, H \\equiv \\exists x\\, (F \\lor H)$",
+          "$\\forall x\\, \\forall y\\, P \\equiv \\forall y\\, \\forall x\\, P$",
+          "$\\forall x\\, F \\lor \\forall x\\, H \\equiv \\forall x\\, (F \\lor H)$"
+        ]
+      },
+      "answer": 3,
+      "why": {
+        "uk": "Кожне натуральне число парне або непарне, але не всі числа парні й не всі непарні.",
+        "en": "Every natural number is even or odd, but not all are even and not all are odd."
+      }
+    }
+  ]
+}

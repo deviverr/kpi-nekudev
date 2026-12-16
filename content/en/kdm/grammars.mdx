@@ -1,0 +1,141 @@
+---
+title: Formal languages and grammars
+idea: A grammar describes an infinite language with a finite set of rewriting rules, and the form of those rules decides which automaton can recognise it.
+order: 15
+keywords: ["grammar", "formal language", "regular language", "regular expression", "Chomsky hierarchy", "context-free", "Chomsky normal form", "Greibach normal form", "CYK", "parse tree", "derivation", "pumping lemma"]
+sources:
+  - title: Wikipedia — Chomsky hierarchy
+    url: https://en.wikipedia.org/wiki/Chomsky_hierarchy
+  - title: Wikipedia — Chomsky normal form
+    url: https://en.wikipedia.org/wiki/Chomsky_normal_form
+  - title: Wikipedia — Greibach normal form
+    url: https://en.wikipedia.org/wiki/Greibach_normal_form
+  - title: Wikipedia — CYK algorithm
+    url: https://en.wikipedia.org/wiki/CYK_algorithm
+  - title: MIT OCW 18.404J — Theory of Computation
+    url: https://ocw.mit.edu/courses/18-404j-theory-of-computation-fall-2020/
+---
+
+## Example
+
+Grammar $G$ has three rules: $S \to aSa$, $S \to bSb$, $S \to c$ (in short $S \to aSa \mid bSb \mid c$). Let us derive the word $abcba$:
+
+$$
+S \Rightarrow aSa \Rightarrow abSba \Rightarrow abcba
+$$
+
+The same derivation as a **parse tree**: the root is $S$, and the leaves read from left to right give the word.
+
+```text
+    S
+  / | \
+ a  S  a
+  / | \
+ b  S  b
+    |
+    c
+```
+
+- Each step replaces one symbol $S$ with the right side of some rule.
+- $L(G)$ is the set of words that read the same from both ends and have a single $c$ in the middle: $c$, $aca$, $bcb$, $aacaa$, …
+
+## Languages and the grammar hierarchy
+
+A **language** over an alphabet $X$ is any set of words $L \subseteq X^*$; $\varepsilon$ is the empty word. Besides set operations there are concatenation $L_1 L_2 = \{uv \mid u \in L_1, v \in L_2\}$ and iteration (the Kleene star) $L^* = \{\varepsilon\} \cup L \cup LL \cup \dots$
+
+A **grammar** is $\langle X, D, d_0, P \rangle$: terminals $X$ (words are made of them), nonterminals $D$, the start symbol $d_0 \in D$, rules $P$. Below, capital letters are nonterminals, small Latin letters are terminals, Greek letters are arbitrary strings of symbols.
+
+| Type | Grammar | Rules | Recognised by | Example language |
+|---|---|---|---|---|
+| 0 | unrestricted | $\varphi \to \psi$, $\varphi$ has a nonterminal | Turing machine | texts of programs that halt |
+| 1 | context-sensitive | $\alpha A \beta \to \alpha \gamma \beta$, $\gamma \ne \varepsilon$ | linear bounded automaton | $a^n b^n c^n$, $n \ge 1$ |
+| 2 | context-free (CF) | $A \to \gamma$ | pushdown automaton | $a^n b^n$, $n \ge 1$ |
+| 3 | regular | $A \to xB$, $A \to x$ | finite automaton | words with $aa$ |
+
+The language classes are strictly nested: $3 \subset 2 \subset 1 \subset 0$. For the empty word, types 1 and 3 also allow $d_0 \to \varepsilon$, provided $d_0$ does not occur on any right side.
+
+**Regular languages** are built from $\varnothing$, $\{\varepsilon\}$ and one-symbol languages by union ($+$), concatenation and iteration ($*$). **Kleene's theorem**: regular expressions, finite automata and regular grammars define the same class of languages. For example, the words that contain $aa$:
+
+- expression: $(a + b)^* aa (a + b)^*$;
+- grammar read off the automaton's transitions (start $A$): $A \to aB \mid bA$, $B \to aE \mid bA \mid a$, $E \to aE \mid bE \mid a \mid b$.
+
+**Pumping lemma**: for a regular $L$ there is an $n$ such that every word $w \in L$ of length $|w| \ge n$ splits as $w = xyz$, where $y \ne \varepsilon$, $|xy| \le n$ and $xy^kz \in L$ for all $k \ge 0$. The language $L(G)$ from the example is not regular: in $a^n c a^n$ the part $y$ consists only of the first $a$'s, so $xy^2z$ has more letters to the left of $c$ than to the right.
+
+## Normal forms and recognition
+
+**Chomsky normal form** (CNF): only rules $A \to BC$ and $A \to x$, where $B, C \ne d_0$ (plus $d_0 \to \varepsilon$ if $\varepsilon \in L$). To convert a CF grammar:
+
+1. Add a new start symbol $S_0 \to S$.
+2. Remove rules $A \to \varepsilon$, then unit rules $A \to B$.
+3. In long rules, replace terminals with nonterminals: $A \to a$, $B \to b$.
+4. Break right sides longer than 2 using new nonterminals.
+
+For $G$: $S_0 \to AX \mid BY \mid c$, $S \to AX \mid BY \mid c$, $X \to SA$, $Y \to SB$, $A \to a$, $B \to b$. A word of length $n$ takes exactly $2n - 1$ steps to derive.
+
+**Greibach normal form** (GNF): only rules $A \to x\delta$, where $x$ is a terminal and $\delta$ is a possibly empty string of nonterminals. It exists for every CF language without $\varepsilon$. A word of length $n$ takes exactly $n$ steps. For $G$: $S \to aSA \mid bSB \mid c$, $A \to a$, $B \to b$. Left recursion is removed on the way: $A \to A\alpha \mid \beta$ becomes $A \to \beta \mid \beta A'$, $A' \to \alpha \mid \alpha A'$.
+
+The **Cocke–Younger–Kasami algorithm** (CYK) checks $w \in L$ for a grammar in CNF. Let $D_{ij}$ be the nonterminals that derive the subword from symbol $i$ to symbol $j$:
+
+- $A \in D_{ii}$ if there is a rule $A \to w_i$;
+- $A \in D_{ij}$ if there is a rule $A \to BC$ and a split $k$, $i \le k < j$, with $B \in D_{ik}$, $C \in D_{k+1,j}$;
+- $w \in L$ exactly when the start symbol is in $D_{1n}$.
+
+For the word $aca$ (the row is the subword length, the column is where it starts):
+
+| Length | $i = 1$ | $i = 2$ | $i = 3$ |
+|---|---|---|---|
+| 1 | $\{A\}$ | $\{S_0, S\}$ | $\{A\}$ |
+| 2 | $\varnothing$ | $\{X\}$ | |
+| 3 | $\{S_0, S\}$ | | |
+
+$X \to SA$ gives $D_{23}$, then $S_0 \to AX$ gives $D_{13}$: the word is recognised. The time is $O(n^3)$ for a fixed grammar.
+
+A pushdown automaton recognises $L(G)$ like this: before $c$ it pushes symbols on the stack, after $c$ it pops and compares them; the word is accepted if the input and the stack run out together.
+
+## Try it
+
+CYK for $G$: a set of nonterminals is stored as the bits of a number. Add your own words to the array.
+
+<Run code={`#include <stdio.h>
+#include <string.h>
+
+enum { S0 = 1, S = 2, A = 4, B = 8, X = 16, Y = 32 };
+
+int cyk(const char *w) {
+    int rule[6][3] = {{S0, A, X}, {S0, B, Y}, {S, A, X}, {S, B, Y}, {X, S, A}, {Y, S, B}};
+    int n = (int)strlen(w), d[20][20] = {{0}};
+    for (int i = 0; i < n; i++)
+        d[i][i] = w[i] == 'a' ? A : w[i] == 'b' ? B : S0 | S;
+    for (int len = 2; len <= n; len++)
+        for (int i = 0; i + len <= n; i++)
+            for (int k = i, j = i + len - 1; k < j; k++)
+                for (int r = 0; r < 6; r++)
+                    if ((d[i][k] & rule[r][1]) && (d[k + 1][j] & rule[r][2]))
+                        d[i][j] |= rule[r][0];
+    return n > 0 && (d[0][n - 1] & S0);
+}
+
+int main(void) {
+    const char *words[] = {"c", "aca", "abcba", "abcab", "aa"};
+    for (int i = 0; i < 5; i++) printf("%s: %s\\n", words[i], cyk(words[i]) ? "yes" : "no");
+    return 0;
+}
+/* output:
+c: yes
+aca: yes
+abcba: yes
+abcab: no
+aa: no
+*/`} />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Proving regularity with the pumping lemma. It is only a necessary condition, so it proves that a language is **not** regular.
+- Taking $a^n b^n$ and $a^* b^*$ for the same language: in the second, the numbers of $a$ and $b$ are independent.
+- Confusing $\varnothing$ and $\{\varepsilon\}$: the first language has no words, the second has one, the empty word.
+- Judging a language by one grammar: it is regular if **at least one** grammar generating it is regular.
+- Confusing different derivations with different trees. A grammar is ambiguous only if some word has two different parse **trees**.
+
+</div>

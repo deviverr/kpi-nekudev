@@ -34,14 +34,23 @@ export function mdInline(s: string): string {
   return t.replace(/\u0000(\d+)\u0000/g, (_, i: string) => keep[+i]!);
 }
 
+const isItem = (l: string) => /^\s*- /.test(l);
+
 export function md(src: string): string {
   const out: string[] = [];
   const lines = src.replace(/\r\n?/g, '\n').split('\n');
   let para: string[] = [];
   const flush = () => {
     if (!para.length) return;
-    if (para.every((l) => /^\s*- /.test(l))) out.push(`<ul>${para.map((l) => `<li>${mdInline(l.replace(/^\s*- /, ''))}</li>`).join('')}</ul>`);
-    else out.push(`<p>${mdInline(para.join('\n'))}</p>`);
+    // a list may follow a text line directly, without a blank line between them
+    for (let i = 0; i < para.length;) {
+      const item = isItem(para[i]!);
+      let j = i;
+      while (j < para.length && isItem(para[j]!) === item) j++;
+      const run = para.slice(i, j);
+      out.push(item ? `<ul>${run.map((l) => `<li>${mdInline(l.replace(/^\s*- /, ''))}</li>`).join('')}</ul>` : `<p>${mdInline(run.join('\n'))}</p>`);
+      i = j;
+    }
     para = [];
   };
   for (let i = 0; i < lines.length; i++) {

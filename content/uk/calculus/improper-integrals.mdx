@@ -1,0 +1,81 @@
+---
+title: Невласні інтеграли
+idea: Інтеграл по нескінченному проміжку або від необмеженої функції означають як границю звичайних інтегралів; якщо границя скінченна, інтеграл збігається.
+order: 18
+term: improper integrals
+keywords: ["невласний інтеграл", "невласні інтеграли", "збіжність", "збіжність інтеграла", "ознака порівняння", "нескінченна межа", "improper integral", "convergence"]
+sources:
+  - title: Вікіпедія — Невласний інтеграл
+    url: https://uk.wikipedia.org/wiki/Невласний_інтеграл
+  - title: Paul's Online Math Notes — Improper Integrals
+    url: https://tutorial.math.lamar.edu/Classes/CalcII/ImproperIntegrals.aspx
+  - title: Paul's Online Math Notes — Comparison Test for Improper Integrals
+    url: https://tutorial.math.lamar.edu/Classes/CalcII/ImproperIntegralsCompTest.aspx
+  - title: Wikipedia — Improper integral
+    url: https://en.wikipedia.org/wiki/Improper_integral
+---
+
+## Приклад
+
+**Нескінченна межа**: $\displaystyle\int_2^{+\infty} \frac{dx}{x^2 - 1}$.
+
+- Замінюємо $+\infty$ на $b$: $\displaystyle\int_2^{b} \frac{dx}{x^2 - 1} = \left.\frac12\ln\frac{x - 1}{x + 1}\right|_2^b = \frac12\ln\frac{b - 1}{b + 1} - \frac12\ln\frac13$.
+- При $b \to +\infty$ дріб $\frac{b - 1}{b + 1} \to 1$, його логарифм прямує до $0$.
+- Інтеграл збігається і дорівнює $\frac12\ln 3 \approx 0{,}549$.
+
+**Необмежена функція**: $\displaystyle\int_0^4 \frac{dx}{\sqrt x}$. Функція необмежена біля $x = 0$, тому відступаємо на $\varepsilon \gt 0$:
+
+$$\int_0^4 \frac{dx}{\sqrt x} = \lim_{\varepsilon \to 0+0} 2\sqrt x\,\Big|_{\varepsilon}^4 = \lim_{\varepsilon \to 0+0} \left(4 - 2\sqrt{\varepsilon}\right) = 4.$$
+
+**Розбіжний**: $\displaystyle\int_1^{+\infty} \frac{dx}{x} = \lim_{b \to +\infty} \ln b = +\infty$.
+
+## Означення
+
+| Особливість | Означення |
+|---|---|
+| нескінченна межа (перший рід) | $\displaystyle\int_a^{+\infty} f\,dx = \lim_{b \to +\infty} \int_a^b f\,dx$ |
+| $f$ необмежена біля $a$ (другий рід) | $\displaystyle\int_a^b f\,dx = \lim_{\varepsilon \to 0+0} \int_{a+\varepsilon}^b f\,dx$ |
+| $f$ необмежена біля $b$ | $\displaystyle\int_a^b f\,dx = \lim_{\varepsilon \to 0+0} \int_a^{b-\varepsilon} f\,dx$ |
+
+- Інтеграл **збігається** (converges), якщо границя існує і скінченна; інакше **розбігається** (diverges).
+- Якщо особливостей кілька або вона всередині проміжку, розбиваємо інтеграл так, щоб кожна частина мала одну особливість на кінці. Збігатися мають **усі** частини.
+
+**Еталонний інтеграл** (p-integral):
+
+| Інтеграл | Збігається | Розбігається |
+|---|---|---|
+| $\displaystyle\int_1^{+\infty} \frac{dx}{x^p}$ | $p \gt 1$, значення $\frac{1}{p - 1}$ | $p \le 1$ |
+| $\displaystyle\int_0^1 \frac{dx}{x^p}$ | $p \lt 1$, значення $\frac{1}{1 - p}$ | $p \ge 1$ |
+
+## Ознаки порівняння
+
+Вони дають відповідь без первісної. Нехай біля особливості $f \ge 0$ і $g \gt 0$.
+
+- **Порівняння**: якщо $f \le g$ і $\int g\,dx$ збігається, то збігається й $\int f\,dx$; якщо $f \ge g$ і $\int g\,dx$ розбігається, то розбігається й $\int f\,dx$.
+- **Гранична ознака**: якщо $\frac{f}{g} \to c$, де $0 \lt c \lt +\infty$, то обидва інтеграли збігаються або обидва розбігаються.
+- **Абсолютна збіжність**: якщо збігається $\int \lvert f\rvert\,dx$, то збігається й $\int f\,dx$. Це дає змогу досліджувати функції, що змінюють знак.
+
+| Інтеграл | Порівнюємо з | Висновок |
+|---|---|---|
+| $\int_1^{+\infty} \frac{dx}{x^3 + x + 1}$ | $\frac{1}{x^3 + x + 1} \lt \frac{1}{x^3}$, $p = 3$ | збігається |
+| $\int_1^{+\infty} \frac{2x^2 + 1}{x^3 + x + 4}\,dx$ | відношення до $\frac1x$ прямує до $2$, $p = 1$ | розбігається |
+| $\int_0^1 \frac{\cos x}{\sqrt x}\,dx$ | відношення до $\frac{1}{\sqrt x}$ прямує до $1$, $p = \frac12$ | збігається |
+| $\int_1^{+\infty} \frac{\sin x}{x^2}\,dx$ | $\left\lvert\frac{\sin x}{x^2}\right\rvert \le \frac{1}{x^2}$, $p = 2$ | збігається абсолютно |
+
+## Спробуйте
+
+Вираз $1 - \frac1x$ — це $\int_1^x \frac{dt}{t^2}$, тож границя на нескінченності є значенням невласного інтеграла. Замініть його на `ln(x)` (інтеграл від $\frac1t$) або `2sqrt(x) - 2` (від $\frac{1}{\sqrt t}$): границя стане нескінченною.
+
+<Tool id="derivative" mode="limit" expr="1 - 1/x" point="+inf" />
+
+## Типові помилки
+
+<div class="mistake">
+
+- Не помітити особливості всередині проміжку: $\int_{-1}^{2} \frac{dx}{x^2}$ розбігається, хоча формальна підстановка дає $-\frac32$.
+- Вважати, що з $f(x) \to 0$ випливає збіжність: $\frac1x \to 0$, але $\int_1^{+\infty} \frac{dx}{x}$ розбігається.
+- Плутати умови на $p$: на нескінченності потрібно $p \gt 1$, біля нуля — $p \lt 1$.
+- Скорочувати нескінченності: $\int_{-1}^{1} \frac{dx}{x}$ розбігається, бо розбігається кожна з двох частин, і не дорівнює $0$.
+- Робити висновок з непридатної нерівності: $f \le g$ при розбіжному $\int g\,dx$ нічого не каже про $f$.
+
+</div>

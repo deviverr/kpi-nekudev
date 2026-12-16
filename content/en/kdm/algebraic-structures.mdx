@@ -1,0 +1,108 @@
+---
+title: Algebraic structures
+idea: An algebraic structure is a set together with operations on it; the properties of the operations decide whether it is a semigroup, monoid, group, ring or field.
+order: 3.5
+keywords: ["algebraic structure", "cayley table", "semigroup", "monoid", "group", "abelian group", "ring", "field", "identity element", "inverse element", "isomorphism", "homomorphism"]
+lecture: «Алгебраїчні структури»
+sources:
+  - title: Wikipedia — Algebraic structure
+    url: https://en.wikipedia.org/wiki/Algebraic_structure
+  - title: Wikipedia — Cayley table
+    url: https://en.wikipedia.org/wiki/Cayley_table
+  - title: Wikipedia — Group (mathematics)
+    url: https://en.wikipedia.org/wiki/Group_(mathematics)
+  - title: Wikipedia — Ring (mathematics)
+    url: https://en.wikipedia.org/wiki/Ring_(mathematics)
+  - title: Wikipedia — Field (mathematics)
+    url: https://en.wikipedia.org/wiki/Field_(mathematics)
+---
+
+## Example
+
+Is the set $G = \{1, 2, 3, 4\}$ with multiplication modulo 5 a group? Here $a \odot b$ is the remainder of $a \cdot b$ divided by 5. All results go into a **Cayley table**: the cell in row $a$ and column $b$ holds $a \odot b$.
+
+| $\odot$ | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|
+| **1** | 1 | 2 | 3 | 4 |
+| **2** | 2 | 4 | 1 | 3 |
+| **3** | 3 | 1 | 4 | 2 |
+| **4** | 4 | 3 | 2 | 1 |
+
+- **Closure**: the table contains only elements of $G$.
+- **Associativity**: inherited from integer multiplication. For example, $(2 \odot 3) \odot 4 = 1 \odot 4 = 4$ and $2 \odot (3 \odot 4) = 2 \odot 2 = 4$.
+- The **identity** is 1: its row and column repeat the headers.
+- Find the **inverses** by looking for ones in the table: $1^{-1} = 1$, $2^{-1} = 3$, $3^{-1} = 2$, $4^{-1} = 4$.
+- **Commutativity**: the table is symmetric about the main diagonal.
+- Conclusion: $\langle G, \odot \rangle$ is an abelian group.
+
+With modulus 4 and the set $\{1, 2, 3\}$ this fails: $2 \cdot 2 = 4$ leaves remainder 0, which is not in the set.
+
+## Operations and their properties
+
+A **binary operation** on $A$ is a map $A^2 \to A$: every pair gets exactly one element of **the same** set. A **unary** operation acts on one element: $A \to A$.
+
+| Property | Condition for all $a, b, c$ |
+|---|---|
+| commutativity | $a * b = b * a$ |
+| associativity | $(a * b) * c = a * (b * c)$ |
+| distributivity of $*$ over $\circ$ | $a * (b \circ c) = (a * b) \circ (a * c)$ and $(b \circ c) * a = (b * a) \circ (c * a)$ |
+| identity element $e$ | $e * a = a * e = a$ |
+| inverse $a'$ | $a * a' = a' * a = e$ |
+
+The identity is 0 for addition, 1 for multiplication, $\varnothing$ for $\cup$, and the universal set $U$ for $\cap$.
+
+## Types of structures
+
+| Structure with one operation | What is required | Example |
+|---|---|---|
+| **semigroup** | associativity | $\langle \mathbb{N}, + \rangle$, $\mathbb{N} = \{1, 2, 3, \dots\}$ |
+| **monoid** | a semigroup with an identity | strings under concatenation, $e$ is the empty string |
+| **group** | a monoid where every element has an inverse | bijections of a set onto itself under composition |
+| **abelian group** | a group with a commutative operation | $\langle \mathbb{Z}, + \rangle$ |
+
+- **Ring** $\langle R, +, \cdot \rangle$: an abelian group under addition; multiplication is associative and distributes over addition on both sides. Example: $\langle \mathbb{Z}, +, \cdot \rangle$.
+- **Field**: a commutative ring with a unit $1 \ne 0$ in which every **nonzero** element has a multiplicative inverse. Examples: $\mathbb{Q}$, $\mathbb{R}$.
+- $\mathbb{Z}_n = \{0, \dots, n-1\}$ with operations modulo $n \ge 2$ is always a ring, but a field only for prime $n$. In $\mathbb{Z}_6$ we have $2 \cdot 3 = 0$, so 2 and 3 have no inverses.
+
+A **homomorphism** is a map $\varphi$ that preserves the operation: $\varphi(a * b) = \varphi(a) \circ \varphi(b)$. A bijective homomorphism is an **isomorphism**. Example: $\varphi(k) = 2^k \bmod 5$ sends $0, 1, 2, 3$ to $1, 2, 4, 3$, so $\langle \mathbb{Z}_4, + \rangle$ is isomorphic to the group from the first example.
+
+## Try it
+
+The program looks for multiplicative inverses in $\mathbb{Z}_n$. Change the input to 5, 7 and 8: which $n$ give a field?
+
+<Run code={`#include <stdio.h>
+
+// stdin: 6
+int main(void) {
+    int n, field = 1;
+    if (scanf("%d", &n) != 1 || n < 2 || n > 1000) return 1;
+    for (int a = 1; a < n; a++) {
+        int inv = 0;
+        for (int b = 1; b < n; b++)
+            if (a * b % n == 1) inv = b;
+        if (inv) printf("%d * %d = 1\\n", a, inv);
+        else { printf("%d: no inverse\\n", a); field = 0; }
+    }
+    printf("Z_%d is %s\\n", n, field ? "a field" : "not a field");
+    return 0;
+}
+/* output:
+1 * 1 = 1
+2: no inverse
+3: no inverse
+4: no inverse
+5 * 5 = 1
+Z_6 is not a field
+*/`} />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Not checking closure. $\{0, 1, 2, 3\}$ with ordinary addition is not a structure: $3 + 3 = 6$ is outside the set.
+- Assuming every group is commutative. Permutations of three elements form a group under composition, but the order changes the result.
+- Calling $\langle \mathbb{R}, \cdot \rangle$ a group: 0 has no inverse. The group is $\mathbb{R} \setminus \{0\}$ under multiplication.
+- Treating 0 as an identity for subtraction: $a - 0 = a$, but $0 - a \ne a$ for $a \ne 0$. It is only a right identity.
+- Judging associativity by the symmetry of the Cayley table: symmetry shows only commutativity.
+
+</div>

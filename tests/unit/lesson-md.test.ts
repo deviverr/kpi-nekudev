@@ -41,4 +41,7 @@ describe('lesson markdown', () => {
     const h = md('```c\nprintf("Hello, world!\\n");\n```');
     expect(h).toBe('<pre><code class="language-c">printf(&quot;Hello, world!\\n&quot;);</code></pre>');
   });
+  it('a list right after a text line is still a list', () => {
+    expect(md('Rules:\n- one\n- two\nAfter')).toBe('<p>Rules:</p><ul><li>one</li><li>two</li></ul><p>After</p>');
+  });
 });

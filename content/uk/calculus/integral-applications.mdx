@@ -1,0 +1,81 @@
+---
+title: Застосування визначеного інтеграла
+idea: Фігуру, дугу або тіло розрізають на тонкі шматочки, записують площу, довжину чи об’єм одного шматочка і додають їх усі інтегралом.
+order: 19
+term: applications of integrals
+keywords: ["площа фігури", "площа", "довжина дуги", "об’єм тіла обертання", "тіло обертання", "полярні координати", "параметрична крива", "застосування інтеграла", "area", "arc length", "volume"]
+sources:
+  - title: Вікіпедія — Довжина кривої
+    url: https://uk.wikipedia.org/wiki/Довжина_кривої
+  - title: Paul's Online Math Notes — Area with Polar Coordinates
+    url: https://tutorial.math.lamar.edu/Classes/CalcII/PolarArea.aspx
+  - title: Paul's Online Math Notes — Arc Length
+    url: https://tutorial.math.lamar.edu/Classes/CalcII/ArcLength.aspx
+  - title: Paul's Online Math Notes — Volumes of Solids of Revolution (Rings)
+    url: https://tutorial.math.lamar.edu/Classes/CalcI/VolumeWithRings.aspx
+  - title: Wikipedia — Solid of revolution
+    url: https://en.wikipedia.org/wiki/Solid_of_revolution
+---
+
+## Приклад
+
+**Площа**: фігура між $x = y^2$ і $y = x - 2$.
+
+- Перетин: $y^2 = y + 2$, тобто $y = -1$ і $y = 2$.
+- За змінною $x$ довелося б розбивати фігуру на дві, тому інтегруємо за $y$: праворуч пряма $x = y + 2$, ліворуч парабола.
+
+$$S = \int_{-1}^{2} \left(y + 2 - y^2\right) dy = \left.\left(\frac{y^2}{2} + 2y - \frac{y^3}{3}\right)\right|_{-1}^{2} = \frac{10}{3} + \frac76 = \frac92.$$
+
+**Довжина дуги**: $y = \dfrac{x^3}{6} + \dfrac{1}{2x}$, $1 \le x \le 2$.
+
+- $y' = \dfrac{x^2}{2} - \dfrac{1}{2x^2}$, тому $1 + (y')^2 = \left(\dfrac{x^2}{2} + \dfrac{1}{2x^2}\right)^2$ — повний квадрат.
+
+$$L = \int_1^2 \left(\frac{x^2}{2} + \frac{1}{2x^2}\right) dx = \left.\left(\frac{x^3}{6} - \frac{1}{2x}\right)\right|_1^2 = \frac{13}{12} + \frac13 = \frac{17}{12}.$$
+
+**Об’єм**: фігуру під $y = x^2$, $0 \le x \le 2$, обертаємо.
+
+- Навколо $Ox$ перерізи — круги радіуса $x^2$: $\;V_x = \pi\displaystyle\int_0^2 x^4\,dx = \frac{32\pi}{5}$.
+- Навколо $Oy$ — циліндричні шари радіуса $x$ і висоти $x^2$: $\;V_y = 2\pi\displaystyle\int_0^2 x \cdot x^2\,dx = 8\pi$.
+
+## Формули
+
+| Величина | $y = f(x)$, $a \le x \le b$ | $x = x(t)$, $y = y(t)$, $\alpha \le t \le \beta$ | $r = r(\varphi)$, $\alpha \le \varphi \le \beta$ |
+|---|---|---|---|
+| площа | $\int_a^b \lvert f(x)\rvert\,dx$ | $\left\lvert\int_{\alpha}^{\beta} y(t)\,x'(t)\,dt\right\rvert$ | $\frac12\int_{\alpha}^{\beta} r^2\,d\varphi$ |
+| довжина дуги | $\int_a^b \sqrt{1 + (f')^2}\,dx$ | $\int_{\alpha}^{\beta} \sqrt{(x')^2 + (y')^2}\,dt$ | $\int_{\alpha}^{\beta} \sqrt{r^2 + (r')^2}\,d\varphi$ |
+
+- Параметрична площа — це площа між дугою і віссю $Ox$, коли $x(t)$ монотонна, а $y(t)$ не змінює знака.
+- Полярна площа — площа сектора між променями $\varphi = \alpha$ і $\varphi = \beta$, $\beta - \alpha \le 2\pi$.
+
+**Параметрична крива**: $x = t^3$, $y = 1 - t^2$, $-1 \le t \le 1$, разом з віссю $Ox$ обмежує площу
+
+$$S = \int_{-1}^{1} (1 - t^2) \cdot 3t^2\,dt = \left.\left(t^3 - \frac{3t^5}{5}\right)\right|_{-1}^{1} = \frac45.$$
+
+**Полярна крива**: дуга спіралі $r = \varphi$, $0 \le \varphi \le \pi$, обмежує сектор площею $S = \frac12\int_0^{\pi} \varphi^2\,d\varphi = \frac{\pi^3}{6} \approx 5{,}17$ і має довжину $L = \int_0^{\pi} \sqrt{\varphi^2 + 1}\,d\varphi \approx 6{,}11$.
+
+**Тіло обертання** (solid of revolution) для $f \ge 0$, $0 \le a \lt b$:
+
+| Обертаємо | Формула |
+|---|---|
+| фігуру під графіком навколо $Ox$ | $V = \pi\int_a^b f^2(x)\,dx$ |
+| її ж навколо $Oy$ | $V = 2\pi\int_a^b x f(x)\,dx$ |
+| фігуру між $f \ge g \ge 0$ навколо $Ox$ | $V = \pi\int_a^b \left(f^2 - g^2\right)dx$ |
+| дугу навколо $Ox$ (площа поверхні) | $P = 2\pi\int_a^b f\sqrt{1 + (f')^2}\,dx$ |
+
+## Спробуйте
+
+Спіраль $r = \varphi$ у параметричному вигляді: $x = t\cos t$, $y = t\sin t$. Разом з відрізком осі $Ox$ вона обмежує площу $\frac{\pi^3}{6}$. Продовжте до `2pi`, щоб побачити повний виток.
+
+<Tool id="plot" mode="param" xt="t*cos(t)" yt="t*sin(t)" tmin="0" tmax="pi" />
+
+## Типові помилки
+
+<div class="mistake">
+
+- Забувати множник $\frac12$ у полярній площі або брати $r$ замість $r^2$.
+- Підносити до квадрата різницю: об’єм між кривими — це $\pi\int (f^2 - g^2)\,dx$, а не $\pi\int (f - g)^2\,dx$.
+- Писати $\sqrt{1 + (y')^2} = 1 + y'$: корінь зникає лише тоді, коли під ним повний квадрат.
+- Вважати, що $\sqrt{u^2} = u$: насправді $\lvert u\rvert$, тож там, де $u \lt 0$, потрібен мінус.
+- Обводити криву двічі: межі $t$ або $\varphi$ беруть так, щоб кожну точку пройти один раз.
+
+</div>

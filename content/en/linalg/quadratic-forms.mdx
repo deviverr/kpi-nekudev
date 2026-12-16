@@ -1,0 +1,80 @@
+---
+title: Quadratic forms
+idea: A quadratic form is given by a symmetric matrix; a non-singular change of variables reduces it to a sum of squares, and the signs of the coefficients are always the same.
+order: 19
+lecture: '"Matrix diagonalization, the Jordan form, quadratic forms", lecture 14'
+keywords: ["quadratic form", "quadratic forms", "lagrange method", "completing the square", "sylvester", "sylvester's criterion", "law of inertia", "positive definite", "canonical form"]
+sources:
+  - title: Wikipedia — Quadratic form
+    url: https://en.wikipedia.org/wiki/Quadratic_form
+  - title: Wikipedia — Sylvester's criterion
+    url: https://en.wikipedia.org/wiki/Sylvester%27s_criterion
+  - title: Wikipedia — Sylvester's law of inertia
+    url: https://en.wikipedia.org/wiki/Sylvester%27s_law_of_inertia
+  - title: Wikipedia — Matrix representation of conic sections
+    url: https://en.wikipedia.org/wiki/Matrix_representation_of_conic_sections
+---
+
+## Example
+
+**Lagrange's method** (completing the squares) for $f = x_1^2 + x_2^2 + 3x_3^2 + 4x_1x_2 - 2x_1x_3 + 2x_2x_3$.
+
+1. The matrix of the form: the coefficients of the squares on the diagonal, **half** the coefficients of the products off it:
+
+$$A = \begin{pmatrix} 1 & 2 & -1 \\ 2 & 1 & 1 \\ -1 & 1 & 3 \end{pmatrix}, \qquad f = x^TAx.$$
+
+2. Collect every term with $x_1$ in one square: $(x_1 + 2x_2 - x_3)^2 = x_1^2 + 4x_2^2 + x_3^2 + 4x_1x_2 - 2x_1x_3 - 4x_2x_3$.
+3. The remainder is $-3x_2^2 + 6x_2x_3 + 2x_3^2 = -3(x_2 - x_3)^2 + 5x_3^2$.
+4. Let $y_1 = x_1 + 2x_2 - x_3$, $\;y_2 = x_2 - x_3$, $\;y_3 = x_3$. The canonical form is
+
+$$f = y_1^2 - 3y_2^2 + 5y_3^2.$$
+
+If there are no squares, a substitution creates them: for $f = x_1x_2$ take $x_1 = y_1 + y_2$, $x_2 = y_1 - y_2$ and get $f = y_1^2 - y_2^2$.
+
+## Canonical form and signs
+
+Under the substitution $x = Uy$ the matrix of the form becomes $U^TAU$. A **canonical form** has no products of different variables.
+
+| Method | Substitution | Coefficients |
+|---|---|---|
+| Lagrange's method | non-singular, does not preserve lengths | depend on the chosen steps |
+| orthogonal transformation $x = Qy$ | the columns of $Q$ are orthonormal eigenvectors of $A$ | the eigenvalues of $A$ |
+
+**Law of inertia**: every canonical form of a given quadratic form has the same number of positive and the same number of negative coefficients. Together they number the rank of $A$. In the example there are two pluses and one minus.
+
+- A form is **positive definite** if $f(x) \gt 0$ for all $x \ne 0$; **negative definite** if $f(x) \lt 0$; **indefinite** if it takes values of both signs.
+- **Sylvester's criterion**: a form is positive definite if and only if all **leading principal minors** $\Delta_1, \dots, \Delta_n$ are positive. It is negative definite when the signs alternate starting with a minus: $\Delta_1 \lt 0$, $\Delta_2 \gt 0$, $\Delta_3 \lt 0$, …
+
+For $\begin{pmatrix} 2 & 1 & 0 \\ 1 & 2 & 1 \\ 0 & 1 & 2 \end{pmatrix}$: $\Delta_1 = 2$, $\Delta_2 = 3$, $\Delta_3 = 4$, so it is positive definite. In the example above $\Delta_1 = 1$, $\Delta_2 = -3$, $\Delta_3 = -15$, so it is indefinite.
+
+## Reducing a second-order curve
+
+$5x^2 + 4xy + 2y^2 - 14x - 8y + 5 = 0$.
+
+1. The matrix of the quadratic part $\begin{pmatrix} 5 & 2 \\ 2 & 2 \end{pmatrix}$ has $\lambda_1 = 1$, $\lambda_2 = 6$ and eigenvectors $\tfrac{1}{\sqrt5}(1, -2)$ and $\tfrac{1}{\sqrt5}(2, 1)$.
+2. **Rotation**: $x = \tfrac{1}{\sqrt5}(x_1 + 2y_1)$, $\;y = \tfrac{1}{\sqrt5}(-2x_1 + y_1)$. The $xy$ term disappears:
+
+$$x_1^2 + 6y_1^2 + \tfrac{2}{\sqrt5}x_1 - \tfrac{36}{\sqrt5}y_1 + 5 = 0.$$
+
+3. **Translation** (complete the squares): $\left(x_1 + \tfrac{1}{\sqrt5}\right)^2 + 6\left(y_1 - \tfrac{3}{\sqrt5}\right)^2 = 6$.
+4. $\dfrac{x_2^2}{6} + y_2^2 = 1$, an ellipse with semi-axes $\sqrt6$ and $1$; its centre in the original coordinates is $(1; 1)$.
+
+The type is visible at once from the sign of $\lambda_1\lambda_2 = \det A$: plus means elliptic, minus hyperbolic, zero parabolic. The curve may turn out to be degenerate: a point, lines or the empty set.
+
+## Try it
+
+The same ellipse in parametric form: centre $(1; 1)$, semi-axes $\sqrt6$ and $1$ along the eigenvectors. Replace `sqrt(6)` with `1` in both formulas to get a circle.
+
+<Tool id="plot" mode="param" xt="1 + (sqrt(6)*cos(t) + 2*sin(t))/sqrt(5)" yt="1 + (-2*sqrt(6)*cos(t) + sin(t))/sqrt(5)" tmin="0" tmax="2pi" />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Writing the full coefficient of $x_ix_j$ into the matrix: $4x_1x_2$ gives $a_{12} = a_{21} = 2$.
+- Taking the coefficients from Lagrange's method for eigenvalues: only their signs are fixed.
+- Checking that the minors are non-negative instead of positive: for $f = -x_2^2$ we have $\Delta_1 = \Delta_2 = 0$, yet the form is never positive.
+- Requiring all minors to be negative for a negative definite form: $\Delta_2$ must be positive.
+- Reading the semi-axes of a curve after Lagrange's method: only an orthogonal substitution preserves lengths.
+
+</div>

@@ -58,7 +58,7 @@ node_modules/.bin/astro preview --port 4329 >/dev/null 2>&1 & SRV=$!
 trap 'kill $SRV 2>/dev/null || true' EXIT
 for _ in $(seq 30); do curl -fs -o /dev/null http://localhost:4329/ && break; sleep 0.5; done
 node scripts/pdf.mjs http://localhost:4329
-kill $SRV
+kill $SRV 2>/dev/null || true
 node scripts/csp.mjs dist > dist/_csp.caddy
 node scripts/precompress.mjs dist
 

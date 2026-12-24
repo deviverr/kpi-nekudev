@@ -107,28 +107,32 @@
     {
       "t": "explain",
       "text": {
-        "uk": "Де шукати допомогу:\n- **112** — якщо є безпосередня загроза життю;\n- **7333** — Lifeline Ukraine, лінія запобігання самогубствам і підтримки психічного здоров’я;\n- психологічна служба закладу освіти та сімейний лікар.\n\nЗвернутися до психолога — такий самий догляд за здоров’ям, як візит до лікаря.",
-        "en": "Where to get help:\n- **112**: if there is an immediate threat to life;\n- **7333**: Lifeline Ukraine, a suicide prevention and mental health support line;\n- your university's psychological service and your family doctor.\n\nSeeing a psychologist is as normal a part of health care as seeing a doctor."
+        "uk": "Де шукати допомогу:\n- **112** — якщо є безпосередня загроза життю;\n- **116 111** (з мобільного) — гаряча лінія «Ла Страда-Україна» для дітей, підлітків і студентської молоді;\n- **0 800 100 102** — лінія психологічної допомоги Національної психологічної асоціації (щодня з 9:00 до 5:00 ранку);\n- психологічна служба закладу освіти та сімейний лікар.\n\nЗвернутися до психолога — такий самий догляд за здоров’ям, як візит до лікаря.",
+        "en": "Where to get help:\n- **112**: if there is an immediate threat to life;\n- **116 111** (from a mobile): the La Strada-Ukraine hotline for children, teenagers and students;\n- **0 800 100 102**: the psychological support line of the National Psychological Association (daily, 9:00 to 5:00 in the morning);\n- your university's psychological service and your family doctor.\n\nSeeing a psychologist is as normal a part of health care as seeing a doctor."
       }
     },
     {
       "t": "gap",
       "id": "lifeline",
       "q": {
-        "uk": "Номер Lifeline Ukraine — лінії запобігання самогубствам: ___",
-        "en": "The number of Lifeline Ukraine, the suicide prevention line: ___"
+        "uk": "Короткий номер (з мобільного) гарячої лінії «Ла Страда-Україна» для дітей, підлітків і студентів: ___",
+        "en": "The short number (from a mobile) of the La Strada-Ukraine hotline for children, teenagers and students: ___"
       },
       "answers": {
         "uk": [
-          "7333"
+          "116 111",
+          "116111",
+          "116-111"
         ],
         "en": [
-          "7333"
+          "116 111",
+          "116111",
+          "116-111"
         ]
       },
       "why": {
-        "uk": "7333 — Lifeline Ukraine. Якщо є безпосередня загроза життю, телефонуйте 112.",
-        "en": "7333 is Lifeline Ukraine. If there is an immediate threat to life, call 112."
+        "uk": "116 111 — «Ла Страда-Україна», безоплатно й анонімно. Якщо є безпосередня загроза життю, телефонуйте 112.",
+        "en": "116 111 is La Strada-Ukraine, free and anonymous. If there is an immediate threat to life, call 112."
       }
     }
   ]

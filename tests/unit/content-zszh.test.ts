@@ -57,7 +57,7 @@ const NUMBERS: [string, string, string, string, string][] = [
   ['zszh', 'nutrition', 'diet-salt', '5 г', '5 g'],
   ['zszh', 'nutrition', 'bmi-adult', 'ІМТ ≥ 25', 'BMI ≥ 25'],
   ['zszh', 'nutrition', 'bmi-adult', 'ІМТ ≥ 30', 'BMI ≥ 30'],
-  ['zszh', 'bad-habits', 'tobacco-deaths', '8 мільйонів', '8 million'],
+  ['zszh', 'bad-habits', 'tobacco-deaths', '7 мільйонів', '7 million'],
   ['zszh', 'bad-habits', 'alcohol-carcinogen', 'групи 1', 'Group 1'],
   ['zszh', 'first-aid', 'aid-112', '112', '112'],
   ['zszh', 'first-aid', 'aid-112', '103', '103'],

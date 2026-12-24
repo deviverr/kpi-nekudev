@@ -125,8 +125,8 @@
 
 <style>
   .tpl { margin: 1rem 0; }
-  .lbl { display: flex; gap: 0.4rem; align-items: center; }
-  .lbl select { max-width: 75vw; }
+  .lbl { display: flex; gap: 0.4rem; align-items: center; min-width: 0; max-width: 100%; }
+  .lbl select { min-width: 0; flex: 0 1 auto; }
   .chk { display: flex; gap: 0.3rem; align-items: center; font-size: 0.9rem; }
   .grid { display: grid; gap: 1rem; margin-top: 0.8rem; }
   @media (min-width: 900px) { .grid { grid-template-columns: minmax(16rem, 1fr) minmax(0, 1.4fr); align-items: start; } }

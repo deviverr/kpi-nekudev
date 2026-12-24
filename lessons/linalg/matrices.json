@@ -66,7 +66,7 @@
       "t": "explain",
       "text": {
         "uk": "**Добуток** $AB$ рахують «рядок на стовпець»: $c_{ij}$ — сума добутків елементів $i$-го рядка $A$ на відповідні елементи $j$-го стовпця $B$. Умова: стовпців у $A$ стільки ж, скільки рядків у $B$; $(m\\times n)\\cdot(n\\times p) = m\\times p$.\n\n$$\\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}\\begin{pmatrix} 5 \\\\ 6 \\end{pmatrix} = \\begin{pmatrix} 1\\cdot5 + 2\\cdot6 \\\\ 3\\cdot5 + 4\\cdot6 \\end{pmatrix} = \\begin{pmatrix} 17 \\\\ 39 \\end{pmatrix}$$",
-        "en": "The **product** $AB$ is computed \\\"row by column\\\": $c_{ij}$ is the sum of products of row $i$ of $A$ with the matching entries of column $j$ of $B$. Condition: $A$ has as many columns as $B$ has rows; $(m\\times n)\\cdot(n\\times p) = m\\times p$.\n\n$$\\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}\\begin{pmatrix} 5 \\\\ 6 \\end{pmatrix} = \\begin{pmatrix} 1\\cdot5 + 2\\cdot6 \\\\ 3\\cdot5 + 4\\cdot6 \\end{pmatrix} = \\begin{pmatrix} 17 \\\\ 39 \\end{pmatrix}$$"
+        "en": "The **product** $AB$ is computed \"row by column\": $c_{ij}$ is the sum of products of row $i$ of $A$ with the matching entries of column $j$ of $B$. Condition: $A$ has as many columns as $B$ has rows; $(m\\times n)\\cdot(n\\times p) = m\\times p$.\n\n$$\\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}\\begin{pmatrix} 5 \\\\ 6 \\end{pmatrix} = \\begin{pmatrix} 1\\cdot5 + 2\\cdot6 \\\\ 3\\cdot5 + 4\\cdot6 \\end{pmatrix} = \\begin{pmatrix} 17 \\\\ 39 \\end{pmatrix}$$"
       }
     },
     {

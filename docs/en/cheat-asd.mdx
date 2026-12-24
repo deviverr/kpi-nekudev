@@ -53,7 +53,7 @@ Height in edges: empty tree $-1$, one node $0$.
 
 ## Open addressing
 
-$\alpha = n / m < 1$. Average number of probes (linear probing):
+$\alpha = n / m \le 1$. Average number of probes (linear probing):
 
 | Search | Formula | $\alpha = 0.5$ | $\alpha = 0.9$ |
 |---|---|---|---|
@@ -77,8 +77,8 @@ Rehash when $\alpha > 0.5$–$0.7$; deletion leaves a "deleted" mark.
 | Dijkstra (weights $\ge 0$) | from one vertex | $O(V^2)$ / with a heap $O((V + E) \log V)$ |
 | Bellman–Ford | from one vertex, weights $< 0$, negative cycle | $V - 1$ rounds, $O(VE)$ |
 | Floyd–Warshall | all pairs | $O(V^3)$, memory $O(V^2)$ |
-| Prim | spanning tree | $O(V^2)$ / $O(E \log V)$ |
-| Kruskal | spanning tree | $O(E \log E)$ |
+| Prim | minimum spanning tree | $O(V^2)$ / $O(E \log V)$ |
+| Kruskal | minimum spanning tree | $O(E \log E)$ |
 
 $\sum \deg v = 2E$; a spanning tree has $V - 1$ edges. Relaxation: `if (d[u] + w < d[v]) d[v] = d[u] + w;`. Floyd: `d[i][j] = min(d[i][j], d[i][k] + d[k][j])` with the `k` loop outermost. Kahn: take vertices of in-degree 0; if fewer than $V$ are taken, there is a cycle.
 

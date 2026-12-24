@@ -93,7 +93,7 @@
       "t": "explain",
       "text": {
         "uk": "**Загальний розв’язок** виражає базисні невідомі (на «сходинках») через вільні, наприклад $x_3 = c$, $c \\in \\mathbb{R}$. **Частинний** розв’язок — одна конкретна підстановка $c$.",
-        "en": "The **general solution** expresses the basic unknowns (on the \\\"steps\\\") through the free ones, for example $x_3 = c$, $c \\in \\mathbb{R}$. A **particular** solution is one specific choice of $c$."
+        "en": "The **general solution** expresses the basic unknowns (on the \"steps\") through the free ones, for example $x_3 = c$, $c \\in \\mathbb{R}$. A **particular** solution is one specific choice of $c$."
       }
     },
     {

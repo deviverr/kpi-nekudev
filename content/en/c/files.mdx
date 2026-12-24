@@ -100,7 +100,7 @@ int main(void) {
 <div class="mistake">
 
 - Not checking what `fopen` returned: with a missing file the program crashes on the first `fscanf`.
-- `while (!feof(in))`: `feof` becomes true only **after** a failed read, so the last value is processed twice. Check the result of `fscanf`.
+- `while (!feof(in))`: `feof` becomes true only **after** an attempt to read past the end; if a newline follows the last number (it usually does), the last value is processed twice. Check the result of `fscanf`.
 - Opening an existing file with `"w"` when you meant to add to it: the contents vanish. Use `"a"` to append.
 - Forgetting `fclose`: written data may never reach the file.
 - Looking for the file in the wrong directory: a relative path `"input.txt"` is resolved from the program's current directory, not from the source file.

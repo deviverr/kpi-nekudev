@@ -39,7 +39,7 @@ A table of $m = 7$ cells with hash function $h(k) = k \bmod 7$. Insert `10 22 31
 ## Hash function and collisions
 
 - A **hash function** turns a key into a cell number from 0 to $m - 1$. A good one is fast and spreads keys evenly.
-- A **collision** is two different keys with the same hash (22 and 15). Collisions are unavoidable because there are more keys than cells.
+- A **collision** is two different keys with the same hash (22 and 15). Collisions are unavoidable because there are more possible keys than cells.
 - **Separate chaining**: each cell is a pointer to a singly linked list of keys with that hash.
 - For strings a polynomial hash is common: `h = h * 31 + c` over all characters, then `% m`.
 

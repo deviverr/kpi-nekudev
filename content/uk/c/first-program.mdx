@@ -60,9 +60,9 @@ int main(void) {
 
 <div class="mistake">
 
-- Пропущена `;` → `error: expected ';'`. Компілятор показує рядок **після** місця помилки — дивіться на рядок вище.
+- Пропущена `;` → `error: expected ';'`. Компілятор показує кінець цього рядка або вже наступний рядок — тоді дивіться на рядок вище.
 - `Printf` замість `printf`: C розрізняє великі й малі літери.
-- Немає `#include <stdio.h>` → попередження `implicit declaration of function 'printf'`.
+- Немає `#include <stdio.h>` → помилка (у старих компіляторах — попередження) про неоголошену функцію: `call to undeclared library function 'printf'` або `implicit declaration of function 'printf'`.
 - Текст у одинарних лапках `'Hello'` — одинарні лапки лише для одного символу: `'A'`.
 
 </div>

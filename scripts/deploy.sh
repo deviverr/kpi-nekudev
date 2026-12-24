@@ -15,7 +15,7 @@ cd "$(dirname "$0")/.."
 REMOTE=${DEPLOY_DIR:-kpi-nekudev}
 IMAGE=kpi-nekudev-api
 case $TARGET in
-  staging) LINK=staging; URL=https://kpi-staging.nekudev.com; HOSTHDR=kpi-staging.nekudev.com; SERVICES=api-staging ;;
+  staging) LINK=staging; URL=https://kpi-staging.nekudev.com; HOSTHDR=kpi-staging.nekudev.com; SERVICES="api-staging web tunnel" ;;
   production) LINK=current; URL=https://kpi.nekudev.com; HOSTHDR=kpi.nekudev.com; SERVICES= ;;
   *) echo "unknown target"; exit 2 ;;
 esac
@@ -42,8 +42,11 @@ if [ $ROLLBACK = 1 ]; then
   TO=${2:-$(ssh "$DEPLOY_HOST" "cat $REMOTE/releases/$LINK.prev 2>/dev/null || true")}
   NOW=$(ssh "$DEPLOY_HOST" "readlink $REMOTE/releases/$LINK")
   [ -n "$TO" ] && [ "$TO" != "$NOW" ] || { echo "no earlier release than $NOW is recorded; name one from releases/" >&2; exit 1; }
-  switch "$TO" && check && echo "rolled back $TARGET: $NOW -> $TO" && exit 0
-  echo "rollback to $TO FAILED" >&2; exit 1
+  ssh "$DEPLOY_HOST" "test -f $REMOTE/releases/$TO/_csp.caddy" || { echo "there is no release $TO" >&2; exit 1; }
+  ssh "$DEPLOY_HOST" "docker image inspect $IMAGE:$TO >/dev/null 2>&1" || echo "note: $TO has no API image of its own, only the site goes back" >&2
+  switch "$TO" && check && { ssh "$DEPLOY_HOST" "echo $NOW > $REMOTE/releases/$LINK.prev"; echo "rolled back $TARGET: $NOW -> $TO"; exit 0; }
+  echo "rollback to $TO FAILED, returning to $NOW" >&2
+  switch "$NOW"; exit 1
 fi
 
 REL=$(date -u +%Y%m%d%H%M%S)
@@ -83,13 +86,17 @@ if [ -f .env.production ]; then
     { echo "ORIGIN=$2"; echo "TRUST_PROXY=1"; grep -E "$filter" .env.production; } | ssh "$DEPLOY_HOST" "umask 077; cat > $REMOTE/$1"
   done
 fi
+# Fresh dates: the clean-up below goes by age and must never touch files of this build.
+find dist/_astro -type f -exec touch {} +
 # Reuse unchanged files from the previous release to keep uploads small.
 LINKDEST=""
 [ -n "$PREV" ] && LINKDEST="--link-dest=../$PREV"
 rsync -az $LINKDEST dist/ "$DEPLOY_HOST:$REMOTE/releases/$REL/"
 # Pages opened before the deploy still load the old chunks: keep the previous release's hashed files for a month.
 ssh "$DEPLOY_HOST" "cd $REMOTE/releases && if [ -d $PREV/_astro ]; then cp -rln $PREV/_astro/. $REL/_astro/ 2>/dev/null || true; find $REL/_astro -type f -mtime +30 -delete; fi
-  cd .. && docker build -q -t $IMAGE:$REL -f api.Dockerfile . >/dev/null"
+  cd .. && docker build -q -t $IMAGE:$REL -f api.Dockerfile . >/dev/null
+  # On a new server the other environment has no image yet, and compose needs one to start.
+  for t in production staging; do docker image inspect $IMAGE:\$t >/dev/null 2>&1 || docker tag $IMAGE:$REL $IMAGE:\$t; done"
 
 if switch "$REL" && check; then
   echo "deployed $REL to $TARGET ($URL), previous release: $PREV"

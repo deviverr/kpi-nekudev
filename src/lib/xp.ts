@@ -11,6 +11,8 @@ export const HISTORY_DAYS = 60;
 /** Limits that keep a synced progress object well under the API's request size. */
 export const MAX_CODE_TOTAL = 250_000;
 export const MAX_FORMULAS = 200;
+/** Longest program that is saved. */
+export const MAX_CODE = 20_000;
 const DAY = 86_400_000;
 
 export function stageOf(xp: number): number {
@@ -230,6 +232,20 @@ export function cleanCatName(s: unknown): string | null {
   return t;
 }
 
+/** Time of a new change: always later than the change it replaces, even when this device's clock is behind. */
+export const stamp = (prev?: number) => Math.max(Date.now(), Math.abs(prev ?? 0) + 1);
+
+/** Move every time in `p` by `ms`: progress from a device with a wrong clock, translated to the server's clock. */
+export function shiftTimes(p: Progress, ms: number): Progress {
+  const by = (v: number) => (v ? Math.sign(v) * Math.max(1, Math.abs(v) + ms) : v);
+  for (const m of [p.codeAt, p.formAt]) for (const k of Object.keys(m)) m[k] = by(m[k]!);
+  for (const s of Object.values(p.q)) s.lastSeen = by(s.lastSeen);
+  for (const l of Object.values(p.lessons)) if (l.at) l.at = by(l.at);
+  p.setAt = by(p.setAt);
+  p.updated = by(p.updated);
+  return p;
+}
+
 /**
  * Validate untrusted JSON (from localStorage or the network).
  * Times later than `now` + 1 day (a device with a wrong clock) are pulled back, otherwise they would win every merge.
@@ -248,7 +264,7 @@ export function sanitize(x: unknown, now = Date.now()): Progress {
   };
   p.read = rec(o.read, (y) => typeof y === 'number');
   p.solved = rec(o.solved, (y) => typeof y === 'number');
-  p.code = rec(o.code, (y) => typeof y === 'string' && y.length < 20000);
+  p.code = rec(o.code, (y) => typeof y === 'string' && y.length < MAX_CODE);
   const codeAt = rec<number>(o.codeAt, (y) => typeof y === 'number' && Number.isFinite(y) && y > 0);
   for (const k of Object.keys(p.code)) if (codeAt[k]) p.codeAt[k] = time(codeAt[k]!);
   pruneCode(p);

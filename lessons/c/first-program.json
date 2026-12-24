@@ -10,7 +10,7 @@
     { "t": "explain", "text": {
       "uk": "`#include <stdio.h>` підключає оголошення функцій введення/виведення, зокрема `printf`. Без нього компілятор не знає, що таке `printf`.",
       "en": "`#include <stdio.h>` brings in the declarations of input/output functions such as `printf`. Without it the compiler does not know what `printf` is." } },
-    { "t": "gap", "id": "semicolon", "q": { "uk": "Кожна інструкція в C закінчується символом ___", "en": "Every statement in C ends with the character ___" },
+    { "t": "gap", "id": "semicolon", "q": { "uk": "Проста інструкція, наприклад `return 0`, закінчується символом ___", "en": "A simple statement such as `return 0` ends with the character ___" },
       "answers": { "uk": [";", "крапка з комою"], "en": [";", "semicolon"] },
       "why": { "uk": "Пропущена `;` — найчастіша помилка новачків: `error: expected ';'`.", "en": "A missing `;` is the most common beginner error: `error: expected ';'`." } },
     { "t": "order", "id": "skeleton", "q": { "uk": "Розставте рядки найкоротшої програми в правильному порядку", "en": "Put the lines of the shortest program in order" },

@@ -45,6 +45,7 @@
   let fails = $state(0);
   let firstRun = $state(false);
   let ready = $state(false);
+  let tooLong = $state(false);
   let showStdin = $state(false);
   let lastFailedSrc = '';
   let resultEl: HTMLDivElement;
@@ -61,7 +62,7 @@
     view = createEditor(host, src, (s) => {
       src = s;
       setErrLines?.([]);
-      if (id) { clearTimeout(saveTimer); saveTimer = setTimeout(() => saveCode(id, s), 800); }
+      if (id) { clearTimeout(saveTimer); saveTimer = setTimeout(() => { tooLong = !saveCode(id, s); }, 800); }
     }, lang === 'uk' ? 'Редактор коду C. Esc, потім Tab — вийти' : 'C code editor. Esc then Tab to leave', [el.extension]);
     setErrLines = (lines) => view && el.set(view, lines);
     ready = true;
@@ -195,6 +196,7 @@
     {#if canSolve}<button onclick={() => setDoc(solution)}>{T['runner.solution']}</button>{/if}
     <span class="status" role="status">{status}</span>
   </div>
+  {#if tooLong}<p class="note" role="status">{lang === 'uk' ? 'Програма завелика, щоб її зберегти (понад 20 000 символів). Запускати можна, але після перезавантаження сторінки зміни зникнуть.' : 'The program is too long to be saved (over 20,000 characters). You can run it, but changes are lost when the page is reloaded.'}</p>{/if}
   {#if firstRun && !busy}<p class="note">{L.firstRun}</p>{/if}
   {#each hints.slice(0, hintsShown) as h, i}<p class="hint"><span class="muted">{L.shown} {i + 1}.</span> {@html inline(h)}</p>{/each}
   {#if solution && !canSolve && (fails > 0 || lastFailedSrc)}<p class="note">{L.solutionAfter}</p>{/if}

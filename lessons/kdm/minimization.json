@@ -108,8 +108,8 @@
       },
       "answer": 0,
       "why": {
-        "uk": "Стале $x_2 = 1$ і $x_3 = 0$. У МКНФ змінна, що дорівнює 1, береться із запереченням, 0 — як є: $\\neg x_2 \\lor x_3$. Знаки як у МДНФ — типова помилка.",
-        "en": "Constant are $x_2 = 1$ and $x_3 = 0$. In a minimal CNF a variable equal to 1 is negated and one equal to 0 is plain: $\\neg x_2 \\lor x_3$. Using DNF signs is the typical mistake."
+        "uk": "Сталі $x_2 = 1$ і $x_3 = 0$. У МКНФ змінна, що дорівнює 1, береться із запереченням, 0 — як є: $\\neg x_2 \\lor x_3$. Знаки як у МДНФ — типова помилка.",
+        "en": "The constant values are $x_2 = 1$ and $x_3 = 0$. In a minimal CNF a variable equal to 1 is negated and one equal to 0 is plain: $\\neg x_2 \\lor x_3$. Using DNF signs is the typical mistake."
       }
     }
   ]

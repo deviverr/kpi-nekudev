@@ -12,8 +12,8 @@
       "t": "choice",
       "id": "rounds",
       "q": {
-        "uk": "Граф з 5 вершинами без від’ємних циклів. Скільки раундів Беллмана — Форда завжди достатньо?",
-        "en": "A graph with 5 vertices and no negative cycles. How many Bellman–Ford rounds are always enough?"
+        "uk": "Граф з 5 вершинами без від’ємних циклів. Яка найменша кількість раундів Беллмана — Форда достатня для будь-якого такого графа?",
+        "en": "A graph with 5 vertices and no negative cycles. What is the smallest number of Bellman–Ford rounds that is enough for every such graph?"
       },
       "options": {
         "uk": [
@@ -107,8 +107,8 @@
         "start": 1
       },
       "task": {
-        "uk": "Запустіть Беллмана — Форда й подивіться таблицю відстаней після кожного раунду: у якому раунді зміни припиняються? Потім спробуйте на цьому графі Дейкстру й порівняйте відповіді.",
-        "en": "Run Bellman–Ford and look at the distance table after each round: in which round do the changes stop? Then try Dijkstra on this graph and compare the answers."
+        "uk": "Запустіть Беллмана — Форда й подивіться таблицю відстаней після кожного раунду: у якому раунді зміни припиняються? Потім перемкніть на Дейкстру: інструмент відмовиться рахувати. Поясніть, через яке ребро.",
+        "en": "Run Bellman–Ford and look at the distance table after each round: in which round do the changes stop? Then switch to Dijkstra: the tool refuses to run. Explain which edge is the reason."
       }
     },
     {

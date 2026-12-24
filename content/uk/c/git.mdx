@@ -44,7 +44,7 @@ git diff                      # зміни, ще не додані до інде
 | репозиторій (`.git`) | усі коміти | `git push` на сервер |
 
 - `git remote add origin <URL>` — під’єднати **віддалений репозиторій** (remote), наприклад на GitHub.
-- `git push -u origin main` — надіслати коміти; далі просто `git push`. `git pull` — забрати чужі зміни.
+- `git push -u origin main` — надіслати коміти гілки `main`; далі просто `git push`. Якщо `git status` показує `On branch master`, спершу перейменуйте гілку: `git branch -M main`. `git pull` — забрати чужі зміни.
 - **Гілка** (branch) — окрема лінія комітів: `git switch -c fix-input` створює й вмикає гілку, `git switch main` повертає, `git merge fix-input` зливає її в поточну.
 - `.gitignore` перелічує те, що не треба зберігати: виконувані файли, `*.o`, налаштування редактора.
 

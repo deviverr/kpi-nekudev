@@ -49,7 +49,9 @@ describe('api', () => {
     const exp = await app.request('/api/export', { headers: { cookie: sid } });
     expect((await exp.json()).progress.read['c/b']).toBe(3);
 
-    const del = await app.request('/api/account', { method: 'DELETE', headers: { ...H, cookie: sid } });
+    const wrong = await app.request('/api/account', { method: 'DELETE', headers: { ...H, cookie: sid, 'x-kpi-owner': 'other' } });
+    expect(wrong.status).toBe(409);
+    const del = await app.request('/api/account', { method: 'DELETE', headers: { ...H, cookie: sid, 'x-kpi-owner': me.user.uid } });
     expect(del.status).toBe(200);
     const after = await (await app.request('/api/me', { headers: { cookie: sid } })).json();
     expect(after.user).toBeNull();

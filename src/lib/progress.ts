@@ -1,4 +1,4 @@
-import { emptyProgress, sanitize, merge, computeXp, touchStreak, XP, stageOf, addDayXp, xpToday, cleanCatName, GOALS, MAX_FORMULAS, type Progress } from './xp';
+import { emptyProgress, sanitize, merge, computeXp, touchStreak, XP, stageOf, addDayXp, xpToday, cleanCatName, GOALS, MAX_FORMULAS, MAX_CODE, stamp, type Progress } from './xp';
 import { newAchievements, type AchCtx } from './lesson/achievements';
 import { newItems } from './lesson/cat-items';
 import { gradeStat } from './lesson/quiz';
@@ -12,6 +12,9 @@ let ctx: AchCtx = {};
 
 /** Lesson catalog (subject → lesson keys) used by the "whole subject" achievement. */
 export function setCatalog(catalog: Record<string, string[]>) { ctx = { catalog }; }
+
+/** Text of the stored progress; changes whenever any tab saves. */
+export const snapshot = () => stored();
 
 export function load(): Progress {
   const raw = stored();
@@ -30,7 +33,7 @@ export function save(p: Progress, reason: string, extra?: Record<string, unknown
   const before = stageOf(prevXp);
   const now = new Date();
   const todayBefore = xpToday(p, now);
-  if (reason !== 'sync') p.updated = Date.now();
+  if (reason !== 'sync') p.updated = stamp(p.updated);
   p.xp = computeXp(p);
   const gained = reason === 'sync' ? 0 : Math.max(0, p.xp - prevXp);
   addDayXp(p, now, gained);
@@ -77,11 +80,14 @@ export function toolUsed() {
   save(p, 'tool');
 }
 
-export function saveCode(id: string, src: string) {
+/** Returns false (nothing saved) when the program is too long to keep. */
+export function saveCode(id: string, src: string): boolean {
+  if (src.length >= MAX_CODE) return false;
   const p = load();
   p.code[id] = src;
-  p.codeAt[id] = Date.now();
+  p.codeAt[id] = stamp(p.codeAt[id]);
   save(p, 'code');
+  return true;
 }
 
 /** Add what the account has to the local progress. Changes made while the request was running are kept. */
@@ -99,7 +105,7 @@ export function setFormula(f: string, keep: boolean) {
   const p = load();
   const rest = p.formulas.filter((x) => x !== f);
   p.formulas = keep ? [f, ...rest].slice(0, MAX_FORMULAS) : rest;
-  p.formAt[f] = keep ? Date.now() : -Date.now();
+  p.formAt[f] = (keep ? 1 : -1) * stamp(p.formAt[f]);
   save(p, 'formula');
 }
 
@@ -151,7 +157,7 @@ export function setGoal(goal: number) {
   if (!(GOALS as readonly number[]).includes(goal)) return;
   const p = load();
   p.goal = goal;
-  p.setAt = Date.now();
+  p.setAt = stamp(p.setAt);
   save(p, 'goal');
 }
 
@@ -161,7 +167,7 @@ export function setCatName(name: string): boolean {
   if (!n) return false;
   const p = load();
   p.catName = n;
-  p.setAt = Date.now();
+  p.setAt = stamp(p.setAt);
   save(p, 'cat');
   return true;
 }
@@ -170,6 +176,6 @@ export function wearItem(id: string | null) {
   const p = load();
   if (id !== null && !p.catItems.owned.includes(id)) return;
   p.catItems.worn = id;
-  p.setAt = Date.now();
+  p.setAt = stamp(p.setAt);
   save(p, 'cat');
 }

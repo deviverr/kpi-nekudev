@@ -38,7 +38,7 @@
     {
       "t": "explain",
       "text": {
-        "uk": "$D(f)$ симетрична відносно $0$, і тоді:\n- **парна** (even): $f(-x) = f(x)$, графік симетричний відносно $Oy$: $x^2$, $\\cos x$;\n- **непарна** (odd): $f(-x) = -f(x)$, графік симетричний відносно початку координат: $x^3$, $\\sin x$.\n\nБільшість функцій ні парні, ні непарні.",
+        "uk": "Нехай $D(f)$ симетрична відносно $0$. Тоді:\n- **парна** (even): $f(-x) = f(x)$, графік симетричний відносно $Oy$: $x^2$, $\\cos x$;\n- **непарна** (odd): $f(-x) = -f(x)$, графік симетричний відносно початку координат: $x^3$, $\\sin x$.\n\nБільшість функцій ні парні, ні непарні.",
         "en": "Let $D(f)$ be symmetric about $0$. Then:\n- **even**: $f(-x) = f(x)$, the graph is symmetric about the $y$-axis: $x^2$, $\\cos x$;\n- **odd**: $f(-x) = -f(x)$, the graph is symmetric about the origin: $x^3$, $\\sin x$.\n\nMost functions are neither even nor odd."
       }
     },
@@ -72,8 +72,8 @@
     {
       "t": "explain",
       "text": {
-        "uk": "**Періодична** (periodic) функція з періодом $T > 0$: $f(x + T) = f(x)$. У $\\sin x$ і $\\cos x$ період $2\\pi$, у $\\operatorname{tg} x$ — $\\pi$.\n\nПеріод $\\sin kx$ дорівнює $\\dfrac{2\\pi}{k}$: множник $k$ стискає графік.",
-        "en": "A **periodic** function with period $T > 0$: $f(x + T) = f(x)$. $\\sin x$ and $\\cos x$ have period $2\\pi$, $\\tan x$ has $\\pi$.\n\nThe period of $\\sin kx$ is $\\dfrac{2\\pi}{k}$: the factor $k$ squeezes the graph."
+        "uk": "**Періодична** (periodic) функція з періодом $T > 0$: $f(x + T) = f(x)$. У $\\sin x$ і $\\cos x$ період $2\\pi$, у $\\operatorname{tg} x$ — $\\pi$.\n\nПри $k > 0$ період $\\sin kx$ дорівнює $\\dfrac{2\\pi}{k}$: множник $k$ стискає графік.",
+        "en": "A **periodic** function with period $T > 0$: $f(x + T) = f(x)$. $\\sin x$ and $\\cos x$ have period $2\\pi$, $\\tan x$ has $\\pi$.\n\nFor $k > 0$ the period of $\\sin kx$ is $\\dfrac{2\\pi}{k}$: the factor $k$ squeezes the graph."
       }
     },
     {

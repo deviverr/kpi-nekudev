@@ -57,7 +57,7 @@ describe('sync', () => {
     await login('a');
     await t.s.syncNow();
     t.p.saveCode('ex', 'private code of A');
-    expect(await t.s.logout()).toBe(true);
+    expect(await t.s.logout()).toBe('synced');
     expect(t.p.load().code).toEqual({});
     await login('b');
     await t.s.syncNow((await t.s.fetchMe())!);
@@ -102,6 +102,58 @@ describe('sync', () => {
     expect(one.p.load().lessons).toHaveProperty('c/loops');
   });
 
+  it('an old tab cannot delete the account of the next person', async () => {
+    const t = await tab();
+    await login('a');
+    const a = (await t.s.fetchMe())!;
+    await login('b');
+    expect(await t.s.deleteAccount(a.uid)).toBe(false);
+    expect((await t.s.fetchMe())!.uid).not.toBe(a.uid);
+  });
+
+  it('the latest edit wins even when the devices have wrong clocks', async () => {
+    const real = Date.now;
+    let offset = 0;
+    vi.spyOn(Date, 'now').mockImplementation(() => real() + offset);
+    const request = app.request.bind(app);
+    app.request = (async (...a: Parameters<typeof request>) => { // the server keeps the right time
+      const device = offset; offset = 0;
+      try { return await request(...a); } finally { offset = device; }
+    }) as typeof app.request;
+    await login('a');
+    const devices = [];
+    for (const hours of [0, -5, 24 * 365]) {
+      vi.stubGlobal('localStorage', new Store());
+      devices.push({ hours, storage: localStorage, t: await tab() });
+    }
+    for (const [i, d] of [...devices, ...devices].entries()) {
+      await new Promise((r) => setTimeout(r, 3)); // edits are never in the same millisecond
+      vi.stubGlobal('localStorage', d.storage);
+      offset = d.hours * 3600_000;
+      expect(await d.t.s.syncNow()).toBe(true);
+      d.t.p.saveCode('ex', `edit ${i}`);
+      d.t.p.setGoal(i % 2 ? 50 : 100);
+      expect(await d.t.s.syncNow()).toBe(true);
+      offset = 0;
+      expect(d.t.p.load().code.ex).toBe(`edit ${i}`);
+      const server = await serverSide();
+      expect([server.code.ex, (server as unknown as { goal: number }).goal], `device ${d.hours} h`).toEqual([`edit ${i}`, i % 2 ? 50 : 100]);
+    }
+    vi.restoreAllMocks();
+  });
+
+  it('does not lose another account\'s progress when the storage is full', async () => {
+    const t = await tab();
+    await login('a');
+    await t.s.syncNow();
+    t.p.saveCode('ex', 'not synced');
+    await login('b');
+    const write = localStorage.setItem.bind(localStorage);
+    localStorage.setItem = (k: string, v: string) => { if (k.includes('@')) throw new Error('quota'); write(k, v); };
+    expect(await t.s.syncNow()).toBe(false);
+    expect(t.p.load().code.ex).toBe('not synced');
+  });
+
   it('stays signed in when the server does not answer', async () => {
     const t = await tab();
     await login('a');
@@ -110,7 +162,7 @@ describe('sync', () => {
     down = true;
     expect(await t.s.fetchMe()).toBeUndefined();
     expect(await t.s.syncNow()).toBe(false);
-    expect(await t.s.logout()).toBe(false);
+    expect(await t.s.logout()).toBe('failed');
     expect(t.s.signedIn()).toBe(true);
   });
 });

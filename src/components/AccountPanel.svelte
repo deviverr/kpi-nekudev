@@ -27,7 +27,11 @@
     failed = new URLSearchParams(location.search).get('login') === 'failed';
     try { catHidden = localStorage.getItem('cat-hidden') === '1'; } catch { /* ignore */ }
     addEventListener('kpi:progress', refresh);
-    try { note = sessionStorage.getItem('kpi-note') === 'out' ? T['acct.loggedOut'] : ''; sessionStorage.removeItem('kpi-note'); } catch { /* ignore */ }
+    try {
+      const out = sessionStorage.getItem('kpi-note');
+      note = out === 'synced' ? T['acct.loggedOut'] : out === 'kept' ? T['acct.loggedOutKept'] : '';
+      sessionStorage.removeItem('kpi-note');
+    } catch { /* ignore */ }
     try {
       const [m, p] = await Promise.all([fetchMe(), api('/providers')]);
       if (m === undefined || !p.ok) { offline = true; return; } // no answer is not «signed out»
@@ -45,13 +49,14 @@
   }
   async function signOut() {
     status = '…';
-    if (!(await logout())) { status = T['acct.syncFailed']; return; }
-    try { sessionStorage.setItem('kpi-note', 'out'); } catch { /* ignore */ }
+    const out = await logout();
+    if (out === 'failed') { status = T['acct.syncFailed']; return; }
+    try { sessionStorage.setItem('kpi-note', out); } catch { /* ignore */ }
     location.reload();
   }
   async function del() {
     if (!confirm(T['acct.deleteConfirm'])) return;
-    if (await deleteAccount()) location.reload();
+    if (me && (await deleteAccount(me.uid))) location.reload();
     else status = T['acct.syncFailed'];
   }
   function toggleCat() {

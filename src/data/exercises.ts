@@ -196,7 +196,7 @@ export const EXERCISES: Exercise[] = [
   {
     id: 'reverse-array', subject: 'c', topic: 'arrays',
     title: { uk: 'Розвернути масив', en: 'Reverse an array' },
-    task: { uk: 'Прочитайте n і n чисел, виведіть їх у зворотному порядку через пробіл.', en: 'Read n and n numbers, print them in reverse order separated by spaces.' },
+    task: { uk: 'Прочитайте n (1 ≤ n ≤ 1000) і n цілих чисел, виведіть їх у зворотному порядку через пробіл.', en: 'Read n (1 ≤ n ≤ 1000) and n integers, print them in reverse order separated by spaces.' },
     hints: { uk: ['Числа треба запам’ятати в масиві: вивести їх можна лише після того, як прочитано останнє.', 'Цикл від `n - 1` до `0`. Пробіл друкуйте між числами, не після останнього.'], en: ['Store the numbers in an array: you can print them only after the last one has been read.', 'Loop from `n - 1` down to `0`. Print a space between numbers, not after the last.'] },
     starter: MAIN,
     solution: '#include <stdio.h>\n\nint main(void) {\n    int n, a[1000];\n    scanf("%d", &n);\n    for (int i = 0; i < n; i++) scanf("%d", &a[i]);\n    for (int i = n - 1; i >= 0; i--) printf(i ? "%d " : "%d\\n", a[i]);\n    return 0;\n}\n',
@@ -277,8 +277,8 @@ export const EXERCISES: Exercise[] = [
   {
     id: 'dyn-array', subject: 'c', topic: 'dynamic-memory',
     title: { uk: 'Динамічний масив', en: 'Dynamic array' },
-    task: { uk: 'Прочитайте n (до 10⁶), потім n чисел. Виділіть пам’ять `malloc`, виведіть суму чисел більших за середнє (як ціле), звільніть пам’ять.', en: 'Read n (up to 10⁶), then n numbers. Allocate with `malloc`, print the sum of numbers greater than the average (integer), free the memory.' },
-    hints: { uk: ['`malloc(n * sizeof *a)` виділяє місце для n елементів; перевірте, що результат не `NULL`, і в кінці викличте `free`.', 'Порівнюйте `a[i] * n > total`, щоб уникнути дробів. Суму тримайте в `long long`.'], en: ['`malloc(n * sizeof *a)` reserves room for n elements; check the result is not `NULL` and call `free` at the end.', 'Compare `a[i] * n > total` to avoid fractions. Keep sums in `long long`.'] },
+    task: { uk: 'Прочитайте n (1 ≤ n ≤ 10⁶), потім n цілих чисел. Виділіть пам’ять через `malloc`, виведіть суму чисел, більших за середнє, і звільніть пам’ять.', en: 'Read n (1 ≤ n ≤ 10⁶), then n integers. Allocate with `malloc`, print the sum of the numbers greater than the average, and free the memory.' },
+    hints: { uk: ['`malloc(n * sizeof *a)` виділяє місце для n елементів; перевірте, що результат не `NULL`, і в кінці викличте `free`.', 'Порівнюйте `(long long)a[i] * n > total`, щоб уникнути дробів і переповнення `int`. Суму тримайте в `long long`.'], en: ['`malloc(n * sizeof *a)` reserves room for n elements; check the result is not `NULL` and call `free` at the end.', 'Compare `(long long)a[i] * n > total` to avoid fractions and `int` overflow. Keep sums in `long long`.'] },
     starter: '#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    \n    return 0;\n}\n',
     solution: '#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int n;\n    if (scanf("%d", &n) != 1 || n <= 0) return 1;\n    long long *a = malloc(n * sizeof *a);\n    if (!a) return 1;\n    long long total = 0;\n    for (int i = 0; i < n; i++) { scanf("%lld", &a[i]); total += a[i]; }\n    long long s = 0;\n    for (int i = 0; i < n; i++) if (a[i] * n > total) s += a[i];\n    printf("%lld\\n", s);\n    free(a);\n    return 0;\n}\n',
     sample: 1, tests: [{ in: '4\n1 2 3 10', out: '10' }, { in: '3\n5 5 5', out: '0' }, { in: '5\n-1 -2 -3 4 5', out: '9' }],
@@ -286,7 +286,7 @@ export const EXERCISES: Exercise[] = [
   {
     id: 'bubble-sort', subject: 'asd', topic: 'sorting',
     title: { uk: 'Сортування бульбашкою', en: 'Bubble sort' },
-    task: { uk: 'Прочитайте n і n цілих чисел, відсортуйте за зростанням бульбашкою й виведіть через пробіл.', en: 'Read n and n integers, sort ascending with bubble sort and print separated by spaces.' },
+    task: { uk: 'Прочитайте n (1 ≤ n ≤ 1000) і n цілих чисел, відсортуйте за зростанням бульбашкою й виведіть через пробіл.', en: 'Read n (1 ≤ n ≤ 1000) and n integers, sort ascending with bubble sort and print separated by spaces.' },
     mustNot: [{ re: 'qsort\\s*\\(', msg: { uk: 'Тут треба написати бульбашку самостійно, без `qsort`.', en: 'Write bubble sort yourself here, without `qsort`.' } }],
     hints: { uk: ['Порівнюйте сусідні елементи `a[j]` і `a[j + 1]` і міняйте їх місцями, якщо вони стоять неправильно; повторіть проходи.', 'Після проходу i найбільший елемент «спливає» в кінець — внутрішній цикл до `n - 1 - i`.'], en: ['Compare neighbours `a[j]` and `a[j + 1]` and swap them if they are out of order; repeat the passes.', 'After pass i the largest element bubbles to the end, so the inner loop goes to `n - 1 - i`.'] },
     starter: MAIN,
@@ -304,7 +304,7 @@ export const EXERCISES: Exercise[] = [
       uk: ['Тримайте межі `lo` і `hi` ділянки, де ще може бути x, і щоразу дивіться на середину.', 'Середину рахуйте як `lo + (hi - lo) / 2`; якщо `a[mid] < x`, пошук іде праворуч.', 'Коли `a[mid]` дорівнює x, не зупиняйтеся: перша поява може бути лівіше. Звужуйте пошук до лівої частини разом із `mid`, а наприкінці перевірте, чи на знайденій позиції справді x.'],
       en: ['Keep bounds `lo` and `hi` of the part where x can still be, and look at the middle each time.', 'Compute the middle as `lo + (hi - lo) / 2`; if `a[mid] < x`, search to the right.', 'When `a[mid]` equals x, do not stop: the first occurrence may be further left. Narrow the search to the left part including `mid`, and at the end check that the position you found really holds x.'],
     },
-    must: [{ re: '(lo|left|l)\\s*<=?\\s*(hi|right|r)', msg: { uk: 'Потрібен саме бінарний пошук: цикл, що звужує межі `lo`/`hi`.', en: 'Use binary search: a loop that narrows the bounds `lo`/`hi`.' } }],
+    must: [{ re: '(low|lo|left|l|start|begin)\\s*<=?\\s*(high|hi|right|r|end)', msg: { uk: 'Потрібен саме бінарний пошук: цикл, що звужує межі `lo`/`hi`.', en: 'Use binary search: a loop that narrows the bounds `lo`/`hi`.' } }],
     mustNot: [{ re: 'bsearch\\s*\\(', msg: { uk: 'Напишіть пошук самі, без `bsearch`.', en: 'Write the search yourself, without `bsearch`.' } }],
     starter: MAIN,
     solution: '#include <stdio.h>\n\nstatic int a[100000];\n\nint main(void) {\n    int n, q;\n    scanf("%d", &n);\n    for (int i = 0; i < n; i++) scanf("%d", &a[i]);\n    scanf("%d", &q);\n    while (q--) {\n        int x, lo = 0, hi = n;\n        scanf("%d", &x);\n        while (lo < hi) {\n            int mid = lo + (hi - lo) / 2;\n            if (a[mid] < x) lo = mid + 1; else hi = mid;\n        }\n        printf("%d\\n", lo < n && a[lo] == x ? lo : -1);\n    }\n    return 0;\n}\n',
@@ -503,7 +503,7 @@ int main(void) {
     },
     must: [
       { re: 'int\\s+count\\s*\\(\\s*const\\s+int\\s*(\\w+\\s*\\[\\s*\\]|\\*\\s*\\w+)\\s*,\\s*int\\s+\\w+\\s*,\\s*int\\s+\\w+\\s*\\)', msg: { uk: 'Опишіть функцію `int count(const int a[], int n, int x)`.', en: 'Define the function `int count(const int a[], int n, int x)`.' } },
-      { re: 'count\\s*\\(\\s*\\w+\\s*,\\s*\\w+\\s*,\\s*\\w+\\s*\\)\\s*\\)', msg: { uk: 'Викличте `count(a, n, x)` з `main` і виведіть результат.', en: 'Call `count(a, n, x)` from `main` and print the result.' } },
+      { re: times('\\bcount\\s*\\(', 2), msg: { uk: 'Викличте `count(a, n, x)` з `main` і виведіть результат.', en: 'Call `count(a, n, x)` from `main` and print the result.' } },
     ],
     starter: `#include <stdio.h>
 
@@ -571,7 +571,7 @@ int main(void) {
     },
     must: [
       { re: '\\b(tolower|toupper)\\s*\\(', msg: { uk: 'Регістр не має значення: порівнюйте через `tolower`.', en: 'Case does not matter: compare via `tolower`.' } },
-      { re: 'while\\s*\\(\\s*\\w+\\s*<\\s*\\w+\\s*\\)', msg: { uk: 'Потрібні два індекси назустріч: `while (i < j)`.', en: 'Use two indices moving towards each other: `while (i < j)`.' } },
+      { re: 'while\\s*\\(\\s*(?:\\w+\\s*&&\\s*)?\\w+\\s*<=?\\s*\\w+\\s*(?:\\)|&&)', msg: { uk: 'Потрібні два індекси назустріч: `while (i < j)`.', en: 'Use two indices moving towards each other: `while (i < j)`.' } },
     ],
     starter: `#include <stdio.h>
 #include <string.h>
@@ -608,7 +608,7 @@ int main(void) {
   {
     id: 'brackets', subject: 'asd', topic: 'stack',
     title: { uk: 'Правильні дужки', en: 'Balanced brackets' },
-    task: { uk: 'Дано рядок до 10⁵ символів з дужками `()[]{}` та іншими символами. Виведіть `yes`, якщо дужки розставлено правильно (кожна закривна відповідає останній незакритій відкривній того самого типу), інакше `no`. Використайте стек на масиві.', en: 'Given a line of up to 10⁵ characters with brackets `()[]{}` and other characters, print `yes` if the brackets are balanced (each closing one matches the last unclosed opening one of the same type), otherwise `no`. Use an array-based stack.' },
+    task: { uk: 'Дано рядок до 10⁵ символів з дужками `()[]{}` та іншими символами. Виведіть `yes`, якщо дужки розставлено правильно (кожна закривна відповідає останній незакритій відкривній того самого типу, і всі відкривні закрито), інакше `no`. Використайте стек на масиві.', en: 'Given a line of up to 10⁵ characters with brackets `()[]{}` and other characters, print `yes` if the brackets are balanced (each closing one matches the last unclosed opening one of the same type, and every opening one is closed), otherwise `no`. Use an array-based stack.' },
     hints: {
       uk: ['Лічильника дужок не досить: `([)]` має порівну дужок кожного типу, але неправильний.', 'Відкривну дужку кладіть у стек; закривна має збігтися за типом із верхівкою стека, яку тоді знімають.', 'Не забудьте два кінцеві випадки: закривна при порожньому стеку і непорожній стек після кінця рядка.'],
       en: ['A bracket counter is not enough: `([)]` has equal counts of each type but is wrong.', 'Push an opening bracket; a closing one must match the type on top of the stack, which is then popped.', 'Remember two edge cases: a closing bracket on an empty stack, and a non-empty stack at the end of the line.'],
@@ -761,7 +761,7 @@ int main(void) {
     title: { uk: 'BST: вставка й обхід', en: 'BST: insert and in-order traversal' },
     task: { uk: 'Прочитайте n (1 ≤ n ≤ 1000) і n цілих чисел, вставте їх у бінарне дерево пошуку в заданому порядку (повтори ігноруйте). Виведіть ключі симетричним обходом (inorder) через пробіл, а в другому рядку — висоту дерева в ребрах (як у темі: дерево з одного вузла має висоту 0, порожнє — −1). Вузли — `struct` з вказівниками `left`, `right`, пам’ять через `malloc`.', en: 'Read n (1 ≤ n ≤ 1000) and n integers, insert them into a binary search tree in the given order (ignore duplicates). Print the keys in in-order traversal separated by spaces and, on the second line, the tree height in edges (as in the topic: a single node has height 0, an empty tree −1). Nodes are a `struct` with `left` and `right` pointers, memory from `malloc`.' },
     hints: {
-      uk: ['Вставка рекурсивна: порожнє місце — створіть вузол; менший ключ — ідіть ліворуч, більший — праворуч.', 'Inorder: лівe піддерево, сам вузол, праве піддерево — для BST це зростаючий порядок.', 'Висота порожнього дерева −1 (тоді лист отримує 0), інакше 1 + більша з висот піддерев.'],
+      uk: ['Вставка рекурсивна: порожнє місце — створіть вузол; менший ключ — ідіть ліворуч, більший — праворуч.', 'Inorder: ліве піддерево, сам вузол, праве піддерево — для BST це зростаючий порядок.', 'Висота порожнього дерева −1 (тоді лист отримує 0), інакше 1 + більша з висот піддерев.'],
       en: ['Insertion is recursive: at an empty spot create a node; a smaller key goes left, a larger one goes right.', 'In-order: left subtree, the node itself, right subtree; for a BST that is ascending order.', 'The height of an empty tree is −1 (so a leaf gets 0), otherwise 1 + the larger of the subtree heights.'],
     },
     must: [
@@ -1217,8 +1217,8 @@ int main(void) {
     title: { uk: 'Пари із заданою сумою', en: 'Pairs with a given sum' },
     task: { uk: 'Перший рядок — n і x (1 ≤ n ≤ 2·10⁵, |x| ≤ 2·10⁹), другий — n цілих чисел у строго зростаючому порядку (|aᵢ| ≤ 10⁹). Виведіть кількість пар i < j з aᵢ + aⱼ = x. Розв’яжіть двома вказівниками за O(n).', en: 'The first line is n and x (1 ≤ n ≤ 2·10⁵, |x| ≤ 2·10⁹), the second has n integers in strictly increasing order (|aᵢ| ≤ 10⁹). Print the number of pairs i < j with aᵢ + aⱼ = x. Solve it with two pointers in O(n).' },
     hints: {
-      uk: ['Перебір усіх пар — O(n²), для 2·10⁵ це 2·10¹⁰ перевірок. Масив відсортований — скористайтеся цим.', 'Поставте `lo` на початок, `hi` на кінець. Сума замала — збільшуйте `lo`, завелика — зменшуйте `hi`.', 'Коли сума збіглася, пару знайдено, і обидва вказівники зсуваються (числа різні). Сума двох чисел до 10⁹ може не влізти в `int`.'],
-      en: ['Checking all pairs is O(n²): for 2·10⁵ that is 2·10¹⁰ checks. The array is sorted: use that.', 'Put `lo` at the start and `hi` at the end. Sum too small: increase `lo`; too large: decrease `hi`.', 'When the sum matches, a pair is found and both pointers move (the numbers are distinct). A sum of two numbers up to 10⁹ may not fit in `int`.'],
+      uk: ['Перебір усіх пар — O(n²), для 2·10⁵ це 2·10¹⁰ перевірок. Масив відсортований — скористайтеся цим.', 'Поставте `lo` на початок, `hi` на кінець. Сума замала — збільшуйте `lo`, завелика — зменшуйте `hi`.', 'Коли сума збіглася, пару знайдено, і обидва вказівники зсуваються (числа різні). Сума двох чисел до 10⁹ ще вміщується в 32-бітний `int` (2·10⁹ < 2³¹ − 1), а для більших меж потрібен `long long`.'],
+      en: ['Checking all pairs is O(n²): for 2·10⁵ that is 2·10¹⁰ checks. The array is sorted: use that.', 'Put `lo` at the start and `hi` at the end. Sum too small: increase `lo`; too large: decrease `hi`.', 'When the sum matches, a pair is found and both pointers move (the numbers are distinct). A sum of two numbers up to 10⁹ still fits in a 32-bit `int` (2·10⁹ < 2³¹ − 1); larger limits would need `long long`.'],
     },
     must: [
       { re: 'while\\s*\\(\\s*\\w+\\s*<\\s*\\w+\\s*\\)', msg: { uk: 'Потрібні два вказівники: цикл `while (lo < hi)`.', en: 'Use two pointers: a loop `while (lo < hi)`.' } },
@@ -1246,7 +1246,7 @@ int main(void) {
     return 0;
 }
 `,
-    sample: 2, tests: [{ in: '6 9\n1 2 4 5 7 11', out: '2' }, { in: '1 5\n5', out: '0' }, { in: '5 0\n-3 -1 0 1 3', out: '2' }, { in: '4 2000000000\n1 999999999 1000000000 1000000001', out: '1' }, bigPairs(50000, 50000)],
+    sample: 2, tests: [{ in: '6 9\n1 2 4 5 7 11', out: '2' }, { in: '1 5\n5', out: '0' }, { in: '5 0\n-3 -1 0 1 3', out: '2' }, { in: '4 1999999998\n1 999999998 999999999 1000000000', out: '1' }, bigPairs(50000, 50000)],
   },
   {
     id: 'prefix-queries', subject: 'asd', topic: 'array-techniques',

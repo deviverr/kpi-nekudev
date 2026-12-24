@@ -82,8 +82,8 @@
       },
       "answer": 1,
       "why": {
-        "uk": "Рух `hi--` має сенс лише тоді, коли всі елементи ліворуч від `hi` не більші. На невідсортованому масиві такий крок може відкинути потрібний елемент.",
-        "en": "Moving `hi--` makes sense only when every element to the left of `hi` is not larger. On an unsorted array such a step can throw away the element you need."
+        "uk": "Рух `hi--` назавжди відкидає `a[hi]`. Це правильно, бо всі елементи праворуч від `lo` не менші за `a[lo]`, тож їхня сума з `a[hi]` теж завелика. На невідсортованому масиві такий крок може відкинути потрібний елемент.",
+        "en": "Moving `hi--` discards `a[hi]` for good. That is correct because every element to the right of `lo` is at least `a[lo]`, so its sum with `a[hi]` is too large as well. On an unsorted array such a step can throw away the element you need."
       }
     },
     {

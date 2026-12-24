@@ -3,7 +3,7 @@ import { getCookie, setCookie, deleteCookie } from 'hono/cookie';
 import { bodyLimit } from 'hono/body-limit';
 import { type DB, upsertUser, type User } from './db';
 import { token, sha256, challenge, safeEqual, RateLimiter } from './security';
-import { merge, sanitize, emptyProgress } from '../../src/lib/xp';
+import { merge, sanitize, emptyProgress, shiftTimes } from '../../src/lib/xp';
 
 export interface Config {
   origin: string; // https://kpi.nekudev.com (canonical, used for OAuth redirects)
@@ -165,14 +165,18 @@ export function createApp(cfg: Config, db: DB, fetchImpl: typeof fetch = fetch) 
     // The page says whose progress it sends: a tab left open by another account must not write into this one.
     const owner = c.req.header('x-kpi-owner');
     if (owner && owner !== publicId(u)) return c.json({ error: 'other_account' }, 409);
-    const incoming = sanitize(await c.req.json().catch(() => null));
+    // A device with a wrong clock sends its own time. Its timestamps are translated to our clock (or its old data would
+    // look the newest) and the answer back to the device's clock, so each side compares times of one clock only.
+    const now = Date.now(), theirs = Number(c.req.header('x-kpi-now'));
+    const skew = theirs > 0 && theirs < 1e14 && Math.abs(theirs - now) > 60_000 ? theirs - now : 0;
+    const incoming = shiftTimes(sanitize(await c.req.json().catch(() => null), now + skew), -skew);
     const row = db.prepare('SELECT data FROM progress WHERE user_id = ?').get(u.id) as { data: string } | undefined;
     const merged = row ? sanitize(merge(incoming, sanitize(JSON.parse(row.data)))) : incoming;
     const data = JSON.stringify(merged);
     if (Buffer.byteLength(data) > MAX_PROGRESS) return c.json({ error: 'too_large' }, 413);
     db.prepare(`INSERT INTO progress (user_id, data, updated) VALUES (?, ?, ?) ON CONFLICT (user_id) DO UPDATE SET data = excluded.data, updated = excluded.updated`)
       .run(u.id, data, Date.now());
-    return c.json(merged);
+    return c.json(shiftTimes(merged, skew));
   });
 
   app.get('/export', (c) => {
@@ -193,6 +197,8 @@ export function createApp(cfg: Config, db: DB, fetchImpl: typeof fetch = fetch) 
   app.delete('/account', (c) => {
     const u = need(c);
     if (!u) return c.json({ error: 'auth' }, 401);
+    // The page names the account it shows: a tab left open by another person must not delete this one.
+    if (c.req.header('x-kpi-owner') !== publicId(u)) return c.json({ error: 'other_account' }, 409);
     db.prepare('DELETE FROM users WHERE id = ?').run(u.id);
     deleteCookie(c, 'sid', cookieOpts);
     return c.json({ ok: true });

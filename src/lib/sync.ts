@@ -1,4 +1,4 @@
-import { load, replace, mergeIn } from './progress';
+import { load, replace, mergeIn, snapshot } from './progress';
 import { sanitize, emptyProgress, merge } from './xp';
 
 const H = { 'x-kpi': '1', 'content-type': 'application/json' };
@@ -10,10 +10,11 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 let running: Promise<boolean> | null = null;
 
 const get = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
-const set = (k: string, v: string | null) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { /* ignore */ } };
+/** False when the browser refused to store the value (storage full or blocked). */
+const set = (k: string, v: string | null) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); return true; } catch { return false; } };
 
 export const signedIn = () => get('kpi-auth') === '1';
-export const setSignedIn = (v: boolean) => set('kpi-auth', v ? '1' : null);
+export const setSignedIn = (v: boolean) => { set('kpi-auth', v ? '1' : null); };
 
 export type Me = { uid: string; name: string; avatar: string; provider: string };
 
@@ -25,20 +26,21 @@ export async function fetchMe(): Promise<Me | null | undefined> {
   } catch { return undefined; }
 }
 
-/** Make the local progress belong to `uid`: progress made before the first sign-in is kept, another account's is put aside. */
-function adopt(uid: string) {
+/** False when it could not be done safely. Make the local progress belong to `uid`: progress made before the first sign-in is kept, another account's is put aside. */
+function adopt(uid: string): boolean {
   const owner = get(OWNER);
-  if (owner === uid) return;
+  if (owner === uid) return true;
   if (owner) {
-    set(stashKey(owner), JSON.stringify(load()));
+    if (!set(stashKey(owner), JSON.stringify(load()))) return false;
     replace(emptyProgress());
   }
   const back = get(stashKey(uid));
   if (back) {
+    const before = snapshot();
     try { replace(merge(load(), sanitize(JSON.parse(back)))); } catch { /* damaged copy */ }
-    set(stashKey(uid), null);
+    if (snapshot() !== before) set(stashKey(uid), null);
   }
-  set(OWNER, uid);
+  return set(OWNER, uid);
 }
 
 /** Push local progress, receive the merged account progress, add it to the local one. One request at a time. */
@@ -58,8 +60,8 @@ async function push(me?: Me): Promise<boolean> {
         if (!m) return false;
         uid = m.uid;
       }
-      adopt(uid);
-      const r = await fetch('/api/progress', { method: 'PUT', headers: { ...H, 'x-kpi-owner': uid }, body: JSON.stringify(load()), credentials: 'same-origin' });
+      if (!adopt(uid)) return false;
+      const r = await fetch('/api/progress', { method: 'PUT', headers: { ...H, 'x-kpi-owner': uid, 'x-kpi-now': String(Date.now()) }, body: JSON.stringify(load()), credentials: 'same-origin' });
       if (r.status === 401) { setSignedIn(false); return false; }
       if (r.status === 409) { me = undefined; continue; } // another account signed in from a different tab
       if (!r.ok) return false;
@@ -72,20 +74,29 @@ async function push(me?: Me): Promise<boolean> {
   } catch { return false; }
 }
 
-/** Sign out. Progress that is safely in the account is removed from this browser, so the next person starts clean. */
-export async function logout(): Promise<boolean> {
+/**
+ * Sign out. Progress that is safely in the account is removed from this browser, so the next person starts clean ('synced').
+ * Anything the account does not have yet stays here, still marked as that account's ('kept').
+ */
+export async function logout(): Promise<'synced' | 'kept' | 'failed'> {
   clearTimeout(timer);
   const synced = await syncNow();
-  try { if (!(await api('/logout', 'POST')).ok) return false; } catch { return false; }
+  const sent = snapshot();
+  try { if (!(await api('/logout', 'POST')).ok) return 'failed'; } catch { return 'failed'; }
   setSignedIn(false);
-  if (synced) { replace(emptyProgress()); set(OWNER, null); }
-  return true;
+  if (!synced || snapshot() !== sent) return 'kept';
+  replace(emptyProgress());
+  set(OWNER, null);
+  return 'synced';
 }
 
-/** Delete the account on the server; the progress stays in this browser and belongs to nobody. */
-export async function deleteAccount(): Promise<boolean> {
+/** Delete the account `uid` (the one shown on the page) on the server; the progress stays in this browser and belongs to nobody. */
+export async function deleteAccount(uid: string): Promise<boolean> {
   clearTimeout(timer);
-  try { if (!(await api('/account', 'DELETE')).ok) return false; } catch { return false; }
+  try {
+    const r = await fetch('/api/account', { method: 'DELETE', headers: { ...H, 'x-kpi-owner': uid }, credentials: 'same-origin' });
+    if (!r.ok) return false;
+  } catch { return false; }
   setSignedIn(false);
   set(OWNER, null);
   return true;

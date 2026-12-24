@@ -11,8 +11,8 @@
     {
       "t": "explain",
       "text": {
-        "uk": "**Критичні точки** (critical points) — де $f'(x) = 0$ або $f'(x)$ не існує. **Теорема Ферма**: екстремум може бути лише в критичній точці.\n\n**Екстремум** (extremum) — локальне поняття: значення найбільше чи найменше серед близьких точок.",
-        "en": "**Critical points** are where $f'(x) = 0$ or $f'(x)$ does not exist. **Fermat’s theorem**: an extremum can only be at a critical point.\n\nAn **extremum** is a local notion: the value is the largest or smallest among nearby points."
+        "uk": "**Критичні точки** (critical points) — точки області визначення, де $f'(x) = 0$ або $f'(x)$ не існує. **Теорема Ферма**: екстремум може бути лише в критичній точці.\n\n**Екстремум** (extremum) — локальне поняття: значення найбільше чи найменше серед близьких точок.",
+        "en": "**Critical points** are points of the domain where $f'(x) = 0$ or $f'(x)$ does not exist. **Fermat’s theorem**: an extremum can only be at a critical point.\n\nAn **extremum** is a local notion: the value is the largest or smallest among nearby points."
       }
     },
     {
@@ -38,8 +38,8 @@
     {
       "t": "explain",
       "text": {
-        "uk": "**Перша достатня умова**: якщо $f'$ у критичній точці змінює знак з $+$ на $-$ — це максимум, з $-$ на $+$ — мінімум. Якщо знак не змінюється, екстремуму немає.\n\n$x^3 - 3x$: максимум $f(-1) = 2$, мінімум $f(1) = -2$.",
-        "en": "**First derivative test**: if $f'$ changes sign at a critical point from $+$ to $-$, it is a maximum; from $-$ to $+$, a minimum. If the sign does not change, there is no extremum.\n\n$x^3 - 3x$: maximum $f(-1) = 2$, minimum $f(1) = -2$."
+        "uk": "**Перша достатня умова**: якщо $f$ неперервна в критичній точці, а $f'$ змінює там знак з $+$ на $-$ — це максимум, з $-$ на $+$ — мінімум. Якщо знак не змінюється, екстремуму немає.\n\n$x^3 - 3x$: максимум $f(-1) = 2$, мінімум $f(1) = -2$.",
+        "en": "**First derivative test**: if $f$ is continuous at a critical point and $f'$ changes sign there from $+$ to $-$, it is a maximum; from $-$ to $+$, a minimum. If the sign does not change, there is no extremum.\n\n$x^3 - 3x$: maximum $f(-1) = 2$, minimum $f(1) = -2$."
       }
     },
     {

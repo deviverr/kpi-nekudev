@@ -41,7 +41,7 @@ The table: `28 22 15 10 31 4 _`. A search follows the same probes and stops at t
 
 Double hashing on the example, $h_2(k) = 1 + (k \bmod 5)$: key 31 steps from slot 3 by $h_2 = 2$ to slot 5, key 15 steps from slot 1 by 1 to slot 2, the rest have no collisions. The table: `28 22 15 10 4 31 _`.
 
-The **load factor** $\alpha = n / m$ is always below 1 here. For linear probing Knuth's average probe counts are $\frac12\bigl(1 + \frac{1}{1-\alpha}\bigr)$ for a successful search and $\frac12\bigl(1 + \frac{1}{(1-\alpha)^2}\bigr)$ for an unsuccessful one. At $\alpha = 0.5$ that is 1.5 and 2.5; at $\alpha = 0.9$ already 5.5 and 50.5. So the table is grown (rehashed) as soon as $\alpha$ exceeds about 0.5–0.7.
+The **load factor** $\alpha = n / m$ cannot exceed 1 here. For linear probing Knuth's average probe counts are $\frac12\bigl(1 + \frac{1}{1-\alpha}\bigr)$ for a successful search and $\frac12\bigl(1 + \frac{1}{(1-\alpha)^2}\bigr)$ for an unsuccessful one. At $\alpha = 0.5$ that is 1.5 and 2.5; at $\alpha = 0.9$ already 5.5 and 50.5. So the table is grown (rehashed) as soon as $\alpha$ exceeds about 0.5–0.7.
 
 ## Try it
 

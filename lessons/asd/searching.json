@@ -58,8 +58,8 @@
       },
       "answer": 1,
       "why": {
-        "uk": "Коли `lo` і `hi` близькі до `INT_MAX`, сума виходить за межі `int` (невизначена поведінка). Різниця `hi - lo` завжди мала, а середина та сама.",
-        "en": "When `lo` and `hi` are close to `INT_MAX`, the sum goes beyond `int` (undefined behaviour). The difference `hi - lo` is always small, and the middle is the same."
+        "uk": "Коли `lo` і `hi` близькі до `INT_MAX`, сума виходить за межі `int` (невизначена поведінка). Різниця `hi - lo` не більша за `hi`, тому не переповнюється, а середина та сама.",
+        "en": "When `lo` and `hi` are close to `INT_MAX`, the sum goes beyond `int` (undefined behaviour). The difference `hi - lo` is never larger than `hi`, so it cannot overflow, and the middle is the same."
       }
     },
     {

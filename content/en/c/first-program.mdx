@@ -59,9 +59,9 @@ int main(void) {
 
 <div class="mistake">
 
-- Missing `;` → `error: expected ';'`. The compiler points at the line **after** the mistake, so look one line up.
+- Missing `;` → `error: expected ';'`. The compiler points at the end of that line or already at the next one; in the second case look one line up.
 - `Printf` instead of `printf`: C is case-sensitive.
-- No `#include <stdio.h>` → warning `implicit declaration of function 'printf'`.
+- No `#include <stdio.h>` → an error (a warning in older compilers) about an undeclared function: `call to undeclared library function 'printf'` or `implicit declaration of function 'printf'`.
 - Text in single quotes `'Hello'`: single quotes are for one character only, like `'A'`.
 
 </div>

@@ -4,7 +4,7 @@
     {
       "t": "explain",
       "text": {
-        "uk": "**Академічна доброчесність** — цінності, принципи й правила чесного навчання та досліджень. Основа проста: видно, що у роботі ваше, а що запозичене.\n\nПравила визначає Закон України «Про академічну доброчесність» від 18.12.2025 № 4742-IX.",
+        "uk": "**Академічна доброчесність** — цінності, принципи й правила чесного навчання та досліджень. Основа проста: видно, що в роботі ваше, а що запозичене.\n\nПравила визначає Закон України «Про академічну доброчесність» від 18.12.2025 № 4742-IX.",
         "en": "**Academic integrity** (академічна доброчесність) is the values, principles and rules of honest study and research. The basis is simple: it is clear what in the work is yours and what is borrowed.\n\nThe rules are set by the Law of Ukraine «Про академічну доброчесність» of 18.12.2025, No. 4742-IX."
       }
     },
@@ -65,8 +65,8 @@
       },
       "answer": 2,
       "why": {
-        "uk": "Думка й будова речення чужі, посилання немає. Самоплагіат — це повторне оприлюднення **власних** опублікованих результатів.",
-        "en": "The idea and sentence structure are borrowed and there is no reference. Self-plagiarism means releasing your **own** published results again."
+        "uk": "Думка й будова речення чужі, посилання немає. Самоплагіат — це повторне оприлюднення **власних** опублікованих результатів без вказівки на попередню публікацію.",
+        "en": "The idea and sentence structure are borrowed and there is no reference. Self-plagiarism means releasing your **own** published results again without naming the earlier publication."
       }
     },
     {
@@ -142,8 +142,8 @@
       "t": "gap",
       "id": "url",
       "q": {
-        "uk": "Сайт відкрили 16 грудня. Допишіть слово: *(дата ___: 16.12.2026)*",
-        "en": "You opened a site on 16 December. Complete the note: *(дата ___: 16.12.2026)*"
+        "uk": "Сайт відкрили 16 грудня. Допишіть слово за ДСТУ 8302:2015: *(дата ___: 16.12.2026)*",
+        "en": "You opened a site on 16 December. Complete the note as ДСТУ 8302:2015 requires: *(дата ___: 16.12.2026)*"
       },
       "answers": {
         "uk": [

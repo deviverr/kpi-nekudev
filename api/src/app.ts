@@ -2,7 +2,7 @@ import { Hono, type Context } from 'hono';
 import { getCookie, setCookie, deleteCookie } from 'hono/cookie';
 import { bodyLimit } from 'hono/body-limit';
 import { type DB, upsertUser, type User } from './db';
-import { token, sha256, challenge, RateLimiter } from './security';
+import { token, sha256, challenge, safeEqual, RateLimiter } from './security';
 import { merge, sanitize, emptyProgress } from '../../src/lib/xp';
 
 export interface Config {
@@ -16,12 +16,18 @@ export interface Config {
 }
 
 const SESSION_DAYS = 30;
+/** Largest stored progress. The request limit is the same, so whatever the server returns can be sent back. */
+const MAX_PROGRESS = 1024 * 1024;
+/** Opaque id the browser uses to tell accounts apart; the provider's own id is never sent. */
+const publicId = (u: User) => sha256(`uid:${u.provider}:${u.provider_id}:${u.created}`).slice(0, 24);
 type Env = { Variables: { user: User | null } };
 
 export function createApp(cfg: Config, db: DB, fetchImpl: typeof fetch = fetch) {
   const app = new Hono<Env>().basePath('/api');
-  const general = new RateLimiter(120, 60_000);
-  const auth = new RateLimiter(20, 60_000);
+  // A whole class can share one address, so the per-address limits are generous and writes are limited per user.
+  const general = new RateLimiter(1200, 60_000);
+  const auth = new RateLimiter(120, 60_000);
+  const writes = new RateLimiter(40, 60_000);
 
   const ip = (c: Context) => (cfg.trustProxy ? c.req.header('cf-connecting-ip') ?? c.req.header('x-real-ip') : undefined) ?? 'local';
   const cookieOpts = { httpOnly: true, secure: cfg.secureCookies, sameSite: 'Lax' as const, path: '/api' };
@@ -43,7 +49,7 @@ export function createApp(cfg: Config, db: DB, fetchImpl: typeof fetch = fetch) 
     c.set('user', user);
     await next();
   });
-  app.use('*', bodyLimit({ maxSize: 512 * 1024, onError: (c) => c.json({ error: 'too_large' }, 413) }));
+  app.use('*', bodyLimit({ maxSize: MAX_PROGRESS, onError: (c) => c.json({ error: 'too_large' }, 413) }));
 
   app.get('/health', (c) => {
     db.prepare('SELECT 1').get();
@@ -101,11 +107,14 @@ export function createApp(cfg: Config, db: DB, fetchImpl: typeof fetch = fetch) 
     });
     app.get(`/auth/${name}/callback`, async (c) => {
       if (!p.cfg) return c.json({ error: 'disabled' }, 404);
-      let st: { state: string; verifier: string; ret: string };
-      try { st = JSON.parse(getCookie(c, 'oauth') ?? ''); } catch { return c.text('Login expired. Try again.', 400); }
+      let st: { state?: unknown; verifier?: unknown; ret?: unknown } | null = null;
+      try { st = JSON.parse(getCookie(c, 'oauth') ?? ''); } catch { /* expired or damaged */ }
       deleteCookie(c, 'oauth', cookieOpts);
-      const code = c.req.query('code');
-      if (!code || c.req.query('state') !== st.state) return c.text('Login failed (state). Try again.', 400);
+      const ret = safeReturn(typeof st?.ret === 'string' ? st.ret : undefined);
+      const failed = () => c.redirect(`${ret}?login=failed`);
+      const code = c.req.query('code'), state = c.req.query('state');
+      if (typeof st?.state !== 'string' || typeof st.verifier !== 'string' || !st.state || !st.verifier) return failed();
+      if (!code || !state || !safeEqual(state, st.state)) return failed();
       try {
         const tr = await fetchImpl(p.tokenUrl, {
           method: 'POST',
@@ -116,9 +125,9 @@ export function createApp(cfg: Config, db: DB, fetchImpl: typeof fetch = fetch) 
         if (!tj.access_token) throw new Error('token');
         const u = await p.user(tj.access_token);
         startSession(c, upsertUser(db, name, u.id, u.name, u.avatar));
-        return c.redirect(`${st.ret}${st.ret.includes('?') ? '&' : '?'}login=1`);
+        return c.redirect(`${ret}?login=1`);
       } catch {
-        return c.text('Login failed. Try again.', 502);
+        return failed();
       }
     });
   }
@@ -137,7 +146,7 @@ export function createApp(cfg: Config, db: DB, fetchImpl: typeof fetch = fetch) 
   app.get('/me', (c) => {
     const u = c.get('user');
     if (!u) return c.json({ user: null });
-    return c.json({ user: { name: u.name, avatar: u.avatar, provider: u.provider } });
+    return c.json({ user: { uid: publicId(u), name: u.name, avatar: u.avatar, provider: u.provider } });
   });
 
   const need = (c: Context<Env>) => c.get('user');
@@ -152,11 +161,17 @@ export function createApp(cfg: Config, db: DB, fetchImpl: typeof fetch = fetch) 
   app.put('/progress', async (c) => {
     const u = need(c);
     if (!u) return c.json({ error: 'auth' }, 401);
+    if (!writes.allow(String(u.id))) return c.json({ error: 'rate_limited' }, 429);
+    // The page says whose progress it sends: a tab left open by another account must not write into this one.
+    const owner = c.req.header('x-kpi-owner');
+    if (owner && owner !== publicId(u)) return c.json({ error: 'other_account' }, 409);
     const incoming = sanitize(await c.req.json().catch(() => null));
     const row = db.prepare('SELECT data FROM progress WHERE user_id = ?').get(u.id) as { data: string } | undefined;
-    const merged = row ? merge(incoming, sanitize(JSON.parse(row.data))) : incoming;
+    const merged = row ? sanitize(merge(incoming, sanitize(JSON.parse(row.data)))) : incoming;
+    const data = JSON.stringify(merged);
+    if (Buffer.byteLength(data) > MAX_PROGRESS) return c.json({ error: 'too_large' }, 413);
     db.prepare(`INSERT INTO progress (user_id, data, updated) VALUES (?, ?, ?) ON CONFLICT (user_id) DO UPDATE SET data = excluded.data, updated = excluded.updated`)
-      .run(u.id, JSON.stringify(merged), Date.now());
+      .run(u.id, data, Date.now());
     return c.json(merged);
   });
 

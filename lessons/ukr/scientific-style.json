@@ -135,8 +135,8 @@
       "t": "gap",
       "id": "tezy",
       "q": {
-        "uk": "Короткий виклад доповіді для конференції — це ___ доповіді.",
-        "en": "The Ukrainian word for a short summary of a conference talk: ___ доповіді."
+        "uk": "Короткий виклад доповіді, який друкують у збірнику конференції (слово в множині), — це ___ доповіді.",
+        "en": "The Ukrainian word (plural) for the short summary of a talk printed in conference proceedings: ___ доповіді."
       },
       "answers": {
         "uk": [

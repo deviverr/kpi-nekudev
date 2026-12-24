@@ -195,16 +195,17 @@ const LAW_LANG = 'https://zakon.rada.gov.ua/laws/show/2704-19';
 const CONST_UA = 'https://zakon.rada.gov.ua/laws/show/254%D0%BA/96-%D0%B2%D1%80';
 const COURT_99 = 'https://zakon.rada.gov.ua/laws/show/v010p710-99';
 const FUNCTIONS = 'https://uk.wikipedia.org/wiki/%D0%A4%D1%83%D0%BD%D0%BA%D1%86%D1%96%D1%97_%D0%BC%D0%BE%D0%B2%D0%B8';
+const JAKOBSON = 'https://en.wikipedia.org/wiki/Jakobson%27s_functions_of_language';
 const LAW_INT = 'https://zakon.rada.gov.ua/laws/show/4742-20';
 const LIB_KPI = 'https://www.library.kpi.ua/oformlennya-spysku-vykorystanyh-dzherel/';
 
 const language: Card[] = [
   c('fn-phatic', 'Яка функція мови головна в репліці «Алло, чуєте мене?»', 'Which language function leads in «Алло, чуєте мене?» (Hello, can you hear me?)',
-    'Фатична: установлює й підтримує контакт.', 'Phatic: it opens and keeps up contact.', FUNCTIONS),
+    'Фатична: установлює й підтримує контакт.', 'Phatic: it opens and keeps up contact.', JAKOBSON),
   c('fn-emotive', 'Яка функція мови головна у вигуку «Нарешті запрацювало!»', 'Which language function leads in «Нарешті запрацювало!» (It works at last!)',
-    'Емотивна: передає почуття мовця.', 'Emotive: it conveys the speaker’s feelings.', FUNCTIONS),
+    'Емотивна: передає почуття мовця.', 'Emotive: it conveys the speaker’s feelings.', JAKOBSON),
   c('fn-impressive', 'Яка функція мови головна в проханні «Збережіть файл перед запуском»?', 'Which language function leads in «Збережіть файл перед запуском» (Save the file before running)?',
-    'Імпресивна: спонукає адресата до дії.', 'Impressive: it prompts the addressee to act.', FUNCTIONS),
+    'Імпресивна: спонукає адресата до дії.', 'Conative (імпресивна): it prompts the addressee to act.', JAKOBSON),
   c('fn-cognitive', 'Яка функція мови головна у визначенні терміна?', 'Which language function leads in the definition of a term?',
     'Когнітивна: закріплює знання про світ.', 'Cognitive: it fixes knowledge about the world.', FUNCTIONS),
   c('sys-speech', 'Чим мова відрізняється від мовлення?', 'How does language differ from speech?',

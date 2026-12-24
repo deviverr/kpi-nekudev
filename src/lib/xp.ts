@@ -8,6 +8,9 @@ export const DEFAULT_CAT = 'cwat';
 export const MAX_FREEZES = 2;
 /** How many days of XP history are kept. */
 export const HISTORY_DAYS = 60;
+/** Limits that keep a synced progress object well under the API's request size. */
+export const MAX_CODE_TOTAL = 250_000;
+export const MAX_FORMULAS = 200;
 const DAY = 86_400_000;
 
 export function stageOf(xp: number): number {
@@ -43,7 +46,11 @@ export interface Progress {
   read: Record<string, number>;
   solved: Record<string, number>;
   code: Record<string, string>;
+  /** when each code entry was last edited (ms); missing in data saved before this field existed */
+  codeAt: Record<string, number>;
   formulas: string[];
+  /** formula → time it was saved (positive) or deleted (negative), so a deletion survives a merge */
+  formAt: Record<string, number>;
   streak: { last: string; days: number; freezes?: number; best?: number };
   /** XP from streaks and tool use (not derivable from facts). */
   xp_extra?: number;
@@ -57,13 +64,15 @@ export interface Progress {
   stats: Stats;
   catName: string;
   catItems: { owned: string[]; worn: string | null };
+  /** when the goal, the kitten's name or its item was last changed by the user (ms) */
+  setAt: number;
   updated: number;
 }
 
 export const emptyProgress = (): Progress => ({
-  v: 1, xp: 0, read: {}, solved: {}, code: {}, formulas: [], streak: { last: '', days: 0 }, updated: 0,
+  v: 1, xp: 0, read: {}, solved: {}, code: {}, codeAt: {}, formulas: [], formAt: {}, streak: { last: '', days: 0 }, updated: 0,
   q: {}, lessons: {}, goal: DEFAULT_GOAL, days: {}, ach: {}, stats: { reviews: 0, noHint: 0, exam: 0 },
-  catName: DEFAULT_CAT, catItems: { owned: [], worn: null },
+  catName: DEFAULT_CAT, catItems: { owned: [], worn: null }, setAt: 0,
 });
 
 /** UTC day key. All streak/goal logic uses UTC days so devices in different time zones agree. */
@@ -139,8 +148,17 @@ export function merge(a: Progress, b: Progress): Progress {
   out.read = minMerge(a.read, b.read);
   out.solved = minMerge(a.solved, b.solved);
   const newer = a.updated >= b.updated ? a : b, older = newer === a ? b : a;
-  out.code = { ...older.code, ...newer.code };
-  out.formulas = [...new Set([...newer.formulas, ...older.formulas])].slice(0, 200);
+  for (const k of new Set([...Object.keys(newer.code), ...Object.keys(older.code)])) {
+    const inBoth = k in newer.code && k in older.code;
+    const src = inBoth ? ((older.codeAt[k] ?? 0) > (newer.codeAt[k] ?? 0) ? older : newer) : k in newer.code ? newer : older;
+    out.code[k] = src.code[k]!;
+    if (src.codeAt[k]) out.codeAt[k] = src.codeAt[k]!;
+  }
+  pruneCode(out);
+  out.formAt = { ...older.formAt };
+  for (const [f, at] of Object.entries(newer.formAt)) if (Math.abs(at) >= Math.abs(out.formAt[f] ?? 0)) out.formAt[f] = at;
+  out.formulas = [...new Set([...newer.formulas, ...older.formulas])].filter((f) => (out.formAt[f] ?? 0) >= 0).slice(0, MAX_FORMULAS);
+  out.formAt = pruneFormAt(out.formAt);
   const sa = a.streak, sb = b.streak;
   const ps = sa.last > sb.last || (sa.last === sb.last && sa.days >= sb.days) ? sa : sb;
   out.streak = { ...ps, best: Math.max(sa.best ?? sa.days, sb.best ?? sb.days) };
@@ -157,12 +175,17 @@ export function merge(a: Progress, b: Progress): Progress {
   out.lessons = {};
   for (const k of new Set([...Object.keys(a.lessons), ...Object.keys(b.lessons)])) {
     const n = newer.lessons[k], o = older.lessons[k];
-    const x = n ?? o!, y = o ?? n!;
+    const later = n && o && (o.at ?? 0) > (n.at ?? 0) ? o : n ?? o!;
+    const x = later, y = later === n ? o ?? n : n ?? o!;
     out.lessons[k] = { done: x.done || y.done, step: x.step, bestScore: Math.max(x.bestScore, y.bestScore) };
     const at = Math.max(x.at ?? 0, y.at ?? 0);
     if (at) out.lessons[k]!.at = at;
   }
-  out.goal = newer.goal;
+  // Settings come from the side where the user changed them last; untouched defaults never replace a choice.
+  const untouched = !newer.setAt && newer.goal === DEFAULT_GOAL && newer.catName === DEFAULT_CAT && !newer.catItems.worn;
+  const set = older.setAt > newer.setAt || (older.setAt === newer.setAt && untouched) ? older : newer;
+  out.setAt = set.setAt;
+  out.goal = set.goal;
   out.days = {};
   for (const k of new Set([...Object.keys(a.days), ...Object.keys(b.days)])) out.days[k] = Math.max(a.days[k] ?? 0, b.days[k] ?? 0);
   out.days = pruneDays(out.days);
@@ -172,14 +195,28 @@ export function merge(a: Progress, b: Progress): Progress {
     noHint: Math.max(a.stats.noHint, b.stats.noHint),
     exam: Math.max(a.stats.exam, b.stats.exam),
   };
-  out.catName = newer.catName;
+  out.catName = set.catName;
   const owned = [...new Set([...newer.catItems.owned, ...older.catItems.owned])];
-  const worn = newer.catItems.worn;
+  const worn = set.catItems.worn;
   out.catItems = { owned, worn: worn && owned.includes(worn) ? worn : null };
   out.updated = Math.max(a.updated, b.updated);
   out.xp = computeXp(out);
   return out;
 }
+
+/** Drop the oldest code entries once all code together is over the limit. */
+function pruneCode(p: Pick<Progress, 'code' | 'codeAt'>) {
+  let total = Object.values(p.code).reduce((n, s) => n + s.length, 0);
+  if (total <= MAX_CODE_TOTAL) return;
+  for (const k of Object.keys(p.code).sort((a, b) => (p.codeAt[a] ?? 0) - (p.codeAt[b] ?? 0))) {
+    if (total <= MAX_CODE_TOTAL) break;
+    total -= p.code[k]!.length;
+    delete p.code[k]; delete p.codeAt[k];
+  }
+}
+
+const pruneFormAt = (m: Record<string, number>) =>
+  Object.fromEntries(Object.entries(m).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 2 * MAX_FORMULAS));
 
 const num = (v: unknown, lo: number, hi: number, d: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d);
 const isDayKey = (k: string) => /^\d{4}-\d{2}-\d{2}$/.test(k) && !Number.isNaN(dayNum(k));
@@ -193,24 +230,36 @@ export function cleanCatName(s: unknown): string | null {
   return t;
 }
 
-/** Validate untrusted JSON (from localStorage or the network). */
-export function sanitize(x: unknown): Progress {
+/**
+ * Validate untrusted JSON (from localStorage or the network).
+ * Times later than `now` + 1 day (a device with a wrong clock) are pulled back, otherwise they would win every merge.
+ */
+export function sanitize(x: unknown, now = Date.now()): Progress {
+  const latest = now + DAY;
+  const time = (v: number) => (Math.abs(v) > latest ? Math.sign(v) * now : v);
   const p = emptyProgress();
   if (!x || typeof x !== 'object') return p;
   const o = x as Record<string, unknown>;
-  const rec = <T,>(v: unknown, f: (y: unknown) => boolean, max = 5000) => {
+  const rec = <T,>(v: unknown, f: (y: unknown) => boolean, max = 2000) => {
     const r: Record<string, T> = {};
     let n = 0;
-    if (v && typeof v === 'object' && !Array.isArray(v)) for (const [k, y] of Object.entries(v)) if (k.length < 120 && f(y) && n++ < max) r[k] = y as T;
+    if (v && typeof v === 'object' && !Array.isArray(v)) for (const [k, y] of Object.entries(v)) if (k.length < 120 && k !== '__proto__' && f(y) && n++ < max) r[k] = y as T;
     return r;
   };
   p.read = rec(o.read, (y) => typeof y === 'number');
   p.solved = rec(o.solved, (y) => typeof y === 'number');
   p.code = rec(o.code, (y) => typeof y === 'string' && y.length < 20000);
-  p.formulas = Array.isArray(o.formulas) ? o.formulas.filter((f): f is string => typeof f === 'string' && f.length < 2000).slice(0, 200) : [];
+  const codeAt = rec<number>(o.codeAt, (y) => typeof y === 'number' && Number.isFinite(y) && y > 0);
+  for (const k of Object.keys(p.code)) if (codeAt[k]) p.codeAt[k] = time(codeAt[k]!);
+  pruneCode(p);
+  p.formulas = Array.isArray(o.formulas) ? o.formulas.filter((f): f is string => typeof f === 'string' && f.length < 2000).slice(0, MAX_FORMULAS) : [];
+  if (o.formAt && typeof o.formAt === 'object' && !Array.isArray(o.formAt)) {
+    p.formAt = pruneFormAt(Object.fromEntries(Object.entries(o.formAt).filter((e): e is [string, number] => e[0].length < 2000 && typeof e[1] === 'number' && Number.isFinite(e[1])).map(([f, at]) => [f, time(at)])));
+  }
   const st = o.streak as Record<string, unknown> | undefined;
   if (st && typeof st.last === 'string' && typeof st.days === 'number') {
-    p.streak = { last: st.last.slice(0, 10), days: num(st.days, 0, 10000, 0) };
+    const last = st.last.slice(0, 10);
+    p.streak = { last: last > dayKey(new Date(latest)) ? dayKey(new Date(now)) : last, days: num(st.days, 0, 10000, 0) };
     if (typeof st.freezes === 'number') p.streak.freezes = Math.round(num(st.freezes, 0, MAX_FREEZES, 0));
     if (typeof st.best === 'number') p.streak.best = num(st.best, 0, 10000, 0);
   }
@@ -218,18 +267,18 @@ export function sanitize(x: unknown): Progress {
   const q = rec<Record<string, unknown>>(o.q, (y) => !!y && typeof y === 'object');
   for (const [k, s] of Object.entries(q)) {
     const box = Math.round(num(s.box, 1, 5, 1));
-    const stat: QStat = { right: Math.round(num(s.right, 0, 1e6, 0)), wrong: Math.round(num(s.wrong, 0, 1e6, 0)), lastSeen: num(s.lastSeen, 0, 1e15, 0), box };
+    const stat: QStat = { right: Math.round(num(s.right, 0, 1e6, 0)), wrong: Math.round(num(s.wrong, 0, 1e6, 0)), lastSeen: time(num(s.lastSeen, 0, 1e15, 0)), box };
     if (typeof s.fix === 'number') stat.fix = Math.round(num(s.fix, 0, 2, 0));
     p.q[k] = stat;
   }
-  const ls = rec<Record<string, unknown>>(o.lessons, (y) => !!y && typeof y === 'object', 2000);
+  const ls = rec<Record<string, unknown>>(o.lessons, (y) => !!y && typeof y === 'object', 1000);
   for (const [k, l] of Object.entries(ls)) {
     p.lessons[k] = { done: l.done === true, step: Math.round(num(l.step, 0, 100, 0)), bestScore: Math.round(num(l.bestScore, 0, 100, 0)) };
-    if (typeof l.at === 'number' && Number.isFinite(l.at) && l.at > 0) p.lessons[k]!.at = l.at;
+    if (typeof l.at === 'number' && Number.isFinite(l.at) && l.at > 0) p.lessons[k]!.at = time(l.at);
   }
   p.goal = (GOALS as readonly number[]).includes(o.goal as number) ? (o.goal as number) : DEFAULT_GOAL;
   const days = rec<number>(o.days, (y) => typeof y === 'number' && Number.isFinite(y) && y >= 0, 1000);
-  for (const [k, v] of Object.entries(days)) if (isDayKey(k)) p.days[k] = Math.min(v, 100000);
+  for (const [k, v] of Object.entries(days)) if (isDayKey(k) && k <= dayKey(new Date(latest))) p.days[k] = Math.min(v, 100000);
   p.days = pruneDays(p.days);
   p.ach = rec<number>(o.ach, (y) => typeof y === 'number', 200);
   const s = (o.stats && typeof o.stats === 'object' ? o.stats : {}) as Record<string, unknown>;
@@ -238,7 +287,8 @@ export function sanitize(x: unknown): Progress {
   const ci = (o.catItems && typeof o.catItems === 'object' ? o.catItems : {}) as Record<string, unknown>;
   const owned = Array.isArray(ci.owned) ? [...new Set(ci.owned.filter((i): i is string => typeof i === 'string' && /^[a-z0-9-]{1,40}$/.test(i)))].slice(0, 50) : [];
   p.catItems = { owned, worn: typeof ci.worn === 'string' && owned.includes(ci.worn) ? ci.worn : null };
-  p.updated = typeof o.updated === 'number' ? o.updated : 0;
+  p.setAt = time(num(o.setAt, 0, 1e15, 0));
+  p.updated = time(num(o.updated, 0, 1e15, 0));
   p.xp = computeXp(p);
   return p;
 }

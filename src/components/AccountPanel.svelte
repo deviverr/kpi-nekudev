@@ -2,19 +2,19 @@
   import { onMount } from 'svelte';
   import { UI } from '../i18n/ui';
   import { load } from '../lib/progress';
-  import { api, syncNow, setSignedIn } from '../lib/sync';
+  import { api, syncNow, setSignedIn, fetchMe, logout, deleteAccount, type Me } from '../lib/sync';
   import { stageOf } from '../lib/xp';
 
   let { lang }: { lang: 'uk' | 'en' } = $props();
   const T = UI[lang];
-  type Me = { name: string; avatar: string; provider: string } | null;
-  let me = $state<Me>(null);
+  let me = $state<Me | null>(null);
   let providers = $state<{ google: boolean; github: boolean; mock: boolean } | null>(null);
   let offline = $state(false);
   let status = $state('');
   let stats = $state({ xp: 0, solved: 0, read: 0, streak: 0, cat: 'cwat' });
   let catHidden = $state(false);
   let failed = $state(false);
+  let note = $state('');
   const ret = lang === 'uk' ? '/account/' : '/en/account/';
 
   function refresh() {
@@ -27,20 +27,32 @@
     failed = new URLSearchParams(location.search).get('login') === 'failed';
     try { catHidden = localStorage.getItem('cat-hidden') === '1'; } catch { /* ignore */ }
     addEventListener('kpi:progress', refresh);
+    try { note = sessionStorage.getItem('kpi-note') === 'out' ? T['acct.loggedOut'] : ''; sessionStorage.removeItem('kpi-note'); } catch { /* ignore */ }
     try {
-      const [m, p] = await Promise.all([api('/me').then((r) => r.json()), api('/providers').then((r) => r.json())]);
-      me = m.user; providers = p;
+      const [m, p] = await Promise.all([fetchMe(), api('/providers')]);
+      if (m === undefined || !p.ok) { offline = true; return; } // no answer is not «signed out»
+      me = m; providers = await p.json();
       setSignedIn(!!me);
-      if (me) { status = (await syncNow()) ? T['acct.synced'] : ''; refresh(); }
+      if (me) await sync();
     } catch { offline = true; }
     return () => removeEventListener('kpi:progress', refresh);
   });
 
-  async function logout() { await api('/logout', 'POST'); setSignedIn(false); me = null; location.reload(); }
+  async function sync() {
+    status = '…';
+    status = (await syncNow(me ?? undefined)) ? T['acct.synced'] : T['acct.syncFailed'];
+    refresh();
+  }
+  async function signOut() {
+    status = '…';
+    if (!(await logout())) { status = T['acct.syncFailed']; return; }
+    try { sessionStorage.setItem('kpi-note', 'out'); } catch { /* ignore */ }
+    location.reload();
+  }
   async function del() {
     if (!confirm(T['acct.deleteConfirm'])) return;
-    const r = await api('/account', 'DELETE');
-    if (r.ok) { setSignedIn(false); me = null; location.reload(); }
+    if (await deleteAccount()) location.reload();
+    else status = T['acct.syncFailed'];
   }
   function toggleCat() {
     catHidden = !catHidden;
@@ -71,12 +83,13 @@
     <div><strong>{me.name}</strong><div class="muted small">{me.provider} · <span role="status">{status}</span></div></div>
   </div>
   <div class="row">
-    <button onclick={async () => { status = (await syncNow()) ? T['acct.synced'] : '…'; refresh(); }}>{lang === 'uk' ? 'Синхронізувати' : 'Sync now'}</button>
+    <button onclick={sync}>{lang === 'uk' ? 'Синхронізувати' : 'Sync now'}</button>
     <a class="btn" href="/api/export" download>{T['acct.export']}</a>
-    <button onclick={logout}>{T['acct.logout']}</button>
+    <button onclick={signOut}>{T['acct.logout']}</button>
     <button class="danger" onclick={del}>{T['acct.delete']}</button>
   </div>
 {:else}
+  {#if note}<p role="status">{note}</p>{/if}
   <p class="muted">{T['acct.local']}</p>
   {#if failed}<p class="bad" role="alert">{lang === 'uk' ? 'Вхід не вдався. Спробуйте ще раз.' : 'Sign-in failed. Please try again.'}</p>{/if}
   {#if offline}

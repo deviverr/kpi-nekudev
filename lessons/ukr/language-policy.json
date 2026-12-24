@@ -37,7 +37,7 @@
       "t": "explain",
       "text": {
         "uk": "Ще кілька функцій:\n- **репрезентативна** — повідомити факт;\n- **емотивна** — передати почуття;\n- **імпресивна** — спонукати адресата до дії;\n- **фатична** — установити контакт: *Алло, чуєте мене?*\n\nВисловлювання має кілька функцій одразу, але одна зазвичай головна.",
-        "en": "A few more functions:\n- **representative**: report a fact;\n- **emotive**: convey a feeling;\n- **impressive**: prompt the listener to act;\n- **phatic**: make contact, as in *Алло, чуєте мене?* (Hello, can you hear me?)\n\nAn utterance has several functions at once, but one usually leads."
+        "en": "A few more functions:\n- **representative**: report a fact;\n- **emotive**: convey a feeling;\n- **conative** (імпресивна): prompt the listener to act;\n- **phatic**: make contact, as in *Алло, чуєте мене?* (Hello, can you hear me?)\n\nAn utterance has several functions at once, but one usually leads."
       }
     },
     {
@@ -57,14 +57,14 @@
         "en": [
           "emotive",
           "phatic",
-          "impressive",
+          "conative",
           "representative"
         ]
       },
       "answer": 2,
       "why": {
         "uk": "Наказовий спосіб спонукає адресата до дії, а це імпресивна функція.",
-        "en": "The imperative prompts the listener to act, which is the impressive function."
+        "en": "The imperative prompts the listener to act, which is the conative function."
       }
     },
     {
@@ -84,11 +84,15 @@
       "answers": {
         "uk": [
           "10",
-          "десята"
+          "десята",
+          "10-та",
+          "десять"
         ],
         "en": [
           "10",
-          "ten"
+          "ten",
+          "10th",
+          "tenth"
         ]
       },
       "why": {

@@ -67,7 +67,10 @@ if [ -f .env.production ]; then
   done
 fi
 
-server go "$TARGET" "$REL" new || { echo "deploy of $REL FAILED (see above)" >&2; exit 1; }
+code=0; server go "$TARGET" "$REL" new || code=$?
+if [ $code = 255 ]; then # ssh itself failed: the server finishes the switch (or the return) without us
+  echo "connection lost during the switch to $REL; the server finishes it alone, see $REMOTE/release.log there" >&2; exit 1
+elif [ $code != 0 ]; then echo "deploy of $REL FAILED (see above)" >&2; exit 1; fi
 if ! public; then
   echo "$URL does not answer, going back to $PREV" >&2
   server go "$TARGET" "$PREV"

@@ -175,8 +175,77 @@ test('lesson steps: a wrong answer is queued again', async ({ page }) => {
 
 test('no page is wider than a small phone', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
-  for (const url of ['/', '/en/', '/kdm/', '/kdm/automata/#ref', '/en/calculus/integral-applications/#ref', '/tests/', '/account/']) {
+  for (const url of ['/', '/en/', '/kdm/', '/kdm/automata/#ref', '/en/calculus/integral-applications/#ref', '/tests/', '/account/', '/ukr/documents/#ref', '/tools/templates/', '/exercises/bst-inorder/']) {
     await page.goto(url);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), url).toBeLessThanOrEqual(0);
   }
+});
+
+test('ordering card on a phone: formulas, focus, explanation in view, mistakes survive a reload', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.addInitScript(() => {
+    if (localStorage.getItem('kpi-progress')) return;
+    const q = { 'linalg/jordan-form#diagonalizable': { right: 1, wrong: 0, lastSeen: 1, box: 2 }, 'linalg/jordan-form#power': { right: 0, wrong: 1, lastSeen: 1, box: 1, fix: 2 }, 'linalg/jordan-form#blocks': { right: 1, wrong: 0, lastSeen: 1, box: 2 }, 'linalg/jordan-form#block-square': { right: 1, wrong: 0, lastSeen: 1, box: 2 } };
+    localStorage.setItem('kpi-progress', JSON.stringify({ v: 1, q, lessons: { 'linalg/jordan-form': { done: false, step: 9, bestScore: 0 } }, updated: 1 }));
+  });
+  await page.goto('/linalg/jordan-form/');
+  const player = page.locator('.player');
+  await expect(player.locator('.cnt')).toHaveText('10/11'); // the old mistake waits at the end
+  await expect(player.locator('.chip .katex').first()).toBeVisible();
+  await expect(player.locator('.chip', { hasText: '$' })).toHaveCount(0);
+  const wide = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  while (await player.locator('.chip').count()) {
+    const n = await player.locator('.chip').count();
+    await player.locator('.chip').first().press('Enter');
+    await expect(player.locator('.chip')).toHaveCount(n - 1);
+    await expect.poll(() => page.evaluate(() => document.activeElement?.tagName)).toBe('BUTTON');
+  }
+  expect(await wide()).toBeLessThanOrEqual(0);
+  await expect(player.locator('.built .up').first()).toHaveAccessibleName(/^Вище /);
+  await player.getByRole('button', { name: 'Перевірити', exact: true }).click();
+  await expect(player.locator('.fb .head')).toBeInViewport();
+  await expect(player.getByRole('status')).toHaveText(/Правильно!|Не зовсім\./);
+  const next = player.getByRole('button', { name: /Далі/ });
+  await expect(next).toBeFocused();
+  await expect(next).toHaveAttribute('aria-describedby', 'answer-why');
+  expect(await wide()).toBeLessThanOrEqual(0);
+  await next.click();
+  await expect(player.locator('.cnt')).toHaveText(/^11\//);
+  await expect(player.locator('input')).toBeVisible();
+});
+
+test('exam results fit a phone and the tests page works offline', async ({ page, context }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/tests/');
+  await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+  await page.reload();
+  const exam = page.locator('.mode').nth(1);
+  await expect(exam).toBeVisible();
+  await context.setOffline(true);
+  await page.reload();
+  await expect(exam).toBeVisible();
+  await context.setOffline(false);
+  await exam.locator('select').selectOption('kdm');
+  await exam.getByRole('button').click();
+  for (const done = page.locator('.done'); !(await done.isVisible());) {
+    await page.getByRole('button', { name: 'Пропустити' }).click();
+    await page.getByRole('button', { name: /Далі|Завершити →/ }).click();
+  }
+  await expect(page.locator('.review li').first()).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  await page.getByRole('button', { name: 'До вибору режиму' }).click();
+  await expect(page.locator('.modes')).toBeFocused();
+});
+
+test('language switch keeps the reference tab, deleting the account is confirmed', async ({ page }) => {
+  await page.goto('/kdm/automata/#ref');
+  await page.locator('[data-lang-switch]').click();
+  await expect(page).toHaveURL(/\/en\/kdm\/automata\/#ref$/);
+  await expect(page.locator('#pane-ref')).toBeVisible();
+  await page.goto('/account/');
+  await page.evaluate((id) => fetch('/api/auth/mock', { method: 'POST', headers: { 'x-kpi': '1', 'content-type': 'application/json' }, body: JSON.stringify({ id, name: 'Delete me' }) }), `del-${Date.now()}-${Math.random()}`);
+  await page.reload();
+  page.on('dialog', (d) => void d.accept());
+  await page.getByRole('button', { name: 'Видалити акаунт' }).click();
+  await expect(page.getByText(/Акаунт і його дані на сервері видалено/)).toBeVisible();
 });

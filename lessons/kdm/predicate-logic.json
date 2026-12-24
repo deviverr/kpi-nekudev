@@ -85,7 +85,7 @@
       "t": "choice",
       "id": "negation",
       "q": {
-        "uk": "Чому рівносильне $\\neg \\forall x\\, (S(x) \\to E(x))$?",
+        "uk": "Якій формулі рівносильна $\\neg \\forall x\\, (S(x) \\to E(x))$?",
         "en": "What is $\\neg \\forall x\\, (S(x) \\to E(x))$ equivalent to?"
       },
       "options": {

@@ -65,8 +65,8 @@
     {
       "t": "explain",
       "text": {
-        "uk": "У простому планарному графі з $n \\ge 3$ маємо $m \\le 3n - 6$, а без трикутників — $m \\le 2n - 4$.\n\n$K_5$: $10 > 9$. $K_{3,3}$: $9 > 8$. Обидва не планарні.\n\n**Теорема Понтрягіна — Куратовського**: граф планарний тоді й лише тоді, коли не містить підграфа, утвореного з $K_5$ або $K_{3,3}$ додаванням вершин на ребра.",
-        "en": "A simple planar graph with $n \\ge 3$ has $m \\le 3n - 6$, and without triangles $m \\le 2n - 4$.\n\n$K_5$: $10 > 9$. $K_{3,3}$: $9 > 8$. Neither is planar.\n\n**Kuratowski's theorem**: a graph is planar if and only if it has no subgraph obtained from $K_5$ or $K_{3,3}$ by placing extra vertices on edges."
+        "uk": "У простому планарному графі з $n \\ge 3$ маємо $m \\le 3n - 6$, а без трикутників — $m \\le 2n - 4$.\n\n$K_5$: $10 > 9$. $K_{3,3}$: $9 > 8$. Обидва не планарні.\n\n**Теорема Понтрягіна — Куратовського**: граф планарний тоді й лише тоді, коли не містить підграфа, утвореного з $K_5$ або $K_{3,3}$ додаванням вершин на ребра (можливо, жодної).",
+        "en": "A simple planar graph with $n \\ge 3$ has $m \\le 3n - 6$, and without triangles $m \\le 2n - 4$.\n\n$K_5$: $10 > 9$. $K_{3,3}$: $9 > 8$. Neither is planar.\n\n**Kuratowski's theorem**: a graph is planar if and only if it has no subgraph obtained from $K_5$ or $K_{3,3}$ by placing extra vertices (possibly none) on edges."
       }
     },
     {
@@ -85,8 +85,8 @@
     {
       "t": "explain",
       "text": {
-        "uk": "**Хроматичне число** $\\chi(G)$ — найменша кількість кольорів, за якої кінці кожного ребра різні.\n\n- $\\chi(K_n) = n$;\n- дводольний граф з ребрами: $\\chi = 2$;\n- планарний граф: $\\chi \\le 4$.\n\nГрані фарбують через **двоїстий граф**: його вершини — грані, а кожне ребро перетинає одне ребро початкового графа.",
-        "en": "The **chromatic number** $\\chi(G)$ is the fewest colours for which the ends of every edge differ.\n\n- $\\chi(K_n) = n$;\n- a bipartite graph with edges: $\\chi = 2$;\n- a planar graph: $\\chi \\le 4$.\n\nFaces are coloured through the **dual graph**: its vertices are the faces, and each of its edges crosses one edge of the original graph."
+        "uk": "**Хроматичне число** $\\chi(G)$ — найменша кількість кольорів, за якої кінці кожного ребра мають різні кольори.\n\n- $\\chi(K_n) = n$;\n- дводольний граф з ребрами: $\\chi = 2$;\n- планарний граф: $\\chi \\le 4$.\n\nГрані фарбують через **двоїстий граф**: його вершини — грані, а кожне ребро перетинає одне ребро початкового графа.",
+        "en": "The **chromatic number** $\\chi(G)$ is the fewest colours for which the ends of every edge have different colours.\n\n- $\\chi(K_n) = n$;\n- a bipartite graph with edges: $\\chi = 2$;\n- a planar graph: $\\chi \\le 4$.\n\nFaces are coloured through the **dual graph**: its vertices are the faces, and each of its edges crosses one edge of the original graph."
       }
     },
     {

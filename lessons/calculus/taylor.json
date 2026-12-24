@@ -17,10 +17,12 @@
       },
       "answers": {
         "uk": [
-          "1/24"
+          "1/24",
+          "1/4!"
         ],
         "en": [
-          "1/24"
+          "1/24",
+          "1/4!"
         ]
       },
       "why": {
@@ -73,8 +75,8 @@
       "t": "choice",
       "id": "bound",
       "q": {
-        "uk": "$\\sin 0{,}3 \\approx 0{,}3 - \\frac{0{,}3^3}{6}$. Член з $x^4$ дорівнює нулю, тому беремо $R_4$. Яка оцінка похибки правильна?",
-        "en": "$\\sin 0.3 \\approx 0.3 - \\frac{0.3^3}{6}$. The $x^4$ term is zero, so we take $R_4$. Which error bound is correct?"
+        "uk": "$\\sin 0{,}3 \\approx 0{,}3 - \\frac{0{,}3^3}{6}$. Член з $x^4$ дорівнює нулю, тому беремо $R_4$. Яку оцінку похибки дає формула Лагранжа?",
+        "en": "$\\sin 0.3 \\approx 0.3 - \\frac{0.3^3}{6}$. The $x^4$ term is zero, so we take $R_4$. Which error bound does Lagrange's formula give?"
       },
       "options": {
         "uk": [

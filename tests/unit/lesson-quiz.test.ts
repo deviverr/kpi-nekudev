@@ -18,6 +18,17 @@ describe('answer checking', () => {
     expect(checkGap([';'], ':')).toBe(false);
     expect(checkGap([';'], '   ')).toBe(false);
   });
+  it('gap: the same number written another way is accepted', () => {
+    expect(checkGap(['-3'], '−3')).toBe(true);
+    expect(checkGap(['10000'], '10 000')).toBe(true);
+    expect(checkGap(['1/2'], '0,5')).toBe(true);
+    expect(checkGap(['2.5'], '5 / 2')).toBe(true);
+    expect(checkGap(['12'], '1 2')).toBe(false);
+    expect(checkGap(['3'], '3.0')).toBe(false); // int division in C gives 3
+    expect(checkGap(['3'], '6/2')).toBe(false);
+    expect(checkGap(['1/6'], '0,17')).toBe(false);
+    expect(checkGap(['05.12.2026'], '5.12.2026')).toBe(false);
+  });
   it('order: exact sequence, duplicates interchangeable', () => {
     expect(checkOrder(['a', 'b', 'c'], [0, 1, 2])).toBe(true);
     expect(checkOrder(['a', 'b', 'c'], [1, 0, 2])).toBe(false);

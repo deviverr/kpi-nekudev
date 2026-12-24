@@ -38,7 +38,7 @@ The sum is the **Taylor polynomial**, $R_n$ is the **remainder**. For $x_0 = 0$ 
 | Form of $R_n$ | Expression | Condition | Used for |
 |---|---|---|---|
 | Peano | $o\big((x - x_0)^n\big)$, $x \to x_0$ | $f^{(n)}(x_0)$ exists | limits |
-| Lagrange | $\dfrac{f^{(n+1)}(\xi)}{(n+1)!}(x - x_0)^{n+1}$, $\xi$ between $x_0$ and $x$ | $f^{(n+1)}$ exists near $x_0$ | error bounds |
+| Lagrange | $\dfrac{f^{(n+1)}(\xi)}{(n+1)!}(x - x_0)^{n+1}$, $\xi$ between $x_0$ and $x$ | $f^{(n+1)}$ exists on the whole closed interval between $x_0$ and $x$ | error bounds |
 
 **Error bound**: if $\lvert f^{(n+1)}(t)\rvert \le M$ for all $t$ between $x_0$ and $x$, then $\lvert R_n(x)\rvert \le \dfrac{M\,\lvert x - x_0\rvert^{n+1}}{(n+1)!}$.
 
@@ -68,7 +68,7 @@ The sine and its polynomials of degree $1$, $3$ and $5$: the higher the degree, 
 <div class="mistake">
 
 - Forgetting the factorials: the coefficient of $(x - x_0)^k$ is $\frac{f^{(k)}(x_0)}{k!}$, not $f^{(k)}(x_0)$.
-- Writing factorials in the expansions of $\ln(1 + x)$ and $\arctan x$: their denominators are $2, 3, 4, \dots$ without factorials.
+- Writing factorials in the expansions of $\ln(1 + x)$ and $\arctan x$: their denominators have no factorials: $2, 3, 4, \dots$ for the logarithm and $3, 5, 7, \dots$ for the arctangent.
 - Cutting the expansion too early: in $\lim\limits_{x\to 0} \frac{x - \sin x}{x^3}$ the replacement $\sin x \approx x$ gives a wrong $0$ instead of $\frac16$.
 - Using an expansion about zero for a distant $x$: the error grows quickly with $\lvert x - x_0\rvert$.
 - Setting $\xi = x_0$ in Lagrange's formula: the point $\xi$ is unknown, so we bound the derivative by its maximum on the interval.

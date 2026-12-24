@@ -48,7 +48,7 @@ Find the maximum flow from $s$ to $t$. The table gives the capacity $c$ of each 
 ## The Ford–Fulkerson algorithm
 
 1. Start with the zero flow.
-2. Find an augmenting path. During the search a vertex gets the label $(+u, l)$ if the flow can grow by $l$ along an arc from $u$, or $(-u, l)$ if the flow on an arc into $u$ can be reduced.
+2. Find an augmenting path. During the search a vertex gets the label $(+u, l)$ if it is reached from $u$ along a forward arc, or $(-u, l)$ if it is reached by reducing the flow on an arc into $u$. Here $l$ is the smallest residual value on the whole path from $s$ to this vertex.
 3. Change the flow by the bottleneck: add on forward arcs, subtract on backward ones. Return to step 2.
 4. If there is no path, the flow is maximum. The labelled vertices form $S$ of a minimum cut.
 
@@ -56,7 +56,7 @@ In step 3 of the example the labels are $b\,(+s, 4)$, $a\,(-b, 2)$, $t\,(+a, 2)$
 
 With integer capacities the algorithm terminates and the flow it finds is an integer flow. Always taking a path with the fewest arcs (BFS) gives the **Edmonds–Karp algorithm** with complexity $O(VE^2)$.
 
-Several sources or sinks reduce to one: add a dummy source $s$ with arcs to all the sources and a dummy sink $t$ with arcs from all the sinks.
+Several sources or sinks reduce to one: add a dummy source $s$ with arcs to all the sources and a dummy sink $t$ with arcs from all the sinks; these arcs have unlimited capacity ($\infty$).
 
 ## Try it
 

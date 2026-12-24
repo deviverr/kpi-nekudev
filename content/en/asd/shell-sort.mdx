@@ -65,7 +65,7 @@ gap 1: 1 2 3 4 6 7 8 9
 
 Insertion sort shifts an element by only one position at a time and fixes one **inversion**, a pair that stands in the wrong order. One shift by $h$ positions can fix up to $2h - 1$ inversions.
 
-After a pass with gap $h$ the array is **$h$-sorted**: $a_{i} \le a_{i+h}$ for all $i$. Later passes with smaller gaps do not destroy this property, so there is less and less work.
+After a pass with gap $h$ the array is **$h$-sorted**: $a_{i} \le a_{i+h}$ for all $i$. Later passes with smaller gaps do not destroy this property, so earlier progress is not lost.
 
 ## Gap sequences and complexity
 

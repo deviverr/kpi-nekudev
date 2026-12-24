@@ -1,6 +1,6 @@
 ---
 title: "Graph isomorphism, planarity and colouring"
-idea: Isomorphic graphs differ only in vertex names, a planar graph can be drawn without crossing edges, and the chromatic number is the fewest colours that keep neighbouring vertices different.
+idea: Isomorphic graphs differ only in vertex names, a planar graph can be drawn without crossing edges, and the chromatic number is the fewest colours that give neighbouring vertices different colours.
 order: 13.1
 keywords: ["graph isomorphism", "isomorphic graphs", "planar graph", "planarity", "plane graph", "euler's formula", "k5", "k3,3", "dual graph", "graph coloring", "graph colouring", "chromatic number", "four color theorem", "welsh-powell", "kuratowski"]
 lecture: «Планарність, розфарбування, ізоморфність»
@@ -29,7 +29,7 @@ Graph $H$ on the vertices $a, b, c, d, e$ has edges $ac, ad, ae, bc, bd, be, ce,
 
 An **isomorphism** of simple graphs is a bijection of vertices that sends adjacent vertices to adjacent ones and non-adjacent to non-adjacent. The graphs then share the number of vertices and edges, the list of degrees, the number of components and the number of cycles of each length.
 
-These conditions are necessary but not sufficient. The cycle $C_6$ and two separate triangles both have 6 vertices, 6 edges and all degrees 2, yet $C_6$ is connected and the other graph is not.
+These conditions are necessary but not sufficient. Equal numbers of vertices, edges and degrees are not enough: the cycle $C_6$ and two separate triangles both have 6 vertices, 6 edges and all degrees 2, yet $C_6$ is connected and the other graph is not. Even the whole list is not enough: the trees with edges $1\text{–}2, 1\text{–}3, 1\text{–}4, 4\text{–}5, 5\text{–}6$ and $1\text{–}2, 1\text{–}3, 3\text{–}4, 1\text{–}5, 5\text{–}6$ share the degrees $3, 2, 2, 1, 1, 1$, but the vertex of degree 3 has two leaf neighbours in the first and one in the second.
 
 ## Planarity
 
@@ -39,9 +39,9 @@ A **planar graph** can be drawn in the plane without crossing edges; such a draw
 - For a simple planar graph with $n \ge 3$: $m \le 3n - 6$. Without triangles, $m \le 2n - 4$.
 - $K_5$: $m = 10 > 3 \cdot 5 - 6 = 9$, so it is not planar.
 - $K_{3,3}$: $m = 9$, no triangles, $9 > 2 \cdot 6 - 4 = 8$, so it is not planar.
-- **Kuratowski's theorem** (Pontryagin–Kuratowski): a graph is planar if and only if it has no subgraph obtained from $K_5$ or $K_{3,3}$ by placing extra vertices on edges.
+- **Kuratowski's theorem** (Pontryagin–Kuratowski): a graph is planar if and only if it has no subgraph obtained from $K_5$ or $K_{3,3}$ by placing extra vertices (possibly none) on edges.
 
-The **dual graph** $G^{*}$ has a vertex for every face of $G$ and an edge across every edge of $G$. Colouring the faces of $G$ is the same as colouring the vertices of $G^{*}$.
+The **dual graph** $G^{*}$ of a plane graph $G$ has a vertex for every face of $G$ and an edge across every edge of $G$. If $G$ has no bridges, colouring its faces is the same as colouring the vertices of $G^{*}$.
 
 ## Chromatic number
 

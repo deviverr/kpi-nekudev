@@ -102,7 +102,7 @@
       "t": "choice",
       "id": "sylvester",
       "q": {
-        "uk": "Матриця якої форми додатно визначена?",
+        "uk": "Яка матриця відповідає додатно визначеній формі?",
         "en": "Which matrix belongs to a positive definite form?"
       },
       "options": {

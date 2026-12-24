@@ -61,7 +61,7 @@ An **abstract automaton** is $M = \langle S, I, O, f, g, s_0, S_t \rangle$: stat
 | start | initial ($s_0$ is fixed) / non-initial |
 | memoryless | no states, the output is a function of the input |
 | autonomous (generator) | no input |
-| acceptor | no output: a word is accepted if the final state is in $S_t$ |
+| acceptor | no output: a word is accepted if the state after the last symbol is in $S_t$ |
 | transducer | produces an output word |
 | pushdown | also has a stack |
 
@@ -90,7 +90,7 @@ On input 0110 both output 0101 (Moore's initial output $g(m_0)$ is not counted).
 
 - **Nondeterministic** (NFA) accepts a word if **at least one** path leads to $S_t$. Every NFA has an equivalent deterministic automaton (DFA); $n$ states can turn into as many as $2^n$.
 - **Partial**: add a non-accepting trap state that receives all missing transitions and is never left. In determinization, $\varnothing$ plays this role.
-- **ε-automaton** has moves that read no symbol. The **ε-closure** is the set of states reachable by ε-moves alone. Determinization is the same, but you take the closure after every step.
+- **ε-automaton** has moves that read no symbol. The **ε-closure** of a state is that state together with all states reachable from it by ε-moves alone. Determinization is the same, but you take the closure after every step.
 - **Equivalent states** give the same "accepted / not" answer for every word. Remove unreachable states before minimizing. The minimal DFA is unique up to state names.
 
 An ε-automaton for words "first all $a$, then all $b$": $e_0 \xrightarrow{a} e_0$, $e_0 \xrightarrow{\varepsilon} e_1$, $e_1 \xrightarrow{b} e_1$, accepting $e_1$.

@@ -147,17 +147,21 @@
       "t": "gap",
       "id": "bound",
       "q": {
-        "uk": "НСА має 3 стани. Щонайбільше скільки станів може дати детермінізація? ___",
-        "en": "An NFA has 3 states. At most how many states can determinization produce? ___"
+        "uk": "НСА має 3 стани. Скільки щонайбільше станів, разом із $\\varnothing$, може дати детермінізація? ___",
+        "en": "An NFA has 3 states. At most how many states, counting $\\varnothing$, can determinization produce? ___"
       },
       "answers": {
         "uk": [
           "8",
-          "вісім"
+          "вісім",
+          "8 станів",
+          "вісім станів"
         ],
         "en": [
           "8",
-          "eight"
+          "eight",
+          "8 states",
+          "eight states"
         ]
       },
       "why": {

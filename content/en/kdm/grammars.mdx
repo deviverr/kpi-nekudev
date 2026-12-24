@@ -1,6 +1,6 @@
 ---
 title: Formal languages and grammars
-idea: A grammar describes an infinite language with a finite set of rewriting rules, and the form of those rules decides which automaton can recognise it.
+idea: A grammar describes a language, even an infinite one, with a finite set of rewriting rules, and the form of those rules decides which automaton can recognise it.
 order: 15
 keywords: ["grammar", "formal language", "regular language", "regular expression", "Chomsky hierarchy", "context-free", "Chomsky normal form", "Greibach normal form", "CYK", "parse tree", "derivation", "pumping lemma"]
 sources:
@@ -70,7 +70,7 @@ The language classes are strictly nested: $3 \subset 2 \subset 1 \subset 0$. For
 3. In long rules, replace terminals with nonterminals: $A \to a$, $B \to b$.
 4. Break right sides longer than 2 using new nonterminals.
 
-For $G$: $S_0 \to AX \mid BY \mid c$, $S \to AX \mid BY \mid c$, $X \to SA$, $Y \to SB$, $A \to a$, $B \to b$. A word of length $n$ takes exactly $2n - 1$ steps to derive.
+For $G$: $S_0 \to AX \mid BY \mid c$, $S \to AX \mid BY \mid c$, $X \to SA$, $Y \to SB$, $A \to a$, $B \to b$. A word of length $n \ge 1$ takes exactly $2n - 1$ steps to derive.
 
 **Greibach normal form** (GNF): only rules $A \to x\delta$, where $x$ is a terminal and $\delta$ is a possibly empty string of nonterminals. It exists for every CF language without $\varepsilon$. A word of length $n$ takes exactly $n$ steps. For $G$: $S \to aSA \mid bSB \mid c$, $A \to a$, $B \to b$. Left recursion is removed on the way: $A \to A\alpha \mid \beta$ becomes $A \to \beta \mid \beta A'$, $A' \to \alpha \mid \alpha A'$.
 
@@ -94,7 +94,7 @@ A pushdown automaton recognises $L(G)$ like this: before $c$ it pushes symbols o
 
 ## Try it
 
-CYK for $G$: a set of nonterminals is stored as the bits of a number. Add your own words to the array.
+CYK for $G$: a set of nonterminals is stored as the bits of a number. Add your own words to the array (up to 20 characters).
 
 <Run code={`#include <stdio.h>
 #include <string.h>
@@ -105,7 +105,7 @@ int cyk(const char *w) {
     int rule[6][3] = {{S0, A, X}, {S0, B, Y}, {S, A, X}, {S, B, Y}, {X, S, A}, {Y, S, B}};
     int n = (int)strlen(w), d[20][20] = {{0}};
     for (int i = 0; i < n; i++)
-        d[i][i] = w[i] == 'a' ? A : w[i] == 'b' ? B : S0 | S;
+        d[i][i] = w[i] == 'a' ? A : w[i] == 'b' ? B : w[i] == 'c' ? S0 | S : 0;
     for (int len = 2; len <= n; len++)
         for (int i = 0; i + len <= n; i++)
             for (int k = i, j = i + len - 1; k < j; k++)

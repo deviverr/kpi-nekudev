@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
+  resumeState, gradeStat as grade_,
   normAnswer, checkGap, checkOrder, shuffleOrder, gradeStat, dueAt, dueQuestions, dueCount, mistakeQuestions,
   topicQuiz, subjectExam, lessonScore, score, catalogOf, qid, type BankQ,
 } from '../../src/lib/lesson/quiz';
@@ -122,5 +123,19 @@ describe('question selection', () => {
       { key: 'c/b', subject: 'c', slug: 'b', order: 2, title: { uk: '', en: '' }, href: { uk: '', en: '' } },
       { key: 'c/a', subject: 'c', slug: 'a', order: 1, title: { uk: '', en: '' }, href: { uk: '', en: '' } },
     ] })).toEqual({ c: ['c/a', 'c/b'] });
+  });
+});
+
+describe('resuming a lesson', () => {
+  const steps = [{ t: 'explain' }, { t: 'choice', id: 'a' }, { t: 'gap', id: 'b' }, { t: 'code', id: 'c' }, { t: 'order', id: 'd' }, { t: 'choice', id: 'e' }];
+  const ok = grade_(undefined, true, 1), bad = grade_(undefined, false, 1);
+  it('keeps right answers and brings mistakes back', () => {
+    expect(resumeState(steps, 's/x', 4, { 's/x#a': ok, 's/x#b': bad }, { 's/x#c': 1 })).toEqual({ firstTry: { a: true, b: false, c: true }, redo: [2] });
+  });
+  it('a corrected mistake lowers the score but does not come back; a skipped task counts as not done', () => {
+    expect(resumeState(steps, 's/x', 4, { 's/x#a': ok, 's/x#b': grade_(bad, true, 2) }, {})).toEqual({ firstTry: { a: true, b: false, c: false }, redo: [] });
+  });
+  it('the current question was already answered wrong: its first try stays wrong', () => {
+    expect(resumeState(steps, 's/x', 4, { 's/x#d': bad }, { 's/x#c': 1 })).toEqual({ firstTry: { c: true, d: false }, redo: [] });
   });
 });

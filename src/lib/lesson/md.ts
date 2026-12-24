@@ -34,6 +34,11 @@ export function mdInline(s: string): string {
   return t.replace(/\u0000(\d+)\u0000/g, (_, i: string) => keep[+i]!);
 }
 
+/** One item of an ordering card: code-like lines keep their spaces and are shown as code, other items get inline markdown. */
+export const orderItem = (s: string) => (/[;{}()#<>=[\]]|^\s{2,}/.test(s) && !/[`$]/.test(s) ? `<code>${esc(s)}</code>` : mdInline(s));
+/** A whole order (the right one or the learner's). */
+export const orderList = (items: readonly string[]) => `<ol class="order">${items.map((i) => `<li>${orderItem(i)}</li>`).join('')}</ol>`;
+
 const isItem = (l: string) => /^\s*- /.test(l);
 
 export function md(src: string): string {

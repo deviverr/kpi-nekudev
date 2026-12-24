@@ -117,6 +117,25 @@ export function lessonScore(firstTry: Record<string, boolean>, checkIds: readonl
   return score(checkIds.filter((id) => firstTry[id]).length, checkIds.length);
 }
 
+/**
+ * State of a lesson that was left halfway at `step` (page reloaded, or continued on another device), read back from the
+ * answer stats: which questions were right on the first try, and the steps whose mistake still has to come back at the end.
+ */
+export function resumeState(steps: readonly { t: string; id?: string }[], lessonKey: string, step: number, stats: Record<string, QStat>, solved: Record<string, unknown>) {
+  const firstTry: Record<string, boolean> = {};
+  const redo: number[] = [];
+  steps.slice(0, step + 1).forEach((c, i) => {
+    if (!c.id) return;
+    const id = qid(lessonKey, c.id);
+    if (c.t === 'code') { if (i < step) firstTry[c.id] = id in solved; return; }
+    const s = stats[id];
+    if (!s) return;
+    firstTry[c.id] = s.wrong === 0;
+    if (i < step && s.fix === 2) redo.push(i);
+  });
+  return { firstTry, redo };
+}
+
 /** subject → lesson keys in course order (for the "whole subject" achievement). */
 export function catalogOf(bank: Pick<Bank, 'lessons'>): Record<string, string[]> {
   const out: Record<string, string[]> = {};

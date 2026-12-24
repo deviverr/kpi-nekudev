@@ -128,10 +128,19 @@ if (article && end && 'IntersectionObserver' in window) {
   }
 }
 
-// Wide formulas scroll horizontally: make them keyboard-focusable.
-document.querySelectorAll<HTMLElement>('.katex-display, .tool table, main table').forEach((el) => {
-  if (el.scrollWidth > el.clientWidth + 1) { el.tabIndex = 0; el.setAttribute('role', 'region'); el.setAttribute('aria-label', document.documentElement.lang === 'uk' ? 'Прокручувана область' : 'Scrollable area'); }
+// Wide formulas and tables scroll horizontally: make them keyboard-focusable. Checked again when the hidden tab is opened
+// or the window changes, because hidden elements have no width. Tables keep their role, so they get no label.
+const markWide = () => document.querySelectorAll<HTMLElement>('.katex-display, .tool table, main table').forEach((el) => {
+  if (el.scrollWidth <= el.clientWidth + 1 || el.tabIndex === 0) return;
+  el.tabIndex = 0;
+  if (el.tagName !== 'TABLE') { el.setAttribute('role', 'region'); el.setAttribute('aria-label', document.documentElement.lang === 'uk' ? 'Прокручувана область' : 'Scrollable area'); }
 });
+markWide();
+const pane = document.getElementById('pane-ref');
+if (pane && 'ResizeObserver' in window) new ResizeObserver(markWide).observe(pane);
+
+// The other language opens on the same tab (#ref).
+document.querySelectorAll<HTMLAnchorElement>('[data-lang-switch]').forEach((a) => a.addEventListener('click', () => { a.hash = location.hash === '#ref' ? '#ref' : ''; }));
 
 // Ticks on topic lists
 const p = load();
@@ -157,7 +166,7 @@ try {
     const sw = document.querySelector<HTMLAnchorElement>('[data-lang-switch]');
     const bar = document.createElement('p');
     bar.className = 'lang-hint';
-    bar.innerHTML = `<a href="${sw?.getAttribute('href') ?? '/en/'}" lang="en">English version of this page →</a> <button type="button" aria-label="Close">×</button>`;
+    bar.innerHTML = `<a href="${sw?.getAttribute('href') ?? '/en/'}${location.hash === '#ref' ? '#ref' : ''}" lang="en">English version of this page →</a> <button type="button" aria-label="Close">×</button>`;
     bar.querySelector('button')!.addEventListener('click', () => bar.remove());
     document.querySelector('main')?.prepend(bar);
     localStorage.setItem('lang-hint', '1');

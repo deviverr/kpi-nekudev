@@ -1,4 +1,4 @@
-import { emptyProgress, sanitize, merge, computeXp, touchStreak, XP, stageOf, addDayXp, xpToday, cleanCatName, GOALS, MAX_FORMULAS, MAX_CODE, stamp, type Progress } from './xp';
+import { emptyProgress, sanitize, merge, shiftTimes, computeXp, touchStreak, XP, stageOf, addDayXp, xpToday, cleanCatName, GOALS, MAX_FORMULAS, MAX_CODE, stamp, type Progress } from './xp';
 import { newAchievements, type AchCtx } from './lesson/achievements';
 import { newItems } from './lesson/cat-items';
 import { gradeStat } from './lesson/quiz';
@@ -10,6 +10,11 @@ let cacheRaw: string | null = null;
 const stored = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
 let ctx: AchCtx = {};
 
+const SKEW = 'kpi-skew';
+/** How far this device's clock was from the server's at the last sync (ms); null when it was right or never synced. */
+export const clockSkew = (): number | null => { try { return Number(localStorage.getItem(SKEW)) || null; } catch { return null; } };
+export const setClockSkew = (ms: number | null) => { try { if (ms) localStorage.setItem(SKEW, String(ms)); else localStorage.removeItem(SKEW); } catch { /* storage blocked */ } };
+
 /** Lesson catalog (subject → lesson keys) used by the "whole subject" achievement. */
 export function setCatalog(catalog: Record<string, string[]>) { ctx = { catalog }; }
 
@@ -19,7 +24,7 @@ export const snapshot = () => stored();
 export function load(): Progress {
   const raw = stored();
   if (cache && raw === cacheRaw) return cache;
-  try { cache = sanitize(JSON.parse(raw || 'null')); } catch { cache = emptyProgress(); }
+  try { cache = sanitize(JSON.parse(raw || 'null'), Date.now(), clockSkew() !== null); } catch { cache = emptyProgress(); }
   cacheRaw = raw;
   return cache;
 }
@@ -90,9 +95,13 @@ export function saveCode(id: string, src: string): boolean {
   return true;
 }
 
-/** Add what the account has to the local progress. Changes made while the request was running are kept. */
-export function mergeIn(server: Progress) {
-  save(merge(load(), server), 'sync');
+/**
+ * Add what the account has to the local progress. Changes made while the request was running are kept.
+ * `shift`: the device clock was corrected by this much since the last sync, so the local times move with it.
+ */
+export function mergeIn(server: Progress, shift = 0) {
+  const local = shift ? shiftTimes(structuredClone(load()), shift, Date.now()) : load();
+  save(merge(local, server), 'sync');
 }
 
 /** Put another progress in place of the local one (a different account signed in, or the user signed out). */

@@ -8,7 +8,7 @@
   import { onMount, tick, type Component } from 'svelte';
   import type { Card, CheckCard } from '../../lib/lesson/schema';
   import { md } from '../../lib/lesson/md';
-  import { qid, lessonScore } from '../../lib/lesson/quiz';
+  import { qid, lessonScore, resumeState } from '../../lib/lesson/quiz';
   import { load, answerQuestion, setLessonStep, finishLesson, noHintSolve } from '../../lib/progress';
   import { currentStreak } from '../../lib/xp';
   import { loadBank } from '../../lib/lesson/bank-client';
@@ -23,8 +23,8 @@
   } = $props();
 
   const T = {
-    uk: { next: 'Далі', skip: 'Пропустити', step: 'Крок', of: 'з', done: 'Урок пройдено', score: 'Результат', xp: 'Отримано', streak: 'Серія', retry: 'Повторити помилки', again: 'Пройти ще раз', ref: 'Довідка', nextLesson: 'Наступний урок', resumed: 'Продовжуємо з місця, де ви зупинилися.', restart: 'Почати спочатку', tool: 'Спробуйте', toolLoading: 'Завантаження інструмента…', retryDone: 'Помилки виправлено', progress: 'Прогрес уроку', codeSkip: 'Задачу можна пропустити — вона не повернеться в кінці уроку.' },
-    en: { next: 'Next', skip: 'Skip', step: 'Step', of: 'of', done: 'Lesson complete', score: 'Score', xp: 'Earned', streak: 'Streak', retry: 'Review mistakes', again: 'Do it again', ref: 'Reference', nextLesson: 'Next lesson', resumed: 'Picking up where you left off.', restart: 'Start over', tool: 'Try it', toolLoading: 'Loading the tool…', retryDone: 'Mistakes fixed', progress: 'Lesson progress', codeSkip: 'You may skip this task; it will not come back at the end.' },
+    uk: { next: 'Далі', skip: 'Пропустити', step: 'Крок', of: 'з', done: 'Урок пройдено', score: 'Результат', xp: 'Отримано', streak: 'Серія', retry: 'Повторити помилки', again: 'Пройти ще раз', ref: 'Довідка', nextLesson: 'Наступний урок', resumed: 'Продовжуємо з місця, де ви зупинилися.', restart: 'Почати спочатку', tool: 'Спробуйте', toolLoading: 'Завантаження інструмента…', retryDone: 'Помилки виправлено', progress: 'Прогрес уроку', right: 'Правильно!', wrong: 'Не зовсім.', codeSkip: 'Задачу можна пропустити — вона не повернеться в кінці уроку.' },
+    en: { next: 'Next', skip: 'Skip', step: 'Step', of: 'of', done: 'Lesson complete', score: 'Score', xp: 'Earned', streak: 'Streak', retry: 'Review mistakes', again: 'Do it again', ref: 'Reference', nextLesson: 'Next lesson', resumed: 'Picking up where you left off.', restart: 'Start over', tool: 'Try it', toolLoading: 'Loading the tool…', retryDone: 'Mistakes fixed', progress: 'Lesson progress', right: 'Correct!', wrong: 'Not quite.', codeSkip: 'You may skip this task; it will not come back at the end.' },
   }[lang];
   const days = (n: number) => (lang === 'uk' ? `${n} ${pluralUk(n, 'день', 'дні', 'днів')}` : `${n} day${n === 1 ? '' : 's'}`);
 
@@ -67,6 +67,9 @@
     if (l && !l.done && l.step > 0 && l.step < steps.length) {
       pos = l.step;
       furthest = l.step;
+      const st = resumeState(steps, key, l.step, p.q, p.solved);
+      firstTry = st.firstTry;
+      queue = [...queue, ...st.redo];
       resumed = true;
       round++;
     }
@@ -83,7 +86,13 @@
     }
   });
 
-  async function focusNext() { await tick(); nextBtn?.focus({ preventScroll: true }); }
+  /** Focus «Next» and bring the explanation into view (it is often below the screen on a phone). */
+  async function focusNext() {
+    await tick();
+    nextBtn?.focus({ preventScroll: true });
+    nextBtn?.scrollIntoView({ block: 'nearest' });
+    cardEl?.querySelector('.fb')?.scrollIntoView({ block: 'nearest' });
+  }
 
   function onAnswer(ok: boolean) {
     const c = cur;
@@ -225,9 +234,10 @@
         {/if}
       </article>
     {/key}
+    <p class="sr" role="status">{answered === null ? '' : answered ? T.right : T.wrong}</p>
     <div class="row nav">
       {#if cur.t === 'code' && !codePassed}<button type="button" onclick={skipCode}>{T.skip}</button>{/if}
-      <button type="button" class="primary" bind:this={nextBtn} disabled={!canNext} onclick={go}>{T.next} →</button>
+      <button type="button" class="primary" bind:this={nextBtn} disabled={!canNext} aria-describedby={answered === null ? undefined : 'answer-why'} onclick={go}>{T.next} →</button>
     </div>
   {/if}
 </section>
@@ -250,6 +260,7 @@
   .nav .primary { min-width: 8rem; min-height: 44px; }
   .note { font-size: 0.88rem; margin: 0 0 0.5rem; }
   .small { font-size: 0.82rem; }
+  .sr { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .link { background: none; border: 0; padding: 0; min-height: 0; color: var(--accent); text-decoration: underline; font: inherit; }
   .finish { position: relative; text-align: center; padding: 1.5rem 1rem; border: 1px solid var(--line); border-radius: var(--radius); outline: none; overflow: hidden; }
   .finish h2 { margin: 0 0 0.8rem; }

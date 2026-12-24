@@ -3,7 +3,7 @@
    * First-visit tutorial guided by the cat: name the cat, try one sample question, choose a daily goal,
    * then start the first lesson. Skippable; «Пройти знову» on the profile page clears `kpi-tour`.
    */
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import { load, setCatName, setGoal } from '../lib/progress';
 
   let { lang, force = false }: { lang: 'uk' | 'en'; force?: boolean } = $props();
@@ -43,6 +43,8 @@
     if (n) setCatName(n);
     setGoal(goal);
   }
+  /** The pressed button disappears or changes: put the focus on the new text, which also reads it out. */
+  function focusText() { void tick().then(() => dlg?.querySelector<HTMLElement>('.say:last-of-type')?.focus()); }
   function finish(go: boolean) {
     persist();
     try { localStorage.setItem('kpi-tour', 'done'); } catch { /* ignore */ }
@@ -62,27 +64,27 @@
         <input bind:value={catName} maxlength="24" placeholder={T.namePh} autocomplete="off" />
       </label>
     {:else if step === 1}
-      <p class="say">{T.how}</p>
+      <p class="say" tabindex="-1">{T.how}</p>
       <p class="q">{T.q}</p>
       <div class="row opts">
         {#each [3, 4, 5] as v}
-          <button class:ok={answer !== null && v === 4} class:bad={answer === v && v !== 4} disabled={answer !== null} onclick={() => (answer = v)}>{v}</button>
+          <button class:ok={answer !== null && v === 4} class:bad={answer === v && v !== 4} disabled={answer !== null} onclick={() => { answer = v; focusText(); }}>{v}</button>
         {/each}
       </div>
-      {#if answer !== null}<p class="say" role="status">{answer === 4 ? T.right : T.wrong}</p>{/if}
+      {#if answer !== null}<p class="say" tabindex="-1">{answer === 4 ? T.right : T.wrong}</p>{/if}
     {:else if step === 2}
-      <p class="say">{T.goal}</p>
+      <p class="say" tabindex="-1">{T.goal}</p>
       <div class="row opts">
         {#each GOALS as g, i}<button class:sel={goal === g} aria-pressed={goal === g} onclick={() => (goal = g)}>{T.goals[i]}</button>{/each}
       </div>
     {:else}
-      <p class="say">{T.done}</p>
+      <p class="say" tabindex="-1">{T.done}</p>
     {/if}
 
     <div class="row foot">
       <button class="link" onclick={() => finish(false)}>{T.skip}</button>
       {#if step < 3}
-        <button class="primary" disabled={step === 1 && answer === null} onclick={() => { step++; if (step === 3) persist(); }}>{T.next}</button>
+        <button class="primary" disabled={step === 1 && answer === null} onclick={() => { step++; if (step === 3) persist(); focusText(); }}>{T.next}</button>
       {:else}
         <button class="primary" onclick={() => finish(true)}>{T.start}</button>
       {/if}
@@ -97,7 +99,7 @@
   .dots { display: flex; gap: 0.3rem; justify-content: center; margin-bottom: 0.6rem; }
   .dots span { width: 1.6rem; height: 4px; border-radius: 2px; background: var(--bg3); }
   .dots span.on { background: var(--accent); }
-  .say { margin: 0.5rem 0; }
+  .say { margin: 0.5rem 0; outline: none; }
   .q { font-weight: 700; font-size: 1.1rem; margin: 0.6rem 0 0.4rem; }
   .lbl { display: block; color: var(--muted); font-size: 0.9rem; margin-top: 0.6rem; }
   .lbl input { display: block; width: 100%; margin-top: 0.3rem; font-size: 1.05rem; padding: 0.5rem 0.6rem; color: var(--fg); }

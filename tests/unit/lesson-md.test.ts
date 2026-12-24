@@ -1,5 +1,15 @@
 import { describe, it, expect } from 'vitest';
-import { md, mdInline, esc } from '../../src/lib/lesson/md';
+import { md, mdInline, esc, orderItem, orderList } from '../../src/lib/lesson/md';
+
+describe('ordering cards', () => {
+  it('shows formulas as formulas and code as code', () => {
+    expect(orderItem('Знайти $\\lambda$ з $\\det(A - \\lambda E) = 0$')).toContain('class="katex"');
+    expect(orderItem('Знайти $\\lambda$ з $\\det(A - \\lambda E) = 0$')).not.toContain('$');
+    expect(orderItem('int x = 1; // <b>')).toBe('<code>int x = 1; // &lt;b&gt;</code>');
+    expect(orderItem('виклик `free(p)`')).toBe('виклик <code>free(p)</code>');
+    expect(orderList(['a', 'b'])).toBe('<ol class="order"><li>a</li><li>b</li></ol>');
+  });
+});
 
 describe('lesson markdown', () => {
   it('escapes HTML everywhere', () => {

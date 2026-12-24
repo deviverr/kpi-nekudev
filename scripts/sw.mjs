@@ -18,6 +18,8 @@ const { count, size, warnings } = await generateSW({
     { urlPattern: ({ url }) => /\/_astro\/llvm/.test(url.pathname), handler: 'CacheFirst', options: { cacheName: 'compiler', expiration: { maxEntries: 8 } } },
     { urlPattern: ({ url }) => url.pathname.startsWith('/_astro/'), handler: 'CacheFirst', options: { cacheName: 'assets', expiration: { maxEntries: 200 } } },
     { urlPattern: ({ url }) => url.pathname.startsWith('/pagefind/'), handler: 'StaleWhileRevalidate', options: { cacheName: 'search' } },
+    // Questions of the tests page and hidden tests of the exercises: both work offline once opened.
+    { urlPattern: ({ url }) => url.pathname === '/lesson-bank.json' || url.pathname.startsWith('/exercise-tests/'), handler: 'StaleWhileRevalidate', options: { cacheName: 'questions', expiration: { maxEntries: 120 } } },
     { urlPattern: ({ request }) => request.mode === 'navigate', handler: 'NetworkFirst', options: { cacheName: 'pages', networkTimeoutSeconds: 4, precacheFallback: { fallbackURL: '/offline/index.html' } } },
   ],
 });

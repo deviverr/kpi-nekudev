@@ -92,6 +92,39 @@ describe('sync', () => {
     expect(t.p.load().lessons['c/loops']!.done).toBe(true);
   });
 
+  it('signing out sends what another tab saved during the request', async () => {
+    const t = await tab();
+    await login('a');
+    t.p.saveCode('ex', 'v1');
+    const other = await tab();
+    beforePut = () => { beforePut = undefined; other.p.saveCode('ex', 'v2'); other.p.finishLesson('c/loops', 90); };
+    expect(await t.s.logout()).toBe('synced');
+    expect(t.p.load().code).toEqual({});
+    await login('a');
+    const server = await serverSide();
+    expect(server.code.ex).toBe('v2');
+    expect(server.lessons).toHaveProperty('c/loops');
+  });
+
+  it('signing out keeps the progress when it changes all the time', async () => {
+    const t = await tab();
+    await login('a');
+    let n = 0;
+    beforePut = () => t.p.saveCode('ex', `v${n++}`);
+    expect(await t.s.logout()).toBe('kept');
+    expect(t.p.load().code.ex).toBe(`v${n - 1}`);
+  });
+
+  it('does not sync with a server that does not say whose account it is', async () => {
+    const t = await tab();
+    await login('a');
+    t.p.saveCode('ex', 'mine');
+    const real = fetch;
+    vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => (url === '/api/me' ? Response.json({ user: { name: 'Old API', avatar: '', provider: 'mock' } }) : real(url, init)));
+    expect(await t.s.syncNow()).toBe(false);
+    expect((await serverSide()).code).toEqual({});
+  });
+
   it('sees what another tab saved', async () => {
     const one = await tab();
     one.p.toolUsed();
@@ -139,6 +172,47 @@ describe('sync', () => {
       const server = await serverSide();
       expect([server.code.ex, (server as unknown as { goal: number }).goal], `device ${d.hours} h`).toEqual([`edit ${i}`, i % 2 ? 50 : 100]);
     }
+    vi.restoreAllMocks();
+  });
+
+  it.each([5, 48, 24 * 30, -5, -24 * 30])('a corrected clock (%i h wrong) does not bring old data back', async (hours) => {
+    const real = Date.now;
+    let offset = 0;
+    vi.spyOn(Date, 'now').mockImplementation(() => real() + offset);
+    const request = app.request.bind(app);
+    app.request = (async (...a: Parameters<typeof request>) => {
+      const device = offset; offset = 0;
+      try { return await request(...a); } finally { offset = device; }
+    }) as typeof app.request;
+    const pause = () => new Promise((r) => setTimeout(r, 3));
+    await login('a');
+    const laptop = { storage: localStorage, t: await tab() };
+    offset = hours * 3600_000;
+    laptop.t.p.saveCode('ex', 'old from laptop');
+    laptop.t.p.saveCode('mine', 'laptop 1');
+    laptop.t.p.setFormula('x^2', true);
+    expect(await laptop.t.s.syncNow()).toBe(true);
+    offset = 0;
+    await pause();
+    vi.stubGlobal('localStorage', new Store());
+    const phone = await tab();
+    await phone.s.syncNow();
+    await pause();
+    phone.p.saveCode('ex', 'new from phone');
+    phone.p.setFormula('x^2', false);
+    expect(await phone.s.syncNow()).toBe(true);
+    await pause();
+    vi.stubGlobal('localStorage', laptop.storage); // the clock is right again, the page is opened anew
+    const again = await tab();
+    again.p.saveCode('mine', 'laptop 2');
+    expect(await again.s.syncNow()).toBe(true);
+    const server = (await serverSide()) as unknown as { code: Record<string, string>; formulas: string[] };
+    expect(server.code).toEqual({ ex: 'new from phone', mine: 'laptop 2' });
+    expect(server.formulas).toEqual([]);
+    expect(again.p.load().code).toEqual(server.code);
+    again.p.saveCode('ex', 'laptop 3');
+    expect(await again.s.syncNow()).toBe(true);
+    expect((await serverSide()).code.ex).toBe('laptop 3');
     vi.restoreAllMocks();
   });
 

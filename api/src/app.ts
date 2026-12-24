@@ -32,6 +32,13 @@ export function createApp(cfg: Config, db: DB, fetchImpl: typeof fetch = fetch) 
   const ip = (c: Context) => (cfg.trustProxy ? c.req.header('cf-connecting-ip') ?? c.req.header('x-real-ip') : undefined) ?? 'local';
   const cookieOpts = { httpOnly: true, secure: cfg.secureCookies, sameSite: 'Lax' as const, path: '/api' };
 
+  const sessionUser = (c: Context): User | null => {
+    const sid = getCookie(c, 'sid');
+    if (!sid || sid.length >= 100) return null;
+    const row = db.prepare(`SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires > ?`).get(sha256(sid), Date.now());
+    return (row as unknown as User) ?? null;
+  };
+
   app.use('*', async (c, next) => {
     if (!general.allow(ip(c))) return c.json({ error: 'rate_limited' }, 429);
     c.header('Cache-Control', 'no-store');
@@ -40,13 +47,7 @@ export function createApp(cfg: Config, db: DB, fetchImpl: typeof fetch = fetch) 
       const origin = c.req.header('origin');
       if (!origin || ![cfg.origin, ...(cfg.extraOrigins ?? [])].includes(origin) || c.req.header('x-kpi') !== '1') return c.json({ error: 'csrf' }, 403);
     }
-    const sid = getCookie(c, 'sid');
-    let user: User | null = null;
-    if (sid && sid.length < 100) {
-      const row = db.prepare(`SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires > ?`).get(sha256(sid), Date.now());
-      user = (row as unknown as User) ?? null;
-    }
-    c.set('user', user);
+    c.set('user', sessionUser(c));
     await next();
   });
   app.use('*', bodyLimit({ maxSize: MAX_PROGRESS, onError: (c) => c.json({ error: 'too_large' }, 413) }));
@@ -159,7 +160,10 @@ export function createApp(cfg: Config, db: DB, fetchImpl: typeof fetch = fetch) 
   });
 
   app.put('/progress', async (c) => {
-    const u = need(c);
+    if (!need(c)) return c.json({ error: 'auth' }, 401);
+    const body: unknown = await c.req.json().catch(() => null);
+    // Looked up again: the account may have been deleted (and its row id given to a new one) while the body was arriving.
+    const u = sessionUser(c);
     if (!u) return c.json({ error: 'auth' }, 401);
     if (!writes.allow(String(u.id))) return c.json({ error: 'rate_limited' }, 429);
     // The page says whose progress it sends: a tab left open by another account must not write into this one.
@@ -169,13 +173,17 @@ export function createApp(cfg: Config, db: DB, fetchImpl: typeof fetch = fetch) 
     // look the newest) and the answer back to the device's clock, so each side compares times of one clock only.
     const now = Date.now(), theirs = Number(c.req.header('x-kpi-now'));
     const skew = theirs > 0 && theirs < 1e14 && Math.abs(theirs - now) > 60_000 ? theirs - now : 0;
-    const incoming = shiftTimes(sanitize(await c.req.json().catch(() => null), now + skew), -skew);
+    // x-kpi-skew: the clock error at the last sync. If the clock was corrected since, the stored times still have the old error.
+    const last = Number(c.req.header('x-kpi-skew')) || 0;
+    const error = last && Math.abs(last) < 1e14 && Math.abs(last - skew) > 60_000 ? last : skew;
+    const incoming = shiftTimes(sanitize(body, now + error), -error, error === skew ? Infinity : now);
     const row = db.prepare('SELECT data FROM progress WHERE user_id = ?').get(u.id) as { data: string } | undefined;
     const merged = row ? sanitize(merge(incoming, sanitize(JSON.parse(row.data)))) : incoming;
     const data = JSON.stringify(merged);
     if (Buffer.byteLength(data) > MAX_PROGRESS) return c.json({ error: 'too_large' }, 413);
     db.prepare(`INSERT INTO progress (user_id, data, updated) VALUES (?, ?, ?) ON CONFLICT (user_id) DO UPDATE SET data = excluded.data, updated = excluded.updated`)
       .run(u.id, data, Date.now());
+    c.header('x-kpi-skew', String(skew));
     return c.json(shiftTimes(merged, skew));
   });
 

@@ -1,4 +1,4 @@
-import { load, replace, mergeIn, snapshot } from './progress';
+import { load, replace, mergeIn, snapshot, clockSkew, setClockSkew } from './progress';
 import { sanitize, emptyProgress, merge } from './xp';
 
 const H = { 'x-kpi': '1', 'content-type': 'application/json' };
@@ -8,6 +8,8 @@ const OWNER = 'kpi-owner';
 const stashKey = (uid: string) => `kpi-progress@${uid}`;
 let timer: ReturnType<typeof setTimeout> | undefined;
 let running: Promise<boolean> | null = null;
+/** Local progress after the last sync, when the account has all of it; null when something changed during the request. */
+let settled: string | null = null;
 
 const get = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 /** False when the browser refused to store the value (storage full or blocked). */
@@ -22,7 +24,9 @@ export type Me = { uid: string; name: string; avatar: string; provider: string }
 export async function fetchMe(): Promise<Me | null | undefined> {
   try {
     const r = await api('/me');
-    return r.ok ? ((await r.json()) as { user: Me | null }).user : undefined;
+    if (!r.ok) return undefined;
+    const { user } = (await r.json()) as { user: Me | null };
+    return user && typeof user.uid !== 'string' ? undefined : user; // without an id two accounts could be mixed up
   } catch { return undefined; }
 }
 
@@ -33,6 +37,7 @@ function adopt(uid: string): boolean {
   if (owner) {
     if (!set(stashKey(owner), JSON.stringify(load()))) return false;
     replace(emptyProgress());
+    setClockSkew(null);
   }
   const back = get(stashKey(uid));
   if (back) {
@@ -61,13 +66,19 @@ async function push(me?: Me): Promise<boolean> {
         uid = m.uid;
       }
       if (!adopt(uid)) return false;
-      const r = await fetch('/api/progress', { method: 'PUT', headers: { ...H, 'x-kpi-owner': uid, 'x-kpi-now': String(Date.now()) }, body: JSON.stringify(load()), credentials: 'same-origin' });
+      const sent = snapshot(), skew = clockSkew();
+      settled = null;
+      const r = await fetch('/api/progress', { method: 'PUT', headers: { ...H, 'x-kpi-owner': uid, 'x-kpi-now': String(Date.now()), ...(skew ? { 'x-kpi-skew': String(skew) } : {}) }, body: JSON.stringify(load()), credentials: 'same-origin' });
       if (r.status === 401) { setSignedIn(false); return false; }
       if (r.status === 409) { me = undefined; continue; } // another account signed in from a different tab
       if (!r.ok) return false;
       const server = sanitize(await r.json());
       if (get(OWNER) !== uid) return false;
-      mergeIn(server);
+      const clean = snapshot() === sent;
+      const nowSkew = Number(r.headers.get('x-kpi-skew')) || 0;
+      mergeIn(server, skew && Math.abs(nowSkew - skew) > 60_000 ? nowSkew - skew : 0);
+      setClockSkew(nowSkew);
+      if (clean) settled = snapshot();
       return true;
     }
     return false;
@@ -80,12 +91,18 @@ async function push(me?: Me): Promise<boolean> {
  */
 export async function logout(): Promise<'synced' | 'kept' | 'failed'> {
   clearTimeout(timer);
-  const synced = await syncNow();
-  const sent = snapshot();
+  // Another tab may save during the request: then send again, so that nothing is removed that the account does not have.
+  let synced = false;
+  for (let i = 0; i < 3 && !synced; i++) {
+    if (!(await syncNow())) break;
+    synced = settled !== null;
+  }
+  const sent = settled;
   try { if (!(await api('/logout', 'POST')).ok) return 'failed'; } catch { return 'failed'; }
   setSignedIn(false);
   if (!synced || snapshot() !== sent) return 'kept';
   replace(emptyProgress());
+  setClockSkew(null);
   set(OWNER, null);
   return 'synced';
 }

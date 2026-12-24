@@ -29,7 +29,7 @@
     addEventListener('kpi:progress', refresh);
     try {
       const out = sessionStorage.getItem('kpi-note');
-      note = out === 'synced' ? T['acct.loggedOut'] : out === 'kept' ? T['acct.loggedOutKept'] : '';
+      note = out === 'synced' ? T['acct.loggedOut'] : out === 'kept' ? T['acct.loggedOutKept'] : out === 'deleted' ? T['acct.deleted'] : '';
       sessionStorage.removeItem('kpi-note');
     } catch { /* ignore */ }
     try {
@@ -56,8 +56,10 @@
   }
   async function del() {
     if (!confirm(T['acct.deleteConfirm'])) return;
-    if (me && (await deleteAccount(me.uid))) location.reload();
-    else status = T['acct.syncFailed'];
+    if (me && (await deleteAccount(me.uid))) {
+      try { sessionStorage.setItem('kpi-note', 'deleted'); } catch { /* ignore */ }
+      location.reload();
+    } else status = T['acct.syncFailed'];
   }
   function toggleCat() {
     catHidden = !catHidden;

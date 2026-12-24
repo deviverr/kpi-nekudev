@@ -235,9 +235,9 @@ export function cleanCatName(s: unknown): string | null {
 /** Time of a new change: always later than the change it replaces, even when this device's clock is behind. */
 export const stamp = (prev?: number) => Math.max(Date.now(), Math.abs(prev ?? 0) + 1);
 
-/** Move every time in `p` by `ms`: progress from a device with a wrong clock, translated to the server's clock. */
-export function shiftTimes(p: Progress, ms: number): Progress {
-  const by = (v: number) => (v ? Math.sign(v) * Math.max(1, Math.abs(v) + ms) : v);
+/** Move every time in `p` by `ms` (never past `latest`): progress from a device with a wrong clock, translated to the server's clock. */
+export function shiftTimes(p: Progress, ms: number, latest = Infinity): Progress {
+  const by = (v: number) => (v ? Math.sign(v) * Math.max(1, Math.min(latest, Math.abs(v) + ms)) : v);
   for (const m of [p.codeAt, p.formAt]) for (const k of Object.keys(m)) m[k] = by(m[k]!);
   for (const s of Object.values(p.q)) s.lastSeen = by(s.lastSeen);
   for (const l of Object.values(p.lessons)) if (l.at) l.at = by(l.at);
@@ -248,11 +248,12 @@ export function shiftTimes(p: Progress, ms: number): Progress {
 
 /**
  * Validate untrusted JSON (from localStorage or the network).
- * Times later than `now` + 1 day (a device with a wrong clock) are pulled back, otherwise they would win every merge.
+ * Times later than `now` + 1 day (a device with a wrong clock) are pulled back, otherwise they would win every merge;
+ * `keepTimes` leaves them alone when the clock error is known and corrected later.
  */
-export function sanitize(x: unknown, now = Date.now()): Progress {
+export function sanitize(x: unknown, now = Date.now(), keepTimes = false): Progress {
   const latest = now + DAY;
-  const time = (v: number) => (Math.abs(v) > latest ? Math.sign(v) * now : v);
+  const time = (v: number) => (!keepTimes && Math.abs(v) > latest ? Math.sign(v) * now : v);
   const p = emptyProgress();
   if (!x || typeof x !== 'object') return p;
   const o = x as Record<string, unknown>;

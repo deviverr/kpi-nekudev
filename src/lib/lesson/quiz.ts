@@ -24,9 +24,20 @@ export const qid = (lessonKey: string, cardId: string) => `${lessonKey}#${cardId
 export const normAnswer = (s: string) =>
   s.normalize('NFC').replace(/[’ʼ`′‘']/g, "'").replace(/[–—]/g, '-').replace(/\s+/g, ' ').trim().toLowerCase();
 
+/** Value of a typed number: "−3", "10 000", "0,5" and "1 / 24" are understood; null for anything else (also for "3.0", which is not how an integer is written). */
+export function numericAnswer(s: string): number | null {
+  const t = s.replace(/\u2212/g, '-').replace(/\s*\/\s*/, '/').replace(/^-\s+/, '-').trim();
+  if (/^-?\d+$/.test(t) || /^-?\d{1,3}(\s\d{3})+$/.test(t)) return Number(t.replace(/\s/g, ''));
+  const m = t.match(/^(-?\d+)\/(\d+)$/);
+  const v = m ? Number(m[1]) / Number(m[2]) : /^-?\d+[.,]\d+$/.test(t) ? Number(t.replace(',', '.')) : NaN;
+  return Number.isFinite(v) && !Number.isInteger(v) ? v : null;
+}
+
 export const checkGap = (answers: readonly string[], given: string) => {
   const g = normAnswer(given);
-  return g.length > 0 && answers.some((a) => normAnswer(a) === g);
+  if (!g) return false;
+  const n = numericAnswer(g);
+  return answers.some((a) => normAnswer(a) === g || (n !== null && numericAnswer(normAnswer(a)) === n));
 };
 
 /** order: `given` is a list of indices into the correct `items`; identical texts are interchangeable. */
@@ -104,6 +115,25 @@ export const score = (right: number, total: number) => (total ? Math.round((righ
 /** Lesson score: share of check cards answered correctly on the first try (0..100). */
 export function lessonScore(firstTry: Record<string, boolean>, checkIds: readonly string[]) {
   return score(checkIds.filter((id) => firstTry[id]).length, checkIds.length);
+}
+
+/**
+ * State of a lesson that was left halfway at `step` (page reloaded, or continued on another device), read back from the
+ * answer stats: which questions were right on the first try, and the steps whose mistake still has to come back at the end.
+ */
+export function resumeState(steps: readonly { t: string; id?: string }[], lessonKey: string, step: number, stats: Record<string, QStat>, solved: Record<string, unknown>) {
+  const firstTry: Record<string, boolean> = {};
+  const redo: number[] = [];
+  steps.slice(0, step + 1).forEach((c, i) => {
+    if (!c.id) return;
+    const id = qid(lessonKey, c.id);
+    if (c.t === 'code') { if (i < step) firstTry[c.id] = id in solved; return; }
+    const s = stats[id];
+    if (!s) return;
+    firstTry[c.id] = s.wrong === 0;
+    if (i < step && s.fix === 2) redo.push(i);
+  });
+  return { firstTry, redo };
 }
 
 /** subject → lesson keys in course order (for the "whole subject" achievement). */

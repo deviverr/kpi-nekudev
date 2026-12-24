@@ -1,0 +1,162 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Академічна доброчесність** — цінності, принципи й правила чесного навчання та досліджень. Основа проста: видно, що в роботі ваше, а що запозичене.\n\nПравила визначає Закон України «Про академічну доброчесність» від 18.12.2025 № 4742-IX.",
+        "en": "**Academic integrity** (академічна доброчесність) is the values, principles and rules of honest study and research. The basis is simple: it is clear what in the work is yours and what is borrowed.\n\nThe rules are set by the Law of Ukraine «Про академічну доброчесність» of 18.12.2025, No. 4742-IX."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Цитата** — чужі слова без змін: лапки й посилання.\n\n**Перефразування** — чужа думка вашими словами: лапок немає, але посилання **є**.\n\nЗапис `[5, с. 12]` означає: джерело № 5 у списку, сторінка 12.",
+        "en": "A **quotation** (цитата) is someone else's words unchanged: quotation marks and a reference.\n\nA **paraphrase** (перефразування) is someone else's idea in your words: no quotation marks, but the reference **stays**.\n\nThe mark `[5, с. 12]` means source No. 5 in the list, page 12."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "paraphrase",
+      "q": {
+        "uk": "Ви переказали чужу думку своїми словами. Що потрібно?",
+        "en": "You retold someone's idea in your own words. What is needed?"
+      },
+      "options": {
+        "uk": [
+          "лише лапки",
+          "посилання на джерело",
+          "нічого: слова ж ваші",
+          "лапки й дозвіл автора"
+        ],
+        "en": [
+          "only quotation marks",
+          "a reference to the source",
+          "nothing: the words are yours",
+          "quotation marks and the author's permission"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Слова ваші, а думка чужа, тому посилання обов’язкове. Лапки потрібні лише для дослівної цитати.",
+        "en": "The words are yours but the idea is not, so a reference is required. Quotation marks are only for verbatim text."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "mosaic",
+      "q": {
+        "uk": "У чужому реченні замінили три слова й не послалися на джерело. Це…",
+        "en": "Three words in someone's sentence were replaced and no source was given. This is…"
+      },
+      "options": {
+        "uk": [
+          "правильне перефразування",
+          "пряма цитата",
+          "мозаїчний плагіат",
+          "самоплагіат"
+        ],
+        "en": [
+          "a correct paraphrase",
+          "a direct quotation",
+          "mosaic plagiarism",
+          "self-plagiarism"
+        ]
+      },
+      "answer": 2,
+      "why": {
+        "uk": "Думка й будова речення чужі, посилання немає. Самоплагіат — це повторне оприлюднення **власних** опублікованих результатів без вказівки на попередню публікацію.",
+        "en": "The idea and sentence structure are borrowed and there is no reference. Self-plagiarism means releasing your **own** published results again without naming the earlier publication."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Інші порушення:\n- **фабрикація** — дані вигадано;\n- **фальсифікація** — справжні дані свідомо змінено;\n- **несамостійне виконання** — списування, недозволена допомога;\n- **недоброчесне використання ШІ** — згенероване видано за власне.",
+        "en": "Other violations:\n- **fabrication** (фабрикація): data were invented;\n- **falsification** (фальсифікація): real data were deliberately changed;\n- **not doing the task yourself**: cheating, forbidden help;\n- **dishonest use of AI**: generated material passed off as your own."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "fabrication",
+      "q": {
+        "uk": "Програму не запускали, а в таблицю вписали правдоподібний час роботи. Це…",
+        "en": "The program was never run, but plausible running times were put in the table. This is…"
+      },
+      "options": {
+        "uk": [
+          "фальсифікація",
+          "фабрикація",
+          "плагіат",
+          "округлення"
+        ],
+        "en": [
+          "falsification",
+          "fabrication",
+          "plagiarism",
+          "rounding"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Даних не було, їх вигадали. Фальсифікація — це зміна даних, які справді є.",
+        "en": "There were no data, so they were invented. Falsification means changing data that really exist."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Опис книги за ДСТУ 8302:2015:\n\n*Селігей П. О. Світло і тіні наукового стилю : монографія. Київ : Вид. дім «Києво-Могилянська академія», 2016. 627 с.*\n\nЧастини розділяє крапка без тире. Для вебсторінки додають `URL:` і дату звернення.",
+        "en": "A book described by ДСТУ 8302:2015:\n\n*Селігей П. О. Світло і тіні наукового стилю : монографія. Київ : Вид. дім «Києво-Могилянська академія», 2016. 627 с.*\n\nParts are separated by a full stop with no dash. A web page also needs `URL:` and the date of access."
+      }
+    },
+    {
+      "t": "order",
+      "id": "book",
+      "q": {
+        "uk": "Складіть опис книги за ДСТУ 8302:2015",
+        "en": "Build a book description by ДСТУ 8302:2015"
+      },
+      "items": {
+        "uk": [
+          "Селігей П. О.",
+          "Світло і тіні наукового стилю : монографія.",
+          "Київ : Вид. дім «Києво-Могилянська академія»,",
+          "2016.",
+          "627 с."
+        ],
+        "en": [
+          "Селігей П. О.",
+          "Світло і тіні наукового стилю : монографія.",
+          "Київ : Вид. дім «Києво-Могилянська академія»,",
+          "2016.",
+          "627 с."
+        ]
+      },
+      "why": {
+        "uk": "Автор → назва й вид видання → місто й видавництво → рік → кількість сторінок.",
+        "en": "Author → title and kind of publication → city and publisher → year → number of pages."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "url",
+      "q": {
+        "uk": "Сайт відкрили 16 грудня. Допишіть слово за ДСТУ 8302:2015: *(дата ___: 16.12.2026)*",
+        "en": "You opened a site on 16 December. Complete the note as ДСТУ 8302:2015 requires: *(дата ___: 16.12.2026)*"
+      },
+      "answers": {
+        "uk": [
+          "звернення"
+        ],
+        "en": [
+          "звернення"
+        ]
+      },
+      "why": {
+        "uk": "Вебсторінка може змінитися, тому вказують дату, коли ви її читали.",
+        "en": "A web page may change, so you state the date when you read it."
+      }
+    }
+  ]
+}

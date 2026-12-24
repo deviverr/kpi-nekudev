@@ -38,8 +38,8 @@
     {
       "t": "explain",
       "text": {
-        "uk": "**Колізія** (collision) — два різні ключі з однаковим хешем: при $m = 7$ це 22 і 15. Колізії неминучі, бо ключів більше, ніж клітинок.\n\n**Метод ланцюжків** (separate chaining): кожна клітинка — вказівник на однозв’язний список ключів із цим хешем.\n\n```text\n0: 28\n1: 15 -> 22\n3: 31 -> 10\n4: 4\n```",
-        "en": "A **collision** is two different keys with the same hash: with $m = 7$ these are 22 and 15. Collisions are unavoidable because there are more keys than cells.\n\n**Separate chaining**: each cell is a pointer to a singly linked list of keys with that hash.\n\n```text\n0: 28\n1: 15 -> 22\n3: 31 -> 10\n4: 4\n```"
+        "uk": "**Колізія** (collision) — два різні ключі з однаковим хешем: при $m = 7$ це 22 і 15. Колізії неминучі, бо можливих ключів більше, ніж клітинок.\n\n**Метод ланцюжків** (separate chaining): кожна клітинка — вказівник на однозв’язний список ключів із цим хешем.\n\n```text\n0: 28\n1: 15 -> 22\n3: 31 -> 10\n4: 4\n```",
+        "en": "A **collision** is two different keys with the same hash: with $m = 7$ these are 22 and 15. Collisions are unavoidable because there are more possible keys than cells.\n\n**Separate chaining**: each cell is a pointer to a singly linked list of keys with that hash.\n\n```text\n0: 28\n1: 15 -> 22\n3: 31 -> 10\n4: 4\n```"
       }
     },
     {
@@ -68,7 +68,7 @@
         ]
       },
       "why": {
-        "uk": "$\\alpha = n / m = 6 / 3 = 2$: у середньому по 2 ключі в ланцюжку. Час пора перехешувати.",
+        "uk": "$\\alpha = n / m = 6 / 3 = 2$: у середньому по 2 ключі в ланцюжку. Пора перехешувати.",
         "en": "$\\alpha = n / m = 6 / 3 = 2$: on average 2 keys per chain. Time to rehash."
       }
     },

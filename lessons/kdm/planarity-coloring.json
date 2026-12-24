@@ -1,0 +1,139 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Ізоморфні графи** відрізняються лише назвами вершин: є бієкція вершин, яка зберігає суміжність і несуміжність.\n\nОднакові кількості вершин і ребер та степені — умова **необхідна, але не достатня**.",
+        "en": "**Isomorphic graphs** differ only in vertex names: some bijection of vertices preserves both adjacency and non-adjacency.\n\nEqual numbers of vertices and edges and equal degrees are **necessary but not sufficient**."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "iso",
+      "q": {
+        "uk": "Цикл $C_6$ і два окремі трикутники мають по 6 вершин, 6 ребер і всі степені 2. Чи ізоморфні вони?",
+        "en": "The cycle $C_6$ and two separate triangles both have 6 vertices, 6 edges and all degrees 2. Are they isomorphic?"
+      },
+      "options": {
+        "uk": [
+          "так, бо степені однакові",
+          "ні, бо кількість компонент різна",
+          "так, бо кількість ребер однакова",
+          "ні, бо в одного більше вершин"
+        ],
+        "en": [
+          "yes, the degrees are equal",
+          "no, the number of components differs",
+          "yes, the number of edges is equal",
+          "no, one has more vertices"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "$C_6$ зв’язний, а трикутники утворюють дві компоненти. Ізоморфізм зберігає кількість компонент.",
+        "en": "$C_6$ is connected, while the triangles form two components. An isomorphism preserves the number of components."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Планарний граф** можна намалювати без перетинів ребер. Ребра ділять площину на **грані**; зовнішня область — теж грань.\n\nДля зв’язного плоского графа діє **формула Ейлера**: $n - m + f = 2$, де $n$ — вершини, $m$ — ребра, $f$ — грані.",
+        "en": "A **planar graph** can be drawn without crossing edges. The edges split the plane into **faces**; the outer region is a face too.\n\nA connected plane graph satisfies **Euler's formula**: $n - m + f = 2$, where $n$ counts vertices, $m$ edges and $f$ faces."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "euler",
+      "q": {
+        "uk": "Зв’язний плоский граф має 7 вершин і 11 ребер. Кількість граней дорівнює ___",
+        "en": "A connected plane graph has 7 vertices and 11 edges. The number of faces is ___"
+      },
+      "answers": {
+        "uk": [
+          "6"
+        ],
+        "en": [
+          "6"
+        ]
+      },
+      "why": {
+        "uk": "$f = 2 - n + m = 2 - 7 + 11 = 6$, разом із зовнішньою гранню.",
+        "en": "$f = 2 - n + m = 2 - 7 + 11 = 6$, including the outer face."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "У простому планарному графі з $n \\ge 3$ маємо $m \\le 3n - 6$, а без трикутників — $m \\le 2n - 4$.\n\n$K_5$: $10 > 9$. $K_{3,3}$: $9 > 8$. Обидва не планарні.\n\n**Теорема Понтрягіна — Куратовського**: граф планарний тоді й лише тоді, коли не містить підграфа, утвореного з $K_5$ або $K_{3,3}$ додаванням вершин на ребра (можливо, жодної).",
+        "en": "A simple planar graph with $n \\ge 3$ has $m \\le 3n - 6$, and without triangles $m \\le 2n - 4$.\n\n$K_5$: $10 > 9$. $K_{3,3}$: $9 > 8$. Neither is planar.\n\n**Kuratowski's theorem**: a graph is planar if and only if it has no subgraph obtained from $K_5$ or $K_{3,3}$ by placing extra vertices (possibly none) on edges."
+      }
+    },
+    {
+      "t": "tool",
+      "tool": "graph",
+      "props": {
+        "edges": "1 4\n1 5\n1 6\n2 4\n2 5\n2 6\n3 4\n3 5\n3 6",
+        "algo": "bfs",
+        "start": 1
+      },
+      "task": {
+        "uk": "Це $K_{3,3}$. Перетягніть вершини й спробуйте позбутися всіх перетинів: не вийде. У розділі «Матриці та властивості» знайдіть дві частини дводольного графа.",
+        "en": "This is $K_{3,3}$. Drag the vertices and try to remove every crossing: it is impossible. Under “Matrices and properties” find the two parts of the bipartite graph."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Хроматичне число** $\\chi(G)$ — найменша кількість кольорів, за якої кінці кожного ребра мають різні кольори.\n\n- $\\chi(K_n) = n$;\n- дводольний граф з ребрами: $\\chi = 2$;\n- планарний граф: $\\chi \\le 4$.\n\nГрані фарбують через **двоїстий граф**: його вершини — грані, а кожне ребро перетинає одне ребро початкового графа.",
+        "en": "The **chromatic number** $\\chi(G)$ is the fewest colours for which the ends of every edge have different colours.\n\n- $\\chi(K_n) = n$;\n- a bipartite graph with edges: $\\chi = 2$;\n- a planar graph: $\\chi \\le 4$.\n\nFaces are coloured through the **dual graph**: its vertices are the faces, and each of its edges crosses one edge of the original graph."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "odd-cycle",
+      "q": {
+        "uk": "Хроматичне число циклу $C_5$ дорівнює ___",
+        "en": "The chromatic number of the cycle $C_5$ is ___"
+      },
+      "answers": {
+        "uk": [
+          "3"
+        ],
+        "en": [
+          "3"
+        ]
+      },
+      "why": {
+        "uk": "Якщо чергувати два кольори на непарному циклі, перша й остання вершини матимуть однаковий колір. Потрібен третій.",
+        "en": "If two colours alternate around an odd cycle, the first and last vertices get the same colour. A third one is needed."
+      }
+    },
+    {
+      "t": "order",
+      "id": "welsh-powell",
+      "q": {
+        "uk": "Розставте кроки алгоритму Уелша — Пауелла.",
+        "en": "Put the steps of the Welsh–Powell algorithm in order."
+      },
+      "items": {
+        "uk": [
+          "Впорядкувати вершини за спаданням степенів",
+          "Дати новий колір першій незафарбованій вершині",
+          "Тим самим кольором фарбувати далі за списком вершини, не суміжні з уже пофарбованими в нього",
+          "Повторювати з новим кольором, доки є незафарбовані вершини"
+        ],
+        "en": [
+          "Sort the vertices by decreasing degree",
+          "Give a new colour to the first uncoloured vertex",
+          "Go down the list and give the same colour to vertices not adjacent to any that already have it",
+          "Repeat with a new colour while uncoloured vertices remain"
+        ]
+      },
+      "why": {
+        "uk": "Алгоритм жадібний: він швидкий, але може використати більше кольорів, ніж хроматичне число.",
+        "en": "The algorithm is greedy: it is fast but may use more colours than the chromatic number."
+      }
+    }
+  ]
+}

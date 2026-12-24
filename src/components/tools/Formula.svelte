@@ -13,7 +13,7 @@
 -->
 <script lang="ts">
   import { onMount, onDestroy, tick } from 'svelte';
-  import { load, save, toolUsed } from '../../lib/progress';
+  import { load, setFormula, toolUsed } from '../../lib/progress';
   import { wrapMath } from '../../tools/calculus/mathml';
   import type { MathfieldElement as MFE } from 'mathlive';
 
@@ -126,20 +126,16 @@
   function doSave() {
     const s = out();
     if (!s) return;
-    const p = load();
-    const rest = p.formulas.filter((x) => x !== s);
+    const rest = load().formulas.filter((x) => x !== s);
     if (rest.length >= 200) { msg = T.full; return; }
-    p.formulas = [s, ...rest].slice(0, 200);
-    save(p, 'formula');
-    list = p.formulas.slice(); renderSaved();
+    setFormula(s, true);
+    list = load().formulas.slice(); renderSaved();
     msg = T.savedOk; toolUsed();
   }
   function del(i: number) {
-    const p = load();
     const s = list[i];
-    p.formulas = p.formulas.filter((x) => x !== s);
-    save(p, 'formula');
-    list = p.formulas.slice(); renderSaved();
+    if (s !== undefined) setFormula(s, false);
+    list = load().formulas.slice(); renderSaved();
   }
 
   // ---------- PNG export (KaTeX HTML → SVG foreignObject → canvas; the SVG itself is never saved) ----------

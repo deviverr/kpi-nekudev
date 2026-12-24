@@ -117,7 +117,7 @@ count 6, cap 8
 - `a = realloc(a, …)`: on failure `NULL` overwrites the only address of the old block, which is lost for good (a leak).
 - `realloc(a, next)`: the size is in bytes, not elements; you need `next * sizeof *a`.
 - Using the old pointer, or an `&a[i]` saved earlier, after a successful `realloc`.
-- Growing by 1 element each time: the block moves on almost every step; double the capacity.
+- Growing by 1 element each time: `realloc` is called on every step and may copy the whole block each time; double the capacity.
 - A function takes `int *arr` and does `arr = realloc(...)`: the caller never sees the new address; you need `int **`.
 
 </div>

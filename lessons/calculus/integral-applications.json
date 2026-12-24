@@ -1,0 +1,147 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Площа, довжина й об’єм обчислюються однаково: розрізаємо на тонкі шматочки, записуємо величину одного шматочка і додаємо їх інтегралом. Шматочок площі — смужка висоти $y$ і ширини $dx$: $S = \\int y\\,dx$. Якщо на кривій $x = x(t)$, $y = y(t)$ функція $x(t)$ монотонна, а $y(t)$ не змінює знака, то $dx = x'(t)\\,dt$ і $$S = \\left\\lvert\\int_{\\alpha}^{\\beta} y(t)\\,x'(t)\\,dt\\right\\rvert.$$",
+        "en": "Area, length and volume are found the same way: cut into thin pieces, write down one piece and add them with an integral. A piece of area is a strip of height $y$ and width $dx$: $S = \\int y\\,dx$. For a curve $x = x(t)$, $y = y(t)$ with monotonic $x(t)$ and $y(t)$ of constant sign we have $dx = x'(t)\\,dt$, so $$S = \\left\\lvert\\int_{\\alpha}^{\\beta} y(t)\\,x'(t)\\,dt\\right\\rvert.$$"
+      }
+    },
+    {
+      "t": "gap",
+      "id": "parametric",
+      "q": {
+        "uk": "Крива $x = t^2$, $y = t$, $0 \\le t \\le 3$. Площа між нею і віссю $Ox$ дорівнює ___",
+        "en": "The curve is $x = t^2$, $y = t$, $0 \\le t \\le 3$. The area between it and the $Ox$ axis is ___"
+      },
+      "answers": {
+        "uk": [
+          "18"
+        ],
+        "en": [
+          "18"
+        ]
+      },
+      "why": {
+        "uk": "$\\int_0^3 t \\cdot 2t\\,dt = \\frac{2t^3}{3}\\Big|_0^3 = 18$. Без множника $x' = 2t$ вийшло б $4{,}5$.",
+        "en": "$\\int_0^3 t \\cdot 2t\\,dt = \\frac{2t^3}{3}\\Big|_0^3 = 18$. Without the factor $x' = 2t$ you would get $4.5$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "У **полярних координатах** (polar coordinates) шматочок — вузький сектор радіуса $r$ з кутом $d\\varphi$. Його площа $\\frac12 r^2\\,d\\varphi$, тому $$S = \\frac12\\int_{\\alpha}^{\\beta} r^2(\\varphi)\\,d\\varphi.$$",
+        "en": "In **polar coordinates** a piece is a narrow sector of radius $r$ with angle $d\\varphi$. Its area is $\\frac12 r^2\\,d\\varphi$, so $$S = \\frac12\\int_{\\alpha}^{\\beta} r^2(\\varphi)\\,d\\varphi.$$"
+      }
+    },
+    {
+      "t": "choice",
+      "id": "polar",
+      "q": {
+        "uk": "Площа сектора, обмеженого дугою $r = 1 + \\varphi$, $0 \\le \\varphi \\le 1$, — це",
+        "en": "The area of the sector bounded by the arc $r = 1 + \\varphi$, $0 \\le \\varphi \\le 1$, is"
+      },
+      "options": {
+        "uk": [
+          "$\\int_0^1 (1 + \\varphi)\\,d\\varphi$",
+          "$\\frac12\\int_0^1 (1 + \\varphi)^2\\,d\\varphi$",
+          "$\\frac12\\int_0^1 (1 + \\varphi)\\,d\\varphi$",
+          "$\\frac12\\int_0^1 (1 + \\varphi^2)\\,d\\varphi$"
+        ],
+        "en": [
+          "$\\int_0^1 (1 + \\varphi)\\,d\\varphi$",
+          "$\\frac12\\int_0^1 (1 + \\varphi)^2\\,d\\varphi$",
+          "$\\frac12\\int_0^1 (1 + \\varphi)\\,d\\varphi$",
+          "$\\frac12\\int_0^1 (1 + \\varphi^2)\\,d\\varphi$"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "До квадрата підносимо весь радіус: $r^2 = (1 + \\varphi)^2$, а не $1 + \\varphi^2$. Множник $\\frac12$ обов’язковий.",
+        "en": "Square the whole radius: $r^2 = (1 + \\varphi)^2$, not $1 + \\varphi^2$. The factor $\\frac12$ is required."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Довжина дуги** (arc length): шматочок — гіпотенуза з катетами $dx$ і $dy$.$$L = \\int_a^b \\sqrt{1 + (y')^2}\\,dx, \\qquad L = \\int_{\\alpha}^{\\beta} \\sqrt{(x')^2 + (y')^2}\\,dt.$$ У полярних координатах під коренем $r^2 + (r')^2$.",
+        "en": "**Arc length**: a piece is the hypotenuse with legs $dx$ and $dy$.$$L = \\int_a^b \\sqrt{1 + (y')^2}\\,dx, \\qquad L = \\int_{\\alpha}^{\\beta} \\sqrt{(x')^2 + (y')^2}\\,dt.$$ In polar coordinates the root contains $r^2 + (r')^2$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "length",
+      "q": {
+        "uk": "Довжина дуги $x = 3t$, $y = 4t$, $0 \\le t \\le 2$ дорівнює ___",
+        "en": "The length of the arc $x = 3t$, $y = 4t$, $0 \\le t \\le 2$ is ___"
+      },
+      "answers": {
+        "uk": [
+          "10"
+        ],
+        "en": [
+          "10"
+        ]
+      },
+      "why": {
+        "uk": "$\\sqrt{3^2 + 4^2} = 5$, тому $L = \\int_0^2 5\\,dt = 10$. Це відрізок від $(0;\\, 0)$ до $(6;\\, 8)$.",
+        "en": "$\\sqrt{3^2 + 4^2} = 5$, so $L = \\int_0^2 5\\,dt = 10$. This is the segment from $(0;\\, 0)$ to $(6;\\, 8)$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Тіло обертання** (solid of revolution) для $f \\ge 0$:\n\n- навколо $Ox$ перерізи — круги: $V = \\pi\\int_a^b f^2(x)\\,dx$;\n- навколо $Oy$ ($a \\ge 0$) — циліндричні шари: $V = 2\\pi\\int_a^b x f(x)\\,dx$.",
+        "en": "**Solid of revolution** for $f \\ge 0$:\n\n- about $Ox$ the cross-sections are discs: $V = \\pi\\int_a^b f^2(x)\\,dx$;\n- about $Oy$ ($a \\ge 0$) use cylindrical shells: $V = 2\\pi\\int_a^b x f(x)\\,dx$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "cone",
+      "q": {
+        "uk": "Фігуру під $y = x$, $0 \\le x \\le 3$, обертають навколо $Ox$. Об’єм дорівнює $k\\pi$, де $k =$ ___",
+        "en": "The region under $y = x$, $0 \\le x \\le 3$, is rotated about $Ox$. The volume is $k\\pi$ with $k =$ ___"
+      },
+      "answers": {
+        "uk": [
+          "9"
+        ],
+        "en": [
+          "9"
+        ]
+      },
+      "why": {
+        "uk": "$\\pi\\int_0^3 x^2\\,dx = 9\\pi$. Це конус: $\\frac13\\pi \\cdot 3^2 \\cdot 3 = 9\\pi$.",
+        "en": "$\\pi\\int_0^3 x^2\\,dx = 9\\pi$. It is a cone: $\\frac13\\pi \\cdot 3^2 \\cdot 3 = 9\\pi$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "washers",
+      "q": {
+        "uk": "Фігуру між $y = x$ і $y = x^3$, $0 \\le x \\le 1$, обертають навколо $Ox$. Об’єм — це",
+        "en": "The region between $y = x$ and $y = x^3$, $0 \\le x \\le 1$, is rotated about $Ox$. The volume is"
+      },
+      "options": {
+        "uk": [
+          "$\\pi\\int_0^1 (x - x^3)^2\\,dx$",
+          "$\\pi\\int_0^1 (x - x^3)\\,dx$",
+          "$2\\pi\\int_0^1 x(x - x^3)\\,dx$",
+          "$\\pi\\int_0^1 (x^2 - x^6)\\,dx$"
+        ],
+        "en": [
+          "$\\pi\\int_0^1 (x - x^3)^2\\,dx$",
+          "$\\pi\\int_0^1 (x - x^3)\\,dx$",
+          "$2\\pi\\int_0^1 x(x - x^3)\\,dx$",
+          "$\\pi\\int_0^1 (x^2 - x^6)\\,dx$"
+        ]
+      },
+      "answer": 3,
+      "why": {
+        "uk": "Переріз — кільце з радіусами $x$ і $x^3$, його площа $\\pi(x^2 - x^6)$. Віднімаємо квадрати, а не підносимо до квадрата різницю; третій варіант — обертання навколо $Oy$.",
+        "en": "The cross-section is a ring with radii $x$ and $x^3$ and area $\\pi(x^2 - x^6)$. Subtract the squares, do not square the difference; the third option is rotation about $Oy$."
+      }
+    }
+  ]
+}

@@ -72,8 +72,8 @@
     {
       "t": "explain",
       "text": {
-        "uk": "Правила проб:\n- лінійне $(h(k) + i) \\bmod m$ — зайняті комірки злипаються в довгі відрізки (**первинне скупчення**, primary clustering);\n- квадратичне $(h(k) + i^2) \\bmod m$;\n- **подвійне хешування** (double hashing) $(h_1(k) + i \\cdot h_2(k)) \\bmod m$ — крок залежить від ключа, $h_2(k) \\ne 0$ і взаємно простий з $m$.\n\nТут завжди $\\alpha = n / m < 1$; таблицю збільшують, щойно $\\alpha$ перевищує приблизно 0,5–0,7.",
-        "en": "Probing rules:\n- linear $(h(k) + i) \\bmod m$: taken slots merge into long runs (**primary clustering**);\n- quadratic $(h(k) + i^2) \\bmod m$;\n- **double hashing** $(h_1(k) + i \\cdot h_2(k)) \\bmod m$: the step depends on the key, $h_2(k) \\ne 0$ and coprime with $m$.\n\nHere always $\\alpha = n / m < 1$; the table is grown as soon as $\\alpha$ exceeds about 0.5–0.7."
+        "uk": "Правила проб:\n- лінійне $(h(k) + i) \\bmod m$ — зайняті комірки злипаються в довгі відрізки (**первинне скупчення**, primary clustering);\n- квадратичне $(h(k) + i^2) \\bmod m$;\n- **подвійне хешування** (double hashing) $(h_1(k) + i \\cdot h_2(k)) \\bmod m$ — крок залежить від ключа, $h_2(k) \\ne 0$ і взаємно простий з $m$.\n\nТут завжди $\\alpha = n / m \\le 1$; таблицю збільшують, щойно $\\alpha$ перевищує приблизно 0,5–0,7.",
+        "en": "Probing rules:\n- linear $(h(k) + i) \\bmod m$: taken slots merge into long runs (**primary clustering**);\n- quadratic $(h(k) + i^2) \\bmod m$;\n- **double hashing** $(h_1(k) + i \\cdot h_2(k)) \\bmod m$: the step depends on the key, $h_2(k) \\ne 0$ and coprime with $m$.\n\nHere always $\\alpha = n / m \\le 1$; the table is grown as soon as $\\alpha$ exceeds about 0.5–0.7."
       }
     },
     {

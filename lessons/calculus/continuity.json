@@ -11,8 +11,8 @@
     {
       "t": "explain",
       "text": {
-        "uk": "Три типи розриву:\n- **усувний** (removable): однобічні скінченні й рівні, але $f(a)$ інше або не визначене;\n- **I роду**, стрибок (jump): однобічні скінченні, але різні;\n- **II роду** (essential): хоча б одна однобічна нескінченна або не існує.",
-        "en": "Three types of discontinuity:\n- **removable**: the one-sided limits are finite and equal, but $f(a)$ differs or is undefined;\n- **first kind**, a jump: the one-sided limits are finite but different;\n- **second kind** (essential): at least one one-sided limit is infinite or does not exist."
+        "uk": "Три типи розриву:\n- **усувний** (removable), I роду: однобічні скінченні й рівні, але $f(a)$ інше або не визначене;\n- **стрибок** (jump), теж I роду: однобічні скінченні, але різні;\n- **II роду** (essential): хоча б одна однобічна нескінченна або не існує.",
+        "en": "Three types of discontinuity:\n- **removable**, first kind: the one-sided limits are finite and equal, but $f(a)$ differs or is undefined;\n- **jump**, also first kind: the one-sided limits are finite but different;\n- **second kind** (essential): at least one one-sided limit is infinite or does not exist."
       }
     },
     {

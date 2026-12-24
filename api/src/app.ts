@@ -2,8 +2,8 @@ import { Hono, type Context } from 'hono';
 import { getCookie, setCookie, deleteCookie } from 'hono/cookie';
 import { bodyLimit } from 'hono/body-limit';
 import { type DB, upsertUser, type User } from './db';
-import { token, sha256, challenge, RateLimiter } from './security';
-import { merge, sanitize, emptyProgress } from '../../src/lib/xp';
+import { token, sha256, challenge, safeEqual, RateLimiter } from './security';
+import { merge, sanitize, emptyProgress, shiftTimes } from '../../src/lib/xp';
 
 export interface Config {
   origin: string; // https://kpi.nekudev.com (canonical, used for OAuth redirects)
@@ -16,15 +16,28 @@ export interface Config {
 }
 
 const SESSION_DAYS = 30;
+/** Largest stored progress. The request limit is the same, so whatever the server returns can be sent back. */
+const MAX_PROGRESS = 1024 * 1024;
+/** Opaque id the browser uses to tell accounts apart; the provider's own id is never sent. */
+const publicId = (u: User) => sha256(`uid:${u.provider}:${u.provider_id}:${u.created}`).slice(0, 24);
 type Env = { Variables: { user: User | null } };
 
 export function createApp(cfg: Config, db: DB, fetchImpl: typeof fetch = fetch) {
   const app = new Hono<Env>().basePath('/api');
-  const general = new RateLimiter(120, 60_000);
-  const auth = new RateLimiter(20, 60_000);
+  // A whole class can share one address, so the per-address limits are generous and writes are limited per user.
+  const general = new RateLimiter(1200, 60_000);
+  const auth = new RateLimiter(120, 60_000);
+  const writes = new RateLimiter(40, 60_000);
 
   const ip = (c: Context) => (cfg.trustProxy ? c.req.header('cf-connecting-ip') ?? c.req.header('x-real-ip') : undefined) ?? 'local';
   const cookieOpts = { httpOnly: true, secure: cfg.secureCookies, sameSite: 'Lax' as const, path: '/api' };
+
+  const sessionUser = (c: Context): User | null => {
+    const sid = getCookie(c, 'sid');
+    if (!sid || sid.length >= 100) return null;
+    const row = db.prepare(`SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires > ?`).get(sha256(sid), Date.now());
+    return (row as unknown as User) ?? null;
+  };
 
   app.use('*', async (c, next) => {
     if (!general.allow(ip(c))) return c.json({ error: 'rate_limited' }, 429);
@@ -34,16 +47,10 @@ export function createApp(cfg: Config, db: DB, fetchImpl: typeof fetch = fetch) 
       const origin = c.req.header('origin');
       if (!origin || ![cfg.origin, ...(cfg.extraOrigins ?? [])].includes(origin) || c.req.header('x-kpi') !== '1') return c.json({ error: 'csrf' }, 403);
     }
-    const sid = getCookie(c, 'sid');
-    let user: User | null = null;
-    if (sid && sid.length < 100) {
-      const row = db.prepare(`SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires > ?`).get(sha256(sid), Date.now());
-      user = (row as unknown as User) ?? null;
-    }
-    c.set('user', user);
+    c.set('user', sessionUser(c));
     await next();
   });
-  app.use('*', bodyLimit({ maxSize: 512 * 1024, onError: (c) => c.json({ error: 'too_large' }, 413) }));
+  app.use('*', bodyLimit({ maxSize: MAX_PROGRESS, onError: (c) => c.json({ error: 'too_large' }, 413) }));
 
   app.get('/health', (c) => {
     db.prepare('SELECT 1').get();
@@ -101,11 +108,14 @@ export function createApp(cfg: Config, db: DB, fetchImpl: typeof fetch = fetch) 
     });
     app.get(`/auth/${name}/callback`, async (c) => {
       if (!p.cfg) return c.json({ error: 'disabled' }, 404);
-      let st: { state: string; verifier: string; ret: string };
-      try { st = JSON.parse(getCookie(c, 'oauth') ?? ''); } catch { return c.text('Login expired. Try again.', 400); }
+      let st: { state?: unknown; verifier?: unknown; ret?: unknown } | null = null;
+      try { st = JSON.parse(getCookie(c, 'oauth') ?? ''); } catch { /* expired or damaged */ }
       deleteCookie(c, 'oauth', cookieOpts);
-      const code = c.req.query('code');
-      if (!code || c.req.query('state') !== st.state) return c.text('Login failed (state). Try again.', 400);
+      const ret = safeReturn(typeof st?.ret === 'string' ? st.ret : undefined);
+      const failed = () => c.redirect(`${ret}?login=failed`);
+      const code = c.req.query('code'), state = c.req.query('state');
+      if (typeof st?.state !== 'string' || typeof st.verifier !== 'string' || !st.state || !st.verifier) return failed();
+      if (!code || !state || !safeEqual(state, st.state)) return failed();
       try {
         const tr = await fetchImpl(p.tokenUrl, {
           method: 'POST',
@@ -116,9 +126,9 @@ export function createApp(cfg: Config, db: DB, fetchImpl: typeof fetch = fetch) 
         if (!tj.access_token) throw new Error('token');
         const u = await p.user(tj.access_token);
         startSession(c, upsertUser(db, name, u.id, u.name, u.avatar));
-        return c.redirect(`${st.ret}${st.ret.includes('?') ? '&' : '?'}login=1`);
+        return c.redirect(`${ret}?login=1`);
       } catch {
-        return c.text('Login failed. Try again.', 502);
+        return failed();
       }
     });
   }
@@ -137,7 +147,7 @@ export function createApp(cfg: Config, db: DB, fetchImpl: typeof fetch = fetch) 
   app.get('/me', (c) => {
     const u = c.get('user');
     if (!u) return c.json({ user: null });
-    return c.json({ user: { name: u.name, avatar: u.avatar, provider: u.provider } });
+    return c.json({ user: { uid: publicId(u), name: u.name, avatar: u.avatar, provider: u.provider } });
   });
 
   const need = (c: Context<Env>) => c.get('user');
@@ -150,14 +160,31 @@ export function createApp(cfg: Config, db: DB, fetchImpl: typeof fetch = fetch) 
   });
 
   app.put('/progress', async (c) => {
-    const u = need(c);
+    if (!need(c)) return c.json({ error: 'auth' }, 401);
+    const body: unknown = await c.req.json().catch(() => null);
+    // Looked up again: the account may have been deleted (and its row id given to a new one) while the body was arriving.
+    const u = sessionUser(c);
     if (!u) return c.json({ error: 'auth' }, 401);
-    const incoming = sanitize(await c.req.json().catch(() => null));
+    if (!writes.allow(String(u.id))) return c.json({ error: 'rate_limited' }, 429);
+    // The page says whose progress it sends: a tab left open by another account must not write into this one.
+    const owner = c.req.header('x-kpi-owner');
+    if (owner && owner !== publicId(u)) return c.json({ error: 'other_account' }, 409);
+    // A device with a wrong clock sends its own time. Its timestamps are translated to our clock (or its old data would
+    // look the newest) and the answer back to the device's clock, so each side compares times of one clock only.
+    const now = Date.now(), theirs = Number(c.req.header('x-kpi-now'));
+    const skew = theirs > 0 && theirs < 1e14 && Math.abs(theirs - now) > 60_000 ? theirs - now : 0;
+    // x-kpi-skew: the clock error at the last sync. If the clock was corrected since, the stored times still have the old error.
+    const last = Number(c.req.header('x-kpi-skew')) || 0;
+    const error = last && Math.abs(last) < 1e14 && Math.abs(last - skew) > 60_000 ? last : skew;
+    const incoming = shiftTimes(sanitize(body, now + error), -error, error === skew ? Infinity : now);
     const row = db.prepare('SELECT data FROM progress WHERE user_id = ?').get(u.id) as { data: string } | undefined;
-    const merged = row ? merge(incoming, sanitize(JSON.parse(row.data))) : incoming;
+    const merged = row ? sanitize(merge(incoming, sanitize(JSON.parse(row.data)))) : incoming;
+    const data = JSON.stringify(merged);
+    if (Buffer.byteLength(data) > MAX_PROGRESS) return c.json({ error: 'too_large' }, 413);
     db.prepare(`INSERT INTO progress (user_id, data, updated) VALUES (?, ?, ?) ON CONFLICT (user_id) DO UPDATE SET data = excluded.data, updated = excluded.updated`)
-      .run(u.id, JSON.stringify(merged), Date.now());
-    return c.json(merged);
+      .run(u.id, data, Date.now());
+    c.header('x-kpi-skew', String(skew));
+    return c.json(shiftTimes(merged, skew));
   });
 
   app.get('/export', (c) => {
@@ -178,6 +205,8 @@ export function createApp(cfg: Config, db: DB, fetchImpl: typeof fetch = fetch) 
   app.delete('/account', (c) => {
     const u = need(c);
     if (!u) return c.json({ error: 'auth' }, 401);
+    // The page names the account it shows: a tab left open by another person must not delete this one.
+    if (c.req.header('x-kpi-owner') !== publicId(u)) return c.json({ error: 'other_account' }, 409);
     db.prepare('DELETE FROM users WHERE id = ?').run(u.id);
     deleteCookie(c, 'sid', cookieOpts);
     return c.json({ ok: true });

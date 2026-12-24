@@ -12,7 +12,7 @@
       "t": "choice",
       "id": "not-space",
       "q": {
-        "uk": "Що **не** є лінійним простором з звичайними діями?",
+        "uk": "Що **не** є лінійним простором зі звичайними діями?",
         "en": "Which is **not** a vector space under the usual operations?"
       },
       "options": {

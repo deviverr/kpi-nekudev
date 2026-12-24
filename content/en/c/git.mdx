@@ -43,7 +43,7 @@ Once per computer, set your name and email: `git config --global user.name "…"
 | repository (`.git`) | all commits | `git push` to a server |
 
 - `git remote add origin <URL>` connects a **remote** repository, for example on GitHub.
-- `git push -u origin main` sends commits; after that just `git push`. `git pull` fetches other people's changes.
+- `git push -u origin main` sends the commits of the branch `main`; after that just `git push`. If `git status` shows `On branch master`, rename the branch first: `git branch -M main`. `git pull` fetches other people's changes.
 - A **branch** is a separate line of commits: `git switch -c fix-input` creates and switches to a branch, `git switch main` goes back, `git merge fix-input` merges it into the current one.
 - `.gitignore` lists what should not be stored: executables, `*.o`, editor settings.
 

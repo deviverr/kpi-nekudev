@@ -1,0 +1,107 @@
+---
+title: Logical inference and the resolution method
+idea: To prove that a conclusion follows from premises, add its negation to them and derive new clauses until the empty one, a contradiction, appears.
+order: 9.1
+keywords: ["resolution", "resolvent", "clause", "logical consequence", "inference rules", "propositional calculus", "modus ponens", "modus tollens", "proof by contradiction", "refutation"]
+sources:
+  - title: Wikipedia — Resolution (logic)
+    url: https://en.wikipedia.org/wiki/Resolution_(logic)
+  - title: Wikipedia — Rule of inference
+    url: https://en.wikipedia.org/wiki/Rule_of_inference
+  - title: Wikipedia — Hilbert system
+    url: https://en.wikipedia.org/wiki/Hilbert_system
+  - title: Wikipedia — Deduction theorem
+    url: https://en.wikipedia.org/wiki/Deduction_theorem
+---
+
+## Example
+
+Given: the data is in the cache or in the database ($p \lor q$); if it is in the cache, the server answers ($p \to r$); if it is in the database, the server answers ($q \to r$). Let us prove the conclusion $r$: "the server answers".
+
+Add the negated conclusion $\neg r$ and write everything as clauses: $p \to r \equiv \neg p \lor r$, $q \to r \equiv \neg q \lor r$.
+
+| No. | Clause | Where from |
+|---|---|---|
+| 1 | $p \lor q$ | premise |
+| 2 | $\neg p \lor r$ | premise |
+| 3 | $\neg q \lor r$ | premise |
+| 4 | $\neg r$ | negated conclusion |
+| 5 | $q \lor r$ | 1, 2: cancelled $p$ and $\neg p$ |
+| 6 | $r$ | 3, 5: cancelled $q$ and $\neg q$ |
+| 7 | $\square$ | 4, 6: cancelled $r$ and $\neg r$ |
+
+- Line 6 gives $r \lor r$, which is just $r$: a repeated literal is dropped.
+- $\square$ is the empty clause, which is always false. So the premises together with $\neg r$ are contradictory, and $r$ follows from the premises.
+
+## Logical consequence and proof methods
+
+$B$ is a **logical consequence** of $A_1, \dots, A_n$ if $B = 1$ on every assignment where all $A_i = 1$. Equivalent conditions:
+
+- $A_1 \land \dots \land A_n \to B$ is a tautology;
+- $A_1 \land \dots \land A_n \land \neg B$ is a contradiction (an identically false formula).
+
+A **deduction** is a chain of formulas where each one is a premise or follows from earlier ones by an inference rule:
+
+| Rule | Premises | Conclusion |
+|---|---|---|
+| modus ponens | $A$, $A \to B$ | $B$ |
+| modus tollens | $A \to B$, $\neg B$ | $\neg A$ |
+| hypothetical syllogism | $A \to B$, $B \to C$ | $A \to C$ |
+| disjunctive syllogism | $A \lor B$, $\neg A$ | $B$ |
+| $\land$ introduction and elimination | $A$, $B$ / $A \land B$ | $A \land B$ / $A$ |
+| $\lor$ introduction | $A$ | $A \lor B$ |
+
+Ways to prove $A \to B$:
+
+- **Direct**: assume $A$ and derive $B$.
+- **By contrapositive**: $A \to B \equiv \neg B \to \neg A$.
+- **By contradiction**: derive a contradiction $C \land \neg C$ from $A \land \neg B$.
+- **By cases**: $(A_1 \lor A_2) \to B \equiv (A_1 \to B) \land (A_2 \to B)$.
+
+**Propositional calculus** is a formal system made of a language, axioms and inference rules. One version uses the connectives $\neg$, $\to$, the rules of modus ponens and substitution (into axioms only, not into hypotheses), and these axioms:
+
+1. $A \to (B \to A)$
+2. $(A \to (B \to C)) \to ((A \to B) \to (A \to C))$
+3. $(\neg B \to \neg A) \to ((\neg B \to A) \to B)$
+
+Let us derive $A \to C$ from the hypotheses $A \to B$ and $B \to C$:
+
+1. $B \to C$ — hypothesis
+2. $(B \to C) \to (A \to (B \to C))$ — axiom 1
+3. $A \to (B \to C)$ — modus ponens, 1 and 2
+4. $(A \to (B \to C)) \to ((A \to B) \to (A \to C))$ — axiom 2
+5. $(A \to B) \to (A \to C)$ — modus ponens, 3 and 4
+6. $A \to B$ — hypothesis
+7. $A \to C$ — modus ponens, 6 and 5
+
+$\Gamma \vdash B$ means "$B$ is derivable from $\Gamma$". **Deduction theorem**: if $\Gamma, A \vdash B$, then $\Gamma \vdash A \to B$. The calculus is **complete** (every tautology is derivable) and **consistent** ($A$ and $\neg A$ are never both derivable).
+
+## The resolution method
+
+A **literal** is a variable or its negation. A **clause** is a disjunction of literals; a CNF is a set of clauses joined by $\land$.
+
+**Resolution rule**: from $x \lor D_1$ and $\neg x \lor D_2$ follows the **resolvent** $D_1 \lor D_2$. If $x = 0$, then $D_1$ is true; if $x = 1$, then $D_2$ is.
+
+1. Bring $A_1 \land \dots \land A_n \land \neg B$ to CNF and list its clauses.
+2. Find two clauses with a complementary pair $x$, $\neg x$ and add their resolvent if it is new.
+3. If you get $\square$, the conclusion is proved. If no new resolvents exist and $\square$ has not appeared, $B$ is **not** a consequence.
+
+A negative example: does $p$ follow from $p \to q$ and $q$? The clauses $\neg p \lor q$, $q$, $\neg p$ contain no complementary pair, so it does not. Counterexample: $p = 0$, $q = 1$.
+
+## Try it
+
+The premises and conclusion of the first example are written as one implication: the tool should report "tautology". Then remove `∧ (q → r)` and find the assignment where the conclusion fails.
+
+<Tool id="truth-table" expr="(p ∨ q) ∧ (p → r) ∧ (q → r) → r" />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Forgetting to negate the conclusion: you add $\neg B$ to the premises, not $B$.
+- Cancelling two pairs in one step: $p \lor q$ and $\neg p \lor \neg q$ give $q \lor \neg q$ or $p \lor \neg p$, not $\square$.
+- Negating a compound conclusion into a single clause: $\neg(p \lor q)$ gives **two** clauses, $\neg p$ and $\neg q$.
+- Deriving $A$ from $A \to B$ and $B$. This is invalid: the consequent may be true without the antecedent.
+- Stopping because "$\square$ does not come out" before trying all pairs. "Does not follow" is correct only when no new resolvents exist.
+
+</div>

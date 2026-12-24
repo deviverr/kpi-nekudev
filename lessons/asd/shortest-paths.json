@@ -52,16 +52,16 @@
       "items": {
         "uk": [
           "Покласти $d(\\text{старт}) = 0$, решта $\\infty$",
-          "Вибрати неопрацьовану вершину з найменшою $d$",
-          "Позначити її опрацьованою: її $d$ остаточна",
-          "Релаксувати всі ребра, що з неї виходять",
+          "Вибрати неопрацьовану вершину $u$ з найменшою $d$ і позначити її опрацьованою: $d(u)$ остаточна",
+          "Для кожного ребра $u \\to v$, що з неї виходить, обчислити $d(u) + w$",
+          "Якщо ця сума менша за $d(v)$, записати її в $d(v)$",
           "Повторювати, доки є досяжні неопрацьовані вершини"
         ],
         "en": [
           "Set $d(\\text{start}) = 0$, all others $\\infty$",
-          "Pick the unprocessed vertex with the smallest $d$",
-          "Mark it processed: its $d$ is final",
-          "Relax every edge leaving it",
+          "Pick the unprocessed vertex $u$ with the smallest $d$ and mark it processed: $d(u)$ is final",
+          "For every edge $u \\to v$ leaving it, compute $d(u) + w$",
+          "If that sum is less than $d(v)$, store it in $d(v)$",
           "Repeat while reachable unprocessed vertices remain"
         ]
       },

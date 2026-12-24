@@ -1,0 +1,13 @@
+site: dist
+exclude_selectors:
+  - '.katex'
+  - '.crumb'
+  - '.cat'
+  - '.pager'
+  - '.sources'
+  - '.tool'
+  - '.runner'
+  - '.practice'
+  - 'astro-island'
+  - '.samples'
+  - 'pre'

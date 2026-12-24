@@ -4,7 +4,7 @@
 -->
 <script lang="ts">
   import { onMount, onDestroy, tick } from 'svelte';
-  import { md, mdInline, esc } from '../../lib/lesson/md';
+  import { md, mdInline, esc, orderList } from '../../lib/lesson/md';
   import {
     topicQuiz, subjectExam, dueQuestions, dueCount, mistakeQuestions, score, EXAM_SECONDS_PER_Q,
     type Bank, type BankQ,
@@ -31,7 +31,7 @@
       noReview: 'Спершу пройдіть кілька уроків — тоді тут з’являться запитання для повторення.',
       nothingDue: 'На сьогодні все повторено. Повертайтеся завтра.',
       noMistakes: 'Помилок для роботи немає. Так тримати!',
-      next: 'Далі', skip: 'Пропустити', finish: 'Завершити', time: 'Залишилось часу', q: 'Запитання',
+      ok: 'Правильно!', bad: 'Не зовсім.', next: 'Далі', skip: 'Пропустити', finish: 'Завершити', time: 'Залишилось часу', q: 'Запитання',
       result: 'Результат', right: 'правильно', again: 'Ще раз', back: 'До вибору режиму', yours: 'Ваша відповідь', correct: 'Правильна відповідь',
       noAnswer: '(без відповіді)', reviewTitle: 'Розбір', allRight: 'Усі відповіді правильні.', timeUp: 'Час вийшов.', questions: 'запитань',
       progress: 'Прогрес тесту', abort: 'Перервати',
@@ -47,7 +47,7 @@
       noReview: 'Do a few lessons first; questions for review will appear here.',
       nothingDue: 'All caught up for today. Come back tomorrow.',
       noMistakes: 'No mistakes to work on. Keep it up!',
-      next: 'Next', skip: 'Skip', finish: 'Finish', time: 'Time left', q: 'Question',
+      ok: 'Correct!', bad: 'Not quite.', next: 'Next', skip: 'Skip', finish: 'Finish', time: 'Time left', q: 'Question',
       result: 'Result', right: 'correct', again: 'Again', back: 'Back to modes', yours: 'Your answer', correct: 'Correct answer',
       noAnswer: '(no answer)', reviewTitle: 'Review', allRight: 'All answers are correct.', timeUp: 'Time is up.', questions: 'questions',
       progress: 'Test progress', abort: 'Stop',
@@ -76,6 +76,7 @@
   let nextBtn = $state<HTMLButtonElement>();
   let cardEl = $state<HTMLElement>();
   let doneEl = $state<HTMLElement>();
+  let menuEl = $state<HTMLElement>();
 
   const subjects = $derived(bank ? SUBJECTS.filter((s) => bank!.questions.some((q) => q.subject === s.id)) : []);
   const lessonsOf = $derived(bank && subject ? bank.lessons.filter((l) => l.subject === subject && bank!.questions.some((q) => q.lesson === l.key)) : []);
@@ -129,7 +130,11 @@
     answered = { ok, given };
     results = [...results, { q: cur, ok, given }];
     answerQuestion(cur.id, ok, { review: mode === 'review', silent: mode === 'exam' });
-    void tick().then(() => nextBtn?.focus({ preventScroll: true }));
+    void tick().then(() => {
+      nextBtn?.focus({ preventScroll: true });
+      nextBtn?.scrollIntoView({ block: 'nearest' });
+      cardEl?.querySelector('.fb')?.scrollIntoView({ block: 'nearest' });
+    });
   }
 
   function skip() {
@@ -164,9 +169,9 @@
     const c = q.card;
     if (c.t === 'choice') return mdInline(c.options[lang][c.answer] ?? '');
     if (c.t === 'gap') return `<code>${esc(c.answers[lang][0] ?? '')}</code>`;
-    return `<pre><code>${esc(c.items[lang].join('\n'))}</code></pre>`;
+    return orderList(c.items[lang]);
   }
-  const givenHtml = (q: BankQ, g: string) => (!g ? `<span class="muted">${esc(T.noAnswer)}</span>` : q.card.t === 'order' ? `<pre><code>${esc(g)}</code></pre>` : q.card.t === 'choice' ? mdInline(g) : `<code>${esc(g)}</code>`);
+  const givenHtml = (q: BankQ, g: string) => (!g ? `<span class="muted">${esc(T.noAnswer)}</span>` : q.card.t === 'order' ? orderList(g.split('\n')) : q.card.t === 'choice' ? mdInline(g) : `<code>${esc(g)}</code>`);
   const lessonTitle = (key: string) => bank?.lessons.find((l) => l.key === key)?.title[lang] ?? key;
   const reviewRows = $derived(mode === 'exam'
     ? list.map((q) => ({ q, r: results.find((x) => x.q.id === q.id) }))
@@ -190,7 +195,7 @@
   {:else if !bank.questions.length}
     <p class="muted">{T.empty}</p>
   {:else if view === 'menu'}
-    <div class="modes">
+    <div class="modes" tabindex="-1" bind:this={menuEl}>
       <section class="mode">
         <h2>{T.topic}</h2>
         <p class="muted">{T.topicD}</p>
@@ -251,11 +256,12 @@
         {/if}
       </article>
     {/key}
+    <p class="sr" role="status">{!answered || mode === 'exam' ? '' : answered.ok ? T.ok : T.bad}</p>
     <div class="row nav">
       <button type="button" class="ghost" onclick={end_}>{T.abort}</button>
       <span class="sp"></span>
       {#if !answered && mode === 'exam'}<button type="button" onclick={skip}>{T.skip}</button>{/if}
-      <button type="button" class="primary" bind:this={nextBtn} disabled={!answered} onclick={next}>{idx + 1 >= list.length ? T.finish : T.next} →</button>
+      <button type="button" class="primary" bind:this={nextBtn} disabled={!answered} aria-describedby={answered && mode !== 'exam' ? 'answer-why' : undefined} onclick={next}>{idx + 1 >= list.length ? T.finish : T.next} →</button>
     </div>
   {:else if view === 'done'}
     <div class="done" tabindex="-1" bind:this={doneEl} aria-live="polite">
@@ -264,7 +270,7 @@
       <p class="muted">{rightN} / {total} {T.right}</p>
       <div class="row">
         <button type="button" class="primary" onclick={() => start(mode)}>{T.again}</button>
-        <button type="button" onclick={() => (view = 'menu')}>{T.back}</button>
+        <button type="button" onclick={() => { view = 'menu'; void tick().then(() => menuEl?.focus()); }}>{T.back}</button>
       </div>
       {#if total}
         <h3>{T.reviewTitle}</h3>
@@ -291,7 +297,8 @@
 
 <style>
   .hub { margin: 1rem 0 2rem; }
-  .modes { display: grid; gap: 1rem; }
+  .modes { display: grid; gap: 1rem; outline: none; }
+  .sr { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   @media (min-width: 720px) { .modes { grid-template-columns: 1fr 1fr; } }
   .mode { border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem; display: flex; flex-direction: column; align-items: flex-start; gap: 0.4rem; }
   .mode h2 { font-size: 1.05rem; margin: 0; display: flex; gap: 0.5rem; align-items: baseline; flex-wrap: wrap; }
@@ -316,7 +323,7 @@
   .ghost { background: none; border-color: transparent; color: var(--muted); }
   .done { outline: none; }
   .done h2 { margin: 0.3rem 0; }
-  .review { list-style: none; padding: 0; margin: 0.5rem 0; display: grid; gap: 0.6rem; }
+  .review { list-style: none; padding: 0; margin: 0.5rem 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
   .review li { display: flex; gap: 0.6rem; border-left: 3px solid var(--line); padding: 0.4rem 0.7rem; background: var(--bg2); border-radius: 0 var(--radius) var(--radius) 0; }
   .review li.ok-row { border-left-color: var(--ok); }
   .review li.bad-row { border-left-color: var(--bad); }
@@ -326,5 +333,7 @@
   .body { min-width: 0; flex: 1; }
   .body :global(p) { margin: 0.2rem 0; }
   .body :global(pre) { overflow-x: auto; margin: 0.2rem 0; }
+  .body :global(.order) { margin: 0.2rem 0; padding-left: 1.6rem; }
+  .body :global(.order code) { white-space: pre-wrap; }
   .why { color: var(--muted); font-size: 0.9rem; }
 </style>

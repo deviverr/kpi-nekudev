@@ -31,8 +31,8 @@
       },
       "answer": 3,
       "why": {
-        "uk": "Перший `pop` зняв 3, потім на вершину ліг 4 — його й знімуть наступним. Відповідь 1 була б для черги (FIFO).",
-        "en": "The first `pop` removed 3, then 4 went on top, so it is removed next. The answer 1 would be for a queue (FIFO)."
+        "uk": "Перший `pop` зняв 3, потім на вершину ліг 4 — його й знімуть наступним. Для черги (FIFO) перше вилучення повернуло б 1, а наступне — 2.",
+        "en": "The first `pop` removed 3, then 4 went on top, so it is removed next. In a queue (FIFO) the first removal would return 1 and the next one 2."
       }
     },
     {
@@ -94,14 +94,14 @@
       },
       "items": {
         "uk": [
-          "Відкрита дужка — `push` на стек",
-          "Закрита дужка при порожньому стеку — відповідь «ні»",
+          "Узяти наступну дужку; якщо вона відкрита — `push` на стек",
+          "Якщо ж вона закрита, а стек порожній — відповідь «ні»",
           "Інакше `pop` і перевірити, що дужки утворюють пару",
           "Після проходу рядок правильний, лише якщо стек порожній"
         ],
         "en": [
-          "Opening bracket: `push` it",
-          "Closing bracket with an empty stack: the answer is \"no\"",
+          "Take the next bracket; if it is an opening one, `push` it",
+          "If instead it is a closing one and the stack is empty, the answer is \"no\"",
           "Otherwise `pop` and check that the brackets form a pair",
           "After the pass the string is correct only if the stack is empty"
         ]

@@ -66,14 +66,14 @@
       "answer": 0,
       "why": {
         "uk": "Праворуч $-1$: при $|z| \\lt 1$ перерізу немає ($x^2 + y^2 = z^2 - 1 \\lt 0$), тож поверхня розпадається на дві «чаші».",
-        "en": "The right side is $-1$: for $|z| \\lt 1$ there is no section ($x^2 + y^2 = z^2 - 1 \\lt 0$), so the surface splits into two \\\"bowls\\\"."
+        "en": "The right side is $-1$: for $|z| \\lt 1$ there is no section ($x^2 + y^2 = z^2 - 1 \\lt 0$), so the surface splits into two \"bowls\"."
       }
     },
     {
       "t": "explain",
       "text": {
         "uk": "**Параболоїди** мають лише два квадрати й одну змінну в першому степені:\n\n- $\\dfrac{x^2}{a^2} + \\dfrac{y^2}{b^2} = 2z$ — **еліптичний** (чаша);\n- $\\dfrac{x^2}{a^2} - \\dfrac{y^2}{b^2} = 2z$ — **гіперболічний** («сідло»).",
-        "en": "**Paraboloids** have only two squares and one variable to the first power:\n\n- $\\dfrac{x^2}{a^2} + \\dfrac{y^2}{b^2} = 2z$: **elliptic** (a bowl);\n- $\\dfrac{x^2}{a^2} - \\dfrac{y^2}{b^2} = 2z$: **hyperbolic** (a \\\"saddle\\\")."
+        "en": "**Paraboloids** have only two squares and one variable to the first power:\n\n- $\\dfrac{x^2}{a^2} + \\dfrac{y^2}{b^2} = 2z$: **elliptic** (a bowl);\n- $\\dfrac{x^2}{a^2} - \\dfrac{y^2}{b^2} = 2z$: **hyperbolic** (a \"saddle\")."
       }
     },
     {

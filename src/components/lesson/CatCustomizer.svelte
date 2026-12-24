@@ -44,6 +44,7 @@
     if (!valid) { msg = T.bad; return; }
     msg = setCatName(name) ? T.saved : T.bad;
     name = load().catName;
+    document.getElementById(uid)?.focus(); // the button is disabled now
   }
   const unlockText = (it: CatItem) => ('ach' in it.unlock ? `${T.locked}: «${achievementById(it.unlock.ach)?.name[lang] ?? it.unlock.ach}»` : `${T.locked} ${T.xp} ${it.unlock.xp} XP`);
 </script>

@@ -25,7 +25,7 @@ gcc -Wall -Wextra -std=c17 main.c -o main
 - `-Wall -Wextra` turn on the most useful **warnings**. Beginners should always use them.
 - `-std=c17` checks the code against the C17 standard.
 - `main.c` is the file with the program text, the **source code**.
-- `-o main` names the finished **executable**. Without `-o` it is called `a.out`.
+- `-o main` names the finished **executable**. Without `-o` it is called `a.out` (`a.exe` on Windows).
 - `./main` runs the program from the current directory.
 
 ## Three build steps
@@ -34,7 +34,7 @@ gcc -Wall -Wextra -std=c17 main.c -o main
 |---|---|---|
 | **Preprocessor** | Runs the `#` lines: pastes the contents of `stdio.h` in place of `#include`, substitutes `#define` | `fatal error: stdoi.h: No such file or directory` |
 | **Compiler** | Checks syntax and types, translates C into machine code, an **object file** | `error: expected ';'` |
-| **Linker** | Joins your code with libraries (`printf`, `sqrt`) into one executable | `undefined reference to 'prinft'` |
+| **Linker** | Joins your code with libraries (`printf`, `sqrt`) into one executable | `undefined reference to 'sqrt'` (missing `-lm`) |
 
 The single command `gcc main.c -o main` runs all three steps in a row.
 
@@ -77,6 +77,6 @@ int main(void) {
 - Ignoring warnings "because it runs". Programs with warnings often give wrong results.
 - Looking for the bug only on the reported line: a missing `;` or `}` is often one line up.
 - Typing `gcc main.c` and wondering where `main` is: without `-o` the file is `a.out`.
-- `undefined reference` is not a syntax error but a linker one: the function is called but its code is not found (often a typo in its name).
+- `undefined reference` is not a syntax error but a linker one: the function is declared and called but its code is not found (often a missing `-lm` for `math.h` or a missing second `.c` file). A typo in a name is caught earlier, by a modern compiler itself.
 
 </div>

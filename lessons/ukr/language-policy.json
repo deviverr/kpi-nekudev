@@ -1,0 +1,159 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Мова** (language) — система знаків і правил, спільна для всіх носіїв. **Мовлення** (speech) — її використання в конкретній ситуації.\n\nМова виконує кілька функцій. Основними зазвичай називають **комунікативну** (спілкування) і **когнітивну** (пізнання світу).",
+        "en": "**Language** (мова) is a system of signs and rules shared by all its speakers. **Speech** (мовлення) is its use in a particular situation.\n\nLanguage has several functions. The **communicative** (communication) and **cognitive** (knowing the world) ones are usually called the basic ones."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "mova-movlennia",
+      "q": {
+        "uk": "Студент відповідає на семінарі. Це приклад…",
+        "en": "A student is giving an answer in class. This is an example of…"
+      },
+      "options": {
+        "uk": [
+          "мовлення",
+          "мови як системи",
+          "мовної політики"
+        ],
+        "en": [
+          "speech (мовлення)",
+          "language as a system (мова)",
+          "language policy"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Мовлення — мова в дії, конкретне висловлювання. Мова — система, з якої ми беремо слова й правила.",
+        "en": "Speech is language in action, a concrete utterance. Language is the system that supplies the words and rules."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Ще кілька функцій:\n- **репрезентативна** — повідомити факт;\n- **емотивна** — передати почуття;\n- **імпресивна** — спонукати адресата до дії;\n- **фатична** — установити контакт: *Алло, чуєте мене?*\n\nВисловлювання має кілька функцій одразу, але одна зазвичай головна.",
+        "en": "A few more functions:\n- **representative**: report a fact;\n- **emotive**: convey a feeling;\n- **conative** (імпресивна): prompt the listener to act;\n- **phatic**: make contact, as in *Алло, чуєте мене?* (Hello, can you hear me?)\n\nAn utterance has several functions at once, but one usually leads."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "function",
+      "q": {
+        "uk": "Яка функція головна: *Збережіть файл перед запуском*?",
+        "en": "Which function leads in *Збережіть файл перед запуском* (Save the file before running)?"
+      },
+      "options": {
+        "uk": [
+          "емотивна",
+          "фатична",
+          "імпресивна",
+          "репрезентативна"
+        ],
+        "en": [
+          "emotive",
+          "phatic",
+          "conative",
+          "representative"
+        ]
+      },
+      "answer": 2,
+      "why": {
+        "uk": "Наказовий спосіб спонукає адресата до дії, а це імпресивна функція.",
+        "en": "The imperative prompts the listener to act, which is the conative function."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Державна мова** — обов’язковий засіб спілкування в публічних сферах. За статтею 10 Конституції, в Україні це українська.\n\nПорядок її застосування визначає Закон «Про забезпечення функціонування української мови як державної» від 25.04.2019 № 2704-VIII. На приватне спілкування й релігійні обряди він не поширюється.",
+        "en": "A **state language** (державна мова) is the obligatory means of communication in public life. Under Article 10 of the Constitution, in Ukraine it is Ukrainian.\n\nIts use is governed by the Law «Про забезпечення функціонування української мови як державної» of 25.04.2019, No. 2704-VIII. The law does not cover private communication or religious rites."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "article",
+      "q": {
+        "uk": "Державну мову визначає стаття ___ Конституції України.",
+        "en": "The state language is set by Article ___ of the Constitution of Ukraine."
+      },
+      "answers": {
+        "uk": [
+          "10",
+          "десята",
+          "10-та",
+          "десять"
+        ],
+        "en": [
+          "10",
+          "ten",
+          "10th",
+          "tenth"
+        ]
+      },
+      "why": {
+        "uk": "Стаття 10 починається саме з цього: державною мовою в Україні є українська мова.",
+        "en": "Article 10 opens with exactly this: the state language of Ukraine is Ukrainian."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "scope",
+      "q": {
+        "uk": "На що закон 2019 року **не** поширюється?",
+        "en": "What does the 2019 law **not** cover?"
+      },
+      "options": {
+        "uk": [
+          "викладання в університеті",
+          "розмову з друзями",
+          "обслуговування в магазині",
+          "мову наукових видань"
+        ],
+        "en": [
+          "university teaching",
+          "a chat with friends",
+          "service in a shop",
+          "the language of research journals"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Стаття 2 виводить приватне спілкування з-під дії закону. Освіту, науку й обслуговування закон регулює.",
+        "en": "Article 2 leaves private communication outside the law. Education, science and customer service are regulated."
+      }
+    },
+    {
+      "t": "order",
+      "id": "timeline",
+      "q": {
+        "uk": "Розставте події від найдавнішої",
+        "en": "Put the events in order, earliest first"
+      },
+      "items": {
+        "uk": [
+          "Закон «Про мови в Українській РСР»",
+          "Конституція України",
+          "Закон «Про засади державної мовної політики»",
+          "Закон 2012 року визнано неконституційним",
+          "Закон «Про забезпечення функціонування української мови як державної»"
+        ],
+        "en": [
+          "Law «Про мови в Українській РСР»",
+          "Constitution of Ukraine",
+          "Law «Про засади державної мовної політики»",
+          "The 2012 law is ruled unconstitutional",
+          "Law «Про забезпечення функціонування української мови як державної»"
+        ]
+      },
+      "why": {
+        "uk": "Роки: 1989, 1996, 2012, 2018, 2019.",
+        "en": "The years are 1989, 1996, 2012, 2018, 2019."
+      }
+    }
+  ]
+}

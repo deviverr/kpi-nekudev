@@ -6,7 +6,7 @@
       "en": "The words after the program name in the launch command reach `main`. `argc` (argument count) is their number **including the program name**, and `argv` (argument vector) is an array of strings.\n\n```c\nint main(int argc, char *argv[]) {\n    for (int i = 0; i < argc; i++)\n        printf(\"argv[%d] = %s\\n\", i, argv[i]);\n    return 0;\n}\n```" } },
     { "t": "gap", "id": "argc-two", "q": { "uk": "Команда `./args 42`. Значення `argc` дорівнює ___", "en": "The command `./args 42`. The value of `argc` is ___" },
       "answers": { "uk": ["2"], "en": ["2"] },
-      "why": { "uk": "`argv[0]` — це `\"./args\"`, `argv[1]` — `\"42\"`. Ім’я програми теж рахується, тож `argc` завжди щонайменше 1.", "en": "`argv[0]` is `\"./args\"` and `argv[1]` is `\"42\"`. The program name counts too, so `argc` is always at least 1." } },
+      "why": { "uk": "`argv[0]` — це `\"./args\"`, `argv[1]` — `\"42\"`. Ім’я програми теж рахується, тож під час запуску з термінала `argc` щонайменше 1.", "en": "`argv[0]` is `\"./args\"` and `argv[1]` is `\"42\"`. The program name counts too, so `argc` is at least 1 when started from a terminal." } },
     { "t": "explain", "text": {
       "uk": "Оболонка ділить команду на слова за пробілами. Лапки об’єднують кілька слів в один аргумент і самі в `argv` не потрапляють. Останній елемент `argv[argc]` дорівнює `NULL`.",
       "en": "The shell splits the command into words at spaces. Quotes join several words into one argument and do not themselves reach `argv`. The last element `argv[argc]` is `NULL`." } },

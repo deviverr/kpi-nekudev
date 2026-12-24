@@ -12,8 +12,8 @@
       "t": "choice",
       "id": "concave",
       "q": {
-        "uk": "На якому проміжку графік $y = x^3 - 3x^2$ опуклий угору?",
-        "en": "On which interval is the graph of $y = x^3 - 3x^2$ concave?"
+        "uk": "На якому найбільшому проміжку графік $y = x^3 - 3x^2$ опуклий угору?",
+        "en": "What is the largest interval on which the graph of $y = x^3 - 3x^2$ is concave?"
       },
       "options": {
         "uk": [

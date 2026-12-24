@@ -12,8 +12,8 @@
       "t": "choice",
       "id": "linker",
       "q": {
-        "uk": "Повідомлення `undefined reference to 'prinft'`. Який крок зупинив збирання?",
-        "en": "The message is `undefined reference to 'prinft'`. Which step stopped the build?"
+        "uk": "Повідомлення `undefined reference to 'sqrt'`. Який крок зупинив збирання?",
+        "en": "The message is `undefined reference to 'sqrt'`. Which step stopped the build?"
       },
       "options": {
         "uk": [
@@ -31,8 +31,8 @@
       },
       "answer": 2,
       "why": {
-        "uk": "`undefined reference` видає компонувальник: функцію викликано, але її коду не знайдено — тут через описку в назві.",
-        "en": "`undefined reference` comes from the linker: the function is called but its code is not found, here because of a typo in the name."
+        "uk": "`undefined reference` видає компонувальник: функцію викликано, але її коду не знайдено — тут бракує ключа `-lm`, який приєднує математичну бібліотеку.",
+        "en": "`undefined reference` comes from the linker: the function is called but its code is not found, here because the flag `-lm`, which attaches the maths library, is missing."
       }
     },
     {
@@ -46,8 +46,8 @@
       "t": "gap",
       "id": "a-out",
       "q": {
-        "uk": "Якщо не вказати `-o`, виконуваний файл називатиметься ___",
-        "en": "Without `-o` the executable is called ___"
+        "uk": "У Linux і macOS без `-o` виконуваний файл називатиметься ___",
+        "en": "On Linux and macOS, without `-o` the executable is called ___"
       },
       "answers": {
         "uk": [
@@ -60,8 +60,8 @@
         ]
       },
       "why": {
-        "uk": "Без `-o` gcc і clang створюють файл `a.out`, тож `./main` не знайдеться.",
-        "en": "Without `-o`, gcc and clang create `a.out`, so `./main` will not be found."
+        "uk": "Без `-o` gcc і clang створюють файл `a.out` (у Windows — `a.exe`), тож `./main` не знайдеться.",
+        "en": "Without `-o`, gcc and clang create `a.out` (`a.exe` on Windows), so `./main` will not be found."
       }
     },
     {

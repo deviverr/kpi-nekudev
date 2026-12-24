@@ -12,8 +12,8 @@
       "t": "choice",
       "id": "fifo",
       "q": {
-        "uk": "`enqueue(10); enqueue(20); enqueue(30); dequeue();` Що поверне `dequeue()`?",
-        "en": "`enqueue(10); enqueue(20); enqueue(30); dequeue();` What does `dequeue()` return?"
+        "uk": "`enqueue(10); enqueue(20); enqueue(30); dequeue();` Що поверне цей `dequeue()`?",
+        "en": "`enqueue(10); enqueue(20); enqueue(30); dequeue();` What does this `dequeue()` return?"
       },
       "options": {
         "uk": [

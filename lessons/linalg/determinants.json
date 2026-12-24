@@ -59,7 +59,7 @@
       "t": "explain",
       "text": {
         "uk": "Для порядку 3 є **правило трикутників** і **правило Саррюса** (rule of Sarrus): три добутки «паралельно» головній діагоналі беруть з плюсом, три «паралельно» побічній — з мінусом. Обидва правила працюють **лише** для $3\\times3$.",
-        "en": "For order 3 there are the **triangle rule** and the **rule of Sarrus**: the three products \\\"parallel\\\" to the main diagonal get a plus, the three parallel to the anti-diagonal get a minus. Both rules work **only** for $3\\times3$."
+        "en": "For order 3 there are the **triangle rule** and the **rule of Sarrus**: the three products \"parallel\" to the main diagonal get a plus, the three parallel to the anti-diagonal get a minus. Both rules work **only** for $3\\times3$."
       }
     },
     {
@@ -72,7 +72,7 @@
       },
       "task": {
         "uk": "Калькулятор рахує визначник з попереднього завдання за Саррюсом: $12 - 6 = 6$. Перемкніть спосіб на «Розклад за рядком» — відповідь не зміниться.",
-        "en": "The calculator computes the determinant from the previous task by Sarrus: $12 - 6 = 6$. Switch the method to \\\"Row expansion\\\": the answer stays the same."
+        "en": "The calculator computes the determinant from the previous task by Sarrus: $12 - 6 = 6$. Switch the method to \"Row expansion\": the answer stays the same."
       }
     },
     {

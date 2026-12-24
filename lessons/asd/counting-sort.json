@@ -154,8 +154,8 @@
       "t": "choice",
       "id": "negative",
       "q": {
-        "uk": "У масиві трапляються від’ємні числа від −5 до 5. Як правильно рахувати?",
-        "en": "The array contains negative numbers from −5 to 5. How should you count?"
+        "uk": "У масиві трапляються числа від −5 до 5, зокрема від’ємні. Як правильно рахувати?",
+        "en": "The array contains numbers from −5 to 5, including negative ones. How should you count?"
       },
       "options": {
         "uk": [

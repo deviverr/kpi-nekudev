@@ -20,7 +20,7 @@ describe('lesson files', () => {
       it('matches lessonSchema', () => expect(parsed.success, parsed.success ? '' : JSON.stringify(parsed.error.issues, null, 1)).toBe(true));
       if (!parsed.success) return;
       const steps: Card[] = parsed.data.steps;
-      const [, subject, name] = file.split('/');
+      const [, subject, name] = file.split(/[\\/]/);
       it('has a topic page', () => expect(existsSync(`content/uk/${subject}/${name!.replace(/\.json$/, '.mdx')}`)).toBe(true));
       it('4–14 steps, ≥ 3 checks, unique ids', () => {
         expect(steps.length).toBeGreaterThanOrEqual(4);

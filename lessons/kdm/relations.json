@@ -92,8 +92,8 @@
     {
       "t": "explain",
       "text": {
-        "uk": "**Частковий порядок** (partial order) = рефлексивність + **анти**симетричність + транзитивність. Приклади: $\\le$, $\\subseteq$, подільність $x \\mid y$.\n\n«Частковий», бо деякі елементи непорівнянні: ані $2 \\mid 3$, ані $3 \\mid 2$.",
-        "en": "A **partial order** = reflexive + **anti**symmetric + transitive. Examples: $\\le$, $\\subseteq$, divisibility $x \\mid y$.\n\n\"Partial\" because some elements are incomparable: neither $2 \\mid 3$ nor $3 \\mid 2$."
+        "uk": "**Частковий порядок** (partial order) = рефлексивність + **анти**симетричність + транзитивність. Приклади: $\\le$, $\\subseteq$, подільність $x \\mid y$.\n\n«Частковий», бо деякі елементи можуть бути непорівнянними: для подільності ані $2 \\mid 3$, ані $3 \\mid 2$.",
+        "en": "A **partial order** = reflexive + **anti**symmetric + transitive. Examples: $\\le$, $\\subseteq$, divisibility $x \\mid y$.\n\n\"Partial\" because some elements may be incomparable: for divisibility, neither $2 \\mid 3$ nor $3 \\mid 2$."
       }
     },
     {

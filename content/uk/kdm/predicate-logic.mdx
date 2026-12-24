@@ -1,0 +1,120 @@
+---
+title: Логіка предикатів
+idea: Предикат стає висловленням, коли замість змінних підставити об’єкти або зв’язати змінні кванторами «для всіх» і «існує».
+order: 9.2
+term: predicate logic
+lecture: «Логіка предикатів»
+keywords: ["предикат", "квантор", "квантори", "квантор загальності", "квантор існування", "вільна змінна", "зв’язана змінна", "випереджена нормальна форма", "внф", "числення предикатів", "обчислення предикатів", "логіка першого порядку"]
+sources:
+  - title: Wikipedia — First-order logic
+    url: https://en.wikipedia.org/wiki/First-order_logic
+  - title: Wikipedia — Quantifier (logic)
+    url: https://en.wikipedia.org/wiki/Quantifier_(logic)
+  - title: Wikipedia — Prenex normal form
+    url: https://en.wikipedia.org/wiki/Prenex_normal_form
+  - title: Stanford Encyclopedia of Philosophy — Classical Logic
+    url: https://plato.stanford.edu/entries/logic-classical/
+---
+
+## Приклад
+
+Нехай $P(x, y)$ означає «$x \ne y$», а змінні набувають значень із множини $M = \{1, 2, 3\}$.
+
+| Формула | Читається | Значення |
+|---|---|---|
+| $\forall x\, \exists y\, P(x, y)$ | для кожного $x$ є інше число | 1 |
+| $\exists y\, \forall x\, P(x, y)$ | є число, відмінне від усіх | 0 |
+| $\exists x\, \exists y\, P(x, y)$ | є два різні числа | 1 |
+| $\forall x\, \forall y\, P(x, y)$ | будь-які два значення різні | 0 |
+
+- У першій формулі $y$ залежить від $x$: для $1$ годиться $2$, для $2$ — $3$, для $3$ — $1$.
+- У другій $y$ один для всіх $x$, але при $x = y$ маємо $P(y, y) = 0$.
+- Отже, $\forall$ і $\exists$ не можна просто поміняти місцями.
+
+Заперечення першої формули: $\neg \forall x\, \exists y\, P(x, y) \equiv \exists x\, \forall y\, \neg P(x, y)$ — «є $x$, що дорівнює кожному $y$» (0).
+
+## Предикати й квантори
+
+**Предикат** (predicate) $P(x_1, \dots, x_n)$ — функція, що кожному набору об’єктів із **предметної області** $M$ ставить у відповідність 0 або 1. **Терм** — константа, змінна або функція від термів: у $x + 1 > x$ термами є $x$, $1$ та $x + 1$.
+
+| Квантор (quantifier) | Істинний, коли | На $M = \{a_1, \dots, a_n\}$ |
+|---|---|---|
+| загальності $\forall x\, F(x)$ | $F(x) = 1$ для **всіх** $x$ | $F(a_1) \land \dots \land F(a_n)$ |
+| існування $\exists x\, F(x)$ | $F(x) = 1$ хоча б для **одного** $x$ | $F(a_1) \lor \dots \lor F(a_n)$ |
+
+- **Область дії** квантора — частина формули, на яку він поширюється.
+- Змінна в області дії свого квантора **зв’язана** (bound), інакше — **вільна** (free). У формулі $Q(x) \land \exists y\, P(x, y)$ змінна $x$ вільна, а $y$ зв’язана.
+- **Інтерпретація** задає область $M \ne \varnothing$ і значення констант, функцій та предикатів. Формула без вільних змінних стає в ній істинною або хибною.
+- Формула **загальнозначуща** (valid), якщо вона істинна в кожній інтерпретації.
+
+«Усі студенти склали іспит» — $\forall x\, (S(x) \to E(x))$, а «деякі студенти склали іспит» — $\exists x\, (S(x) \land E(x))$.
+
+**Числення предикатів** додає до аксіом числення висловлень дві аксіоми: $\forall x\, F(x) \to F(t)$ і $F(t) \to \exists x\, F(x)$. Змінні терма $t$ після підстановки не повинні стати зв’язаними. До правила відділення додають два правила (у $G$ немає вільної $x$):
+
+- із $G \to F(x)$ виводимо $G \to \forall x\, F(x)$;
+- із $F(x) \to G$ виводимо $\exists x\, F(x) \to G$.
+
+Наприклад, із $\forall x\, (D(x) \to E(x))$ і $D(12)$ дістаємо $D(12) \to E(12)$, а за правилом відділення — $E(12)$.
+
+## Рівносильності та ВНФ
+
+Усі закони логіки висловлень діють і тут. Закони для кванторів (у $G$ немає вільної $x$):
+
+| Закон | Рівносильності |
+|---|---|
+| де Моргана | $\neg \forall x\, F(x) \equiv \exists x\, \neg F(x)$, $\neg \exists x\, F(x) \equiv \forall x\, \neg F(x)$ |
+| перейменування | $\forall x\, F(x) \equiv \forall y\, F(y)$, $\exists x\, F(x) \equiv \exists y\, F(y)$ для нової $y$ |
+| однакові квантори | $\forall x\, \forall y\, P \equiv \forall y\, \forall x\, P$, $\exists x\, \exists y\, P \equiv \exists y\, \exists x\, P$ |
+| розподіл | $\forall x\, F \land \forall x\, H \equiv \forall x\, (F \land H)$, $\exists x\, F \lor \exists x\, H \equiv \exists x\, (F \lor H)$ |
+| винесення | $\forall x\, F \lor G \equiv \forall x\, (F \lor G)$, $\exists x\, F \land G \equiv \exists x\, (F \land G)$; так само для $\forall$ з $\land$ та $\exists$ з $\lor$ |
+
+**Випереджена нормальна форма** (ВНФ, prenex normal form): усі квантори стоять на початку (**префікс**), а далі йде формула без кванторів (**матриця**). Зведемо $\forall x\, P(x) \to \forall x\, (Q(x) \to \exists y\, R(x, y))$:
+
+1. Прибираємо $\to$: $\neg \forall x\, P(x) \lor \forall x\, (\neg Q(x) \lor \exists y\, R(x, y))$.
+2. Опускаємо $\neg$ до предикатів: $\exists x\, \neg P(x) \lor \forall x\, (\neg Q(x) \lor \exists y\, R(x, y))$.
+3. Перейменовуємо другу $x$: $\exists x\, \neg P(x) \lor \forall z\, (\neg Q(z) \lor \exists y\, R(z, y))$.
+4. Виносимо квантори: $\exists x\, \forall z\, \exists y\, (\neg P(x) \lor \neg Q(z) \lor R(z, y))$.
+
+ВНФ не єдина: тут правильний і префікс $\forall z\, \exists x\, \exists y$. Проте порядок $\forall z\, \exists y$ зберігаємо, бо $y$ залежить від $z$.
+
+## Спробуйте
+
+Програма перевіряє обидва порядки кванторів на $M = \{1, 2, 3\}$. Замініть умову `x != y` на `x <= y` і поясніть новий результат.
+
+<Run code={`#include <stdio.h>
+#define N 3
+
+int P(int x, int y) { return x != y; }
+
+int main(void) {
+    int all_exists = 1, exists_all = 0;
+    for (int x = 1; x <= N; x++) {
+        int found = 0;
+        for (int y = 1; y <= N; y++) if (P(x, y)) found = 1;
+        if (!found) all_exists = 0;
+    }
+    for (int y = 1; y <= N; y++) {
+        int every = 1;
+        for (int x = 1; x <= N; x++) if (!P(x, y)) every = 0;
+        if (every) exists_all = 1;
+    }
+    printf("for all x exists y: %d\\n", all_exists);
+    printf("exists y for all x: %d\\n", exists_all);
+    return 0;
+}
+/* output:
+for all x exists y: 1
+exists y for all x: 0
+*/`} />
+
+## Типові помилки
+
+<div class="mistake">
+
+- Заперечувати лише предикат: $\neg \forall x\, F(x)$ — це $\exists x\, \neg F(x)$, а не $\forall x\, \neg F(x)$.
+- Писати $\forall x\, (S(x) \land E(x))$ замість $\forall x\, (S(x) \to E(x))$: перша формула каже, що всі об’єкти є студентами.
+- Об’єднувати $\forall x\, F(x) \lor \forall x\, H(x)$ в один квантор: «кожне число парне або непарне» істинне, а «всі числа парні або всі непарні» — ні.
+- Те саме з $\exists$ і $\land$: $\exists x\, F(x) \land \exists x\, H(x)$ не означає, що обидві властивості має той самий $x$.
+- Виносити квантори без перейменування, коли та сама буква зв’язана двічі або є ще й вільною.
+
+</div>

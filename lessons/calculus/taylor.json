@@ -1,0 +1,155 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Многочлен Тейлора** (Taylor polynomial) має в точці $x_0$ те саме значення і ті самі похідні до порядку $n$, що й функція: $$f(x) \\approx \\sum_{k=0}^{n} \\frac{f^{(k)}(x_0)}{k!}(x - x_0)^k.$$ При $x_0 = 0$ це **формула Маклорена** (Maclaurin).",
+        "en": "The **Taylor polynomial** has the same value and the same derivatives up to order $n$ at $x_0$ as the function: $$f(x) \\approx \\sum_{k=0}^{n} \\frac{f^{(k)}(x_0)}{k!}(x - x_0)^k.$$ For $x_0 = 0$ it is the **Maclaurin formula**."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "coefficient",
+      "q": {
+        "uk": "Коефіцієнт при $x^4$ у розкладі $e^x$ біля нуля — це дріб ___",
+        "en": "The coefficient of $x^4$ in the expansion of $e^x$ about zero is the fraction ___"
+      },
+      "answers": {
+        "uk": [
+          "1/24",
+          "1/4!"
+        ],
+        "en": [
+          "1/24",
+          "1/4!"
+        ]
+      },
+      "why": {
+        "uk": "Усі похідні $e^x$ у нулі дорівнюють $1$, а $4! = 24$, тому коефіцієнт $\\frac{1}{24}$.",
+        "en": "All derivatives of $e^x$ at zero equal $1$ and $4! = 24$, so the coefficient is $\\frac{1}{24}$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Запам’ятайте розклади біля нуля:\n\n- $\\sin x = x - \\frac{x^3}{3!} + \\frac{x^5}{5!} - \\dots$\n- $\\cos x = 1 - \\frac{x^2}{2!} + \\frac{x^4}{4!} - \\dots$\n- $\\ln(1 + x) = x - \\frac{x^2}{2} + \\frac{x^3}{3} - \\dots$ (без факторіалів)",
+        "en": "Remember the expansions about zero:\n\n- $\\sin x = x - \\frac{x^3}{3!} + \\frac{x^5}{5!} - \\dots$\n- $\\cos x = 1 - \\frac{x^2}{2!} + \\frac{x^4}{4!} - \\dots$\n- $\\ln(1 + x) = x - \\frac{x^2}{2} + \\frac{x^3}{3} - \\dots$ (no factorials)"
+      }
+    },
+    {
+      "t": "choice",
+      "id": "cos2x",
+      "q": {
+        "uk": "Який початок розкладу $\\cos 2x$ біля нуля правильний?",
+        "en": "Which is the correct start of the expansion of $\\cos 2x$ about zero?"
+      },
+      "options": {
+        "uk": [
+          "$1 - x^2 + o(x^3)$",
+          "$1 - 2x^2 + o(x^3)$",
+          "$2 - x^2 + o(x^3)$",
+          "$2x - \\frac{4x^3}{3} + o(x^4)$"
+        ],
+        "en": [
+          "$1 - x^2 + o(x^3)$",
+          "$1 - 2x^2 + o(x^3)$",
+          "$2 - x^2 + o(x^3)$",
+          "$2x - \\frac{4x^3}{3} + o(x^4)$"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Підставляємо $2x$ замість $x$: $1 - \\frac{(2x)^2}{2} = 1 - 2x^2$. До квадрата підносимо весь аргумент.",
+        "en": "Put $2x$ for $x$: $1 - \\frac{(2x)^2}{2} = 1 - 2x^2$. The whole argument is squared."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Залишковий член** (remainder) — це похибка. У формі Лагранжа $$R_n = \\frac{f^{(n+1)}(\\xi)}{(n+1)!}(x - x_0)^{n+1},$$ де $\\xi$ лежить між $x_0$ і $x$. Точка $\\xi$ невідома, тому похідну оцінюють зверху числом $M$.",
+        "en": "The **remainder** is the error. In Lagrange's form $$R_n = \\frac{f^{(n+1)}(\\xi)}{(n+1)!}(x - x_0)^{n+1},$$ where $\\xi$ lies between $x_0$ and $x$. The point $\\xi$ is unknown, so the derivative is bounded by a number $M$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "bound",
+      "q": {
+        "uk": "$\\sin 0{,}3 \\approx 0{,}3 - \\frac{0{,}3^3}{6}$. Член з $x^4$ дорівнює нулю, тому беремо $R_4$. Яку оцінку похибки дає формула Лагранжа?",
+        "en": "$\\sin 0.3 \\approx 0.3 - \\frac{0.3^3}{6}$. The $x^4$ term is zero, so we take $R_4$. Which error bound does Lagrange's formula give?"
+      },
+      "options": {
+        "uk": [
+          "$\\frac{0{,}3^3}{3!}$",
+          "$\\frac{0{,}3^5}{5}$",
+          "$\\frac{0{,}3^5}{5!}$",
+          "$\\frac{0{,}3^4}{5!}$"
+        ],
+        "en": [
+          "$\\frac{0.3^3}{3!}$",
+          "$\\frac{0.3^5}{5}$",
+          "$\\frac{0.3^5}{5!}$",
+          "$\\frac{0.3^4}{5!}$"
+        ]
+      },
+      "answer": 2,
+      "why": {
+        "uk": "$\\lvert R_4\\rvert \\le \\frac{M \\cdot 0{,}3^5}{5!}$, і $M = 1$, бо похідні синуса за модулем не більші за $1$. Це близько $0{,}00002$.",
+        "en": "$\\lvert R_4\\rvert \\le \\frac{M \\cdot 0.3^5}{5!}$ with $M = 1$, because the derivatives of sine never exceed $1$ in absolute value. This is about $0.00002$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Для границь досить залишку у **формі Пеано** (Peano form) $o\\big((x - x_0)^n\\big)$. Розкладаємо до степеня знаменника: $$\\frac{1 - \\cos x}{x^2} = \\frac{\\frac{x^2}{2} + o(x^2)}{x^2} \\to \\frac12.$$",
+        "en": "For limits the **Peano form** $o\\big((x - x_0)^n\\big)$ is enough. Expand up to the power in the denominator: $$\\frac{1 - \\cos x}{x^2} = \\frac{\\frac{x^2}{2} + o(x^2)}{x^2} \\to \\frac12.$$"
+      }
+    },
+    {
+      "t": "order",
+      "id": "limit-steps",
+      "q": {
+        "uk": "Розташуйте кроки обчислення границі $\\frac{f(x)}{x^3}$ при $x \\to 0$ за формулою Тейлора.",
+        "en": "Put in order the steps of finding the limit of $\\frac{f(x)}{x^3}$ as $x \\to 0$ with Taylor's formula."
+      },
+      "items": {
+        "uk": [
+          "Визначити потрібний степінь за знаменником",
+          "Розкласти кожну функцію до $x^3$ із залишком $o(x^3)$",
+          "Звести подібні в чисельнику",
+          "Поділити на $x^3$ і перейти до границі"
+        ],
+        "en": [
+          "Read the required power off the denominator",
+          "Expand every function up to $x^3$ with the remainder $o(x^3)$",
+          "Collect like terms in the numerator",
+          "Divide by $x^3$ and take the limit"
+        ]
+      },
+      "why": {
+        "uk": "Якщо обірвати розклад раніше, члени з $x^3$ загубляться і відповідь буде хибною.",
+        "en": "If the expansion is cut earlier, the $x^3$ terms are lost and the answer is wrong."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "limit",
+      "q": {
+        "uk": "$\\operatorname{arctg} x = x - \\frac{x^3}{3} + o(x^3)$. Границя $\\lim\\limits_{x\\to 0} \\frac{\\sin x - \\operatorname{arctg} x}{x^3}$ дорівнює дробу ___",
+        "en": "$\\arctan x = x - \\frac{x^3}{3} + o(x^3)$. The limit $\\lim\\limits_{x\\to 0} \\frac{\\sin x - \\arctan x}{x^3}$ equals the fraction ___"
+      },
+      "answers": {
+        "uk": [
+          "1/6"
+        ],
+        "en": [
+          "1/6"
+        ]
+      },
+      "why": {
+        "uk": "Чисельник: $-\\frac{x^3}{6} + \\frac{x^3}{3} + o(x^3) = \\frac{x^3}{6} + o(x^3)$.",
+        "en": "The numerator is $-\\frac{x^3}{6} + \\frac{x^3}{3} + o(x^3) = \\frac{x^3}{6} + o(x^3)$."
+      }
+    }
+  ]
+}

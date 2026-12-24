@@ -32,6 +32,16 @@ pnpm build        # static site in dist/ + search index + service worker
 
 Subjects are listed in `src/data/subjects.ts`, tools in `src/data/tools.ts`, exercises in `src/data/exercises.ts`.
 
+## Deploy
+
+```sh
+scripts/deploy.sh staging               # build, upload, switch, health check; rolls back by itself on failure
+scripts/deploy.sh production
+scripts/deploy.sh rollback production   # back to the previous release (static files and API)
+```
+
+Needs `rsync`, `ssh` and `DEPLOY_HOST` (in the environment or in the git-ignored `.env.deploy`); on Windows run it from WSL. With `PW_CHANNEL=chrome` the PDF cheat sheets are printed by the installed Chrome.
+
 ## Layout
 
 ```

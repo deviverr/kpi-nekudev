@@ -12,8 +12,8 @@
       "t": "order",
       "id": "scheme",
       "q": {
-        "uk": "Розташуйте кроки дослідження функції.",
-        "en": "Order the steps of investigating a function."
+        "uk": "Розташуйте кроки дослідження функції за схемою з уроку (асимптоти — після парності, але до похідних).",
+        "en": "Order the steps of investigating a function by the lesson scheme (asymptotes after parity but before the derivatives)."
       },
       "items": {
         "uk": [
@@ -89,7 +89,9 @@
       "answers": {
         "uk": [
           "x",
-          "1x"
+          "1x",
+          "х",
+          "1х"
         ],
         "en": [
           "x",

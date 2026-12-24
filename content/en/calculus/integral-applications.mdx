@@ -1,0 +1,80 @@
+---
+title: Applications of the definite integral
+idea: Cut a figure, an arc or a solid into thin pieces, write down the area, length or volume of one piece, and add them all up with an integral.
+order: 19
+keywords: ["area", "arc length", "volume", "solid of revolution", "polar coordinates", "parametric curve", "applications of integrals", "shells", "washers"]
+sources:
+  - title: Paul's Online Math Notes — Area with Polar Coordinates
+    url: https://tutorial.math.lamar.edu/Classes/CalcII/PolarArea.aspx
+  - title: Paul's Online Math Notes — Area with Parametric Equations
+    url: https://tutorial.math.lamar.edu/Classes/CalcII/ParaArea.aspx
+  - title: Paul's Online Math Notes — Arc Length
+    url: https://tutorial.math.lamar.edu/Classes/CalcII/ArcLength.aspx
+  - title: Paul's Online Math Notes — Volumes of Solids of Revolution (Rings)
+    url: https://tutorial.math.lamar.edu/Classes/CalcI/VolumeWithRings.aspx
+  - title: Paul's Online Math Notes — Volumes of Solids of Revolution (Cylinders)
+    url: https://tutorial.math.lamar.edu/Classes/CalcI/VolumeWithCylinder.aspx
+---
+
+## Example
+
+**Area**: the figure between $x = y^2$ and $y = x - 2$.
+
+- Intersection: $y^2 = y + 2$, i.e. $y = -1$ and $y = 2$.
+- Integrating over $x$ would need two pieces, so integrate over $y$: the line $x = y + 2$ is on the right, the parabola on the left.
+
+$$S = \int_{-1}^{2} \left(y + 2 - y^2\right) dy = \left.\left(\frac{y^2}{2} + 2y - \frac{y^3}{3}\right)\right|_{-1}^{2} = \frac{10}{3} + \frac76 = \frac92.$$
+
+**Arc length**: $y = \dfrac{x^3}{6} + \dfrac{1}{2x}$, $1 \le x \le 2$.
+
+- $y' = \dfrac{x^2}{2} - \dfrac{1}{2x^2}$, so $1 + (y')^2 = \left(\dfrac{x^2}{2} + \dfrac{1}{2x^2}\right)^2$, a perfect square.
+
+$$L = \int_1^2 \left(\frac{x^2}{2} + \frac{1}{2x^2}\right) dx = \left.\left(\frac{x^3}{6} - \frac{1}{2x}\right)\right|_1^2 = \frac{13}{12} + \frac13 = \frac{17}{12}.$$
+
+**Volume**: rotate the region under $y = x^2$, $0 \le x \le 2$.
+
+- About $Ox$ the cross-sections are discs of radius $x^2$: $\;V_x = \pi\displaystyle\int_0^2 x^4\,dx = \frac{32\pi}{5}$.
+- About $Oy$ use cylindrical shells of radius $x$ and height $x^2$: $\;V_y = 2\pi\displaystyle\int_0^2 x \cdot x^2\,dx = 8\pi$.
+
+## Formulas
+
+| Quantity | $y = f(x)$, $a \le x \le b$ | $x = x(t)$, $y = y(t)$, $\alpha \le t \le \beta$ | $r = r(\varphi)$, $\alpha \le \varphi \le \beta$ |
+|---|---|---|---|
+| area | $\int_a^b \lvert f(x)\rvert\,dx$ | $\left\lvert\int_{\alpha}^{\beta} y(t)\,x'(t)\,dt\right\rvert$ | $\frac12\int_{\alpha}^{\beta} r^2\,d\varphi$ |
+| arc length | $\int_a^b \sqrt{1 + (f')^2}\,dx$ | $\int_{\alpha}^{\beta} \sqrt{(x')^2 + (y')^2}\,dt$ | $\int_{\alpha}^{\beta} \sqrt{r^2 + (r')^2}\,d\varphi$ |
+
+- The parametric area is the area between the arc and the $Ox$ axis when $x(t)$ is monotonic and $y(t)$ does not change sign.
+- The polar area is the area of the sector between the rays $\varphi = \alpha$ and $\varphi = \beta$, $\beta - \alpha \le 2\pi$.
+
+**A parametric curve**: $x = t^3$, $y = 1 - t^2$, $-1 \le t \le 1$, together with the $Ox$ axis bounds the area
+
+$$S = \int_{-1}^{1} (1 - t^2) \cdot 3t^2\,dt = \left.\left(t^3 - \frac{3t^5}{5}\right)\right|_{-1}^{1} = \frac45.$$
+
+**A polar curve**: the spiral arc $r = \varphi$, $0 \le \varphi \le \pi$, has a sector of area $S = \frac12\int_0^{\pi} \varphi^2\,d\varphi = \frac{\pi^3}{6} \approx 5.17$ and length $L = \int_0^{\pi} \sqrt{\varphi^2 + 1}\,d\varphi \approx 6.11$.
+
+**Solid of revolution** for $f \ge 0$, $0 \le a \lt b$:
+
+| Rotate | Formula |
+|---|---|
+| the region under the graph about $Ox$ | $V = \pi\int_a^b f^2(x)\,dx$ |
+| the same region about $Oy$ | $V = 2\pi\int_a^b x f(x)\,dx$ |
+| the region between $f \ge g \ge 0$ about $Ox$ | $V = \pi\int_a^b \left(f^2 - g^2\right)dx$ |
+| the arc about $Ox$ (surface area) | $P = 2\pi\int_a^b f\sqrt{1 + (f')^2}\,dx$ |
+
+## Try it
+
+The spiral $r = \varphi$ in parametric form: $x = t\cos t$, $y = t\sin t$. Together with a segment of the $Ox$ axis it bounds the area $\frac{\pi^3}{6}$. Extend it to `2pi` to see a full turn.
+
+<Tool id="plot" mode="param" xt="t*cos(t)" yt="t*sin(t)" tmin="0" tmax="pi" />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Forgetting the factor $\frac12$ in the polar area, or taking $r$ instead of $r^2$.
+- Squaring the difference: the volume between curves is $\pi\int (f^2 - g^2)\,dx$, not $\pi\int (f - g)^2\,dx$.
+- Writing $\sqrt{1 + (y')^2} = 1 + y'$: the root disappears only when there is a perfect square under it.
+- Assuming $\sqrt{u^2} = u$: it is $\lvert u\rvert$, so a minus sign is needed where $u \lt 0$.
+- Tracing the curve twice: choose the limits for $t$ or $\varphi$ so that every point is passed once.
+
+</div>

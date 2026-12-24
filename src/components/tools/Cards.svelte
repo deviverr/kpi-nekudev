@@ -2,7 +2,7 @@
   Flashcards and self-check quizzes (id `cards`).
   Props:
     lang: 'uk' | 'en'
-    deck?: string   deck id from src/tools/cards/decks.ts (zszh-basics, asd-basics); without it a deck picker is shown
+    deck?: string   deck id from src/tools/cards/decks.ts (zszh-basics, asd-basics, ukr-language, ukr-integrity); without it a deck picker is shown
   Leitner boxes 1–5 are stored in localStorage under `kpi-cards`; new cards are due immediately.
   The counter shows «Нові · До повторення сьогодні · Вивчено» instead of the box numbers.
   Keys (focus inside the tool, or nothing focused on /tools/cards/): Space / Enter flip the card
@@ -24,14 +24,14 @@
     uk: {
       deck: 'Колода', cards: 'Картки', quiz: 'Тест', flip: 'Перевернути', know: 'Знаю', dont: 'Не знаю', source: 'Джерело',
       fresh: 'Нові', dueToday: 'До повторення сьогодні', learned: 'Вивчено', allDone: 'На сьогодні все повторено.', again: 'Повторити все одно',
-      reset: 'Скинути прогрес колоди', note: 'Для самоперевірки: це тренування, а не завдання курсу.', start: 'Почати тест',
+      reset: 'Скинути прогрес колоди', resetAsk: 'Скинути прогрес цієї колоди? Усі картки знову стануть новими.', note: 'Для самоперевірки: це тренування, а не завдання курсу.', start: 'Почати тест',
       q: 'Питання', of: 'з', next: 'Далі', ok: 'Правильно.', bad: 'Неправильно. Правильна відповідь:', result: 'Результат', more: 'Ще раз',
       hint: 'Пробіл або Enter — перевернути картку; після цього 1 — «Не знаю», 2 — «Знаю».', front: 'Питання', back: 'Відповідь', nextQ: 'Наступне питання',
     },
     en: {
       deck: 'Deck', cards: 'Cards', quiz: 'Quiz', flip: 'Flip', know: 'I know it', dont: 'I don’t know', source: 'Source',
       fresh: 'New', dueToday: 'Due today', learned: 'Learned', allDone: 'Everything due today is reviewed.', again: 'Review anyway',
-      reset: 'Reset deck progress', note: 'For self-check only: practice, not a course assignment.', start: 'Start quiz',
+      reset: 'Reset deck progress', resetAsk: 'Reset the progress of this deck? All cards become new again.', note: 'For self-check only: practice, not a course assignment.', start: 'Start quiz',
       q: 'Question', of: 'of', next: 'Next', ok: 'Correct.', bad: 'Wrong. The correct answer is', result: 'Score', more: 'Again',
       hint: 'Space or Enter flips the card; then 1 = “I don’t know”, 2 = “I know it”.', front: 'Question', back: 'Answer', nextQ: 'Next question',
     },
@@ -101,6 +101,7 @@
   function changeDeck() { flipped = false; anyway = false; quiz = []; curId = choose(); }
   function reviewAnyway() { anyway = true; curId = choose(); }
   function resetDeck() {
+    if (!confirm(T.resetAsk)) return;
     const decks = { ...store.decks }; delete decks[did];
     store = { ...store, decks }; persist(); anyway = false; flipped = false; now = Date.now(); curId = choose();
   }
@@ -135,8 +136,9 @@
     if (qPick !== null) return;
     qPick = i;
     if (i === quiz[qi]!.answer) qScore++;
+    void tick().then(() => root.querySelector<HTMLElement>('.quiz-next')?.focus({ preventScroll: true }));
   }
-  function nextQ() { qi++; qPick = null; if (qi >= quiz.length) mark(); }
+  function nextQ() { qi++; qPick = null; if (qi >= quiz.length) mark(); void tick().then(() => root.querySelector<HTMLElement>('.qtext, .score')?.focus({ preventScroll: true })); }
   const srcOf = (id: string) => d.cards.find((x) => x.id === id)?.source ?? '';
 </script>
 
@@ -185,7 +187,7 @@
     {#if quiz.length && qi < quiz.length}
       {@const qq = quiz[qi]!}
       <p class="muted small">{T.q} {qi + 1} {T.of} {quiz.length}</p>
-      <p class="qtext">{qq.question}</p>
+      <p class="qtext" tabindex="-1">{qq.question}</p>
       <div class="opts">
         {#each qq.options as o, i}
           <button class="opt" disabled={qPick !== null} class:right={qPick !== null && i === qq.answer} class:wrong={qPick === i && i !== qq.answer} onclick={() => pickQ(i)}>{o}</button>
@@ -195,11 +197,11 @@
         {#if qPick !== null}
           <p>{#if qPick === qq.answer}<strong class="ok">{T.ok}</strong>{:else}<strong class="bad">{T.bad}</strong> {qq.options[qq.answer]}{/if}
             <a class="small" href={srcOf(qq.id)} target="_blank" rel="noopener noreferrer">{T.source}</a></p>
-          <button class="primary" onclick={nextQ}>{T.next}</button>
+          <button class="primary quiz-next" onclick={nextQ}>{T.next}</button>
         {/if}
       </div>
     {:else if quiz.length}
-      <p class="score" aria-live="polite"><strong>{T.result}: {qScore} / {quiz.length}</strong></p>
+      <p class="score" tabindex="-1"><strong>{T.result}: {qScore} / {quiz.length}</strong></p>
       <button class="primary" onclick={startQuiz}>{T.more}</button>
     {:else}
       <button class="primary" onclick={startQuiz}>{T.start}</button>

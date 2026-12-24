@@ -1,0 +1,146 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Мережа** — орграф, де кожна дуга має **пропускну здатність** $c$. Потік іде з **джерела** $s$ у **стік** $t$.\n\nДві умови потоку $\\varphi$:\n\n- $0 \\le \\varphi \\le c$ на кожній дузі;\n- у кожну проміжну вершину входить стільки, скільки виходить.",
+        "en": "A **flow network** is a digraph where every arc has a **capacity** $c$. The flow goes from the **source** $s$ to the **sink** $t$.\n\nA flow $\\varphi$ satisfies two conditions:\n\n- $0 \\le \\varphi \\le c$ on every arc;\n- as much enters each intermediate vertex as leaves it."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "conservation",
+      "q": {
+        "uk": "У проміжну вершину $v$ входять потоки 4 і 3. Виходять дві дуги, на одній потік 5. На другій потік дорівнює ___",
+        "en": "Flows 4 and 3 enter an intermediate vertex $v$. Two arcs leave it, one with flow 5. The flow on the other is ___"
+      },
+      "answers": {
+        "uk": [
+          "2"
+        ],
+        "en": [
+          "2"
+        ]
+      },
+      "why": {
+        "uk": "Збереження потоку: $4 + 3 = 5 + x$, тому $x = 2$.",
+        "en": "Flow conservation: $4 + 3 = 5 + x$, so $x = 2$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Доповняльний шлях** веде з $s$ у $t$ і дозволяє збільшити потік. Рухатися можна:\n\n- **вперед** дугою із залишком $c - \\varphi > 0$;\n- **назад** дугою з потоком $\\varphi > 0$, зменшуючи його.\n\nУсі ці можливості разом утворюють **залишкову мережу**. Потік змінюють на **найменше** значення вздовж шляху.",
+        "en": "An **augmenting path** leads from $s$ to $t$ and lets the flow grow. You may move:\n\n- **forward** along an arc with $c - \\varphi > 0$ left;\n- **backward** along an arc with flow $\\varphi > 0$, reducing it.\n\nAll these options together form the **residual network**. The flow changes by the **smallest** value on the path."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "bottleneck",
+      "q": {
+        "uk": "Уздовж доповняльного шляху залишки дорівнюють 4, 2 і 3. На скільки зросте потік?",
+        "en": "The residual values along an augmenting path are 4, 2 and 3. By how much does the flow grow?"
+      },
+      "options": {
+        "uk": [
+          "9",
+          "4",
+          "3",
+          "2"
+        ],
+        "en": [
+          "9",
+          "4",
+          "3",
+          "2"
+        ]
+      },
+      "answer": 3,
+      "why": {
+        "uk": "Шлях пропускає стільки, скільки його найвужче місце: 2.",
+        "en": "A path carries only as much as its narrowest place: 2."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Розріз** $(S, T)$ ділить вершини на дві частини: $s \\in S$, $t \\in T$. Його пропускна здатність — сума $c$ дуг **з $S$ у $T$**. Дуги з $T$ у $S$ не рахуємо.\n\n**Теорема Форда — Фалкерсона**: найбільший потік дорівнює найменшому розрізу.",
+        "en": "A **cut** $(S, T)$ splits the vertices into two parts: $s \\in S$, $t \\in T$. Its capacity is the sum of $c$ over arcs **from $S$ to $T$**. Arcs from $T$ to $S$ do not count.\n\n**Max-flow min-cut theorem**: the maximum flow equals the minimum cut."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "cut",
+      "q": {
+        "uk": "Дуги: $s \\to a$ (3), $s \\to b$ (4), $a \\to b$ (2), $a \\to t$ (4), $b \\to t$ (2). Пропускна здатність розрізу $S = \\{s, b\\}$ дорівнює ___",
+        "en": "Arcs: $s \\to a$ (3), $s \\to b$ (4), $a \\to b$ (2), $a \\to t$ (4), $b \\to t$ (2). The capacity of the cut $S = \\{s, b\\}$ is ___"
+      },
+      "answers": {
+        "uk": [
+          "5"
+        ],
+        "en": [
+          "5"
+        ]
+      },
+      "why": {
+        "uk": "З $S$ у $T$ ведуть $s \\to a$ (3) і $b \\to t$ (2). Дуга $a \\to b$ іде з $T$ у $S$, тому її не додаємо.",
+        "en": "The arcs from $S$ to $T$ are $s \\to a$ (3) and $b \\to t$ (2). The arc $a \\to b$ goes from $T$ to $S$, so it is not added."
+      }
+    },
+    {
+      "t": "order",
+      "id": "ford-fulkerson",
+      "q": {
+        "uk": "Розставте кроки алгоритму Форда — Фалкерсона.",
+        "en": "Put the steps of the Ford–Fulkerson algorithm in order."
+      },
+      "items": {
+        "uk": [
+          "Почати з нульового потоку",
+          "Знайти доповняльний шлях у залишковій мережі",
+          "Змінити потік на найменший залишок уздовж шляху",
+          "Коли шляхів більше немає, взяти досяжні з джерела вершини як S мінімального розрізу"
+        ],
+        "en": [
+          "Start with the zero flow",
+          "Find an augmenting path in the residual network",
+          "Change the flow by the smallest residual value on the path",
+          "When no path is left, take the vertices reachable from the source as S of a minimum cut"
+        ]
+      },
+      "why": {
+        "uk": "Пошук і зміну потоку повторюють, доки є шлях. Кінцевий розріз доводить, що потік найбільший.",
+        "en": "The search and the update repeat while a path exists. The final cut proves that the flow is maximum."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "optimal",
+      "q": {
+        "uk": "Величина потоку 8, і в тій самій мережі є розріз з пропускною здатністю 8. Що з цього випливає?",
+        "en": "A flow has value 8, and the same network has a cut of capacity 8. What follows?"
+      },
+      "options": {
+        "uk": [
+          "потік можна збільшити до 16",
+          "потік найбільший, а розріз найменший",
+          "усі дуги мережі насичені",
+          "нічого, треба перевірити всі розрізи"
+        ],
+        "en": [
+          "the flow can grow to 16",
+          "the flow is maximum and the cut is minimum",
+          "every arc of the network is saturated",
+          "nothing, all cuts must be checked"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Жоден потік не перевищує жодного розрізу. Якщо вони рівні, покращити не можна ні той, ні інший. Дуги поза розрізом можуть бути не насичені.",
+        "en": "No flow exceeds any cut. When they are equal, neither can be improved. Arcs outside the cut may be unsaturated."
+      }
+    }
+  ]
+}

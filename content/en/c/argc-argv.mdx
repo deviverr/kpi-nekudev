@@ -27,7 +27,7 @@ int main(int argc, char *argv[]) {
 }
 ```
 
-- `int argc` is the **argument count**, including the program name, so it is always at least 1.
+- `int argc` is the **argument count**, including the program name, so it is at least 1 when started from a terminal (the C standard also allows 0).
 - `char *argv[]` is the **argument vector**, an array of strings; as a parameter it is the same as `char **argv`.
 - `argv[0]` is the name the program was started with; the real arguments start at `argv[1]`.
 - `argv[argc]` is `NULL`.

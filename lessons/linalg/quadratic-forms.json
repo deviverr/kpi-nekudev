@@ -1,0 +1,177 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Квадратична форма** (quadratic form) — многочлен, у якого всі члени другого степеня: $f = x^TAx$ із симетричною матрицею $A$. На діагоналі $A$ стоять коефіцієнти при квадратах, поза нею — **половини** коефіцієнтів при добутках.",
+        "en": "A **quadratic form** is a polynomial whose terms all have degree two: $f = x^TAx$ with a symmetric matrix $A$. The diagonal of $A$ holds the coefficients of the squares, and off it are **half** the coefficients of the products."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "matrix",
+      "q": {
+        "uk": "У матриці форми $f = 3x_1^2 - 8x_1x_2 + x_2^2$ елемент $a_{12} =$ ___",
+        "en": "In the matrix of the form $f = 3x_1^2 - 8x_1x_2 + x_2^2$ the entry $a_{12} =$ ___"
+      },
+      "answers": {
+        "uk": [
+          "-4",
+          "−4"
+        ],
+        "en": [
+          "-4",
+          "−4"
+        ]
+      },
+      "why": {
+        "uk": "$-8x_1x_2 = a_{12}x_1x_2 + a_{21}x_2x_1$, а $a_{12} = a_{21}$, тому кожен дорівнює $-4$.",
+        "en": "$-8x_1x_2 = a_{12}x_1x_2 + a_{21}x_2x_1$ and $a_{12} = a_{21}$, so each is $-4$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Метод Лагранжа** (Lagrange's method) виділяє повні квадрати по черзі для кожної змінної: $$x^2 + 6xy + 5y^2 = (x + 3y)^2 - 4y^2.$$ Після заміни $u = x + 3y$, $v = y$ маємо **канонічний вигляд** $u^2 - 4v^2$ без добутків.",
+        "en": "**Lagrange's method** completes the squares for one variable after another: $$x^2 + 6xy + 5y^2 = (x + 3y)^2 - 4y^2.$$ With $u = x + 3y$, $v = y$ we get the **canonical form** $u^2 - 4v^2$, which has no products."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "lagrange",
+      "q": {
+        "uk": "$x^2 - 4xy + 7y^2 = (x - 2y)^2 + k y^2$, де $k =$ ___",
+        "en": "$x^2 - 4xy + 7y^2 = (x - 2y)^2 + k y^2$ with $k =$ ___"
+      },
+      "answers": {
+        "uk": [
+          "3"
+        ],
+        "en": [
+          "3"
+        ]
+      },
+      "why": {
+        "uk": "$(x - 2y)^2 = x^2 - 4xy + 4y^2$, тому залишається $7 - 4 = 3$.",
+        "en": "$(x - 2y)^2 = x^2 - 4xy + 4y^2$, so $7 - 4 = 3$ is left."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Коефіцієнти канонічного вигляду залежать від заміни, але кількість додатних і кількість від’ємних — ні. Це **закон інерції** (law of inertia). Ортогональна заміна дає коефіцієнтами власні числа $A$.",
+        "en": "The coefficients of a canonical form depend on the substitution, but the number of positive ones and the number of negative ones do not. This is the **law of inertia**. An orthogonal substitution gives the eigenvalues of $A$ as coefficients."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "inertia",
+      "q": {
+        "uk": "Форму звели до $2y_1^2 - y_2^2$. Якого канонічного вигляду вона мати **не** може?",
+        "en": "A form was reduced to $2y_1^2 - y_2^2$. Which canonical form is **impossible** for it?"
+      },
+      "options": {
+        "uk": [
+          "$z_1^2 - 5z_2^2$",
+          "$z_1^2 + z_2^2$",
+          "$-z_1^2 + z_2^2$",
+          "$7z_1^2 - 3z_2^2$"
+        ],
+        "en": [
+          "$z_1^2 - 5z_2^2$",
+          "$z_1^2 + z_2^2$",
+          "$-z_1^2 + z_2^2$",
+          "$7z_1^2 - 3z_2^2$"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "За законом інерції завжди один плюс і один мінус. Порядок змінних і величина коефіцієнтів значення не мають.",
+        "en": "By the law of inertia there is always one plus and one minus. The order of the variables and the size of the coefficients do not matter."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Критерій Сильвестра** (Sylvester's criterion): форма додатно визначена ($f(x) \\gt 0$ для всіх $x \\ne 0$) тоді й лише тоді, коли всі кутові мінори додатні: $\\Delta_1 \\gt 0$, …, $\\Delta_n \\gt 0$. Для від’ємно визначеної знаки чергуються: $-, +, -, \\dots$",
+        "en": "**Sylvester's criterion**: a form is positive definite ($f(x) \\gt 0$ for all $x \\ne 0$) if and only if all leading principal minors are positive: $\\Delta_1 \\gt 0$, …, $\\Delta_n \\gt 0$. For a negative definite form the signs alternate: $-, +, -, \\dots$"
+      }
+    },
+    {
+      "t": "choice",
+      "id": "sylvester",
+      "q": {
+        "uk": "Яка матриця відповідає додатно визначеній формі?",
+        "en": "Which matrix belongs to a positive definite form?"
+      },
+      "options": {
+        "uk": [
+          "$\\begin{pmatrix} 1 & 2 \\\\ 2 & 1 \\end{pmatrix}$",
+          "$\\begin{pmatrix} -2 & 0 \\\\ 0 & -3 \\end{pmatrix}$",
+          "$\\begin{pmatrix} 2 & 1 \\\\ 1 & 3 \\end{pmatrix}$",
+          "$\\begin{pmatrix} 4 & 2 \\\\ 2 & 1 \\end{pmatrix}$"
+        ],
+        "en": [
+          "$\\begin{pmatrix} 1 & 2 \\\\ 2 & 1 \\end{pmatrix}$",
+          "$\\begin{pmatrix} -2 & 0 \\\\ 0 & -3 \\end{pmatrix}$",
+          "$\\begin{pmatrix} 2 & 1 \\\\ 1 & 3 \\end{pmatrix}$",
+          "$\\begin{pmatrix} 4 & 2 \\\\ 2 & 1 \\end{pmatrix}$"
+        ]
+      },
+      "answer": 2,
+      "why": {
+        "uk": "$\\Delta_1 = 2 \\gt 0$, $\\Delta_2 = 5 \\gt 0$. У першої $\\Delta_2 = -3$, друга від’ємно визначена, в останньої $\\Delta_2 = 0$: форма $(2x_1 + x_2)^2$ перетворюється на нуль при $x = (1, -2)$.",
+        "en": "$\\Delta_1 = 2 \\gt 0$, $\\Delta_2 = 5 \\gt 0$. The first has $\\Delta_2 = -3$, the second is negative definite, and the last has $\\Delta_2 = 0$: the form $(2x_1 + x_2)^2$ vanishes at $x = (1, -2)$."
+      }
+    },
+    {
+      "t": "order",
+      "id": "curve",
+      "q": {
+        "uk": "Розташуйте кроки зведення рівняння кривої другого порядку з членом $xy$ до канонічного вигляду.",
+        "en": "Put in order the steps of reducing a second-order curve with an $xy$ term to canonical form."
+      },
+      "items": {
+        "uk": [
+          "Записати матрицю квадратичної частини",
+          "Знайти власні числа та ортонормовані власні вектори",
+          "Повернути осі: підставити $x = Qx'$",
+          "Виділити повні квадрати (перенести початок координат)",
+          "Визначити тип і півосі кривої"
+        ],
+        "en": [
+          "Write the matrix of the quadratic part",
+          "Find the eigenvalues and orthonormal eigenvectors",
+          "Rotate the axes: substitute $x = Qx'$",
+          "Complete the squares (translate the origin)",
+          "Read off the type and the semi-axes"
+        ]
+      },
+      "why": {
+        "uk": "Поворот прибирає $xy$, після цього повні квадрати прибирають лінійні члени.",
+        "en": "The rotation removes $xy$, and then completing the squares removes the linear terms."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "semi-axis",
+      "q": {
+        "uk": "Крива $3x^2 + 2xy + 3y^2 = 8$. Матриця $\\begin{pmatrix} 3 & 1 \\\\ 1 & 3 \\end{pmatrix}$ має власні числа $2$ і $4$. Більша піввісь еліпса дорівнює ___",
+        "en": "The curve is $3x^2 + 2xy + 3y^2 = 8$. The matrix $\\begin{pmatrix} 3 & 1 \\\\ 1 & 3 \\end{pmatrix}$ has eigenvalues $2$ and $4$. The larger semi-axis of the ellipse is ___"
+      },
+      "answers": {
+        "uk": [
+          "2"
+        ],
+        "en": [
+          "2"
+        ]
+      },
+      "why": {
+        "uk": "$2x'^2 + 4y'^2 = 8$, тобто $\\frac{x'^2}{4} + \\frac{y'^2}{2} = 1$. Півосі $2$ і $\\sqrt2$.",
+        "en": "$2x'^2 + 4y'^2 = 8$, i.e. $\\frac{x'^2}{4} + \\frac{y'^2}{2} = 1$. The semi-axes are $2$ and $\\sqrt2$."
+      }
+    }
+  ]
+}

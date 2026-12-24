@@ -31,8 +31,8 @@
     {
       "t": "explain",
       "text": {
-        "uk": "**Еліпс** (ellipse) — точки, сума відстаней яких до двох фокусів стала й дорівнює $2a$:\n\n$$\\frac{x^2}{a^2} + \\frac{y^2}{b^2} = 1,\\qquad c^2 = a^2 - b^2,\\qquad F_{1,2}(\\pm c; 0).$$\n\n**Ексцентриситет** $\\varepsilon = c/a \\lt 1$.",
-        "en": "An **ellipse** is the set of points whose distances to two foci add up to a constant $2a$:\n\n$$\\frac{x^2}{a^2} + \\frac{y^2}{b^2} = 1,\\qquad c^2 = a^2 - b^2,\\qquad F_{1,2}(\\pm c; 0).$$\n\nThe **eccentricity** is $\\varepsilon = c/a \\lt 1$."
+        "uk": "**Еліпс** (ellipse) — точки, сума відстаней яких до двох фокусів стала й дорівнює $2a$ (тут $a \\ge b$):\n\n$$\\frac{x^2}{a^2} + \\frac{y^2}{b^2} = 1,\\qquad c^2 = a^2 - b^2,\\qquad F_{1,2}(\\pm c; 0).$$\n\n**Ексцентриситет** $\\varepsilon = c/a \\lt 1$.",
+        "en": "An **ellipse** is the set of points whose distances to two foci add up to a constant $2a$ (here $a \\ge b$):\n\n$$\\frac{x^2}{a^2} + \\frac{y^2}{b^2} = 1,\\qquad c^2 = a^2 - b^2,\\qquad F_{1,2}(\\pm c; 0).$$\n\nThe **eccentricity** is $\\varepsilon = c/a \\lt 1$."
       }
     },
     {

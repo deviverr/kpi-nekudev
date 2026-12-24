@@ -1,0 +1,149 @@
+---
+title: Finite automata
+idea: A finite automaton reads a word one symbol at a time and remembers only its current state; a nondeterministic one can always be turned into a deterministic one and then into a minimal one.
+order: 14
+keywords: ["automaton", "automata", "finite automaton", "finite state machine", "Mealy machine", "Moore machine", "acceptor", "transducer", "determinization", "subset construction", "minimization", "DFA", "NFA", "epsilon", "string matching automaton"]
+sources:
+  - title: Wikipedia — Finite-state machine
+    url: https://en.wikipedia.org/wiki/Finite-state_machine
+  - title: Wikipedia — Powerset construction
+    url: https://en.wikipedia.org/wiki/Powerset_construction
+  - title: Wikipedia — DFA minimization
+    url: https://en.wikipedia.org/wiki/DFA_minimization
+  - title: Wikipedia — Mealy machine
+    url: https://en.wikipedia.org/wiki/Mealy_machine
+  - title: MIT OCW 18.404J — Theory of Computation
+    url: https://ocw.mit.edu/courses/18-404j-theory-of-computation-fall-2020/
+---
+
+## Example
+
+Let us recognise the words over $\{a, b\}$ that contain $aa$. A nondeterministic automaton simply "guesses" where $aa$ starts. The start state is marked →, an accepting one \*.
+
+| State | $a$ | $b$ |
+|---|---|---|
+| → $q_0$ | $\{q_0, q_1\}$ | $\{q_0\}$ |
+| $q_1$ | $\{q_2\}$ | $\varnothing$ |
+| \* $q_2$ | $\{q_2\}$ | $\{q_2\}$ |
+
+**Determinization**: a state of the new automaton is the set of states the old one could be in. Start with $\{q_0\}$ and add only reachable sets.
+
+| New state | $a$ | $b$ |
+|---|---|---|
+| → $A = \{q_0\}$ | $B$ | $A$ |
+| $B = \{q_0, q_1\}$ | $C$ | $A$ |
+| \* $C = \{q_0, q_1, q_2\}$ | $C$ | $D$ |
+| \* $D = \{q_0, q_2\}$ | $C$ | $D$ |
+
+**Minimization**: split the states into classes until the partition stops changing.
+
+1. Accepting states apart from the rest: $\{A, B\}$, $\{C, D\}$.
+2. On $a$ state $A$ goes to $B$ while $B$ goes to $C$, that is, to different classes. Split: $\{A\}$, $\{B\}$, $\{C, D\}$.
+3. $C$ and $D$ go to the same class on every symbol, so they merge into one state $E$.
+
+| State | $a$ | $b$ |
+|---|---|---|
+| → $A$ | $B$ | $A$ |
+| $B$ | $E$ | $A$ |
+| \* $E$ | $E$ | $E$ |
+
+The word $abaab$: $A \xrightarrow{a} B \xrightarrow{b} A \xrightarrow{a} B \xrightarrow{a} E \xrightarrow{b} E$, accepted.
+
+## Kinds of automata
+
+An **abstract automaton** is $M = \langle S, I, O, f, g, s_0, S_t \rangle$: states, input and output alphabets, the transition function $f$, the output function $g$, the start state, the accepting states.
+
+| Feature | Kinds |
+|---|---|
+| size | finite (all sets are finite) / infinite |
+| completeness | complete / partial (some transitions are missing) |
+| choice of move | deterministic, $f: S \times I \to S$ / nondeterministic, $f: S \times I \to 2^S$ |
+| start | initial ($s_0$ is fixed) / non-initial |
+| memoryless | no states, the output is a function of the input |
+| autonomous (generator) | no input |
+| acceptor | no output: a word is accepted if the state after the last symbol is in $S_t$ |
+| transducer | produces an output word |
+| pushdown | also has a stack |
+
+Transducers come in two types:
+
+- **Mealy machine**: the output depends on the state and the symbol, $g: S \times I \to O$.
+- **Moore machine**: the output depends on the state only, $g: S \to O$.
+
+Compare them on a change detector: output 1 if a bit differs from the previous one (0 is assumed before the first bit). A Mealy cell shows "next state / output".
+
+| Mealy | 0 | 1 |
+|---|---|---|
+| → $s_0$ | $s_0$ / 0 | $s_1$ / 1 |
+| $s_1$ | $s_0$ / 1 | $s_1$ / 0 |
+
+| Moore | 0 | 1 | $g$ |
+|---|---|---|---|
+| → $m_0$ | $m_0$ | $m_1$ | 0 |
+| $m_1$ | $m_3$ | $m_2$ | 1 |
+| $m_2$ | $m_3$ | $m_2$ | 0 |
+| $m_3$ | $m_0$ | $m_1$ | 1 |
+
+On input 0110 both output 0101 (Moore's initial output $g(m_0)$ is not counted). To go from Mealy to Moore, use pairs (state, output) as states; from Moore to Mealy, $g'(s, i) = g(f(s, i))$.
+
+## Acceptors and their transformations
+
+- **Nondeterministic** (NFA) accepts a word if **at least one** path leads to $S_t$. Every NFA has an equivalent deterministic automaton (DFA); $n$ states can turn into as many as $2^n$.
+- **Partial**: add a non-accepting trap state that receives all missing transitions and is never left. In determinization, $\varnothing$ plays this role.
+- **ε-automaton** has moves that read no symbol. The **ε-closure** of a state is that state together with all states reachable from it by ε-moves alone. Determinization is the same, but you take the closure after every step.
+- **Equivalent states** give the same "accepted / not" answer for every word. Remove unreachable states before minimizing. The minimal DFA is unique up to state names.
+
+An ε-automaton for words "first all $a$, then all $b$": $e_0 \xrightarrow{a} e_0$, $e_0 \xrightarrow{\varepsilon} e_1$, $e_1 \xrightarrow{b} e_1$, accepting $e_1$.
+
+| DFA | $a$ | $b$ |
+|---|---|---|
+| →\* $\{e_0, e_1\}$ | $\{e_0, e_1\}$ | $\{e_1\}$ |
+| \* $\{e_1\}$ | $\varnothing$ | $\{e_1\}$ |
+| $\varnothing$ | $\varnothing$ | $\varnothing$ |
+
+A **string-matching automaton** finds a pattern $p$ of length $n$ in one pass over the text. State $k$ is how many first symbols of $p$ have just been read; $f(k, x)$ is the length of the longest prefix of $p$ that ends $p_1 \dots p_k x$. For $p = aba$:
+
+| $k$ | $a$ | $b$ |
+|---|---|---|
+| → 0 | 1 | 0 |
+| 1 | 1 | 2 |
+| 2 | 3 | 0 |
+| \* 3 | 1 | 2 |
+
+In the text $ababa$ the states are 1, 2, 3, 2, 3, so the pattern ends at positions 3 and 5.
+
+## Try it
+
+The minimal automaton from the example as a table: states $A, B, E$ are 0, 1, 2. Change the `accept` array so that it accepts the words that do **not** contain $aa$.
+
+<Run code={`#include <stdio.h>
+
+int main(void) {
+    int f[3][2] = {{1, 0}, {2, 0}, {2, 2}};   /* [state][a or b] */
+    int accept[3] = {0, 0, 1};
+    const char *words[] = {"", "abaab", "ababab", "baa"};
+    for (int w = 0; w < 4; w++) {
+        int s = 0;
+        for (const char *c = words[w]; *c; c++) s = f[s][*c - 'a'];
+        printf("\\"%s\\": %s\\n", words[w], accept[s] ? "yes" : "no");
+    }
+    return 0;
+}
+/* output:
+"": no
+"abaab": yes
+"ababab": no
+"baa": yes
+*/`} />
+
+## Common mistakes
+
+<div class="mistake">
+
+- Building all $2^n$ subsets: only those reachable from the start set are needed.
+- Marking only $\{q_2\}$ as accepting: **every** set that contains at least one accepting state is accepting.
+- Forgetting the ε-closure of the start state: if an ε-move takes it to $S_t$, the empty word is accepted.
+- Calling states inequivalent just because their moves lead to different states: what matters is whether those states are **in different classes**.
+- Complementing a language by swapping accepting states in a nondeterministic or partial automaton: first make it deterministic and complete.
+
+</div>

@@ -1,0 +1,154 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Мережа проєкту** — орграф без циклів. Дуга $(i, j)$ — **робота** тривалістю $D_{ij}$, вершина — **подія**.\n\nПодія настає, коли завершено **всі** роботи, що в неї входять. **Фіктивна робота** тривалістю 0 лише задає порядок.",
+        "en": "A **project network** is a digraph without cycles. An arc $(i, j)$ is an **activity** lasting $D_{ij}$, a vertex is an **event**.\n\nAn event happens when **all** activities entering it are finished. A **dummy activity** of duration 0 only expresses order."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Прохід вперед** дає найраніші часи. Подія чекає на останню роботу, тому беремо **максимум**:\n\n$$A_j = \\max_i (A_i + D_{ij}), \\quad A_1 = 0$$\n\nЧас останньої події — тривалість проєкту.",
+        "en": "The **forward pass** gives the earliest times. An event waits for the last activity, so take the **maximum**:\n\n$$A_j = \\max_i (A_i + D_{ij}), \\quad A_1 = 0$$\n\nThe time of the last event is the project duration."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "earliest",
+      "q": {
+        "uk": "У подію 4 входять роботи $(2, 4)$ тривалістю 6 і $(3, 4)$ тривалістю 1. $A_2 = 3$, $A_3 = 7$. Найраніший час події 4 дорівнює ___",
+        "en": "Activities $(2, 4)$ of duration 6 and $(3, 4)$ of duration 1 enter event 4. $A_2 = 3$, $A_3 = 7$. The earliest time of event 4 is ___"
+      },
+      "answers": {
+        "uk": [
+          "9"
+        ],
+        "en": [
+          "9"
+        ]
+      },
+      "why": {
+        "uk": "$\\max(3 + 6,\\ 7 + 1) = \\max(9, 8) = 9$.",
+        "en": "$\\max(3 + 6,\\ 7 + 1) = \\max(9, 8) = 9$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Прохід назад** дає найпізніші часи, що не затримують проєкт. Тут беремо **мінімум**:\n\n$$B_i = \\min_j (B_j - D_{ij})$$\n\nДля останньої події $B_n = A_n$.",
+        "en": "The **backward pass** gives the latest times that do not delay the project. Here take the **minimum**:\n\n$$B_i = \\min_j (B_j - D_{ij})$$\n\nFor the last event $B_n = A_n$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "latest",
+      "q": {
+        "uk": "З події 3 виходять роботи $(3, 4)$ тривалістю 1 і $(3, 5)$ тривалістю 5. $B_4 = 10$, $B_5 = 12$. Найпізніший час події 3 дорівнює ___",
+        "en": "Activities $(3, 4)$ of duration 1 and $(3, 5)$ of duration 5 leave event 3. $B_4 = 10$, $B_5 = 12$. The latest time of event 3 is ___"
+      },
+      "answers": {
+        "uk": [
+          "7"
+        ],
+        "en": [
+          "7"
+        ]
+      },
+      "why": {
+        "uk": "$\\min(10 - 1,\\ 12 - 5) = \\min(9, 7) = 7$.",
+        "en": "$\\min(10 - 1,\\ 12 - 5) = \\min(9, 7) = 7$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Загальний запас** роботи: $TF_{ij} = B_j - A_i - D_{ij}$. На стільки її можна відкласти без зміни тривалості проєкту.\n\n**Вільний запас**: $FF_{ij} = A_j - A_i - D_{ij}$. Така затримка не зсуває й наступних робіт.\n\nРоботи з $TF = 0$ **критичні**. Вони утворюють **критичний шлях** — найдовший у мережі.",
+        "en": "**Total float** of an activity: $TF_{ij} = B_j - A_i - D_{ij}$. It can be delayed this much without changing the project duration.\n\n**Free float**: $FF_{ij} = A_j - A_i - D_{ij}$. Such a delay does not move the following activities either.\n\nActivities with $TF = 0$ are **critical**. They form the **critical path**, the longest one in the network."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "float",
+      "q": {
+        "uk": "Робота $(2, 4)$: $D = 6$, $A_2 = 3$, $A_4 = 9$, $B_4 = 10$. Які її запаси?",
+        "en": "Activity $(2, 4)$: $D = 6$, $A_2 = 3$, $A_4 = 9$, $B_4 = 10$. What are its floats?"
+      },
+      "options": {
+        "uk": [
+          "$TF = 0$, $FF = 1$",
+          "$TF = 1$, $FF = 0$",
+          "$TF = 1$, $FF = 1$",
+          "$TF = 7$, $FF = 6$"
+        ],
+        "en": [
+          "$TF = 0$, $FF = 1$",
+          "$TF = 1$, $FF = 0$",
+          "$TF = 1$, $FF = 1$",
+          "$TF = 7$, $FF = 6$"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "$TF = 10 - 3 - 6 = 1$, $FF = 9 - 3 - 6 = 0$. Вільний запас ніколи не більший за загальний.",
+        "en": "$TF = 10 - 3 - 6 = 1$, $FF = 9 - 3 - 6 = 0$. Free float is never larger than total float."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "critical",
+      "q": {
+        "uk": "Критичну роботу затримали на 2 дні, решта йде за планом. Що станеться з проєктом?",
+        "en": "A critical activity is delayed by 2 days, everything else goes to plan. What happens to the project?"
+      },
+      "options": {
+        "uk": [
+          "нічого, якщо інші роботи мають запас",
+          "завершиться на 2 дні пізніше",
+          "завершиться на 1 день пізніше",
+          "зсунеться лише наступна робота"
+        ],
+        "en": [
+          "nothing, if other activities have float",
+          "it finishes 2 days later",
+          "it finishes 1 day later",
+          "only the next activity moves"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "У критичної роботи запас нульовий, тому вся затримка переходить на кінець проєкту. Запас інших робіт її не компенсує.",
+        "en": "A critical activity has zero float, so the whole delay reaches the finish. The float of other activities does not compensate for it."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**PERT** бере три оцінки: оптимістичну $a$, найімовірнішу $m$, песимістичну $b$.\n\n$$t_e = \\frac{a + 4m + b}{6}, \\qquad \\sigma = \\frac{b - a}{6}$$\n\nДалі $t_e$ використовують як тривалість роботи.",
+        "en": "**PERT** uses three estimates: optimistic $a$, most likely $m$, pessimistic $b$.\n\n$$t_e = \\frac{a + 4m + b}{6}, \\qquad \\sigma = \\frac{b - a}{6}$$\n\nThen $t_e$ serves as the duration of the activity."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "pert",
+      "q": {
+        "uk": "Оцінки роботи: $a = 2$, $m = 5$, $b = 14$. Очікуваний час $t_e$ дорівнює ___",
+        "en": "The estimates are $a = 2$, $m = 5$, $b = 14$. The expected time $t_e$ is ___"
+      },
+      "answers": {
+        "uk": [
+          "6"
+        ],
+        "en": [
+          "6"
+        ]
+      },
+      "why": {
+        "uk": "$\\frac{2 + 4 \\cdot 5 + 14}{6} = \\frac{36}{6} = 6$. Звичайне середнє дало б 7.",
+        "en": "$\\frac{2 + 4 \\cdot 5 + 14}{6} = \\frac{36}{6} = 6$. The plain average would give 7."
+      }
+    }
+  ]
+}

@@ -112,8 +112,8 @@
       "t": "order",
       "id": "sum-chart",
       "q": {
-        "uk": "Розставте блоки схеми «сума від 1 до n» згори вниз",
-        "en": "Put the blocks of the \"sum from 1 to n\" chart in top-to-bottom order"
+        "uk": "Розставте блоки схеми «сума від 1 до n» згори вниз (спершу введення, потім початкові значення)",
+        "en": "Put the blocks of the \"sum from 1 to n\" chart in top-to-bottom order (input first, then the initial values)"
       },
       "items": {
         "uk": [

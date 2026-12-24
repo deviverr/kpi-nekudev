@@ -12,17 +12,21 @@ services:
     ports:
       - "127.0.0.1:8197:8080"
     depends_on: [api, api-staging]
+  # The API images are built and tagged by scripts/deploy.sh: one tag per environment, moved only by its own deploy.
   api:
-    build: { context: ., dockerfile: api.Dockerfile }
-    image: kpi-nekudev-api:latest
+    image: kpi-nekudev-api:production
+    pull_policy: never
     restart: unless-stopped
+    mem_limit: 256m
     env_file: ./api.env
     user: "${KPI_UID:-1001}:${KPI_GID:-1001}"
     volumes:
       - ./data:/data
   api-staging:
-    image: kpi-nekudev-api:latest
+    image: kpi-nekudev-api:staging
+    pull_policy: never
     restart: unless-stopped
+    mem_limit: 256m
     env_file: ./api-staging.env
     user: "${KPI_UID:-1001}:${KPI_GID:-1001}"
     volumes:

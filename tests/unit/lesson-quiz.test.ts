@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
+  resumeState, gradeStat as grade_,
   normAnswer, checkGap, checkOrder, shuffleOrder, gradeStat, dueAt, dueQuestions, dueCount, mistakeQuestions,
   topicQuiz, subjectExam, lessonScore, score, catalogOf, qid, type BankQ,
 } from '../../src/lib/lesson/quiz';
@@ -17,6 +18,17 @@ describe('answer checking', () => {
     expect(checkGap([';', 'крапка з комою'], ' Крапка  з комою ')).toBe(true);
     expect(checkGap([';'], ':')).toBe(false);
     expect(checkGap([';'], '   ')).toBe(false);
+  });
+  it('gap: the same number written another way is accepted', () => {
+    expect(checkGap(['-3'], '−3')).toBe(true);
+    expect(checkGap(['10000'], '10 000')).toBe(true);
+    expect(checkGap(['1/2'], '0,5')).toBe(true);
+    expect(checkGap(['2.5'], '5 / 2')).toBe(true);
+    expect(checkGap(['12'], '1 2')).toBe(false);
+    expect(checkGap(['3'], '3.0')).toBe(false); // int division in C gives 3
+    expect(checkGap(['3'], '6/2')).toBe(false);
+    expect(checkGap(['1/6'], '0,17')).toBe(false);
+    expect(checkGap(['05.12.2026'], '5.12.2026')).toBe(false);
   });
   it('order: exact sequence, duplicates interchangeable', () => {
     expect(checkOrder(['a', 'b', 'c'], [0, 1, 2])).toBe(true);
@@ -111,5 +123,19 @@ describe('question selection', () => {
       { key: 'c/b', subject: 'c', slug: 'b', order: 2, title: { uk: '', en: '' }, href: { uk: '', en: '' } },
       { key: 'c/a', subject: 'c', slug: 'a', order: 1, title: { uk: '', en: '' }, href: { uk: '', en: '' } },
     ] })).toEqual({ c: ['c/a', 'c/b'] });
+  });
+});
+
+describe('resuming a lesson', () => {
+  const steps = [{ t: 'explain' }, { t: 'choice', id: 'a' }, { t: 'gap', id: 'b' }, { t: 'code', id: 'c' }, { t: 'order', id: 'd' }, { t: 'choice', id: 'e' }];
+  const ok = grade_(undefined, true, 1), bad = grade_(undefined, false, 1);
+  it('keeps right answers and brings mistakes back', () => {
+    expect(resumeState(steps, 's/x', 4, { 's/x#a': ok, 's/x#b': bad }, { 's/x#c': 1 })).toEqual({ firstTry: { a: true, b: false, c: true }, redo: [2] });
+  });
+  it('a corrected mistake lowers the score but does not come back; a skipped task counts as not done', () => {
+    expect(resumeState(steps, 's/x', 4, { 's/x#a': ok, 's/x#b': grade_(bad, true, 2) }, {})).toEqual({ firstTry: { a: true, b: false, c: false }, redo: [] });
+  });
+  it('the current question was already answered wrong: its first try stays wrong', () => {
+    expect(resumeState(steps, 's/x', 4, { 's/x#d': bad }, { 's/x#c': 1 })).toEqual({ firstTry: { c: true, d: false }, redo: [] });
   });
 });

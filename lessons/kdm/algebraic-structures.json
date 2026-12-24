@@ -1,0 +1,160 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Бінарна операція** на множині $A$ кожній парі елементів ставить у відповідність рівно один елемент **тієї самої** множини. Це **замкненість**.\n\nМножина разом з операціями — **алгебраїчна структура**. Наприклад, $\\langle \\mathbb{Z}, + \\rangle$.",
+        "en": "A **binary operation** on a set $A$ gives every pair of elements exactly one element of **the same** set. This is **closure**.\n\nA set together with its operations is an **algebraic structure**. For example, $\\langle \\mathbb{Z}, + \\rangle$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "closure",
+      "q": {
+        "uk": "Яка множина замкнена відносно вказаної операції?",
+        "en": "Which set is closed under the given operation?"
+      },
+      "options": {
+        "uk": [
+          "цілі числа, віднімання",
+          "$\\{0, 1, 2, 3\\}$, звичайне додавання",
+          "непарні числа, додавання",
+          "$\\{1, 2, 3\\}$, множення за модулем 4"
+        ],
+        "en": [
+          "integers, subtraction",
+          "$\\{0, 1, 2, 3\\}$, ordinary addition",
+          "odd numbers, addition",
+          "$\\{1, 2, 3\\}$, multiplication modulo 4"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Різниця цілих чисел ціла. В інших випадках результат виходить за межі множини: $3 + 3 = 6$, $1 + 1 = 2$, $2 \\cdot 2 \\bmod 4 = 0$.",
+        "en": "The difference of integers is an integer. In the other cases the result leaves the set: $3 + 3 = 6$, $1 + 1 = 2$, $2 \\cdot 2 \\bmod 4 = 0$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Таблиця Келі** показує всі результати операції. Ось множення за модулем 5 на $\\{1, 2, 3, 4\\}$:\n\n$$\\begin{array}{c|cccc} \\odot & 1 & 2 & 3 & 4 \\\\ \\hline 1 & 1 & 2 & 3 & 4 \\\\ 2 & 2 & 4 & 1 & 3 \\\\ 3 & 3 & 1 & 4 & 2 \\\\ 4 & 4 & 3 & 2 & 1 \\end{array}$$\n\n**Нейтральний елемент** $e$ нічого не змінює: $e \\odot a = a \\odot e = a$. Тут це 1. **Обернений** до $a$ дає з ним $e$.",
+        "en": "A **Cayley table** shows all results of an operation. Here is multiplication modulo 5 on $\\{1, 2, 3, 4\\}$:\n\n$$\\begin{array}{c|cccc} \\odot & 1 & 2 & 3 & 4 \\\\ \\hline 1 & 1 & 2 & 3 & 4 \\\\ 2 & 2 & 4 & 1 & 3 \\\\ 3 & 3 & 1 & 4 & 2 \\\\ 4 & 4 & 3 & 2 & 1 \\end{array}$$\n\nThe **identity** $e$ changes nothing: $e \\odot a = a \\odot e = a$. Here it is 1. The **inverse** of $a$ combines with it to give $e$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "inverse-3",
+      "q": {
+        "uk": "У цій таблиці обернений елемент до 3 — це ___",
+        "en": "In this table the inverse of 3 is ___"
+      },
+      "answers": {
+        "uk": [
+          "2"
+        ],
+        "en": [
+          "2"
+        ]
+      },
+      "why": {
+        "uk": "У рядку 3 одиниця стоїть у стовпці 2: $3 \\cdot 2 = 6$, остача від ділення на 5 дорівнює 1.",
+        "en": "In row 3 the one is in column 2: $3 \\cdot 2 = 6$, and the remainder modulo 5 is 1."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Структури з однією операцією, від простішої:\n\n- **півгрупа**: операція асоціативна, $(a * b) * c = a * (b * c)$;\n- **моноїд**: півгрупа з нейтральним елементом;\n- **група**: моноїд, де кожен елемент має обернений;\n- **абелева група**: група, де $a * b = b * a$.",
+        "en": "Structures with one operation, from the simplest:\n\n- **semigroup**: the operation is associative, $(a * b) * c = a * (b * c)$;\n- **monoid**: a semigroup with an identity;\n- **group**: a monoid where every element has an inverse;\n- **abelian group**: a group where $a * b = b * a$."
+      }
+    },
+    {
+      "t": "order",
+      "id": "hierarchy",
+      "q": {
+        "uk": "Розставте структури так, щоб кожна наступна вимагала на одну властивість більше.",
+        "en": "Order the structures so that each next one requires one more property."
+      },
+      "items": {
+        "uk": [
+          "півгрупа",
+          "моноїд",
+          "група",
+          "абелева група"
+        ],
+        "en": [
+          "semigroup",
+          "monoid",
+          "group",
+          "abelian group"
+        ]
+      },
+      "why": {
+        "uk": "Додаємо по черзі нейтральний елемент, обернені елементи й комутативність.",
+        "en": "We add an identity, then inverses, then commutativity."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "strings",
+      "q": {
+        "uk": "Рядки (разом з порожнім) та операція склеювання — це…",
+        "en": "Strings (including the empty one) under concatenation form…"
+      },
+      "options": {
+        "uk": [
+          "моноїд, але не група",
+          "абелева група",
+          "півгрупа без нейтрального елемента",
+          "група, але не абелева"
+        ],
+        "en": [
+          "a monoid but not a group",
+          "an abelian group",
+          "a semigroup without an identity",
+          "a group but not an abelian one"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Склеювання асоціативне, порожній рядок нейтральний. Але непорожній рядок нічим не «скоротити» до порожнього, тож обернених немає.",
+        "en": "Concatenation is associative and the empty string is the identity. But nothing can be appended to a nonempty string to make it empty, so there are no inverses."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Дві операції дають нові структури.\n\n**Кільце**: за додаванням — абелева група, множення асоціативне й дистрибутивне відносно додавання.\n\n**Поле**: комутативне кільце з одиницею $1 \\ne 0$, де кожен **ненульовий** елемент має обернений за множенням. $\\mathbb{Z}_n$ — поле лише для простого $n$.",
+        "en": "Two operations give new structures.\n\n**Ring**: an abelian group under addition, with multiplication that is associative and distributes over addition.\n\n**Field**: a commutative ring with a unit $1 \\ne 0$ where every **nonzero** element has a multiplicative inverse. $\\mathbb{Z}_n$ is a field only for prime $n$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "field",
+      "q": {
+        "uk": "Яка структура є полем?",
+        "en": "Which structure is a field?"
+      },
+      "options": {
+        "uk": [
+          "$\\mathbb{Z}_6$",
+          "$\\mathbb{Z}$",
+          "$\\mathbb{Z}_7$",
+          "$\\mathbb{Z}_9$"
+        ],
+        "en": [
+          "$\\mathbb{Z}_6$",
+          "$\\mathbb{Z}$",
+          "$\\mathbb{Z}_7$",
+          "$\\mathbb{Z}_9$"
+        ]
+      },
+      "answer": 2,
+      "why": {
+        "uk": "7 — просте число. У $\\mathbb{Z}_6$ і $\\mathbb{Z}_9$ немає оберненого до 3, а в $\\mathbb{Z}$ — до 2.",
+        "en": "7 is prime. In $\\mathbb{Z}_6$ and $\\mathbb{Z}_9$ the element 3 has no inverse, and in $\\mathbb{Z}$ neither does 2."
+      }
+    }
+  ]
+}

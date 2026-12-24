@@ -67,7 +67,7 @@ const zszh: Card[] = [
   c('bmi-adult', 'Які значення ІМТ у дорослих ВООЗ вважає надмірною вагою та ожирінням?', 'Which adult BMI values does WHO class as overweight and obesity?',
     'Надмірна вага — ІМТ ≥ 25, ожиріння — ІМТ ≥ 30.', 'Overweight: BMI ≥ 25; obesity: BMI ≥ 30.', WHO_OB),
   c('tobacco-deaths', 'Скільки людей щороку вбиває тютюн (ВООЗ)?', 'How many people does tobacco kill each year (WHO)?',
-    'Понад 8 мільйонів, зокрема близько 1,3 млн некурців через пасивне куріння.', 'More than 8 million, including around 1.3 million non-smokers exposed to second-hand smoke.', WHO_TOB),
+    'Понад 7 мільйонів, зокрема понад 1,6 млн некурців через пасивне куріння.', 'More than 7 million, including over 1.6 million non-smokers exposed to second-hand smoke.', WHO_TOB),
   c('second-hand', 'Чи є безпечний рівень пасивного куріння?', 'Is there a safe level of second-hand smoke exposure?',
     'Ні, безпечного рівня впливу вторинного тютюнового диму немає.', 'No, there is no safe level of exposure to second-hand tobacco smoke.', WHO_TOB),
   c('alcohol-safe', 'Чи існує безпечна для здоров’я кількість алкоголю (позиція ВООЗ)?', 'Is there an amount of alcohol that is safe for health (WHO position)?',
@@ -90,7 +90,7 @@ const zszh: Card[] = [
   c('aid-aed', 'Як користуватися автоматичним зовнішнім дефібрилятором (АЗД)?', 'How do you use an automated external defibrillator (AED)?',
     'Увімкнути його й виконувати голосові підказки; компресії переривати якомога менше.', 'Switch it on and follow the voice prompts; keep interruptions to compressions minimal.', ERC),
   c('aid-recovery', 'Коли людину кладуть у стабільне (відновлювальне) положення?', 'When is a person placed in the recovery position?',
-    'Коли вона без свідомості, але нормально дихає (і немає підстав підозрювати травму, що цьому заважає).', 'When they are unresponsive but breathing normally.', ERC),
+    'Коли вона без свідомості, але нормально дихає (і немає підстав підозрювати травму, що цьому заважає).', 'When they are unresponsive but breathing normally (and there is no reason to suspect an injury that rules it out).', ERC),
   c('aid-bleeding', 'Як зупинити сильну зовнішню кровотечу?', 'How do you stop severe external bleeding?',
     'Сильно й безперервно притиснути рану; при загрозливій для життя кровотечі з кінцівки — якомога швидше турнікет на 5–7 см вище рани, не на суглоб.',
     'Apply firm, continuous direct pressure; for life-threatening limb bleeding apply a tourniquet as soon as possible, 5–7 cm above the wound, not over a joint.', ERC),
@@ -142,7 +142,7 @@ const asd: Card[] = [
   c('list', 'Складність вставки й пошуку в однозв’язному списку?', 'Complexity of insertion and search in a singly linked list?',
     'Вставка на початок (або після відомого вузла) O(1); пошук і доступ за номером O(n).', 'Insertion at the head (or after a known node) is O(1); search and access by position are O(n).', EN('Linked_list')),
   c('array-vs-list', 'Чим масив кращий за список і навпаки?', 'When is an array better than a list and vice versa?',
-    'Масив: доступ за індексом O(1), але вставка в середину O(n). Список: вставка/видалення за відомим вузлом O(1), але доступ O(n).', 'Array: index access O(1), but insertion in the middle O(n). List: insert/delete at a known node O(1), but access O(n).', EN('Linked_list')),
+    'Масив: доступ за індексом O(1), але вставка в середину O(n). Список: вставка/видалення за відомим вузлом O(1), але доступ O(n).', 'Array: index access O(1), but insertion in the middle O(n). List: insert/delete after a known node O(1), but access O(n).', EN('Linked_list')),
   c('bst-prop', 'Яку властивість має бінарне дерево пошуку?', 'What property does a binary search tree have?',
     'У лівому піддереві вузла всі ключі менші, у правому — більші; симетричний обхід дає ключі за зростанням.', 'All keys in a node’s left subtree are smaller and in the right subtree larger; in-order traversal gives the keys in ascending order.', EN('Binary_search_tree')),
   c('bst-ops', 'Складність пошуку, вставки й видалення в BST?', 'Complexity of search, insertion and deletion in a BST?',
@@ -158,9 +158,9 @@ const asd: Card[] = [
   c('hash-avg', 'Складність операцій хеш-таблиці?', 'Complexity of hash table operations?',
     'У середньому O(1) при помірному коефіцієнті заповнення α = n/m; у гіршому (усі ключі в одну комірку) O(n).', 'On average O(1) with a moderate load factor α = n/m; in the worst case (all keys in one slot) O(n).', EN('Hash_table')),
   c('chaining-vs-open', 'Чим метод ланцюжків відрізняється від відкритої адресації?', 'How does separate chaining differ from open addressing?',
-    'Ланцюжки: у комірці список ключів, α може бути більше 1. Відкрита адресація: усі ключі в масиві, колізію розв’язують пробами, α менше 1.', 'Chaining: a slot holds a list of keys and α can exceed 1. Open addressing: all keys are in the array, collisions are resolved by probing, α stays below 1.', EN('Hash_table#Collision_resolution')),
+    'Ланцюжки: у комірці список ключів, α може бути більше 1. Відкрита адресація: усі ключі в масиві, колізію розв’язують пробами, α не більше 1.', 'Chaining: a slot holds a list of keys and α can exceed 1. Open addressing: all keys are in the array, collisions are resolved by probing, α is at most 1.', EN('Hash_table#Collision_resolution')),
   c('tombstone', 'Навіщо надгробок при видаленні з відкритої адресації?', 'Why use a tombstone when deleting under open addressing?',
-    'Порожня комірка зупиняє пошук; надгробок не обриває ланцюжок проб, тож ключі за ним залишаються знаходимими.', 'An empty slot stops a search; a tombstone keeps the probe sequence intact, so keys behind it can still be found.', EN('Lazy_deletion')),
+    'Порожня комірка зупиняє пошук; надгробок не обриває ланцюжок проб, тож ключі за ним і далі можна знайти.', 'An empty slot stops a search; a tombstone keeps the probe sequence intact, so keys behind it can still be found.', EN('Lazy_deletion')),
   c('bfs', 'Складність BFS і що він знаходить?', 'Complexity of BFS and what does it find?',
     'O(V + E) зі списками суміжності; найкоротші шляхи за кількістю ребер у незваженому графі.', 'O(V + E) with adjacency lists; shortest paths by number of edges in an unweighted graph.', EN('Breadth-first_search')),
   c('dfs', 'Складність DFS і для чого він?', 'Complexity of DFS and what is it for?',
@@ -186,14 +186,70 @@ const asd: Card[] = [
   c('master', 'Що дає основна теорема для T(n) = 2T(n/2) + n?', 'What does the master theorem give for T(n) = 2T(n/2) + n?',
     'Θ(n log n): d = 1 = log₂ 2, тож кожен рівень дерева рекурсії робить однакову роботу.', 'Θ(n log n): d = 1 = log₂ 2, so every level of the recursion tree does equal work.', EN('Master_theorem_(analysis_of_algorithms)')),
   c('prefix', 'Скільки коштують префіксні суми?', 'What do prefix sums cost?',
-    'Побудова O(n), потім сума будь-якого відрізка O(1): p[r] - p[l-1].', 'Building O(n), then any range sum in O(1): p[r] - p[l-1].', EN('Prefix_sum')),
+    'Побудова O(n), потім сума будь-якого відрізка a[l..r] за O(1): p[r + 1] - p[l], де p[i] — сума перших i елементів (індекси з 0).', 'Building O(n), then the sum of any range a[l..r] in O(1): p[r + 1] - p[l], where p[i] is the sum of the first i elements (0-based).', EN('Prefix_sum')),
   c('dp-vs-greedy', 'Чим динамічне програмування відрізняється від жадібного алгоритму?', 'How does dynamic programming differ from a greedy algorithm?',
     'ДП перебирає всі варіанти останнього кроку й зберігає відповіді підзадач; жадібний бере локально найкращий крок і не переглядає його.', 'DP tries every option for the last step and stores subproblem answers; greedy takes the locally best step and never revisits it.', OCW),
+];
+
+const LAW_LANG = 'https://zakon.rada.gov.ua/laws/show/2704-19';
+const CONST_UA = 'https://zakon.rada.gov.ua/laws/show/254%D0%BA/96-%D0%B2%D1%80';
+const COURT_99 = 'https://zakon.rada.gov.ua/laws/show/v010p710-99';
+const FUNCTIONS = 'https://uk.wikipedia.org/wiki/%D0%A4%D1%83%D0%BD%D0%BA%D1%86%D1%96%D1%97_%D0%BC%D0%BE%D0%B2%D0%B8';
+const JAKOBSON = 'https://en.wikipedia.org/wiki/Jakobson%27s_functions_of_language';
+const LAW_INT = 'https://zakon.rada.gov.ua/laws/show/4742-20';
+const LIB_KPI = 'https://www.library.kpi.ua/oformlennya-spysku-vykorystanyh-dzherel/';
+
+const language: Card[] = [
+  c('fn-phatic', 'Яка функція мови головна в репліці «Алло, чуєте мене?»', 'Which language function leads in «Алло, чуєте мене?» (Hello, can you hear me?)',
+    'Фатична: установлює й підтримує контакт.', 'Phatic: it opens and keeps up contact.', JAKOBSON),
+  c('fn-emotive', 'Яка функція мови головна у вигуку «Нарешті запрацювало!»?', 'Which language function leads in «Нарешті запрацювало!» (It works at last!)?',
+    'Емотивна: передає почуття мовця.', 'Emotive: it conveys the speaker’s feelings.', JAKOBSON),
+  c('fn-impressive', 'Яка функція мови головна в проханні «Збережіть файл перед запуском»?', 'Which language function leads in «Збережіть файл перед запуском» (Save the file before running)?',
+    'Імпресивна: спонукає адресата до дії.', 'Conative (імпресивна): it prompts the addressee to act.', JAKOBSON),
+  c('fn-cognitive', 'Яка функція мови головна у визначенні терміна?', 'Which language function leads in the definition of a term?',
+    'Когнітивна: закріплює знання про світ.', 'Cognitive: it fixes knowledge about the world.', FUNCTIONS),
+  c('sys-speech', 'Чим мова відрізняється від мовлення?', 'How does language differ from speech?',
+    'Мова — спільна система знаків і правил, мовлення — її використання в конкретній ситуації.', 'Language is a shared system of signs and rules; speech is its use in a particular situation.', FUNCTIONS),
+  c('law-const', 'Яка стаття Конституції України визначає державну мову?', 'Which article of the Constitution of Ukraine sets the state language?',
+    'Стаття 10: державною мовою в Україні є українська.', 'Article 10: the state language of Ukraine is Ukrainian.', CONST_UA),
+  c('law-court', 'Як Конституційний Суд витлумачив статус державної мови 1999 року?', 'How did the Constitutional Court interpret the status of the state language in 1999?',
+    'Це обов’язковий засіб спілкування в публічних сферах суспільного життя.', 'It is the mandatory means of communication in the public spheres of social life.', COURT_99),
+  c('law-private', 'Чи поширюється мовний закон 2019 року на приватне спілкування?', 'Does the 2019 language law cover private communication?',
+    'Ні. Він не поширюється на приватне спілкування й релігійні обряди (стаття 2).', 'No. It does not cover private communication or religious rites (Article 2).', LAW_LANG),
+  c('law-service', 'Якою мовою обслуговують споживачів за законом 2019 року?', 'In which language are consumers served under the 2019 law?',
+    'Державною; на прохання клієнта персонально можна перейти на іншу, прийнятну для обох (стаття 30).', 'In the state language; at the client’s request, personally, in another one acceptable to both (Article 30).', LAW_LANG),
+  c('law-study', 'Якою є мова освітнього процесу за законом 2019 року?', 'What is the language of education under the 2019 law?',
+    'Державна; окремі дисципліни можна викладати двома чи більше мовами (стаття 21).', 'The state language; some courses may be taught in two or more languages (Article 21).', LAW_LANG),
+];
+
+const integrity: Card[] = [
+  c('cite-quote', 'Як оформити пряму цитату?', 'How do you format a direct quotation?',
+    'Чужі слова без змін, у лапках, з посиланням на джерело й сторінку.', 'Someone’s exact words, in quotation marks, with a reference to the source and page.', LIB_KPI),
+  c('cite-paraphrase', 'Чи потрібне посилання, якщо думку переказано своїми словами?', 'Is a reference needed when you restate an idea in your own words?',
+    'Так: лапок немає, але посилання обов’язкове, бо думка чужа.', 'Yes: no quotation marks, but the reference is mandatory because the idea is not yours.', LAW_INT),
+  c('cite-brackets', 'Що означає запис [5, с. 12] у тексті?', 'What does [5, с. 12] mean in a text?',
+    'Джерело № 5 у списку, сторінка 12.', 'Source no. 5 in the list, page 12.', LIB_KPI),
+  c('viol-plagiarism', 'Що таке академічний плагіат?', 'What is academic plagiarism?',
+    'Чужий результат або твір, поданий без посилання на автора.', 'Someone else’s result or work presented without crediting the author.', LAW_INT),
+  c('viol-self', 'Що таке самоплагіат?', 'What is self-plagiarism?',
+    'Повторне оприлюднення власних раніше опублікованих наукових результатів без вказівки на першу публікацію.', 'Publishing your own earlier published research results again without pointing to the first publication.', LAW_INT),
+  c('viol-fabrication', 'Що таке фабрикація?', 'What is fabrication?',
+    'Вигадування даних, яких не було.', 'Inventing data that never existed.', LAW_INT),
+  c('viol-falsification', 'Що таке фальсифікація?', 'What is falsification?',
+    'Свідома зміна наявних даних.', 'Deliberately changing existing data.', LAW_INT),
+  c('viol-ai', 'Коли використання ШІ в роботі стає порушенням?', 'When does using AI in your work become a violation?',
+    'Коли згенерований текст чи результат видано за власний.', 'When generated text or results are passed off as your own.', LAW_INT),
+  c('ref-web', 'Що обов’язково вказати в описі вебсторінки?', 'What must a web page reference include?',
+    'Назву, URL і дату звернення.', 'The title, the URL and the access date.', LIB_KPI),
+  c('ref-standard', 'За яким стандартом в Україні оформлюють бібліографічні посилання?', 'Which standard sets the format of bibliographic references in Ukraine?',
+    'ДСТУ 8302:2015.', 'DSTU 8302:2015.', LIB_KPI),
 ];
 
 export const DECKS: Deck[] = [
   { id: 'zszh-basics', title: { uk: 'Здоровий спосіб життя: основи', en: 'Healthy lifestyle: basics' }, cards: zszh },
   { id: 'asd-basics', title: { uk: 'АСД: складності й властивості', en: 'Algorithms: complexities and properties' }, cards: asd },
+  { id: 'ukr-language', title: { uk: 'Українська: функції мови й мовний закон', en: 'Ukrainian: language functions and language law' }, cards: language },
+  { id: 'ukr-integrity', title: { uk: 'Українська: доброчесність і посилання', en: 'Ukrainian: academic integrity and references' }, cards: integrity },
 ];
 
 export const deckById = (id: string) => DECKS.find((d) => d.id === id);

@@ -1,0 +1,155 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "У спілкуванні є **адресант** (хто говорить), **повідомлення**, **канал** (розмова, лист, чат) і **адресат** (кому говорять).\n\n**Зворотний зв’язок** показує, чи зрозуміли вас так, як ви задумали.",
+        "en": "Communication has a **sender** (адресант), a **message**, a **channel** (a talk, an email, a chat) and a **receiver** (адресат).\n\n**Feedback** (зворотний зв’язок) shows whether you were understood as you meant."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "receiver",
+      "q": {
+        "uk": "Ви пишете листа викладачці. Хто вона в цьому акті спілкування?",
+        "en": "You are writing to your teacher. What is she in this act of communication?"
+      },
+      "options": {
+        "uk": [
+          "адресант",
+          "адресатка",
+          "канал",
+          "повідомлення"
+        ],
+        "en": [
+          "the sender (адресант)",
+          "the receiver (адресатка)",
+          "the channel",
+          "the message"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "Адресат отримує повідомлення, адресант його надсилає. Канал тут — електронна пошта.",
+        "en": "The receiver gets the message and the sender sends it. The channel here is email."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Види спілкування:\n- **вербальне** (словами) й **невербальне** (міміка, жести, інтонація);\n- **усне** й **писемне**;\n- **безпосереднє** (віч-на-віч) й **опосередковане** (телефон, лист);\n- **монолог**, **діалог**, **полілог**;\n- **офіційне** й **неофіційне**.",
+        "en": "Kinds of communication:\n- **verbal** (words) and **nonverbal** (facial expression, gestures, intonation);\n- **oral** and **written**;\n- **direct** (face to face) and **mediated** (phone, email);\n- **monologue**, **dialogue**, **polylogue**;\n- **formal** and **informal**."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "kind",
+      "q": {
+        "uk": "Заява на ім’я декана — це спілкування…",
+        "en": "An application addressed to the dean is…"
+      },
+      "options": {
+        "uk": [
+          "усне, офіційне",
+          "писемне, неофіційне",
+          "невербальне, безпосереднє",
+          "писемне, офіційне"
+        ],
+        "en": [
+          "oral and formal",
+          "written and informal",
+          "nonverbal and direct",
+          "written and formal"
+        ]
+      },
+      "answer": 3,
+      "why": {
+        "uk": "Це текст, тому спілкування писемне, а ролі студента й декана роблять його офіційним.",
+        "en": "It is a text, so it is written, and the roles of student and dean make it formal."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Стратегія** — загальний план, як досягти мети розмови: співпраця, конфронтація, уникнення.\n\n**Тактика** — конкретний крок у межах плану: уточнення, аргумент, компроміс.",
+        "en": "A **strategy** (стратегія) is the overall plan for reaching the goal of a talk: cooperation, confrontation, avoidance.\n\nA **tactic** (тактика) is a specific step within the plan: clarifying, giving an argument, compromise."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "tactic",
+      "q": {
+        "uk": "*Правильно розумію, що спершу потрібні тести?* Що це?",
+        "en": "*Правильно розумію, що спершу потрібні тести?* (Am I right that tests come first?) What is this?"
+      },
+      "options": {
+        "uk": [
+          "тактика уточнення у стратегії співпраці",
+          "стратегія конфронтації",
+          "тактика звинувачення",
+          "стратегія уникнення"
+        ],
+        "en": [
+          "the tactic of clarifying within cooperation",
+          "the strategy of confrontation",
+          "the tactic of blaming",
+          "the strategy of avoidance"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Це один крок, тобто тактика. Уточнення допомагає зрозуміти одне одного, а це співпраця.",
+        "en": "It is a single step, so a tactic. Clarifying helps people understand each other, which is cooperation."
+      }
+    },
+    {
+      "t": "order",
+      "id": "meeting",
+      "q": {
+        "uk": "Розставте етапи ділової розмови",
+        "en": "Put the stages of a business talk in order"
+      },
+      "items": {
+        "uk": [
+          "підготовка",
+          "початок і мета",
+          "обговорення",
+          "рішення",
+          "підсумок: хто що робить і до якого дня"
+        ],
+        "en": [
+          "preparation",
+          "opening and goal",
+          "discussion",
+          "decision",
+          "summary: who does what and by when"
+        ]
+      },
+      "why": {
+        "uk": "Ділове спілкування підпорядковане результату, тому закінчується домовленостями.",
+        "en": "Business communication aims at a result, so it ends with clear agreements."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "address",
+      "q": {
+        "uk": "Поставте ім’я *Олена* у звертанні: *Добрий день, ___ Миколаївно!*",
+        "en": "Put the name *Олена* into the form of address: *Добрий день, ___ Миколаївно!*"
+      },
+      "answers": {
+        "uk": [
+          "Олено"
+        ],
+        "en": [
+          "Олено"
+        ]
+      },
+      "why": {
+        "uk": "У звертанні потрібен кличний відмінок: *Олено Миколаївно*.",
+        "en": "An address needs the vocative case: *Олено Миколаївно*."
+      }
+    }
+  ]
+}

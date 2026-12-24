@@ -1,0 +1,174 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Невласний інтеграл** (improper integral) з нескінченною межею — це границя: $$\\int_a^{+\\infty} f\\,dx = \\lim_{b \\to +\\infty} \\int_a^b f\\,dx.$$ Скінченна границя означає, що інтеграл **збігається**; інакше він **розбігається**.",
+        "en": "An **improper integral** with an infinite limit is itself a limit: $$\\int_a^{+\\infty} f\\,dx = \\lim_{b \\to +\\infty} \\int_a^b f\\,dx.$$ If it is finite, the integral **converges**; otherwise it **diverges**."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "infinite",
+      "q": {
+        "uk": "$\\displaystyle\\int_1^{+\\infty} \\frac{4}{x^3}\\,dx =$ ___",
+        "en": "$\\displaystyle\\int_1^{+\\infty} \\frac{4}{x^3}\\,dx =$ ___"
+      },
+      "answers": {
+        "uk": [
+          "2"
+        ],
+        "en": [
+          "2"
+        ]
+      },
+      "why": {
+        "uk": "$-\\frac{2}{x^2}\\Big|_1^b = 2 - \\frac{2}{b^2} \\to 2$ при $b \\to +\\infty$.",
+        "en": "$-\\frac{2}{x^2}\\Big|_1^b = 2 - \\frac{2}{b^2} \\to 2$ as $b \\to +\\infty$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Якщо функція **необмежена** біля $a$, відступаємо від цієї точки: $$\\int_a^b f\\,dx = \\lim_{\\varepsilon \\to 0+} \\int_{a+\\varepsilon}^b f\\,dx.$$ Наприклад, $\\int_0^1 \\frac{dx}{\\sqrt x} = \\lim\\limits_{\\varepsilon \\to 0+} (2 - 2\\sqrt{\\varepsilon}) = 2$.",
+        "en": "If the function is **unbounded** near $a$, step back from that point: $$\\int_a^b f\\,dx = \\lim_{\\varepsilon \\to 0+} \\int_{a+\\varepsilon}^b f\\,dx.$$ For example, $\\int_0^1 \\frac{dx}{\\sqrt x} = \\lim\\limits_{\\varepsilon \\to 0+} (2 - 2\\sqrt{\\varepsilon}) = 2$."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "unbounded",
+      "q": {
+        "uk": "$\\displaystyle\\int_0^9 \\frac{dx}{\\sqrt x} =$ ___",
+        "en": "$\\displaystyle\\int_0^9 \\frac{dx}{\\sqrt x} =$ ___"
+      },
+      "answers": {
+        "uk": [
+          "6"
+        ],
+        "en": [
+          "6"
+        ]
+      },
+      "why": {
+        "uk": "$2\\sqrt x\\,\\Big|_{\\varepsilon}^9 = 6 - 2\\sqrt{\\varepsilon} \\to 6$.",
+        "en": "$2\\sqrt x\\,\\Big|_{\\varepsilon}^9 = 6 - 2\\sqrt{\\varepsilon} \\to 6$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "inside",
+      "q": {
+        "uk": "Чому дорівнює $\\displaystyle\\int_{-1}^{1} \\frac{dx}{x^2}$?",
+        "en": "What is $\\displaystyle\\int_{-1}^{1} \\frac{dx}{x^2}$?"
+      },
+      "options": {
+        "uk": [
+          "$-2$",
+          "$0$",
+          "$2$",
+          "Інтеграл розбігається"
+        ],
+        "en": [
+          "$-2$",
+          "$0$",
+          "$2$",
+          "The integral diverges"
+        ]
+      },
+      "answer": 3,
+      "why": {
+        "uk": "Функція необмежена в $x = 0$ — усередині проміжку. Частина $\\int_0^1 \\frac{dx}{x^2}$ розбігається, тож розбігається й увесь інтеграл. Число $-2$ дає помилкова підстановка в $-\\frac1x$.",
+        "en": "The function is unbounded at $x = 0$, inside the interval. The part $\\int_0^1 \\frac{dx}{x^2}$ diverges, so the whole integral does. The number $-2$ comes from wrongly substituting into $-\\frac1x$."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Еталонний інтеграл** (p-integral) від $\\frac{1}{x^p}$:\n\n- на $[1;\\, +\\infty)$ збігається, якщо $p \\gt 1$;\n- на $(0;\\, 1]$ збігається, якщо $p \\lt 1$.\n\nПри $p = 1$ обидва розбігаються.",
+        "en": "The **p-integral** of $\\frac{1}{x^p}$:\n\n- over $[1;\\, +\\infty)$ converges if $p \\gt 1$;\n- over $(0;\\, 1]$ converges if $p \\lt 1$.\n\nFor $p = 1$ both diverge."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "p-integral",
+      "q": {
+        "uk": "Який інтеграл збігається?",
+        "en": "Which integral converges?"
+      },
+      "options": {
+        "uk": [
+          "$\\int_1^{+\\infty} \\frac{dx}{\\sqrt x}$",
+          "$\\int_0^1 \\frac{dx}{x^2}$",
+          "$\\int_1^{+\\infty} \\frac{dx}{x\\sqrt x}$",
+          "$\\int_0^1 \\frac{dx}{x}$"
+        ],
+        "en": [
+          "$\\int_1^{+\\infty} \\frac{dx}{\\sqrt x}$",
+          "$\\int_0^1 \\frac{dx}{x^2}$",
+          "$\\int_1^{+\\infty} \\frac{dx}{x\\sqrt x}$",
+          "$\\int_0^1 \\frac{dx}{x}$"
+        ]
+      },
+      "answer": 2,
+      "why": {
+        "uk": "$\\frac{1}{x\\sqrt x} = \\frac{1}{x^{3/2}}$, на нескінченності $p = \\frac32 \\gt 1$. У першому $p = \\frac12$, а біля нуля $p = 2$ і $p = 1$ завеликі.",
+        "en": "$\\frac{1}{x\\sqrt x} = \\frac{1}{x^{3/2}}$, and at infinity $p = \\frac32 \\gt 1$. In the first $p = \\frac12$, and near zero $p = 2$ and $p = 1$ are too large."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Ознаки порівняння** для $f \\ge 0$, $g \\gt 0$ (comparison tests):\n\n- якщо $f \\le g$ і $\\int g$ збігається, то $\\int f$ збігається;\n- якщо $f \\ge g$ і $\\int g$ розбігається, то $\\int f$ розбігається;\n- якщо $\\frac fg \\to c$, $0 \\lt c \\lt +\\infty$, то поведінка однакова.",
+        "en": "**Comparison tests** for $f \\ge 0$, $g \\gt 0$:\n\n- if $f \\le g$ and $\\int g$ converges, then $\\int f$ converges;\n- if $f \\ge g$ and $\\int g$ diverges, then $\\int f$ diverges;\n- if $\\frac fg \\to c$, $0 \\lt c \\lt +\\infty$, both behave the same way."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "comparison",
+      "q": {
+        "uk": "$\\displaystyle\\int_1^{+\\infty} \\frac{5x}{x^2 + 3}\\,dx$ — що правильно?",
+        "en": "$\\displaystyle\\int_1^{+\\infty} \\frac{5x}{x^2 + 3}\\,dx$: which is right?"
+      },
+      "options": {
+        "uk": [
+          "Розбігається: поводиться як $\\frac5x$",
+          "Збігається: функція прямує до $0$",
+          "Збігається: поводиться як $\\frac{1}{x^2}$",
+          "Дорівнює $5$"
+        ],
+        "en": [
+          "Diverges: it behaves like $\\frac5x$",
+          "Converges: the function tends to $0$",
+          "Converges: it behaves like $\\frac{1}{x^2}$",
+          "Equals $5$"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "Відношення до $\\frac1x$ прямує до $5$, а $\\int_1^{+\\infty} \\frac{dx}{x}$ розбігається. Того, що функція прямує до нуля, для збіжності не досить.",
+        "en": "The ratio to $\\frac1x$ tends to $5$, and $\\int_1^{+\\infty} \\frac{dx}{x}$ diverges. A function tending to zero is not enough for convergence."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "exponent",
+      "q": {
+        "uk": "$\\displaystyle\\int_0^{+\\infty} 6e^{-3x}\\,dx =$ ___",
+        "en": "$\\displaystyle\\int_0^{+\\infty} 6e^{-3x}\\,dx =$ ___"
+      },
+      "answers": {
+        "uk": [
+          "2"
+        ],
+        "en": [
+          "2"
+        ]
+      },
+      "why": {
+        "uk": "$-2e^{-3x}\\Big|_0^b = 2 - 2e^{-3b} \\to 2$.",
+        "en": "$-2e^{-3x}\\Big|_0^b = 2 - 2e^{-3b} \\to 2$."
+      }
+    }
+  ]
+}

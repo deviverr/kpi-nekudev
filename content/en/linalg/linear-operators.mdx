@@ -42,7 +42,7 @@ $$\det(A - \lambda E) = \begin{vmatrix} 4 - \lambda & 1 \\ 2 & 3 - \lambda \end{
 | 3 | for each $\lambda_i$ solve the homogeneous system $(A - \lambda_i E)X = O$ |
 | 4 | write the general solution without the zero vector |
 
-- The sum of the eigenvalues equals the **trace** (the sum of the diagonal entries); the product equals $\det A$.
+- The sum of the eigenvalues (counted with multiplicity) equals the **trace** (the sum of the diagonal entries); the product equals $\det A$.
 - Eigenvectors of different eigenvalues are linearly independent; if there are $n$ of them, they form a basis in which the operator's matrix is diagonal: $\operatorname{diag}(2, 5)$.
 - A symmetric matrix has only real eigenvalues, and its eigenvectors for different eigenvalues are orthogonal.
 
@@ -60,6 +60,6 @@ The calculator computes $\det(A - \lambda E)$ at $\lambda = 2$: the matrix $A - 
 - Writing the images of basis vectors into rows instead of columns.
 - Counting the zero vector as an eigenvector: by definition $x \ne \theta$.
 - Getting only the zero solution of $(A - \lambda E)X = O$: that signals a wrong $\lambda$, because $\det(A - \lambda E) = 0$ guarantees nonzero solutions.
-- Forgetting that an eigenvector is defined up to a factor: $(1, -2)$ and $(-3, 6)$ are the same direction.
+- Forgetting that an eigenvector is defined up to a factor: $(1, -2)$ and $(-3, 6)$ span the same line.
 
 </div>

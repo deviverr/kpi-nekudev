@@ -1,0 +1,180 @@
+{
+  "v": 1,
+  "steps": [
+    {
+      "t": "explain",
+      "text": {
+        "uk": "$B$ — **логічний наслідок** (logical consequence) засновків $A_1, \\dots, A_n$, якщо $B = 1$ на кожному наборі, де всі засновки дорівнюють 1.\n\nРівносильна умова: формула $A_1 \\land \\dots \\land A_n \\land \\neg B$ — суперечність.",
+        "en": "$B$ is a **logical consequence** of premises $A_1, \\dots, A_n$ if $B = 1$ on every assignment where all premises are 1.\n\nEquivalent condition: $A_1 \\land \\dots \\land A_n \\land \\neg B$ is a contradiction."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "Правила висновку дають наслідки без таблиць:\n\n- **modus ponens**: із $A$ і $A \\to B$ — $B$;\n- **modus tollens**: із $A \\to B$ і $\\neg B$ — $\\neg A$;\n- **силогізм**: із $A \\to B$ і $B \\to C$ — $A \\to C$.",
+        "en": "Inference rules give consequences without tables:\n\n- **modus ponens**: from $A$ and $A \\to B$, get $B$;\n- **modus tollens**: from $A \\to B$ and $\\neg B$, get $\\neg A$;\n- **syllogism**: from $A \\to B$ and $B \\to C$, get $A \\to C$."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "valid-rule",
+      "q": {
+        "uk": "Яке міркування **хибне**?",
+        "en": "Which inference is **invalid**?"
+      },
+      "options": {
+        "uk": [
+          "із $A \\to B$ і $B$ випливає $A$",
+          "із $A \\to B$ і $\\neg B$ випливає $\\neg A$",
+          "із $A \\lor B$ і $\\neg A$ випливає $B$",
+          "із $A$ випливає $A \\lor B$"
+        ],
+        "en": [
+          "from $A \\to B$ and $B$ follows $A$",
+          "from $A \\to B$ and $\\neg B$ follows $\\neg A$",
+          "from $A \\lor B$ and $\\neg A$ follows $B$",
+          "from $A$ follows $A \\lor B$"
+        ]
+      },
+      "answer": 0,
+      "why": {
+        "uk": "При $A = 0$, $B = 1$ обидва засновки істинні, а $A$ хибне. Решта — modus tollens, диз’юнктивний силогізм і введення $\\lor$.",
+        "en": "At $A = 0$, $B = 1$ both premises are true while $A$ is false. The others are modus tollens, disjunctive syllogism and $\\lor$ introduction."
+      }
+    },
+    {
+      "t": "explain",
+      "text": {
+        "uk": "**Диз’юнкт** (clause) — диз’юнкція змінних та їхніх заперечень. **Правило резолюції**:\n\n$$x \\lor D_1,\\quad \\neg x \\lor D_2 \\;\\vdash\\; D_1 \\lor D_2$$\n\nКонтрарна пара $x$, $\\neg x$ зникає. Із $x$ і $\\neg x$ виходить порожній диз’юнкт $\\square$ — суперечність.",
+        "en": "A **clause** is a disjunction of variables and their negations. The **resolution rule**:\n\n$$x \\lor D_1,\\quad \\neg x \\lor D_2 \\;\\vdash\\; D_1 \\lor D_2$$\n\nThe complementary pair $x$, $\\neg x$ disappears. From $x$ and $\\neg x$ you get the empty clause $\\square$, a contradiction."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "resolvent",
+      "q": {
+        "uk": "Яка резольвента диз’юнктів $p \\lor q$ і $\\neg p \\lor r$?",
+        "en": "What is the resolvent of $p \\lor q$ and $\\neg p \\lor r$?"
+      },
+      "options": {
+        "uk": [
+          "$q \\land r$",
+          "$p \\lor r$",
+          "$q \\lor r$",
+          "$\\square$"
+        ],
+        "en": [
+          "$q \\land r$",
+          "$p \\lor r$",
+          "$q \\lor r$",
+          "$\\square$"
+        ]
+      },
+      "answer": 2,
+      "why": {
+        "uk": "Скорочуємо $p$ і $\\neg p$, а решту літералів з’єднуємо знаком $\\lor$: $q \\lor r$.",
+        "en": "Cancel $p$ and $\\neg p$ and join the remaining literals with $\\lor$: $q \\lor r$."
+      }
+    },
+    {
+      "t": "order",
+      "id": "algorithm",
+      "q": {
+        "uk": "Розставте кроки методу резолюцій.",
+        "en": "Put the steps of the resolution method in order."
+      },
+      "items": {
+        "uk": [
+          "Додати до засновків заперечення висновку",
+          "Звести все до КНФ і виписати диз’юнкти",
+          "Знаходити контрарні пари й дописувати резольвенти",
+          "Отримати $\\square$ — висновок доведено"
+        ],
+        "en": [
+          "Add the negated conclusion to the premises",
+          "Bring everything to CNF and list the clauses",
+          "Find complementary pairs and add resolvents",
+          "Reach $\\square$: the conclusion is proved"
+        ]
+      },
+      "why": {
+        "uk": "Метод доводить від супротивного: засновки й заперечення висновку разом мають дати суперечність.",
+        "en": "The method works by contradiction: the premises and the negated conclusion together must give a contradiction."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "negate",
+      "q": {
+        "uk": "Доводимо висновок $p \\lor q$. Що додати до засновків?",
+        "en": "We are proving the conclusion $p \\lor q$. What do we add to the premises?"
+      },
+      "options": {
+        "uk": [
+          "один диз’юнкт $p \\lor q$",
+          "два диз’юнкти: $\\neg p$ і $\\neg q$",
+          "один диз’юнкт $\\neg p \\lor \\neg q$"
+        ],
+        "en": [
+          "one clause $p \\lor q$",
+          "two clauses: $\\neg p$ and $\\neg q$",
+          "one clause $\\neg p \\lor \\neg q$"
+        ]
+      },
+      "answer": 1,
+      "why": {
+        "uk": "$\\neg(p \\lor q) \\equiv \\neg p \\land \\neg q$ за де Морганом, а це два окремі диз’юнкти.",
+        "en": "$\\neg(p \\lor q) \\equiv \\neg p \\land \\neg q$ by De Morgan, and those are two separate clauses."
+      }
+    },
+    {
+      "t": "choice",
+      "id": "two-pairs",
+      "q": {
+        "uk": "Що можна вивести за один крок із $p \\lor q$ і $\\neg p \\lor \\neg q$?",
+        "en": "What can one step derive from $p \\lor q$ and $\\neg p \\lor \\neg q$?"
+      },
+      "options": {
+        "uk": [
+          "$\\square$",
+          "$p \\land q$",
+          "$\\neg p$",
+          "$q \\lor \\neg q$"
+        ],
+        "en": [
+          "$\\square$",
+          "$p \\land q$",
+          "$\\neg p$",
+          "$q \\lor \\neg q$"
+        ]
+      },
+      "answer": 3,
+      "why": {
+        "uk": "За один крок скорочують лише **одну** пару. Порожній диз’юнкт тут неможливий: на наборі $p = 1$, $q = 0$ обидва диз’юнкти істинні.",
+        "en": "One step cancels only **one** pair. The empty clause is impossible here: at $p = 1$, $q = 0$ both clauses are true."
+      }
+    },
+    {
+      "t": "gap",
+      "id": "last-step",
+      "q": {
+        "uk": "Маємо диз’юнкти $\\neg q \\lor r$, $q$ і $\\neg r$. Скільки кроків резолюції потрібно, щоб отримати $\\square$? ___",
+        "en": "We have the clauses $\\neg q \\lor r$, $q$ and $\\neg r$. How many resolution steps are needed to reach $\\square$? ___"
+      },
+      "answers": {
+        "uk": [
+          "2",
+          "два"
+        ],
+        "en": [
+          "2",
+          "two"
+        ]
+      },
+      "why": {
+        "uk": "Перший крок: із $\\neg q \\lor r$ і $q$ маємо $r$. Другий: із $r$ і $\\neg r$ — $\\square$.",
+        "en": "Step one: $\\neg q \\lor r$ and $q$ give $r$. Step two: $r$ and $\\neg r$ give $\\square$."
+      }
+    }
+  ]
+}

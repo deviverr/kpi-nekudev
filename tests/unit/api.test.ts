@@ -49,7 +49,9 @@ describe('api', () => {
     const exp = await app.request('/api/export', { headers: { cookie: sid } });
     expect((await exp.json()).progress.read['c/b']).toBe(3);
 
-    const del = await app.request('/api/account', { method: 'DELETE', headers: { ...H, cookie: sid } });
+    const wrong = await app.request('/api/account', { method: 'DELETE', headers: { ...H, cookie: sid, 'x-kpi-owner': 'other' } });
+    expect(wrong.status).toBe(409);
+    const del = await app.request('/api/account', { method: 'DELETE', headers: { ...H, cookie: sid, 'x-kpi-owner': me.user.uid } });
     expect(del.status).toBe(200);
     const after = await (await app.request('/api/me', { headers: { cookie: sid } })).json();
     expect(after.user).toBeNull();
@@ -88,12 +90,38 @@ describe('api', () => {
     const state = loc.searchParams.get('state')!;
     const oauthCookie = cookieOf(start);
     const bad = await app.request(`/api/auth/google/callback?code=C0DE&state=wrong`, { headers: { cookie: oauthCookie } });
-    expect(bad.status).toBe(400);
+    expect([bad.status, bad.headers.get('location')]).toEqual([302, '/en/account/?login=failed']);
+    expect(bad.headers.getSetCookie().some((c) => c.startsWith('sid='))).toBe(false);
     const cb = await app.request(`/api/auth/google/callback?code=C0DE&state=${state}`, { headers: { cookie: oauthCookie } });
     expect(cb.status).toBe(302);
     expect(cb.headers.get('location')).toBe('/en/account/?login=1');
     const me = await (await app.request('/api/me', { headers: { cookie: cookieOf(cb) } })).json();
-    expect(me.user).toEqual({ name: 'Gina', avatar: 'https://x/y.png', provider: 'google' });
+    expect(me.user).toEqual({ uid: expect.stringMatching(/^[0-9a-f]{24}$/), name: 'Gina', avatar: 'https://x/y.png', provider: 'google' });
+  });
+
+  it('oauth callback needs a real state and never leaves the site', async () => {
+    const { app } = setup((async () => { throw new Error('must not be called'); }) as unknown as typeof fetch);
+    for (const cookie of ['oauth=null', 'oauth=%7B%22ret%22%3A%22%2F%2Fevil.test%22%7D', 'oauth=%7B%22state%22%3A%22%22%2C%22verifier%22%3A%22v%22%7D', 'oauth=broken', '']) {
+      const r = await app.request('/api/auth/google/callback?code=x&state=', { headers: { cookie } });
+      expect([r.status, r.headers.get('location')], cookie).toEqual([302, '/account/?login=failed']);
+    }
+  });
+
+  it('refuses progress that belongs to another account and limits its size', async () => {
+    const { app } = setup();
+    const sid = cookieOf(await app.request('/api/auth/mock', { method: 'POST', headers: H, body: JSON.stringify({ id: 'a' }) }));
+    const { user } = await (await app.request('/api/me', { headers: { cookie: sid } })).json();
+    const put = (p: object, owner: string) => app.request('/api/progress', { method: 'PUT', headers: { ...H, cookie: sid, 'x-kpi-owner': owner }, body: JSON.stringify(p) });
+    expect((await put({}, 'someone-else')).status).toBe(409);
+    expect((await put({}, user.uid)).status).toBe(200);
+    let last = '';
+    for (let i = 0; i < 30; i++) {
+      const code = Object.fromEntries(Array.from({ length: 20 }, (_, k) => [`t${i}-${k}`, 'x'.repeat(15000)]));
+      const r = await put({ code, updated: i }, user.uid);
+      expect(r.status).toBe(200);
+      last = await r.text();
+    }
+    expect(last.length).toBeLessThan(300_000);
   });
 
   it('rejects open redirects', async () => {

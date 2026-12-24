@@ -68,8 +68,8 @@
     {
       "t": "explain",
       "text": {
-        "uk": "**Матриця суміжності** $A$: $a_{uv} = 1$, якщо $u$ і $v$ з’єднані; у неорієнтованого графа вона симетрична, сума рядка — степінь.\n\n**Матриця інцидентності** $B$: рядки — вершини, **стовпці — ребра**; у кожному стовпці рівно дві одиниці (кінці ребра).",
-        "en": "**Adjacency matrix** $A$: $a_{uv} = 1$ if $u$ and $v$ are joined; for an undirected graph it is symmetric, and a row sum is the degree.\n\n**Incidence matrix** $B$: rows are vertices, **columns are edges**; every column has exactly two ones (the edge's ends)."
+        "uk": "Для **простого** неорієнтованого графа:\n\n**Матриця суміжності** $A$: $a_{uv} = 1$, якщо $u$ і $v$ з’єднані; вона симетрична, сума рядка — степінь.\n\n**Матриця інцидентності** $B$: рядки — вершини, **стовпці — ребра**; у кожному стовпці рівно дві одиниці (кінці ребра).",
+        "en": "For a **simple** undirected graph:\n\n**Adjacency matrix** $A$: $a_{uv} = 1$ if $u$ and $v$ are joined; it is symmetric, and a row sum is the degree.\n\n**Incidence matrix** $B$: rows are vertices, **columns are edges**; every column has exactly two ones (the edge's ends)."
       }
     },
     {
@@ -92,8 +92,8 @@
       "t": "choice",
       "id": "incidence",
       "q": {
-        "uk": "Що позначають стовпці матриці інцидентності неорієнтованого графа?",
-        "en": "What do the columns of an undirected graph's incidence matrix stand for?"
+        "uk": "Що позначають стовпці матриці інцидентності простого неорієнтованого графа?",
+        "en": "What do the columns of a simple undirected graph's incidence matrix stand for?"
       },
       "options": {
         "uk": ["ребра; у кожному стовпці дві одиниці", "вершини; матриця симетрична", "вершини; сума стовпця — степінь", "дуги; у стовпці одна одиниця"],

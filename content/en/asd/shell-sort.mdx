@@ -1,0 +1,157 @@
+---
+title: Shell sort
+idea: Shell sort runs insertion sort on far-apart elements first and then shrinks the gap to 1, so little work is left for the last pass.
+order: 5.5
+keywords: ["shell sort", "shellsort", "gap", "gap sequence", "knuth sequence", "ciura", "diminishing increment", "h-sorted"]
+sources:
+  - title: Wikipedia — Shellsort
+    url: https://en.wikipedia.org/wiki/Shellsort
+  - title: Princeton Algorithms — Elementary Sorts (shellsort)
+    url: https://algs4.cs.princeton.edu/21elementary/
+  - title: NIST DADS — Shell sort
+    url: https://xlinux.nist.gov/dads/HTML/shellsort.html
+  - title: OEIS A102549 — Ciura gap sequence
+    url: https://oeis.org/A102549
+---
+
+## Example
+
+Sort the array `9 6 8 7 2 4 3 1` with gaps 4, 2, 1. The **gap** $h$ is the distance between the elements we compare.
+
+| Gap | Elements sorted together (indices) | After the pass | Shifts |
+|---|---|---|---|
+| 4 | 0–4, 1–5, 2–6, 3–7 | `2 4 3 1 9 6 8 7` | 4 |
+| 2 | 0–2–4–6, 1–3–5–7 | `2 1 3 4 8 6 9 7` | 2 |
+| 1 | all in a row | `1 2 3 4 6 7 8 9` | 4 |
+
+That is 10 shifts in total. Plain insertion sort makes 24 on this array.
+
+```c
+#include <stdio.h>
+
+void shell_sort(int a[], int n) {
+    for (int gap = n / 2; gap > 0; gap /= 2) {
+        for (int i = gap; i < n; i++) {
+            int key = a[i], j = i;
+            while (j >= gap && a[j - gap] > key) {
+                a[j] = a[j - gap];
+                j -= gap;
+            }
+            a[j] = key;
+        }
+        printf("gap %d:", gap);
+        for (int i = 0; i < n; i++) printf(" %d", a[i]);
+        printf("\n");
+    }
+}
+
+int main(void) {
+    int a[] = {9, 6, 8, 7, 2, 4, 3, 1};
+    shell_sort(a, 8);
+    return 0;
+}
+/* output:
+gap 4: 2 4 3 1 9 6 8 7
+gap 2: 2 1 3 4 8 6 9 7
+gap 1: 1 2 3 4 6 7 8 9
+*/
+```
+
+- The inner part is insertion sort with 1 replaced by `gap`.
+- `i` simply runs on from `gap`, so the groups are processed interleaved, not one after another. The result is the same.
+- With `gap = 1` this is ordinary insertion sort, so the array always ends up sorted.
+
+## Why it beats insertion sort
+
+Insertion sort shifts an element by only one position at a time and fixes one **inversion**, a pair that stands in the wrong order. One shift by $h$ positions can fix up to $2h - 1$ inversions.
+
+After a pass with gap $h$ the array is **$h$-sorted**: $a_{i} \le a_{i+h}$ for all $i$. Later passes with smaller gaps do not destroy this property, so earlier progress is not lost.
+
+## Gap sequences and complexity
+
+| Sequence | Gaps | What is known |
+|---|---|---|
+| Shell | $\lfloor n/2 \rfloor, \lfloor n/4 \rfloor, \dots, 1$ | worst case $\Theta(n^2)$ |
+| Knuth, $h = 3h + 1$ | …, 121, 40, 13, 4, 1 | worst case $\Theta(n^{3/2})$ |
+| Ciura | 701, 301, 132, 57, 23, 10, 4, 1 | found by experiment, very few comparisons on average |
+
+- The complexity depends on the gaps, so never state "the complexity of Shell sort" without the sequence.
+- Shell's gaps can be bad when $n$ is a power of two. In `1 5 2 6 3 7 4 8` the passes with gaps 4 and 2 shift nothing: even and odd positions meet only at gap 1.
+- The sort works **in place**: $O(1)$ extra memory.
+- It is **not stable**: in $2_a, 2_b, 1, 3$ with gap 2 the element 1 trades places with $2_a$, giving $1, 2_b, 2_a, 3$.
+
+## Try it
+
+The program counts shifts on the same 1000 numbers. Change `N` or add your own sequence.
+
+<Run code={`#include <stdio.h>
+#define N 1000
+
+/* One pass with the given gap; returns the number of shifts. */
+long sort_gap(int a[], int n, int gap) {
+    long shifts = 0;
+    for (int i = gap; i < n; i++) {
+        int key = a[i], j = i;
+        while (j >= gap && a[j - gap] > key) {
+            a[j] = a[j - gap];
+            j -= gap;
+            shifts++;
+        }
+        a[j] = key;
+    }
+    return shifts;
+}
+
+void fill(int a[], int n) {              // the same pseudo-random numbers
+    int x = 1;
+    for (int i = 0; i < n; i++) {
+        x = (x * 1103 + 12345) % 65536;
+        a[i] = x % 10007;
+    }
+}
+
+int main(void) {
+    int a[N];
+    long s;
+
+    fill(a, N);
+    printf("insertion: %ld\\n", sort_gap(a, N, 1));
+
+    fill(a, N);
+    s = 0;
+    for (int gap = N / 2; gap > 0; gap /= 2) s += sort_gap(a, N, gap);
+    printf("Shell:     %ld\\n", s);
+
+    fill(a, N);
+    s = 0;
+    int h = 1;
+    while (h < N / 3) h = 3 * h + 1;     // 1, 4, 13, 40, 121, 364
+    for (; h > 0; h /= 3) s += sort_gap(a, N, h);
+    printf("Knuth:     %ld\\n", s);
+
+    int ciura[] = {701, 301, 132, 57, 23, 10, 4, 1};
+    fill(a, N);
+    s = 0;
+    for (int k = 0; k < 8; k++) s += sort_gap(a, N, ciura[k]);
+    printf("Ciura:     %ld\\n", s);
+    return 0;
+}
+/* output:
+insertion: 246716
+Shell:     7139
+Knuth:     8357
+Ciura:     6751
+*/`} />
+
+## Common mistakes
+
+<div class="mistake">
+
+- The condition `j > 0` or `j >= 0` instead of `j >= gap`: reading `a[j - gap]` goes before the start of the array.
+- `j--` instead of `j -= gap`: elements of different groups get mixed.
+- A sequence without gap 1: the array may stay unsorted.
+- Building and shrinking the gaps in different ways: for Knuth's gaps `h /= 3` works because the integer part of $(3h + 1)/3$ is $h$.
+- Saying that Shell sort is always $O(n \log n)$: for the gaps $n/2, n/4, \dots$ the worst case is $\Theta(n^2)$.
+- Using it where the order of equal elements matters: it is not stable.
+
+</div>

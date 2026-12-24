@@ -29,7 +29,7 @@ const TOOLS = readFileSync('src/data/tools.ts', 'utf8');
 describe('lesson files', () => {
   for (const f of files) {
     it(f, async () => {
-      const [, subject, file] = f.split('/');
+      const [, subject, file] = f.split(/[\\/]/);
       const slug = file!.replace(/\.json$/, '');
       expect(existsSync(`content/uk/${subject}/${slug}.mdx`), 'topic exists').toBe(true);
       const data = lesson.parse(JSON.parse(readFileSync(f, 'utf8')));

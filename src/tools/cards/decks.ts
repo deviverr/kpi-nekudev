@@ -191,9 +191,64 @@ const asd: Card[] = [
     'ДП перебирає всі варіанти останнього кроку й зберігає відповіді підзадач; жадібний бере локально найкращий крок і не переглядає його.', 'DP tries every option for the last step and stores subproblem answers; greedy takes the locally best step and never revisits it.', OCW),
 ];
 
+const LAW_LANG = 'https://zakon.rada.gov.ua/laws/show/2704-19';
+const CONST_UA = 'https://zakon.rada.gov.ua/laws/show/254%D0%BA/96-%D0%B2%D1%80';
+const COURT_99 = 'https://zakon.rada.gov.ua/laws/show/v010p710-99';
+const FUNCTIONS = 'https://uk.wikipedia.org/wiki/%D0%A4%D1%83%D0%BD%D0%BA%D1%86%D1%96%D1%97_%D0%BC%D0%BE%D0%B2%D0%B8';
+const LAW_INT = 'https://zakon.rada.gov.ua/laws/show/4742-20';
+const LIB_KPI = 'https://www.library.kpi.ua/oformlennya-spysku-vykorystanyh-dzherel/';
+
+const language: Card[] = [
+  c('fn-phatic', 'Яка функція мови головна в репліці «Алло, чуєте мене?»', 'Which language function leads in «Алло, чуєте мене?» (Hello, can you hear me?)',
+    'Фатична: установлює й підтримує контакт.', 'Phatic: it opens and keeps up contact.', FUNCTIONS),
+  c('fn-emotive', 'Яка функція мови головна у вигуку «Нарешті запрацювало!»', 'Which language function leads in «Нарешті запрацювало!» (It works at last!)',
+    'Емотивна: передає почуття мовця.', 'Emotive: it conveys the speaker’s feelings.', FUNCTIONS),
+  c('fn-impressive', 'Яка функція мови головна в проханні «Збережіть файл перед запуском»?', 'Which language function leads in «Збережіть файл перед запуском» (Save the file before running)?',
+    'Імпресивна: спонукає адресата до дії.', 'Impressive: it prompts the addressee to act.', FUNCTIONS),
+  c('fn-cognitive', 'Яка функція мови головна у визначенні терміна?', 'Which language function leads in the definition of a term?',
+    'Когнітивна: закріплює знання про світ.', 'Cognitive: it fixes knowledge about the world.', FUNCTIONS),
+  c('sys-speech', 'Чим мова відрізняється від мовлення?', 'How does language differ from speech?',
+    'Мова — спільна система знаків і правил, мовлення — її використання в конкретній ситуації.', 'Language is a shared system of signs and rules; speech is its use in a particular situation.', FUNCTIONS),
+  c('law-const', 'Яка стаття Конституції України визначає державну мову?', 'Which article of the Constitution of Ukraine sets the state language?',
+    'Стаття 10: державною мовою в Україні є українська.', 'Article 10: the state language of Ukraine is Ukrainian.', CONST_UA),
+  c('law-court', 'Як Конституційний Суд витлумачив статус державної мови 1999 року?', 'How did the Constitutional Court interpret the status of the state language in 1999?',
+    'Це обов’язковий засіб спілкування в публічних сферах суспільного життя.', 'It is the mandatory means of communication in the public spheres of social life.', COURT_99),
+  c('law-private', 'Чи поширюється мовний закон 2019 року на приватне спілкування?', 'Does the 2019 language law cover private communication?',
+    'Ні. Він не поширюється на приватне спілкування й релігійні обряди (стаття 2).', 'No. It does not cover private communication or religious rites (Article 2).', LAW_LANG),
+  c('law-service', 'Якою мовою обслуговують споживачів за законом 2019 року?', 'In which language are consumers served under the 2019 law?',
+    'Державною; на прохання клієнта персонально можна перейти на іншу, прийнятну для обох (стаття 30).', 'In the state language; at the client’s request, personally, in another one acceptable to both (Article 30).', LAW_LANG),
+  c('law-study', 'Якою є мова освітнього процесу за законом 2019 року?', 'What is the language of education under the 2019 law?',
+    'Державна; окремі дисципліни можна викладати двома чи більше мовами (стаття 21).', 'The state language; some courses may be taught in two or more languages (Article 21).', LAW_LANG),
+];
+
+const integrity: Card[] = [
+  c('cite-quote', 'Як оформити пряму цитату?', 'How do you format a direct quotation?',
+    'Чужі слова без змін, у лапках, з посиланням на джерело й сторінку.', 'Someone’s exact words, in quotation marks, with a reference to the source and page.', LIB_KPI),
+  c('cite-paraphrase', 'Чи потрібне посилання, якщо думку переказано своїми словами?', 'Is a reference needed when you restate an idea in your own words?',
+    'Так: лапок немає, але посилання обов’язкове, бо думка чужа.', 'Yes: no quotation marks, but the reference is mandatory because the idea is not yours.', LAW_INT),
+  c('cite-brackets', 'Що означає запис [5, с. 12] у тексті?', 'What does [5, с. 12] mean in a text?',
+    'Джерело № 5 у списку, сторінка 12.', 'Source no. 5 in the list, page 12.', LIB_KPI),
+  c('viol-plagiarism', 'Що таке академічний плагіат?', 'What is academic plagiarism?',
+    'Чужий результат або твір, поданий без посилання на автора.', 'Someone else’s result or work presented without crediting the author.', LAW_INT),
+  c('viol-self', 'Що таке самоплагіат?', 'What is self-plagiarism?',
+    'Повторне оприлюднення власних раніше опублікованих наукових результатів без вказівки на першу публікацію.', 'Publishing your own earlier published research results again without pointing to the first publication.', LAW_INT),
+  c('viol-fabrication', 'Що таке фабрикація?', 'What is fabrication?',
+    'Вигадування даних, яких не було.', 'Inventing data that never existed.', LAW_INT),
+  c('viol-falsification', 'Що таке фальсифікація?', 'What is falsification?',
+    'Свідома зміна наявних даних.', 'Deliberately changing existing data.', LAW_INT),
+  c('viol-ai', 'Коли використання ШІ в роботі стає порушенням?', 'When does using AI in your work become a violation?',
+    'Коли згенерований текст чи результат видано за власний.', 'When generated text or results are passed off as your own.', LAW_INT),
+  c('ref-web', 'Що обов’язково вказати в описі вебсторінки?', 'What must a web page reference include?',
+    'Назву, URL і дату звернення.', 'The title, the URL and the access date.', LIB_KPI),
+  c('ref-standard', 'За яким стандартом в Україні оформлюють бібліографічні посилання?', 'Which standard sets the format of bibliographic references in Ukraine?',
+    'ДСТУ 8302:2015.', 'DSTU 8302:2015.', LIB_KPI),
+];
+
 export const DECKS: Deck[] = [
   { id: 'zszh-basics', title: { uk: 'Здоровий спосіб життя: основи', en: 'Healthy lifestyle: basics' }, cards: zszh },
   { id: 'asd-basics', title: { uk: 'АСД: складності й властивості', en: 'Algorithms: complexities and properties' }, cards: asd },
+  { id: 'ukr-language', title: { uk: 'Українська: функції мови й мовний закон', en: 'Ukrainian: language functions and language law' }, cards: language },
+  { id: 'ukr-integrity', title: { uk: 'Українська: доброчесність і посилання', en: 'Ukrainian: academic integrity and references' }, cards: integrity },
 ];
 
 export const deckById = (id: string) => DECKS.find((d) => d.id === id);

@@ -54,7 +54,7 @@ export const SUBJECTS: Subject[] = [
     name: { uk: 'Українська мова за професійним спрямуванням', en: 'Professional Ukrainian' },
     short: { uk: 'Українська мова', en: 'Ukrainian' },
     course: { uk: 'курсу «Українська мова за професійним спрямуванням», КПІ ім. Ігоря Сікорського', en: 'course "Professional Ukrainian", Igor Sikorsky KPI' },
-    tools: ['drill', 'templates', 'spell'],
+    tools: ['drill', 'templates', 'spell', 'cards'],
   },
   {
     id: 'zszh',
